@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-11 09:36 KST",
+ "generated_at": "2026-12-12 09:48 KST",
  "cash_pct": 40,
  "cash_steps": [
   {
@@ -11,11 +11,11 @@
    "adj": 10
   },
   {
-   "label": "🟢 10종목",
+   "label": "🟢 20종목",
    "adj": -5
   },
   {
-   "label": "미국 10년물 4.92% ≥ 4.75%",
+   "label": "미국 10년물 4.93% ≥ 4.75%",
    "adj": 5
   }
  ],
@@ -23,14 +23,14 @@
   {
    "key": "stocks",
    "label": "개별주식",
-   "pct": 55.3,
+   "pct": 52.2,
    "color": "#3182f6",
-   "note": "코어(대형) 43.3% · 새틀라이트(중소형) 12.0%"
+   "note": "코어(대형) 40.2% · 새틀라이트(중소형) 12.0%"
   },
   {
    "key": "etf",
    "label": "지수 ETF (코스피200)",
-   "pct": 4.7,
+   "pct": 7.8,
    "color": "#2fca73",
    "note": "종목 비중 상한으로 남은 주식 몫"
   },
@@ -53,7 +53,7 @@
    "label": "현금성 (CMA·파킹통장)",
    "pct": 8.0,
    "color": "#6b7280",
-   "note": "바로 꺼낼 수 있는 자금 · 분할매수 2·3차 미체결분(최대 39%p)도 체결 전까지 여기서 대기"
+   "note": "바로 꺼낼 수 있는 자금 · 분할매수 2·3차 미체결분(최대 36%p)도 체결 전까지 여기서 대기"
   }
  ],
  "sectors": [
@@ -77,55 +77,55 @@
   },
   {
    "sector": "기계",
-   "pct": 12.9,
+   "pct": 12.2,
    "stocks": [
     {
      "code": "267270",
      "name": "HD건설기계",
-     "pct": 12.9,
+     "pct": 12.2,
      "bucket": "코어"
     }
    ]
   },
   {
-   "sector": "비철금속",
-   "pct": 7.4,
-   "stocks": [
-    {
-     "code": "103140",
-     "name": "풍산",
-     "pct": 7.4,
-     "bucket": "새틀라이트"
-    }
-   ]
-  },
-  {
-   "sector": "우주항공과국방",
+   "sector": "가정용기기와용품",
    "pct": 6.4,
    "stocks": [
     {
-     "code": "064350",
-     "name": "현대로템",
+     "code": "009450",
+     "name": "경동나비엔",
      "pct": 6.4,
-     "bucket": "코어"
+     "bucket": "새틀라이트"
     }
    ]
   },
   {
-   "sector": "화학",
-   "pct": 4.6,
+   "sector": "화장품",
+   "pct": 5.6,
    "stocks": [
     {
-     "code": "104830",
-     "name": "원익머트리얼즈",
-     "pct": 4.6,
+     "code": "237880",
+     "name": "클리오",
+     "pct": 5.6,
      "bucket": "새틀라이트"
+    }
+   ]
+  },
+  {
+   "sector": "전자장비와기기",
+   "pct": 4.0,
+   "stocks": [
+    {
+     "code": "011070",
+     "name": "LG이노텍",
+     "pct": 4.0,
+     "bucket": "코어"
     }
    ]
   },
   {
    "sector": "지수 ETF(코스피200)",
-   "pct": 4.7,
+   "pct": 7.8,
    "stocks": [],
    "etf": true
   }
@@ -136,9 +136,9 @@
    "name": "삼성전자",
    "sector": "반도체와반도체장비",
    "group": "삼성",
-   "total": 84.1,
+   "total": 83.3,
    "grade": "green",
-   "mcap_eok": 10406376.0,
+   "mcap_eok": 10494070.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
@@ -150,9 +150,9 @@
    "name": "SK하이닉스",
    "sector": "반도체와반도체장비",
    "group": "SK",
-   "total": 80.3,
+   "total": 79.2,
    "grade": "green",
-   "mcap_eok": 8375569.0,
+   "mcap_eok": 8439181.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
@@ -160,107 +160,276 @@
    "weight_pct": 10.5
   },
   {
-   "code": "103140",
-   "name": "풍산",
-   "sector": "비철금속",
-   "group": "풍산",
-   "total": 71.6,
+   "code": "237880",
+   "name": "클리오",
+   "sector": "화장품",
+   "group": "클리오",
+   "total": 79.2,
    "grade": "green",
-   "mcap_eok": 15413.0,
+   "mcap_eok": 2024.0,
    "bucket": "새틀라이트",
    "holdco": false,
    "status": "in",
    "why": "새틀라이트 후보 중 점수 1위",
-   "weight_pct": 7.4
+   "weight_pct": 5.6
   },
   {
-   "code": "029460",
-   "name": "케이씨",
-   "sector": "반도체와반도체장비",
-   "group": "케이씨",
-   "total": 70.8,
+   "code": "009450",
+   "name": "경동나비엔",
+   "sector": "가정용기기와용품",
+   "group": "경동나비엔",
+   "total": 76.2,
    "grade": "green",
-   "mcap_eok": 5896.0,
-   "bucket": "새틀라이트",
-   "holdco": false,
-   "status": "out",
-   "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
-  },
-  {
-   "code": "067310",
-   "name": "하나마이크론",
-   "sector": "반도체와반도체장비",
-   "group": "하나마이크론",
-   "total": 70.6,
-   "grade": "green",
-   "mcap_eok": 14628.0,
-   "bucket": "새틀라이트",
-   "holdco": false,
-   "status": "out",
-   "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
-  },
-  {
-   "code": "098120",
-   "name": "마이크로컨텍솔",
-   "sector": "반도체와반도체장비",
-   "group": "마이크로컨텍솔",
-   "total": 70.3,
-   "grade": "green",
-   "mcap_eok": 2436.0,
-   "bucket": "새틀라이트",
-   "holdco": false,
-   "status": "out",
-   "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
-  },
-  {
-   "code": "104830",
-   "name": "원익머트리얼즈",
-   "sector": "화학",
-   "group": "원익",
-   "total": 69.6,
-   "grade": "green",
-   "mcap_eok": 3890.0,
+   "mcap_eok": 9207.0,
    "bucket": "새틀라이트",
    "holdco": false,
    "status": "in",
    "why": "새틀라이트 후보 중 점수 2위",
-   "weight_pct": 4.6
+   "weight_pct": 6.4
+  },
+  {
+   "code": "043150",
+   "name": "바텍",
+   "sector": "건강관리장비와용품",
+   "group": "바텍",
+   "total": 75.5,
+   "grade": "green",
+   "mcap_eok": 2542.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "248070",
+   "name": "솔루엠",
+   "sector": "전자장비와기기",
+   "group": "솔루엠",
+   "total": 74.7,
+   "grade": "green",
+   "mcap_eok": 4849.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "264450",
+   "name": "유비쿼스",
+   "sector": "통신장비",
+   "group": "유비쿼스",
+   "total": 73.3,
+   "grade": "green",
+   "mcap_eok": 1618.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "345290",
+   "name": "영광와이케이엠씨",
+   "sector": "반도체와반도체장비",
+   "group": "영광와이케이엠씨",
+   "total": 72.6,
+   "grade": "green",
+   "mcap_eok": 1054.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
   },
   {
    "code": "402340",
    "name": "SK스퀘어",
    "sector": "반도체와반도체장비",
    "group": "SK",
-   "total": 68.9,
+   "total": 72.1,
    "grade": "green",
-   "mcap_eok": 918191.0,
+   "mcap_eok": 919510.0,
    "bucket": "코어",
    "holdco": true,
    "status": "out",
    "why": "같은 SK 그룹(SK하이닉스)이 이미 들어감 — 그룹 중복 방지"
   },
   {
+   "code": "016580",
+   "name": "환인제약",
+   "sector": "제약",
+   "group": "환인제약",
+   "total": 70.9,
+   "grade": "green",
+   "mcap_eok": 1994.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "029460",
+   "name": "케이씨",
+   "sector": "반도체와반도체장비",
+   "group": "케이씨",
+   "total": 69.9,
+   "grade": "green",
+   "mcap_eok": 5918.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
+  },
+  {
+   "code": "300080",
+   "name": "플리토",
+   "sector": "양방향미디어와서비스",
+   "group": "플리토",
+   "total": 68.8,
+   "grade": "green",
+   "mcap_eok": 1281.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "103140",
+   "name": "풍산",
+   "sector": "비철금속",
+   "group": "풍산",
+   "total": 68.5,
+   "grade": "green",
+   "mcap_eok": 14937.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
    "code": "267270",
    "name": "HD건설기계",
    "sector": "기계",
    "group": "HD현대",
-   "total": 68.8,
+   "total": 68.0,
    "grade": "green",
-   "mcap_eok": 38283.0,
+   "mcap_eok": 38045.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
    "why": "코어 후보 중 점수 3위",
-   "weight_pct": 12.9
+   "weight_pct": 12.2
   },
   {
-   "code": "005690",
-   "name": "파미셀",
-   "sector": "화학",
-   "group": "파미셀",
-   "total": 68.1,
+   "code": "098120",
+   "name": "마이크로컨텍솔",
+   "sector": "반도체와반도체장비",
+   "group": "마이크로컨텍솔",
+   "total": 67.6,
    "grade": "green",
-   "mcap_eok": 5394.0,
+   "mcap_eok": 2523.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
+  },
+  {
+   "code": "001120",
+   "name": "LX인터내셔널",
+   "sector": "무역회사와판매업체",
+   "group": "LX",
+   "total": 67.3,
+   "grade": "green",
+   "mcap_eok": 13644.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "078520",
+   "name": "에이블씨엔씨",
+   "sector": "화장품",
+   "group": "에이블씨엔씨",
+   "total": 67.3,
+   "grade": "green",
+   "mcap_eok": 2157.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "306200",
+   "name": "세아제강",
+   "sector": "철강",
+   "group": "세아",
+   "total": 67.1,
+   "grade": "green",
+   "mcap_eok": 3208.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "067310",
+   "name": "하나마이크론",
+   "sector": "반도체와반도체장비",
+   "group": "하나마이크론",
+   "total": 66.9,
+   "grade": "green",
+   "mcap_eok": 14661.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
+  },
+  {
+   "code": "033500",
+   "name": "동성화인텍",
+   "sector": "화학",
+   "group": "동성화인텍",
+   "total": 66.9,
+   "grade": "green",
+   "mcap_eok": 3767.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "100120",
+   "name": "뷰웍스",
+   "sector": "건강관리장비와용품",
+   "group": "뷰웍스",
+   "total": 66.9,
+   "grade": "yellow",
+   "mcap_eok": 2458.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "147830",
+   "name": "제룡산업",
+   "sector": "전기장비",
+   "group": "제룡산업",
+   "total": 66.1,
+   "grade": "yellow",
+   "mcap_eok": 1202.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "003850",
+   "name": "보령",
+   "sector": "제약",
+   "group": "보령",
+   "total": 66.0,
+   "grade": "yellow",
+   "mcap_eok": 7695.0,
    "bucket": "새틀라이트",
    "holdco": false,
    "status": "out",
@@ -271,79 +440,378 @@
    "name": "녹십자",
    "sector": "제약",
    "group": "GC",
-   "total": 65.6,
+   "total": 65.4,
    "grade": "yellow",
-   "mcap_eok": 14246.0,
+   "mcap_eok": 14258.0,
    "bucket": "새틀라이트",
    "holdco": false,
    "status": "out",
    "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
   },
   {
-   "code": "417840",
-   "name": "저스템",
-   "sector": "반도체와반도체장비",
-   "group": "저스템",
-   "total": 64.8,
+   "code": "377190",
+   "name": "디앤디플랫폼리츠",
+   "sector": "부동산",
+   "group": "디앤디플랫폼리츠",
+   "total": 65.2,
    "grade": "yellow",
-   "mcap_eok": 2217.0,
+   "mcap_eok": 1444.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "004430",
+   "name": "송원산업",
+   "sector": "화학",
+   "group": "송원산업",
+   "total": 65.1,
+   "grade": "yellow",
+   "mcap_eok": 2477.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "002900",
+   "name": "TYM",
+   "sector": "기계",
+   "group": "TYM",
+   "total": 64.7,
+   "grade": "yellow",
+   "mcap_eok": 2770.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "000020",
+   "name": "동화약품",
+   "sector": "제약",
+   "group": "동화약품",
+   "total": 64.1,
+   "grade": "yellow",
+   "mcap_eok": 1425.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "071280",
+   "name": "로체시스템즈",
+   "sector": "반도체와반도체장비",
+   "group": "로체시스템즈",
+   "total": 64.0,
+   "grade": "yellow",
+   "mcap_eok": 1355.0,
    "bucket": "새틀라이트",
    "holdco": false,
    "status": "out",
    "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
   },
   {
-   "code": "074600",
-   "name": "원익QnC",
-   "sector": "반도체와반도체장비",
-   "group": "원익",
-   "total": 64.7,
+   "code": "010780",
+   "name": "아이에스동서",
+   "sector": "건설",
+   "group": "아이에스동서",
+   "total": 63.9,
    "grade": "yellow",
-   "mcap_eok": 6480.0,
+   "mcap_eok": 4123.0,
    "bucket": "새틀라이트",
    "holdco": false,
    "status": "out",
-   "why": "같은 원익 그룹(원익머트리얼즈)이 이미 들어감 — 그룹 중복 방지"
-  },
-  {
-   "code": "004170",
-   "name": "신세계",
-   "sector": "백화점과일반상점",
-   "group": "신세계",
-   "total": 64.4,
-   "grade": "yellow",
-   "mcap_eok": 23991.0,
-   "bucket": "코어",
-   "holdco": false,
-   "status": "out",
-   "why": "퀄리티 미달(ROE 0.3% < 5%) — 코어는 퀄리티 통과 대형주만"
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
   },
   {
    "code": "144960",
    "name": "뉴파워프라즈마",
    "sector": "반도체와반도체장비",
    "group": "뉴파워프라즈마",
-   "total": 64.4,
+   "total": 63.5,
    "grade": "yellow",
-   "mcap_eok": 4055.0,
+   "mcap_eok": 4072.0,
    "bucket": "새틀라이트",
    "holdco": false,
    "status": "out",
    "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
   },
   {
-   "code": "064350",
-   "name": "현대로템",
-   "sector": "우주항공과국방",
-   "group": "현대차",
-   "total": 63.6,
+   "code": "010100",
+   "name": "한국무브넥스",
+   "sector": "자동차부품",
+   "group": "한국무브넥스",
+   "total": 63.3,
    "grade": "yellow",
-   "mcap_eok": 73125.0,
+   "mcap_eok": 1051.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "474610",
+   "name": "RF시스템즈",
+   "sector": "우주항공과국방",
+   "group": "RF시스템즈",
+   "total": 63.1,
+   "grade": "yellow",
+   "mcap_eok": 1116.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "143160",
+   "name": "아이디스",
+   "sector": "전자장비와기기",
+   "group": "아이디스",
+   "total": 63.0,
+   "grade": "yellow",
+   "mcap_eok": 1513.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "000370",
+   "name": "한화손해보험",
+   "sector": "손해보험",
+   "group": "한화",
+   "total": 62.8,
+   "grade": "yellow",
+   "mcap_eok": 7670.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "077500",
+   "name": "유니퀘스트",
+   "sector": "반도체와반도체장비",
+   "group": "유니퀘스트",
+   "total": 62.8,
+   "grade": "yellow",
+   "mcap_eok": 2482.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
+  },
+  {
+   "code": "417840",
+   "name": "저스템",
+   "sector": "반도체와반도체장비",
+   "group": "저스템",
+   "total": 62.8,
+   "grade": "yellow",
+   "mcap_eok": 2198.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
+  },
+  {
+   "code": "187870",
+   "name": "디바이스",
+   "sector": "디스플레이장비및부품",
+   "group": "디바이스",
+   "total": 62.5,
+   "grade": "yellow",
+   "mcap_eok": 1300.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "294870",
+   "name": "IPARK현대산업개발",
+   "sector": "건설",
+   "group": "IPARK현대산업개발",
+   "total": 62.3,
+   "grade": "yellow",
+   "mcap_eok": 16576.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "048910",
+   "name": "대원미디어",
+   "sector": "방송과엔터테인먼트",
+   "group": "대원미디어",
+   "total": 62.2,
+   "grade": "yellow",
+   "mcap_eok": 1063.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "036200",
+   "name": "유니셈",
+   "sector": "반도체와반도체장비",
+   "group": "유니셈",
+   "total": 62.0,
+   "grade": "yellow",
+   "mcap_eok": 2585.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
+  },
+  {
+   "code": "004000",
+   "name": "롯데정밀화학",
+   "sector": "화학",
+   "group": "롯데",
+   "total": 61.7,
+   "grade": "yellow",
+   "mcap_eok": 8114.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "004170",
+   "name": "신세계",
+   "sector": "백화점과일반상점",
+   "group": "신세계",
+   "total": 61.6,
+   "grade": "yellow",
+   "mcap_eok": 23755.0,
+   "bucket": "코어",
+   "holdco": false,
+   "status": "out",
+   "why": "퀄리티 미달(ROE 0.3% < 5%) — 코어는 퀄리티 통과 대형주만"
+  },
+  {
+   "code": "099190",
+   "name": "아이센스",
+   "sector": "건강관리장비와용품",
+   "group": "아이센스",
+   "total": 61.6,
+   "grade": "yellow",
+   "mcap_eok": 3859.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "013030",
+   "name": "하이록코리아",
+   "sector": "기계",
+   "group": "하이록코리아",
+   "total": 61.6,
+   "grade": "yellow",
+   "mcap_eok": 3707.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "005880",
+   "name": "대한해운",
+   "sector": "해운사",
+   "group": "대한해운",
+   "total": 61.0,
+   "grade": "yellow",
+   "mcap_eok": 6665.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "074600",
+   "name": "원익QnC",
+   "sector": "반도체와반도체장비",
+   "group": "원익",
+   "total": 61.0,
+   "grade": "yellow",
+   "mcap_eok": 6598.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "반도체와반도체장비 섹터는 이미 2종목 — 섹터 쏠림 방지"
+  },
+  {
+   "code": "071200",
+   "name": "인피니트헬스케어",
+   "sector": "건강관리기술",
+   "group": "인피니트헬스케어",
+   "total": 60.9,
+   "grade": "yellow",
+   "mcap_eok": 2403.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "104480",
+   "name": "티케이케미칼",
+   "sector": "화학",
+   "group": "티케이케미칼",
+   "total": 60.9,
+   "grade": "yellow",
+   "mcap_eok": 1683.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "317450",
+   "name": "명인제약",
+   "sector": "제약",
+   "group": "명인제약",
+   "total": 60.8,
+   "grade": "yellow",
+   "mcap_eok": 6147.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "037460",
+   "name": "삼지전자",
+   "sector": "통신장비",
+   "group": "삼지전자",
+   "total": 60.8,
+   "grade": "yellow",
+   "mcap_eok": 4120.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
+  },
+  {
+   "code": "011070",
+   "name": "LG이노텍",
+   "sector": "전자장비와기기",
+   "group": "LG",
+   "total": 60.6,
+   "grade": "yellow",
+   "mcap_eok": 76555.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
    "why": "코어 후보 중 점수 4위",
-   "weight_pct": 6.4
+   "weight_pct": 4.0
   }
  ],
  "rules": {
@@ -361,19 +829,19 @@
    "sector": "반도체와반도체장비",
    "bucket": "코어",
    "weight_pct": 13.5,
-   "weight_why": "점수 84 · 안전마진 +224% · 변동성 71% → 13.5% (한 종목 상한 20% · 섹터 상한으로 축소)",
-   "price": 178000.0,
+   "weight_why": "점수 83 · 안전마진 +199% · 변동성 71% → 13.5% (한 종목 상한 20% · 섹터 상한으로 축소)",
+   "price": 179500.0,
    "target": 414856.8,
    "target_source": "보수적 목표가",
-   "total": 84.1,
+   "total": 83.3,
    "grade": "green",
-   "reason": "안전마진 +224%, 보수적 목표가 대비 +133%, 하락 추세 지속",
+   "reason": "안전마진 +199%, 보수적 목표가 대비 +131%, 하락 추세 지속",
    "is_holdco": false,
    "plan": {
     "entries": [
      {
       "step": 1,
-      "price": 178000,
+      "price": 179500,
       "fraction": 0.3,
       "basis": "현재가"
      },
@@ -385,18 +853,18 @@
      },
      {
       "step": 3,
-      "price": 160200,
+      "price": 161500,
       "fraction": 0.4,
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 167500,
-    "stop": 154100,
+    "avg_entry": 168500,
+    "stop": 155000,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
      166000
     ],
-    "tp1": 296500,
+    "tp1": 297000,
     "tp1_fraction": 0.333,
     "tp2": 415000,
     "trailing_pct": -10,
@@ -408,26 +876,26 @@
    "name": "HD건설기계",
    "sector": "기계",
    "bucket": "코어",
-   "weight_pct": 12.9,
-   "weight_why": "점수 69 · 안전마진 +92% · 변동성 70% → 12.9% (한 종목 상한 20%)",
-   "price": 80600.0,
+   "weight_pct": 12.2,
+   "weight_why": "점수 68 · 안전마진 +65% · 변동성 70% → 12.2% (한 종목 상한 20%)",
+   "price": 80100.0,
    "target": 129600.0,
    "target_source": "보수적 목표가",
-   "total": 68.8,
+   "total": 68.0,
    "grade": "green",
-   "reason": "안전마진 +92%, PER 업종 대비 60% 할인, 하락 추세 지속",
+   "reason": "안전마진 +65%, PER 업종 대비 54% 할인, 하락 추세 지속",
    "is_holdco": false,
    "plan": {
     "entries": [
      {
       "step": 1,
-      "price": 80600,
+      "price": 80100,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 76500,
+      "price": 76000,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
@@ -438,13 +906,13 @@
       "basis": "60일 저점(지지선) 부근"
      }
     ],
-    "avg_entry": 76200,
+    "avg_entry": 75900,
     "stop": 70900,
     "stop_basis": "지지선(72,400원) -2% 이탈",
     "supports": [
      72400
     ],
-    "tp1": 105100,
+    "tp1": 104800,
     "tp1_fraction": 0.333,
     "tp2": 129600,
     "trailing_pct": -10,
@@ -457,42 +925,42 @@
    "sector": "반도체와반도체장비",
    "bucket": "코어",
    "weight_pct": 10.5,
-   "weight_why": "점수 80 · 안전마진 +279% · 변동성 87% → 10.5% (한 종목 상한 20% · 섹터 상한으로 축소)",
-   "price": 1185000.0,
+   "weight_why": "점수 79 · 안전마진 +250% · 변동성 87% → 10.5% (한 종목 상한 20% · 섹터 상한으로 축소)",
+   "price": 1194000.0,
    "target": 2628856.8,
    "target_source": "보수적 목표가",
-   "total": 80.3,
+   "total": 79.2,
    "grade": "green",
-   "reason": "안전마진 +279%, 보수적 목표가 대비 +122%, 잠재 희석 2.5%",
+   "reason": "안전마진 +250%, 보수적 목표가 대비 +120%, 잠재 희석 2.5%",
    "is_holdco": false,
    "plan": {
     "entries": [
      {
       "step": 1,
-      "price": 1185000,
+      "price": 1194000,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 1125000,
+      "price": 1134000,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 1066000,
+      "price": 1074000,
       "fraction": 0.4,
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 1119000,
-    "stop": 1029000,
+    "avg_entry": 1128000,
+    "stop": 1037000,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
      1003000
     ],
-    "tp1": 1907000,
+    "tp1": 1911000,
     "tp1_fraction": 0.333,
     "tp2": 2629000,
     "trailing_pct": -10,
@@ -500,146 +968,146 @@
    }
   },
   {
-   "code": "103140",
-   "name": "풍산",
-   "sector": "비철금속",
+   "code": "009450",
+   "name": "경동나비엔",
+   "sector": "가정용기기와용품",
    "bucket": "새틀라이트",
-   "weight_pct": 7.4,
-   "weight_why": "점수 72 · 안전마진 +106% · 변동성 51% → 7.4% (한 종목 상한 8%)",
-   "price": 55000.0,
-   "target": 79020.0,
-   "target_source": "보수적 목표가",
-   "total": 71.6,
-   "grade": "green",
-   "reason": "안전마진 +106%, PER 업종 대비 57% 할인, 하락 추세 지속",
-   "is_holdco": false,
-   "plan": {
-    "entries": [
-     {
-      "step": 1,
-      "price": 55000,
-      "fraction": 0.3,
-      "basis": "현재가"
-     },
-     {
-      "step": 2,
-      "price": 52200,
-      "fraction": 0.3,
-      "basis": "현재가 -5%"
-     },
-     {
-      "step": 3,
-      "price": 49500,
-      "fraction": 0.4,
-      "basis": "현재가 -10%"
-     }
-    ],
-    "avg_entry": 52000,
-    "stop": 47800,
-    "stop_basis": "평균 진입가 -8%",
-    "supports": [
-     43400
-    ],
-    "tp1": 67000,
-    "tp1_fraction": 0.333,
-    "tp2": 79000,
-    "trailing_pct": -10,
-    "note": null
-   }
-  },
-  {
-   "code": "064350",
-   "name": "현대로템",
-   "sector": "우주항공과국방",
-   "bucket": "코어",
    "weight_pct": 6.4,
-   "weight_why": "점수 64 · 안전마진 +116% · 변동성 68% → 6.4% (한 종목 상한 20%)",
-   "price": 67000.0,
-   "target": 138215.7,
+   "weight_why": "점수 76 · 안전마진 +277% · 변동성 31% → 6.4% (한 종목 상한 8%)",
+   "price": 63200.0,
+   "target": 99000.0,
    "target_source": "보수적 목표가",
-   "total": 63.6,
-   "grade": "yellow",
-   "reason": "안전마진 +116%, 보수적 목표가 대비 +106%, 하락 추세 지속",
-   "is_holdco": false,
-   "plan": {
-    "entries": [
-     {
-      "step": 1,
-      "price": 67000,
-      "fraction": 0.3,
-      "basis": "현재가"
-     },
-     {
-      "step": 2,
-      "price": 63600,
-      "fraction": 0.3,
-      "basis": "현재가 -5%"
-     },
-     {
-      "step": 3,
-      "price": 60300,
-      "fraction": 0.4,
-      "basis": "현재가 -10%"
-     }
-    ],
-    "avg_entry": 63300,
-    "stop": 58200,
-    "stop_basis": "평균 진입가 -8%",
-    "supports": [
-     56700
-    ],
-    "tp1": 102600,
-    "tp1_fraction": 0.333,
-    "tp2": 138200,
-    "trailing_pct": -10,
-    "note": null
-   }
-  },
-  {
-   "code": "104830",
-   "name": "원익머트리얼즈",
-   "sector": "화학",
-   "bucket": "새틀라이트",
-   "weight_pct": 4.6,
-   "weight_why": "점수 70 · 안전마진 +207% · 변동성 79% → 4.6% (한 종목 상한 8%)",
-   "price": 30850.0,
-   "target": 55500.3,
-   "target_source": "보수적 목표가",
-   "total": 69.6,
+   "total": 76.2,
    "grade": "green",
-   "reason": "안전마진 +207%, PER 업종 대비 75% 할인",
+   "reason": "안전마진 +277%, PER 업종 대비 76% 할인, 컨센서스 하향 -8.7%",
    "is_holdco": false,
    "plan": {
     "entries": [
      {
       "step": 1,
-      "price": 30850,
+      "price": 63200,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 29300,
+      "price": 60000,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 27700,
+      "price": 57000,
       "fraction": 0.4,
       "basis": "60일 저점(지지선) 부근"
      }
     ],
-    "avg_entry": 29100,
-    "stop": 27000,
-    "stop_basis": "지지선(27,600원) -2% 이탈",
+    "avg_entry": 59800,
+    "stop": 55600,
+    "stop_basis": "지지선(56,800원) -2% 이탈",
     "supports": [
-     27600,
-     25500
+     56800
     ],
-    "tp1": 43200,
+    "tp1": 81100,
     "tp1_fraction": 0.333,
-    "tp2": 55500,
+    "tp2": 99000,
+    "trailing_pct": -10,
+    "note": null
+   }
+  },
+  {
+   "code": "237880",
+   "name": "클리오",
+   "sector": "화장품",
+   "bucket": "새틀라이트",
+   "weight_pct": 5.6,
+   "weight_why": "점수 79 · 안전마진 +121% · 변동성 37% → 5.6% (한 종목 상한 8%)",
+   "price": 11200.0,
+   "target": 16800.0,
+   "target_source": "내재가치(상한)",
+   "total": 79.2,
+   "grade": "green",
+   "reason": "안전마진 +121%, 컨센서스 상향 +28.0%",
+   "is_holdco": false,
+   "plan": {
+    "entries": [
+     {
+      "step": 1,
+      "price": 11200,
+      "fraction": 0.3,
+      "basis": "현재가"
+     },
+     {
+      "step": 2,
+      "price": 10640,
+      "fraction": 0.3,
+      "basis": "현재가 -5%"
+     },
+     {
+      "step": 3,
+      "price": 9940,
+      "fraction": 0.4,
+      "basis": "60일 저점(지지선) 부근"
+     }
+    ],
+    "avg_entry": 10530,
+    "stop": 9700,
+    "stop_basis": "지지선(9,900원) -2% 이탈",
+    "supports": [
+     9900,
+     8800
+    ],
+    "tp1": 14000,
+    "tp1_fraction": 0.333,
+    "tp2": 16800,
+    "trailing_pct": -10,
+    "note": null
+   }
+  },
+  {
+   "code": "011070",
+   "name": "LG이노텍",
+   "sector": "전자장비와기기",
+   "bucket": "코어",
+   "weight_pct": 4.0,
+   "weight_why": "점수 61 · 안전마진 +65% · 변동성 95% → 4.0% (한 종목 상한 20%)",
+   "price": 323500.0,
+   "target": 532926.94,
+   "target_source": "내재가치",
+   "total": 60.6,
+   "grade": "yellow",
+   "reason": "안전마진 +65%, 내재가치 대비 +65%, 최근 분기 영업이익 YoY -53%",
+   "is_holdco": false,
+   "plan": {
+    "entries": [
+     {
+      "step": 1,
+      "price": 323500,
+      "fraction": 0.3,
+      "basis": "현재가"
+     },
+     {
+      "step": 2,
+      "price": 307000,
+      "fraction": 0.3,
+      "basis": "현재가 -5%"
+     },
+     {
+      "step": 3,
+      "price": 291000,
+      "fraction": 0.4,
+      "basis": "현재가 -10%"
+     }
+    ],
+    "avg_entry": 305500,
+    "stop": 281000,
+    "stop_basis": "평균 진입가 -8%",
+    "supports": [
+     249000
+    ],
+    "tp1": 428000,
+    "tp1_fraction": 0.333,
+    "tp2": 533000,
     "trailing_pct": -10,
     "note": null
    }
