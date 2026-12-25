@@ -240,7 +240,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
             d.corp_code("005930")
             big = sorted(P, key=lambda c: -max(MC.get(c, {}).values() or [0]))
             targets = [(c, d.corp_code(c)) for c in big if d.corp_code(c)]
-            run_updates(fh, targets, today, workers=3)
+            run_updates(fh, targets, today, workers=3, max_minutes=60)
         except Exception as e:  # noqa: BLE001
             log.warning("재무 이력 갱신 실패: %s", e)
     fin = {c: fh.load(c) for c in P}

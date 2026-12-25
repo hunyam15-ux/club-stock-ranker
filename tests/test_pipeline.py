@@ -50,3 +50,15 @@ def test_sheet_failure_stops(tmp_path, monkeypatch):
     monkeypatch.setattr("collector.main.fetch_csv", boom)
     assert M.main(["--out", str(tmp_path)]) == 2
     assert not (tmp_path / "latest.json").exists()
+
+
+def test_quality_gate_config_path():
+    """main 이 쓰는 관문 설정 위치(strategy.quality_gate)에 필요한 키가 모두 있는지."""
+    from collector import strategy
+    cfg = M.load_yaml(M.ROOT / "config" / "scoring.yaml")
+    qc = cfg["strategy"]["quality_gate"]
+    for k in ("min_fscore", "max_debt_ratio", "min_masters_ratio", "masters_min_known", "fin_call_budget"):
+        assert k in qc
+    s = {"masters": {"met": 5, "known": 12, "ratio": 0.4}, "fscore": {"score": 6, "known": 8},
+         "_fin_rows": [{"year": 2025, "ni_parent": 1, "ocf": 2, "capex": 1, "liabilities": 1, "equity": 2}] * 3}
+    assert strategy.quality_gate(s, qc) is None

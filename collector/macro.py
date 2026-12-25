@@ -57,7 +57,7 @@ def fetch_ecos(sess, stat: str, item: str, days: int = 20) -> list[tuple[str, fl
     start = end - timedelta(days=days)
     n = 10 if key == "sample" else 400
     url = f"{ECOS}/{key}/json/kr/1/{n}/{stat}/D/{start:%Y%m%d}/{end:%Y%m%d}/{item}"
-    js = get(sess, url, timeout=30, headers={"User-Agent": "club-stock-ranker (k-skill bok-ecos-stats 방식)"}).json()
+    js = get(sess, url, timeout=30, headers={"User-Agent": "club-stock-ranker/1.0 (+k-skill bok-ecos-stats)"}).json()
     rows = (js.get("StatisticSearch") or {}).get("row") or []
     out = []
     for r in rows:

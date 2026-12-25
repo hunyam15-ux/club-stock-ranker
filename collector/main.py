@@ -463,7 +463,7 @@ def main(argv=None) -> int:
 
     # 5-2) DART 재무 이력(2015~) → 대가 점검표(그레이엄·버핏·린치) + F-스코어 -------------
     #      (day-trader-skill-kr 의 trader-kr-masters 기준). 호출 예산 안에서 상위 종목부터 채운다.
-    qcfg = cfg_sc.get("quality_gate", {})
+    qcfg = cfg_sc["strategy"].get("quality_gate", {})
     fh = FinHistory(sess, ROOT / "data" / "fin", budget=Budget(qcfg.get("fin_call_budget", 5000)))
     my_codes = {h.get("code") for h in (load_my_portfolio(out_dir).get("holdings") or [])}
     prev_codes = load_prev_portfolio(out_dir)
@@ -479,7 +479,7 @@ def main(argv=None) -> int:
                 corp = None
             if corp:
                 targets.append((r["code"], corp))
-        run_updates(fh, targets, today)
+        run_updates(fh, targets, today, max_minutes=qcfg.get("fin_max_minutes", 20))
     n_fin = 0
     for r in recs:
         rows = rows_of(fh.load(r["code"]))

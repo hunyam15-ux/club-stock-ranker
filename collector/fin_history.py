@@ -104,7 +104,15 @@ class FinHistory:
         self.store = store
         self.key = (key or os.environ.get("DART_API_KEY", "")).strip()
         self.budget = budget or Budget(4000)
+        self._local = threading.local()
         store.mkdir(parents=True, exist_ok=True)
+
+    def _sess(self):
+        """스레드마다 따로 세션(연결 풀 경합으로 느려지는 것 방지)."""
+        if not hasattr(self._local, "s"):
+            from .util import session
+            self._local.s = session() if self.sess is not None else None
+        return self._local.s or self.sess
 
     @property
     def enabled(self) -> bool:
@@ -131,7 +139,7 @@ class FinHistory:
         if not self.budget.take():
             return None
         params["crtfc_key"] = self.key
-        js = get(self.sess, f"{BASE}/{name}.json", params=params, sleep=0.12).json()
+        js = get(self._sess(), f"{BASE}/{name}.json", params=params, sleep=0.1, timeout=12, retries=1).json()
         st = str(js.get("status"))
         if st == "013":
             return {"list": []}
@@ -232,25 +240,34 @@ def rows_of(d: dict, asof: str | None = None) -> list[dict]:
     return out
 
 
-def run_updates(fh: FinHistory, targets: list[tuple[str, str]], today: datetime, workers: int = 4) -> int:
-    """targets: [(code, corp)] 우선순위 순. 예산이 다하면 멈춘다. 반환: 처리한 종목 수."""
+def run_updates(fh: FinHistory, targets: list[tuple[str, str]], today: datetime, workers: int = 4,
+                max_minutes: float = 20) -> int:
+    """targets: [(code, corp)] 우선순위 순. 예산이 다하거나 max_minutes 가 지나거나 오류가 잇따르면 멈춘다.
+    종목마다 바로 저장하므로 중간에 멈춰도 받은 만큼은 남는다. 반환: 처리한 종목 수."""
+    import time
     from concurrent.futures import ThreadPoolExecutor
 
     done = 0
+    t0 = time.time()
+    errs = {"n": 0}
 
     def one(t):
         code, corp = t
-        if fh.budget.used >= fh.budget.n:
+        if fh.budget.used >= fh.budget.n or time.time() - t0 > max_minutes * 60 or errs["n"] >= 30:
             return 0
         try:
             fh.update(code, corp, today)
             return 1
         except Exception as e:  # noqa: BLE001
+            errs["n"] += 1
             log.warning("DART 재무 이력 %s: %s", code, e)
+            if "한도" in str(e):
+                fh.budget.used = fh.budget.n
             return 0
 
     with ThreadPoolExecutor(max_workers=workers) as ex:
         for x in ex.map(one, targets):
             done += x
-    log.info("DART 재무 이력: %d종목 갱신 · 호출 %d/%d", done, fh.budget.used, fh.budget.n)
+    log.info("DART 재무 이력: %d종목 갱신 · 호출 %d/%d · %.1f분 · 오류 %d", done, fh.budget.used, fh.budget.n,
+             (time.time() - t0) / 60, errs["n"])
     return done

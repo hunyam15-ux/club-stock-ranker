@@ -45,6 +45,7 @@ jobs:
         run: python -m collector.main
 
       - name: 스냅샷 커밋
+        if: always()   # 수집이 중간에 실패해도 받아 둔 DART 재무 이력은 남긴다
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

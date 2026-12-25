@@ -154,6 +154,7 @@ strategy:
   quality_gate:                     # 포트폴리오에 담기 전 재무 관문 (DART 사업보고서 2015~, day-trader-skill-kr 기준)
     enabled: true
     fin_call_budget: 6000           # 실행 한 번에 쓸 DART 호출 수 (하루 한도 2만 건 안에서 며칠에 걸쳐 전 종목을 채움)
+    fin_max_minutes: 20             # 재무 이력 수집에 쓸 최대 시간(넘으면 다음 실행에서 이어서)
     min_fscore: 5                   # 피오트로스키 F-스코어 8개 중 5개↑ (잴 수 있는 개수에 비례)
     max_debt_ratio: 200             # 부채비율 200% 초과 제외(금융업 제외)
     min_masters_ratio: 0.35         # 그레이엄·버핏·린치 21개 기준 중 잴 수 있는 것의 35%↑ 충족
