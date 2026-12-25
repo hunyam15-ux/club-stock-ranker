@@ -1,0 +1,46 @@
+{
+ "fetched": "2026-12-25",
+ "source": "SEC EDGAR 13F-HR",
+ "gurus": [
+  {
+   "id": "buffett",
+   "name": "워런 버핏",
+   "fund": "Berkshire Hathaway",
+   "style": "경제적 해자 + 합리적 가격, 초장기 보유",
+   "note": "본인 회사(버크셔) 자회사 지분은 13F 에 없음",
+   "error": "403 Client Error: Forbidden for url: https://data.sec.gov/submissions/CIK0001067983.json"
+  },
+  {
+   "id": "pabrai",
+   "name": "모니시 파브라이",
+   "fund": "Dalal Street, LLC",
+   "style": "단도(Dhandho): 하방은 작고 상방은 큰 소수 집중",
+   "note": "한국·터키·인도 등 미국 밖 보유는 13F 에 없음",
+   "error": "403 Client Error: Forbidden for url: https://data.sec.gov/submissions/CIK0001549575.json"
+  },
+  {
+   "id": "lilu",
+   "name": "리루",
+   "fund": "Himalaya Capital",
+   "style": "버핏·멍거식 장기 집중, 아시아 가치주",
+   "note": "",
+   "error": "403 Client Error: Forbidden for url: https://data.sec.gov/submissions/CIK0001709323.json"
+  },
+  {
+   "id": "klarman",
+   "name": "세스 클라만",
+   "fund": "Baupost Group",
+   "style": "안전마진 극대화, 현금을 무기로",
+   "note": "채권·사모 자산은 13F 에 없음",
+   "error": "403 Client Error: Forbidden for url: https://data.sec.gov/submissions/CIK0001061768.json"
+  },
+  {
+   "id": "ackman",
+   "name": "빌 애크먼",
+   "fund": "Pershing Square",
+   "style": "소수 우량 기업 집중 + 행동주의",
+   "note": "",
+   "error": "403 Client Error: Forbidden for url: https://data.sec.gov/submissions/CIK0001336528.json"
+  }
+ ]
+}
