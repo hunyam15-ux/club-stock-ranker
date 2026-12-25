@@ -52,7 +52,36 @@ def exit_plan(price: float, target: float | None, cfg: dict) -> dict:
             "trailing_pct": sc["trailing_stop_pct"], "note": None}
 
 
-def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict) -> dict:
+def quality_gate(s: dict, qc: dict) -> str | None:
+    """포트폴리오에 담기 전 재무 품질 관문. 통과면 None, 아니면 이유.
+    (대가 점검표·F-스코어 = DART 사업보고서 여러 해, day-trader-skill-kr 기준)"""
+    if not qc.get("enabled", True):
+        return None
+    fs, ms = s.get("fscore"), s.get("masters")
+    fin = s.get("is_financial")
+    if not ms or not fs:
+        return "재무 이력(DART 사업보고서) 수집 전 — 확인 안 된 종목은 담지 않음"
+    rows = s.get("_fin_rows") or []
+    last = rows[-1] if rows else {}
+    if (last.get("ni_parent") or 0) <= 0:
+        return f"{last.get('year', '')} 사업연도 순손실"
+    if not fin:
+        need = qc["min_fscore"] if fs["known"] >= 8 else max(3, round(qc["min_fscore"] * fs["known"] / 8))
+        if fs["score"] < need:
+            return f"F-스코어 {fs['score']}/{fs['known']} (기준 {need}↑) — 재무 개선 신호 부족"
+        f3 = [r.get("ocf", 0) - r.get("capex", 0) for r in rows[-3:] if r.get("ocf") is not None and r.get("capex") is not None]
+        if len(f3) >= 2 and sum(1 for x in f3 if x > 0) < 2:
+            return "최근 3년 중 잉여현금흐름 플러스가 2년 미만"
+        dr = (last.get("liabilities") or 0) / last["equity"] if last.get("equity") else None
+        if dr is not None and dr > qc["max_debt_ratio"] / 100:
+            return f"부채비율 {dr * 100:.0f}% > {qc['max_debt_ratio']}%"
+    if ms.get("known", 0) >= qc["masters_min_known"] and (ms.get("ratio") or 0) < qc["min_masters_ratio"]:
+        return (f"대가 기준 {ms['met']}/{ms['known']}개 충족({ms['ratio'] * 100:.0f}%) — "
+                f"기준 {qc['min_masters_ratio'] * 100:.0f}%↑")
+    return None
+
+
+def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set | None = None) -> dict:
     """코어(대형주) & 새틀라이트(중소형) + 분산 규칙 + 가치 가중.
     - 점수순으로 후보를 훑으며 담는다(🟢/🟡만).
       코어: 시총 기준 이상 · 퀄리티 통과, 최대 core_size / 새틀라이트: 중소형, 최대 satellite_size
@@ -66,8 +95,13 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict) -> dict:
     dv = sc.get("diversification", {})
     mult = sc["grade_multiplier"]
     max_sec = dv.get("max_per_sector", 99)
+    qc = sc.get("quality_gate", {"enabled": False})
+    hb = sc.get("hold_bonus", 0)
+    prev = prev or set()
     elig = [s for s in stocks if s["score"]["grade"] in ("green", "yellow") and s["score"]["total"]]
-    elig.sort(key=lambda s: -s["score"]["total"])
+    # 이미 들고 있는 종목은 hold_bonus 만큼 유리하게(매일 종목이 바뀌는 회전율을 줄인다 — 백테스트로 검증)
+    eff = {s["code"]: s["score"]["total"] + (hb if s["code"] in prev else 0) for s in elig}
+    elig.sort(key=lambda s: -eff[s["code"]])
     core, sat, log = [], [], []
     groups: dict[str, str] = {}
     sec_n: dict[str, int] = {}
@@ -80,8 +114,11 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict) -> dict:
         nm = s.get("name") or s["code"]
         g, sec = s.get("group") or nm, s.get("sector") or "미분류"
         why = None
+        gate = quality_gate(s, qc)
         if big and s["score"].get("quality_fails"):
             why = "퀄리티 미달(" + ", ".join(s["score"]["quality_fails"]) + ") — 코어는 퀄리티 통과 대형주만"
+        elif gate:
+            why = gate
         elif dv.get("one_per_group", True) and g in groups:
             why = f"같은 {g} 그룹({groups[g]})이 이미 들어감 — 그룹 중복 방지"
         elif sec_n.get(sec, 0) >= max_sec:
@@ -91,6 +128,9 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict) -> dict:
         elif bucket == "새틀라이트" and len(sat) >= cs["satellite_size"]:
             why = f"새틀라이트 정원 {cs['satellite_size']}종목이 점수 더 높은 종목으로 참"
         entry = {"code": s["code"], "name": nm, "sector": sec, "group": g, "total": s["score"]["total"],
+                 "held": s["code"] in prev,
+                 "masters": (s.get("masters") or {}).get("met"), "masters_known": (s.get("masters") or {}).get("known"),
+                 "fscore": (s.get("fscore") or {}).get("score"),
                  "grade": s["score"]["grade"], "mcap_eok": s.get("mcap_eok"), "bucket": bucket,
                  "holdco": bool(s.get("is_holdco"))}
         if why:
@@ -100,7 +140,8 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict) -> dict:
             (core if bucket == "코어" else sat).append(s)
             groups[g] = nm
             sec_n[sec] = sec_n.get(sec, 0) + 1
-            entry.update(status="in", why=f"{bucket} 후보 중 점수 {len(core) if bucket == '코어' else len(sat)}위")
+            entry.update(status="in", why=f"{bucket} 후보 중 {len(core) if bucket == '코어' else len(sat)}위"
+                         + (f" (보유 유지 가산 +{hb})" if s["code"] in prev and hb else ""))
         log.append(entry)
 
     boost = any(s["score"]["grade"] == "green" and s["score"]["total"] >= cs["boost_score"] for s in sat)
@@ -112,17 +153,30 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict) -> dict:
     for s in stocks:
         s["weight_pct"], s["bucket"], s["weight_why"] = 0.0, None, None
 
-    def raw(s):
-        vol = s.get("vol_annual") or 40.0
+    def conviction(s):
         mos = s.get("mos_pct")
         vw = (1 + clamp(mos or 0, -50, 100) / 100) if sc.get("value_weighting") else 1
-        return mult.get(s["score"]["grade"], 0) * s["score"]["total"] * vw / clamp(vol, 15, 120)
+        return mult.get(s["score"]["grade"], 0) * s["score"]["total"] * vw
+
+    # 위험 균형: 각 종목이 포트폴리오 변동성에 기여하는 몫 ∝ 확신도(점수×안전마진).
+    # 공분산은 최근 1년 일간 수익률(대각 쪽으로 30% 수축) → 서로 같이 움직이는 종목은 함께 줄어든다.
+    picks0 = core + sat
+    cov, codes = risk_model(picks0, sc.get("risk_model", {}))
+    erc_w = erc_weights(cov, [conviction(x) for x in picks0]) if cov is not None else None
+    raw_of = {}
+    for i, x in enumerate(picks0):
+        if sc.get("equal_weight"):
+            raw_of[x["code"]] = 1.0
+        elif erc_w is not None:
+            raw_of[x["code"]] = erc_w[i]
+        else:  # 시계열이 모자라면 예전 방식(확신도 ÷ 변동성)
+            raw_of[x["code"]] = conviction(x) / clamp(x.get("vol_annual") or 40.0, 15, 120)
 
     caps = {"코어": sc["max_weight_pct"], "새틀라이트": cs["boost_max_weight_pct"] if boost else cs["satellite_max_weight_pct"]}
     for name, bucket in (("코어", core), ("새틀라이트", sat)):
-        w = _alloc({s["code"]: raw(s) for s in bucket}, budgets[name], caps[name])
-        for s in bucket:
-            s["weight_pct"], s["bucket"] = w.get(s["code"], 0.0), name
+        w = _alloc({x["code"]: raw_of[x["code"]] for x in bucket}, budgets[name], caps[name])
+        for x in bucket:
+            x["weight_pct"], x["bucket"] = w.get(x["code"], 0.0), name
 
     # 섹터 합계 상한(주식 몫 대비)
     sec_cap = investable * dv.get("max_sector_pct", 100) / 100
@@ -136,10 +190,12 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict) -> dict:
             for s in mem:
                 s["weight_pct"] *= f
             trimmed.append(sec)
+    risk = portfolio_risk(picks, cov, codes)
     for s in picks:
         vol = s.get("vol_annual")
         mos = s.get("mos_pct")
         parts = [f"점수 {s['score']['total']:.0f}"]
+        rc = (risk.get("contrib") or {}).get(s["code"])
         if mos is not None:
             parts.append(f"안전마진 {mos:+.0f}%")
         if vol is not None:
@@ -147,6 +203,8 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict) -> dict:
         cap = caps[s["bucket"]]
         hit = " · 상한 도달" if s["weight_pct"] >= cap - 0.05 else ""
         cut = " · 섹터 상한으로 축소" if (s.get("sector") or "미분류") in trimmed else ""
+        if rc is not None:
+            parts.append(f"위험 기여 {rc:.0f}%")
         s["weight_why"] = " · ".join(parts) + f" → {s['weight_pct']:.1f}% (한 종목 상한 {cap:.0f}%{hit}{cut})"
         s["weight_pct"] = round(s["weight_pct"], 1)
     used = sum(s["weight_pct"] for s in stocks)
@@ -168,6 +226,7 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict) -> dict:
         sec_list.append({"sector": "지수 ETF(코스피200)", "pct": etf, "stocks": [], "etf": True})
     return {"core": [s["code"] for s in core], "satellite": [s["code"] for s in sat], "budgets": budgets,
             "satellite_boost": boost, "index_etf_pct": etf, "caps": caps, "log": log, "sectors": sec_list,
+            "risk": risk, "hold_bonus": hb, "prev": sorted(prev),
             "rules": {"one_per_group": dv.get("one_per_group", True), "max_per_sector": max_sec,
                       "max_sector_pct": dv.get("max_sector_pct"), "core_size": cs["core_size"],
                       "satellite_size": cs["satellite_size"], "core_min_mcap_eok": cs["core_min_mcap_eok"]}}
@@ -200,6 +259,76 @@ def asset_allocation(stocks: list[dict], port: dict, cash_pct: float, macro: dic
     for o in out:
         o["pct"] = round(o["pct"], 1)
     return out
+
+
+def _closes(s: dict) -> dict:
+    return {r[0]: r[4] for r in (s.get("_daily") or [])}
+
+
+def risk_model(picks: list[dict], rm: dict):
+    """최근 N일 일간 수익률 공분산(연율, 대각 수축). 자료가 모자라면 (None, codes)."""
+    import numpy as np
+
+    codes = [p["code"] for p in picks]
+    if len(picks) < 2:
+        return None, codes
+    cl = [_closes(p) for p in picks]
+    dates = sorted(set.intersection(*[set(c) for c in cl])) if all(cl) else []
+    n = rm.get("lookback_days", 250)
+    dates = dates[-(n + 1):]
+    if len(dates) < rm.get("min_days", 120):
+        return None, codes
+    px = np.array([[c[d] for d in dates] for c in cl], dtype=float)
+    ret = np.diff(np.log(px), axis=1)
+    S = np.cov(ret) * rm.get("periods_per_year", 252)
+    d = rm.get("shrink", 0.3)
+    S = (1 - d) * S + d * np.diag(np.diag(S))
+    return S, codes
+
+
+def erc_weights(cov, budgets: list[float], iters: int = 500):
+    """위험 기여도 = budgets 비율이 되게 하는 비중(합 1). Spinu식 고정점 반복(감쇠)."""
+    import numpy as np
+
+    b = np.array([max(x, 1e-6) for x in budgets], dtype=float)
+    b = b / b.sum()
+    w = b / np.sqrt(np.diag(cov))
+    w = w / w.sum()
+    for _ in range(iters):
+        m = cov @ w
+        nw = b / np.maximum(m, 1e-12)
+        nw = nw / nw.sum()
+        if np.max(np.abs(nw - w)) < 1e-9:
+            w = nw
+            break
+        w = 0.5 * w + 0.5 * nw
+    return [float(x) for x in w]
+
+
+def portfolio_risk(picks: list[dict], cov, codes: list[str]) -> dict:
+    """최종 비중의 주식 부분 예상 변동성(연), 종목별 위험 기여(%), 분산 효과."""
+    import numpy as np
+
+    if cov is None or not picks:
+        return {"method": "변동성 역가중(시계열 부족)"}
+    idx = {c: i for i, c in enumerate(codes)}
+    w = np.zeros(len(codes))
+    for p in picks:
+        if p["code"] in idx:
+            w[idx[p["code"]]] = p["weight_pct"] / 100
+    tot = w.sum()
+    if tot <= 0:
+        return {"method": "위험 균형"}
+    var = float(w @ cov @ w)
+    sd = var ** 0.5
+    rc = w * (cov @ w) / var if var > 0 else w * 0
+    solo = float(np.sqrt(np.diag(cov)) @ w)
+    wn = w / tot
+    return {"method": "위험 균형(확신도 가중) · 1년 일간 공분산",
+            "vol_pct_total": round(sd * 100, 1),                       # 총자산 기준(현금 0% 변동 가정)
+            "vol_pct_equity": round(float((wn @ cov @ wn) ** 0.5) * 100, 1),  # 주식 부분만
+            "div_ratio": round(solo / sd, 2) if sd else None,
+            "contrib": {c: round(float(rc[i]) * 100, 1) for c, i in idx.items()}}
 
 
 def _alloc(raw: dict, budget: float, cap: float) -> dict:

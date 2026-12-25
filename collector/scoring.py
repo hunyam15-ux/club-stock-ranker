@@ -166,8 +166,19 @@ def score_stock(s: dict, cfg: dict) -> dict:
     knife = (s.get("ret_3m") is not None and s["ret_3m"] <= fk["ret_3m_pct"]
              and bool(s.get("below_ma200")) and not (rev is not None and rev > 0))
     pen["knife"] = float(fk["penalty_points"]) if knife else 0.0
-    penalty = min(sum(x for k, x in pen.items() if x and k not in ("quality", "knife")), rk["max_total"]) \
-        + pen["quality"] + pen["knife"]
+    # 대가 점검표(그레이엄·버핏·린치)와 F-스코어: 충족 비율 50% 기준 ±points (재무 이력이 있을 때만)
+    mq = cfg.get("masters_score") or {}
+    pen["masters"] = 0.0
+    m_flag = None
+    if mq and s.get("masters_ratio") is not None and (s.get("masters_known") or 0) >= mq.get("min_known", 10):
+        adj = (s["masters_ratio"] - 0.5) * 2 * mq.get("points", 5)
+        pen["masters"] -= adj
+        m_flag = f"대가 기준 {s['masters_met']}/{s['masters_known']} {adj:+.1f}점"
+    if mq and s.get("fscore") is not None and (s.get("fscore_known") or 0) >= 6 and s["fscore"] <= mq.get("fscore_low", 3):
+        pen["masters"] += mq.get("fscore_low_penalty", 3)
+        m_flag = (m_flag + " · " if m_flag else "") + f"F-스코어 {s['fscore']}/{s['fscore_known']} −{mq.get('fscore_low_penalty', 3)}점"
+    penalty = min(sum(x for k, x in pen.items() if x and k not in ("quality", "knife", "masters")), rk["max_total"]) \
+        + pen["quality"] + pen["knife"] + pen["masters"]
 
     # 총점: 결측 항목은 제외하지 않고 보수적 점수(missing_component_score)로 계산 --------
     total_w = sum(c["weight"] for c in comps.values())
@@ -194,6 +205,8 @@ def score_stock(s: dict, cfg: dict) -> dict:
         flags.append(f"하락 추세 −{fk['penalty_points']}점")
     if fails:
         flags.append("퀄리티 미달 감점")
+    if m_flag:
+        flags.append(m_flag)
     # 🔴(매수 금지)는 '비싸다'는 근거가 있을 때만: 데이터가 부족해 점수가 낮은 것은 ⚪(관망)
     if grade == "red" and coverage < gc["min_coverage"] and not (up is not None and up <= 0):
         grade = "white"

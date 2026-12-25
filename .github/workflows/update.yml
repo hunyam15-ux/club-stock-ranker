@@ -6,7 +6,8 @@ on:
   workflow_dispatch:          # Actions 탭에서 수동 실행
   push:
     branches: [main]
-    paths: ["site/*.html", "site/*.js", "site/*.css", "config/**", "collector/**", ".github/workflows/update.yml"]
+    paths: ["site/*.html", "site/*.js", "site/*.css", "site/data/my_portfolio.json", "config/**", "collector/**",
+            ".github/workflows/update.yml"]
 
 permissions:
   contents: write   # 컨센서스 변화 추적용 스냅샷(site/data/history)만 커밋
@@ -20,7 +21,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -39,13 +40,16 @@ jobs:
       - name: 데이터 수집 (시트 → 전 종목 → 점수·투자논리)
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
         run: python -m collector.main
 
       - name: 스냅샷 커밋
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/history site/data/portfolio.json
+          git add site/data/history site/data/portfolio.json data/fin
+          [ -f site/data/gurus.json ] && git add site/data/gurus.json
           git diff --cached --quiet || git commit -m "history: $(TZ=Asia/Seoul date +%F) 컨센서스 스냅샷 · 포트폴리오"
           git pull --rebase -q origin main && git push
 

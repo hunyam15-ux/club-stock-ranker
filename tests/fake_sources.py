@@ -94,7 +94,8 @@ def fake_macro(sess):
 
 def patch(setter):
     """setter(module, name, value) 로 가짜 함수를 끼운다 (pytest monkeypatch.setattr 또는 setattr)."""
-    from collector import consensus, macro, market, universe
+    from collector import consensus, gurus, macro, market, universe
+    setter(gurus, "fetch", lambda *a, **k: {"gurus": []})
     setter(consensus, "fetch_quarter", fake_quarter)
     setter(macro, "fetch_macro", fake_macro)
     setter(market, "fetch_daily", fake_daily)

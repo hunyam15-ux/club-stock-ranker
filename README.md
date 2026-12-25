@@ -164,3 +164,23 @@ cash: {base_pct: {above_both: 20, mixed: 35, below_both: 50}, ...}
 - 순위는 등급 순 → 같은 등급 안에서 총점 순.
 - 권장 비중 ∝ 등급 배수 × 총점 ÷ 60일 변동성, 한 종목 최대 15%, 합계는 (100 − 권장 현금 비중)%.
 - 매매 원칙 페이지는 이 설정값을 그대로 읽어 표시하므로 설정을 바꾸면 설명도 함께 바뀝니다.
+
+## 2026-12 추가 기능
+
+| 기능 | 위치 | 비고 |
+|---|---|---|
+| **재무 품질 관문** — F-스코어, 그레이엄·버핏·린치 21개 기준, 순손실·FCF·부채비율 | `collector/fin_history.py`, `collector/masters.py`, `strategy.quality_gate` | DART 사업보고서 2015~ (하루 호출 예산 안에서 상위 종목부터 채움, `data/fin/` 에 커밋) |
+| **보유 유지 가산** (+5점) | `strategy.hold_bonus` | 매일 종목이 바뀌는 회전율 억제 |
+| **위험 균형 비중** — 위험 기여 ∝ 확신도, 1년 공분산(대각 30% 수축) | `strategy.erc_weights` | 예상 변동성·분산 효과를 화면에 표시 |
+| **백테스트** — 2016~ 월말 리밸런싱, 비용 차감, 설계/검증 기간 분리, 규칙별 비교 | `collector/backtest.py`, `.github/workflows/backtest.yml` | 매주 토요일 + 수동. `KRX_API_KEY` 가 있으면 생존편향 없는 전 종목 |
+| **장중 시세(약 10분)** | `collector/live.py`, `.github/workflows/intraday.yml` | `live` 브랜치의 `live.json` 을 화면이 1분마다 읽음 |
+| **내 포트폴리오 탭** | `site/data/my_portfolio.json` → `collector/myport.py` | 평가액·손익·추천 대비 차이·리스크 점검 (공개 사이트에 그대로 보임) |
+| **현인들의 포트폴리오** | `collector/gurus.py` | SEC EDGAR 13F (버핏·파브라이·리루·클라만·애크먼) |
+
+### 연동한 오픈소스 (MCP·스킬)
+- [korea-stock-mcp](https://github.com/jjlabsio/korea-stock-mcp) (ISC) — KRX Open API 엔드포인트·인증 방식 → `collector/krx.py`
+- [k-skill](https://github.com/NomaDamas/k-skill) (MIT) — `bok-ecos-stats` 의 한국은행 ECOS 호출 방식 → 국고채 3·10년, 기준금리(`collector/macro.py`). 공개 프록시는 자동 대량 수집 금지 조건이 있어 쓰지 않고 공식 API 를 직접 호출
+- [day-trader-skill-kr](https://github.com/sinkytiger/day-trader-skill-kr) (MIT) — 대가 점검표 기준·DART 재무 계정 매핑·백테스트 방법(시점 기준 재무, 비용, 생존편향 처리)
+
+### GitHub Secrets
+`DART_API_KEY`(필수), `KRX_API_KEY`(백테스트 생존편향 제거·공식 시세), `ECOS_API_KEY`(선택 — 없으면 공개 데모 키)

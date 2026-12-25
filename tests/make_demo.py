@@ -50,6 +50,12 @@ def main(out: str):
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(ROOT / "site", out, ignore=shutil.ignore_patterns("data"))
+    (out / "data").mkdir(parents=True, exist_ok=True)
+    codes = F.demo_codes(4)
+    (out / "data" / "my_portfolio.json").write_text(json.dumps({"updated": "데모", "cash_krw": 3000000, "holdings": [
+        {"code": codes[0], "qty": 120, "avg_price": 40000}, {"code": codes[1], "qty": 300, "avg_price": 12000},
+        {"code": codes[2], "qty": 80, "avg_price": 50000}, {"code": "069500", "name": "KODEX 200", "qty": 50, "avg_price": 30000}]},
+        ensure_ascii=False), encoding="utf-8")
     text = demo_csv()
     M.fetch_csv = lambda *a, **k: text
     F.patch(setattr)

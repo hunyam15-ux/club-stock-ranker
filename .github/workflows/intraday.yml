@@ -1,0 +1,39 @@
+name: 장중 시세 (약 10분)
+
+# 평일 09:00~15:59 KST 에 10분마다 전 종목 현재가를 받아 'live' 브랜치에 live.json 한 파일만 올린다.
+# 사이트는 raw.githubusercontent.com 에서 이 파일을 1분마다 다시 읽는다(배포 없이 갱신 → 빠르고 가볍다).
+# GitHub 예약 실행은 몇 분씩 늦어질 수 있고 raw 주소도 최대 5분 캐시가 있어 실제 지연은 보통 10~20분.
+on:
+  schedule:
+    - cron: "*/10 0-6 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pyyaml
+      - name: 시세 스냅샷
+        run: python -m collector.live --out /tmp/live.json
+      - name: live 브랜치에 올리기(한 커밋만 유지)
+        run: |
+          mkdir /tmp/pub && cp /tmp/live.json /tmp/pub/live.json
+          cd /tmp/pub
+          git init -q -b live
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live.json
+          git commit -q -m "live $(TZ=Asia/Seoul date '+%F %H:%M')"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" live

@@ -1,0 +1,54 @@
+"""장중 시세 스냅샷 → live.json (약 10분마다 GitHub Actions 가 실행해 'live' 브랜치에 올린다).
+
+전 종목 현재가·등락률은 네이버 시가총액 목록(페이지당 100종목, 코스피+코스닥 약 30회 요청)으로 한 번에 받고,
+지수는 지수 기본정보로 받는다. 사이트는 이 파일을 1분마다 다시 읽어 화면의 가격만 바꾼다(점수는 장 마감 후 갱신).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from . import universe
+from .util import get, log, now_kst, session, to_num
+
+INDEX_URL = "https://m.stock.naver.com/api/index/{sym}/basic"
+
+
+def snapshot(sess) -> dict:
+    lst = universe.fetch_listing(sess)
+    q = {}
+    for it in lst:
+        if it.get("code") and it.get("price"):
+            q[it["code"]] = [it["price"], it.get("change_pct"), it.get("mcap_eok")]
+    idx = {}
+    for sym in ("KOSPI", "KOSDAQ"):
+        try:
+            js = get(sess, INDEX_URL.format(sym=sym), timeout=15).json()
+            idx[sym] = {"value": to_num(js.get("closePrice")), "chg": to_num(js.get("compareToPreviousClosePrice")),
+                        "chg_pct": to_num(js.get("fluctuationsRatio")), "status": js.get("marketStatus"),
+                        "at": js.get("localTradedAt")}
+        except Exception as e:  # noqa: BLE001
+            log.warning("지수 %s 실패: %s", sym, e)
+    times = sorted(t for t in (it.get("price_time") for it in lst) if t)
+    return {"at": now_kst().strftime("%Y-%m-%dT%H:%M:%S+09:00"), "traded_at": times[-1] if times else None,
+            "status": (idx.get("KOSPI") or {}).get("status"), "n": len(q), "idx": idx, "q": q}
+
+
+def main(argv=None) -> int:
+    import logging
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="live.json")
+    a = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    snap = snapshot(session())
+    if snap["n"] < 1000:
+        log.error("시세가 %d종목뿐 → 올리지 않음", snap["n"])
+        return 3
+    Path(a.out).write_text(json.dumps(snap, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    log.info("live.json: %d종목 · %s · %s", snap["n"], snap["traded_at"], snap["status"])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

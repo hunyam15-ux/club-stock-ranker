@@ -1,0 +1,54 @@
+name: 백테스트
+
+# 매주 토요일 10:17 KST + 수동 실행. DART 재무 이력을 더 채우고(호출 1.2만 건 한도),
+# 2016년~ 월말 리밸런싱 백테스트를 돌려 site/data/backtest.json 을 커밋한다. 다음 배포 때 사이트에 반영.
+on:
+  schedule:
+    - cron: "17 1 * * 6"
+  workflow_dispatch:
+    inputs:
+      fin_budget:
+        description: "DART 호출 예산"
+        default: "12000"
+
+permissions:
+  contents: write
+  actions: write   # 끝나고 사이트 재배포(update.yml) 실행
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: .cache/krx
+          key: krx-${{ github.run_id }}
+          restore-keys: krx-
+      - name: 백테스트
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
+        run: python -m collector.backtest --fin-budget ${{ github.event.inputs.fin_budget || '12000' }}
+      - name: 결과 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/fin
+          [ -f site/data/backtest.json ] && git add site/data/backtest.json
+          git diff --cached --quiet || git commit -q -m "backtest: $(TZ=Asia/Seoul date +%F) 결과 · 재무 이력"
+          git pull --rebase -q origin main && git push
+      - name: 사이트 다시 배포
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run update.yml --ref main || true

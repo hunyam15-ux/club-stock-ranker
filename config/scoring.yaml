@@ -145,7 +145,26 @@ strategy:
     one_per_group: true             # 같은 그룹은 1종목만 (예: HD현대·HD건설기계, SK스퀘어·SK하이닉스)
     max_per_sector: 2               # 한 섹터 최대 2종목
     max_sector_pct: 40              # 한 섹터 합계는 주식 몫의 40%까지 (넘치면 지수 ETF)
-  value_weighting: true             # 비중 ∝ 총점 × (1+안전마진) ÷ 변동성 (가치 가중)
+  value_weighting: true
+  hold_bonus: 5                     # 이미 들고 있는 종목은 +5점으로 비교 → 매일 종목이 바뀌는 회전율을 줄임(백테스트로 검증)
+  risk_model:                       # 비중 = 위험 균형(각 종목의 위험 기여 ∝ 확신도) — 1년 일간 공분산
+    lookback_days: 250
+    min_days: 120
+    shrink: 0.3                     # 공분산을 대각(각자 변동성)으로 30% 당겨 추정 오차를 줄임
+  quality_gate:                     # 포트폴리오에 담기 전 재무 관문 (DART 사업보고서 2015~, day-trader-skill-kr 기준)
+    enabled: true
+    fin_call_budget: 6000           # 실행 한 번에 쓸 DART 호출 수 (하루 한도 2만 건 안에서 며칠에 걸쳐 전 종목을 채움)
+    min_fscore: 5                   # 피오트로스키 F-스코어 8개 중 5개↑ (잴 수 있는 개수에 비례)
+    max_debt_ratio: 200             # 부채비율 200% 초과 제외(금융업 제외)
+    min_masters_ratio: 0.35         # 그레이엄·버핏·린치 21개 기준 중 잴 수 있는 것의 35%↑ 충족
+    masters_min_known: 10             # 비중 ∝ 총점 × (1+안전마진) ÷ 변동성 (가치 가중)
+
+# ---- 대가 점검표·F-스코어 점수 반영 (재무 이력이 있을 때만) ----
+masters_score:
+  points: 5             # 대가 기준 충족 비율 100% → +5점, 50% → 0, 0% → −5점
+  min_known: 10         # 잴 수 있는 기준이 10개 미만이면 반영하지 않음
+  fscore_low: 3         # F-스코어 3 이하(재무 악화)면
+  fscore_low_penalty: 3 #   −3점
 
 # ---- 현금 관리: 정률투자 + 추세 + 절대모멘텀 + 매크로 불안요소 ----
 cash:
@@ -174,3 +193,18 @@ cash:
     base_split: {short_bond: 0.6, gov_bond: 0.15, cash: 0.25}   # 나머지: 단기채·금리형 ETF / 국채 ETF / 현금성
     duration_kr10y: 3.5             # 한국 10년물이 이 이상이면 국채 비중을 늘림(금리 하락 시 차익)
     duration_split: {short_bond: 0.5, gov_bond: 0.3, cash: 0.2}
+
+# ---- 백테스트 (collector/backtest.py, 매주 토요일 + 수동 실행) ----
+backtest:
+  start: "2016-04-30"          # DART 전체 재무제표가 2015 사업연도부터 → 2016년 4월부터 시점 기준으로 사용 가능
+  split: "2021-12"             # ~2021 설계 기간 / 2022~ 검증 기간
+  cash_yield_pct: 2.5          # 현금(CMA·단기채) 연 수익률 가정
+  cost: {commission: 0.00015, slippage: 0.001}
+  weights: {value: 35, quality: 30, growth: 15, price_risk: 20}
+  variants:
+    - {id: ours, name: "우리 방식(전체 규칙)", desc: "품질 관문 + 코어/새틀라이트 + 그룹·섹터 분산 + 보유 유지 + 위험 균형 + 현금 규칙"}
+    - {id: no_hold, name: "보유 유지 가산 없음", desc: "매달 점수만으로 새로 고름", set: {strategy.hold_bonus: 0}}
+    - {id: equal, name: "동일 비중", desc: "위험 균형 대신 같은 비중", set: {strategy.equal_weight: true}}
+    - {id: no_gate, name: "품질 관문 없음", desc: "F-스코어·대가 기준·순손실 필터 끔", set: {strategy.quality_gate.enabled: false}}
+    - {id: no_cash, name: "현금 규칙 없음", desc: "항상 주식 100%", no_cash: true}
+    - {id: delist100, name: "우리 방식 · 상장폐지 −100%", desc: "보유 중 상장폐지되면 전액 손실로 계산(KRX 모드에서만 차이)", delist_minus100: true}

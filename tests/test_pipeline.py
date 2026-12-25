@@ -18,6 +18,9 @@ def test_pipeline_end_to_end(tmp_path, monkeypatch):
             d["universe"]["min_listing"] = 10
         return d
     monkeypatch.setattr(M, "load_yaml", cfg)
+    (tmp_path / "my_portfolio.json").write_text(json.dumps({"cash_krw": 1000000, "holdings": [
+        {"code": "005930", "qty": 10, "avg_price": 50000}, {"name": "KODEX 200", "code": "069500", "qty": 5, "avg_price": 30000}]}),
+        encoding="utf-8")
     assert M.main(["--out", str(tmp_path)]) == 0
     data = json.loads((tmp_path / "latest.json").read_text(encoding="utf-8"))
     st = data["stocks"]
@@ -36,6 +39,8 @@ def test_pipeline_end_to_end(tmp_path, monkeypatch):
     assert det["pitches"] and det["chart"] and det["summary"]
     assert sum(s["weight_pct"] for s in st) <= 100
     assert any((tmp_path / "history").glob("*.json"))
+    my = data["meta"]["my"]
+    assert my and len(my["holdings"]) == 2 and my["total"] > 1000000 and isinstance(my["flags"], list)
     _ = yaml
 
 

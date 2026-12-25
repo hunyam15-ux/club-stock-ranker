@@ -22,6 +22,8 @@ import yaml
 from . import consensus, macro, market, scoring, strategy, thesis, universe
 from .dart import Dart
 from .groups import group_of, is_holdco
+from . import gurus, masters, myport
+from .fin_history import Budget, FinHistory, rows_of, run_updates
 from .sheet import club_target, fetch_csv, parse_sheet
 from .util import first, log, median, now_kst, pct, session
 
@@ -251,6 +253,9 @@ def score_input(r: dict) -> dict:
         "ret_1m": r["ret_1m"], "ret_3m": r["ret_3m"], "vol_annual": r.get("vol_annual"),
         "below_ma200": r.get("below_ma200"), "is_holdco": r.get("is_holdco"),
         "dilution_pct": r.get("dilution_pct"),
+        "masters_ratio": (r.get("masters") or {}).get("ratio"), "masters_met": (r.get("masters") or {}).get("met"),
+        "masters_known": (r.get("masters") or {}).get("known"),
+        "fscore": (r.get("fscore") or {}).get("score"), "fscore_known": (r.get("fscore") or {}).get("known"),
         "debt_ratio": None if r["is_financial"] else r["debt_ratio"],
         "memo_text": ((r.get("sheet") or {}).get("risk") or "") + "\n" + ((r.get("sheet") or {}).get("note") or ""),
     }
@@ -271,6 +276,23 @@ def apply_grade_caps(recs: list[dict], gcfg: dict) -> None:
             sc["grade_emoji"] = scoring.GRADES[lower[g]]["emoji"]
             sc["grade_label"] = scoring.GRADES[lower[g]]["label"]
             sc["flags"] = list(sc.get("flags") or []) + [f"{scoring.GRADES[g]['emoji']} 정원({cap}) 초과"]
+
+
+def load_my_portfolio(out_dir: Path) -> dict:
+    p = out_dir / "my_portfolio.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    except ValueError:
+        log.warning("my_portfolio.json 형식 오류 — 무시")
+        return {}
+
+
+def load_prev_portfolio(out_dir: Path) -> set:
+    p = out_dir / "portfolio.json"
+    try:
+        return {s["code"] for s in json.loads(p.read_text(encoding="utf-8")).get("stocks", [])} if p.exists() else set()
+    except (ValueError, KeyError):
+        return set()
 
 
 def main(argv=None) -> int:
@@ -439,6 +461,36 @@ def main(argv=None) -> int:
         score_all(sel)
         log.info("DART 반영: %d종목", len(sel))
 
+    # 5-2) DART 재무 이력(2015~) → 대가 점검표(그레이엄·버핏·린치) + F-스코어 -------------
+    #      (day-trader-skill-kr 의 trader-kr-masters 기준). 호출 예산 안에서 상위 종목부터 채운다.
+    qcfg = cfg_sc.get("quality_gate", {})
+    fh = FinHistory(sess, ROOT / "data" / "fin", budget=Budget(qcfg.get("fin_call_budget", 5000)))
+    my_codes = {h.get("code") for h in (load_my_portfolio(out_dir).get("holdings") or [])}
+    prev_codes = load_prev_portfolio(out_dir)
+    if fh.enabled and dart.enabled:
+        ranked = sorted(recs, key=lambda r: -(r["score"]["total"] or 0))
+        first_ = [r for r in ranked if r["code"] in my_codes or r["code"] in prev_codes]
+        order = first_ + [r for r in ranked if r not in first_]
+        targets = []
+        for r in order:
+            try:
+                corp = dart.corp_code(r["code"])
+            except Exception:  # noqa: BLE001
+                corp = None
+            if corp:
+                targets.append((r["code"], corp))
+        run_updates(fh, targets, today)
+    n_fin = 0
+    for r in recs:
+        rows = rows_of(fh.load(r["code"]))
+        r["_fin_rows"] = rows
+        mc = (r.get("mcap_eok") or 0) * 1e8 or None
+        r["masters"] = masters.check(rows, mc, r.get("price"))
+        r["fscore"] = masters.fscore(rows)
+        n_fin += bool(r["masters"])
+    log.info("대가 점검표: %d/%d종목 (재무 이력 있음)", n_fin, len(recs))
+    score_all(recs)
+
     # 6) 순위·현금·비중·전략·투자논리 ----------------------------------------
     apply_grade_caps(recs, cfg_sc["grades"])
     recs.sort(key=lambda r: -(r["score"]["total"] if r["score"]["total"] is not None else -1))  # 순수 점수순
@@ -462,10 +514,13 @@ def main(argv=None) -> int:
     mac_adj = macro.macro_adjust(mac, cfg_sc["cash"]["macro"])
     n_green = sum(1 for r in recs if r["score"]["grade"] == "green")
     cash = strategy.cash_policy(idx, n_green, cfg_sc, mac_adj)
-    port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc)
+    port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes)
     cash["effective_cash_pct"] = round(100 - sum(r["weight_pct"] for r in recs), 1)
     cash["portfolio_size"] = len(port["core"]) + len(port["satellite"])
     port["allocation"] = strategy.asset_allocation(recs, port, cash["cash_pct"], mac, cfg_sc)
+    for r in recs:
+        r["_gate"] = strategy.quality_gate(r, qcfg)
+        r["gate"] = r["_gate"]
 
     for r in recs:
         if r["price"] and r.get("_daily"):
@@ -477,6 +532,40 @@ def main(argv=None) -> int:
         r["process"] = thesis.process(r, cfg_sc)
         r["sensitivity"] = thesis.sensitivity(r, cfg_sc)
 
+    # 6-2) 내 포트폴리오 · 현인들의 포트폴리오 ---------------------------------
+    my = load_my_portfolio(out_dir)
+    my_res = None
+    if my.get("holdings"):
+        try:
+            by_name = {(it.get("name") or "").replace(" ", ""): it for it in listing}
+            hs = myport.resolve(my["holdings"], by_name, by_code)
+            recs_by_code = {r["code"]: r for r in recs}
+            extra, series = {}, {}
+            for h in hs:
+                if not h["code"]:
+                    continue
+                r = recs_by_code.get(h["code"])
+                if r and r.get("_daily"):
+                    series[h["code"]] = {d[0]: d[4] for d in r["_daily"]}
+                    continue
+                it = by_code.get(h["code"]) or {}
+                try:
+                    dd = market.fetch_daily(sess, h["code"], 300)
+                    series[h["code"]] = {d[0]: d[4] for d in dd}
+                    extra[h["code"]] = {"price": it.get("price") or dd[-1][4], "name": it.get("name"),
+                                        "is_etf": it.get("end_type") not in ("stock", ""),
+                                        "sector": "ETF" if it.get("end_type") not in ("stock", "") else (industry.get(h["code"]) or "기타")}
+                except Exception as e:  # noqa: BLE001
+                    log.warning("내 종목 %s 시세 실패: %s", h["code"], e)
+            ix = {row[0]: row[1] for row in (index_series.get("KOSPI") or {}).get("rows", [])}
+            my_res = myport.analyze(my, hs, recs_by_code, extra, port, cash, series, ix)
+        except Exception as e:  # noqa: BLE001
+            log.warning("내 포트폴리오 분석 실패: %s", e)
+    try:
+        gurus.fetch(sess, out_dir / "gurus.json")
+    except Exception as e:  # noqa: BLE001
+        log.warning("13F 수집 실패: %s", e)
+
     # 7) 저장 -------------------------------------------------------------
     sdir = out_dir / "stock"
     sdir.mkdir(parents=True, exist_ok=True)
@@ -486,6 +575,9 @@ def main(argv=None) -> int:
     for r in recs:
         daily = r.pop("_daily", None)
         r.pop("_deriv", None)
+        fr = r.pop("_fin_rows", None) or []
+        r["fin_hist"] = [{k: x.get(k) for k in ("year", "revenue", "op", "ni_parent", "ocf", "capex", "dps", "equity_parent")}
+                         for x in fr]
         r["has_chart"] = bool(daily)
         r["_spark"] = [round(x[4]) for x in daily[-120::3]] if daily else None
         detail = {**r, "chart": daily[-chart_days:] if daily else None}
@@ -507,6 +599,10 @@ def main(argv=None) -> int:
             "div_yield": r["div_yield"], "target": r["target"], "target_source": r["target_source"],
             "weight_pct": r["weight_pct"], "bucket": r.get("bucket"), "weight_why": r.get("weight_why"),
             "group": r.get("group"), "is_holdco": r.get("is_holdco"), "summary": (r.get("summary") or [])[:2],
+            "masters": ({k: [r["masters"][k]["met"], r["masters"][k]["met"] + r["masters"][k]["not_met"]]
+                         for k in ("graham", "buffett", "lynch")} | {"ratio": r["masters"]["ratio"]}) if r.get("masters") else None,
+            "fscore": [r["fscore"]["score"], r["fscore"]["known"]] if r.get("fscore") else None,
+            "gate": r.get("gate"),
             "thesis": r["thesis"], "mos_pct": r.get("mos_pct"), "intrinsic": r.get("intrinsic"),
             "alpha": {"surprise": r.get("surprise_pct"), "surprise_q": r.get("surprise_q"), "q_op_yoy": r.get("q_op_yoy"),
                       "last_q": r.get("last_q"), "orders": (r.get("orders") or {}).get("count"),
@@ -530,7 +626,7 @@ def main(argv=None) -> int:
         "universe": {"listed": len(listing), "analyzed": len(recs), "excluded": excluded, "filters": ucfg},
         "sheet": {"rows": sheet_stats["rows"], "club_stocks": len(club), "excluded": sheet_stats["foreign_or_no_ticker"]},
         "dart_enabled": dart.enabled, "market": idx, "cash": cash, "macro": mac, "index_series": index_series,
-        "portfolio": port,
+        "portfolio": port, "my": my_res,
         "grade_counts": {g: sum(1 for r in recs if r["score"]["grade"] == g) for g in scoring.GRADES},
         "revision_snapshot_age_days": snap["_age"] if snap else None,
         "config": cfg_sc,

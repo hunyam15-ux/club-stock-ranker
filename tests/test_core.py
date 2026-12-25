@@ -156,6 +156,9 @@ def test_entry_and_exit_plan():
 
 
 def test_weights_core_satellite_and_cash():
+    import copy
+    CFG = copy.deepcopy(globals()["CFG"])
+    CFG["strategy"]["quality_gate"]["enabled"] = False
     def mk(code, mcap, grade="green", total=75, sector=None, name=None):
         return {"code": code, "name": name or code, "mcap_eok": mcap, "vol_annual": 30, "mos_pct": 20,
                 "sector": sector or "업종" + code, "score": {"grade": grade, "total": total, "quality_fails": []}}
@@ -186,3 +189,25 @@ def test_weights_core_satellite_and_cash():
     assert semi <= 60 * 0.4 + 0.2
     c = strategy.cash_policy({"last": 100, "ma_short": 90, "ma_long": 95, "ret_12m": -5}, 0, CFG, (10, ["하이일드 스프레드 5.00% ≥ 4.5% (+10%p)"]))
     assert c["cash_pct"] == 30 - 10 + 10 + 10 + 10
+
+
+def test_quality_gate_masters_and_erc():
+    import copy
+    import numpy as np
+    from collector import masters
+    rows = [{"year": y, "revenue": 1e12 * (1 + 0.1 * i), "op": 1e11 * (1 + 0.1 * i), "ni_parent": 8e10 * (1 + 0.12 * i),
+             "equity_parent": 5e11 * (1 + 0.08 * i), "equity": 5e11 * (1 + 0.08 * i), "assets": 1e12, "liabilities": 4e11,
+             "current_assets": 4e11, "current_liabilities": 1.5e11, "noncurrent_liabilities": 1e11,
+             "inventories": 1e11, "ocf": 1.2e11, "capex": 4e10, "gross_profit": 3e11 * (1 + 0.1 * i), "dps": 1000,
+             "div_total": 2e10} for i, y in enumerate(range(2016, 2026))]
+    good = {"code": "g", "_fin_rows": rows, "masters": masters.check(rows, 1.2e12, 5e4), "fscore": masters.fscore(rows)}
+    qc = CFG["strategy"]["quality_gate"]
+    assert strategy.quality_gate(good, qc) is None
+    bad_rows = [dict(r, ni_parent=-1e10) if r["year"] == 2025 else r for r in rows]
+    bad = {"code": "b", "_fin_rows": bad_rows, "masters": masters.check(bad_rows, 1.2e12, 5e4), "fscore": masters.fscore(bad_rows)}
+    assert "순손실" in strategy.quality_gate(bad, qc)
+    assert "수집 전" in strategy.quality_gate({"code": "n"}, qc)
+    # 위험 균형: 변동성이 두 배인 종목은 같은 확신도면 비중이 대략 절반
+    cov = np.array([[0.04, 0.0], [0.0, 0.16]])
+    w = strategy.erc_weights(cov, [1, 1])
+    assert abs(w[0] / w[1] - 2) < 0.05

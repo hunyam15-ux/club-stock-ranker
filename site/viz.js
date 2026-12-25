@@ -77,6 +77,45 @@
     svg.addEventListener("mouseleave", leave); svg.addEventListener("touchend", leave);
   }
 
+  // ------------------------------------------------------------ 여러 선(백테스트 누적수익) — 로그 눈금, 호버
+  // series: [{name, color, x:[YYYY-MM...], y:[nav...], width}]
+  function lines(box, series, opts = {}) {
+    const S = series.filter((s) => s.y && s.y.length > 1);
+    if (!S.length) { box.innerHTML = ""; return; }
+    const W = Math.max(280, box.clientWidth || 600), H = opts.height || 240, pl = 44, pr = 10, pt = 10, pb = 22;
+    const xs = S[0].x, n = xs.length;
+    const all = S.flatMap((s) => s.y).filter((v) => isNum(v) && v > 0);
+    const lo = Math.log(Math.min(1, ...all)), hi = Math.log(Math.max(1, ...all)), span = hi - lo || 1;
+    const X = (i) => pl + (i / (n - 1)) * (W - pl - pr), Y = (v) => pt + (1 - (Math.log(v) - lo) / span) * (H - pt - pb);
+    const ticksY = [0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8].filter((v) => Math.log(v) >= lo - 0.01 && Math.log(v) <= hi + 0.01);
+    let grid = ticksY.map((v) => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 1 ? "#4e5968" : "#24262b"}" stroke-width="${v === 1 ? 1 : 0.6}"/>
+      <text x="${pl - 6}" y="${Y(v) + 3.5}" text-anchor="end" font-size="10" fill="#6b7280">${v === 1 ? "0%" : (v > 1 ? "+" : "") + Math.round((v - 1) * 100) + "%"}</text>`).join("");
+    let last = "";
+    xs.forEach((m, i) => { const y = m.slice(0, 4); if (y !== last && +m.slice(5, 7) <= 2) grid += `<text x="${X(i)}" y="${H - 6}" font-size="10" fill="#6b7280" text-anchor="middle">${y}</text>`; last = y; });
+    const path = (s) => s.y.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+    const cut = opts.cut ? xs.findIndex((m) => m > opts.cut) : -1;
+    const band = cut > 0 ? `<rect x="${X(cut)}" y="${pt}" width="${W - pr - X(cut)}" height="${H - pt - pb}" fill="#3182f6" opacity=".05"/>
+      <text x="${X(cut) + 6}" y="${pt + 12}" font-size="10" fill="#6b9cff">검증 기간</text><text x="${X(cut) - 6}" y="${pt + 12}" font-size="10" fill="#6b7280" text-anchor="end">설계 기간</text>` : "";
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" class="lchart">${band}${grid}
+      ${S.map((s) => `<path d="${path(s)}" fill="none" stroke="${s.color}" stroke-width="${s.width || 1.6}" opacity="${s.opacity || 1}"/>`).join("")}
+      <line class="xh" y1="${pt}" y2="${H - pb}" stroke="#d1d6db" stroke-width=".6" opacity="0"/></svg>`;
+    const svg = box.querySelector("svg"), xh = svg.querySelector(".xh");
+    const move = (ev) => {
+      const p = ev.touches ? ev.touches[0] : ev, rc = svg.getBoundingClientRect();
+      const fx = ((p.clientX - rc.left) / rc.width) * W;
+      const i = Math.max(0, Math.min(n - 1, Math.round(((fx - pl) / (W - pl - pr)) * (n - 1))));
+      xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("opacity", ".5");
+      Tip.show(p.clientX, p.clientY, `<b>${xs[i]}</b><br>` + S.map((s) => {
+        const v = s.y[i]; if (!isNum(v)) return "";
+        const ch = (v - 1) * 100;
+        return `<span style="color:${s.color}">●</span> ${s.name} <b style="color:${ch >= 0 ? UP : DOWN}">${ch >= 0 ? "+" : ""}${ch.toFixed(0)}%</b>`;
+      }).join("<br>"));
+    };
+    const leave = () => { xh.setAttribute("opacity", "0"); Tip.hide(); };
+    svg.addEventListener("mousemove", move); svg.addEventListener("touchmove", move, { passive: true });
+    svg.addEventListener("mouseleave", leave); svg.addEventListener("touchend", leave);
+  }
+
   // ------------------------------------------------------------ 도넛
   function donut(parts, size = 120, thick = 14, center = "") {
     const r = size / 2 - thick / 2, c = 2 * Math.PI * r;
@@ -306,5 +345,5 @@
     requestAnimationFrame(step);
   }
 
-  window.Viz = { pie, ring, bindRing, changeColor, scoreColor, sparkline, indexChart, donut, rangeBar, radar, gauge, squarify, Tip, countUp, UP, DOWN, FLAT };
+  window.Viz = { pie, ring, bindRing, lines, changeColor, scoreColor, sparkline, indexChart, donut, rangeBar, radar, gauge, squarify, Tip, countUp, UP, DOWN, FLAT };
 })();
