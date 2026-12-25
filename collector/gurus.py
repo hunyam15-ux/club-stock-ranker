@@ -88,7 +88,7 @@ def fetch(sess, out_path: Path, max_age_days: int = 3) -> dict:
     if out_path.exists():
         try:
             old = json.loads(out_path.read_text(encoding="utf-8"))
-            if old.get("fetched") and (today.date() - __import__("datetime").date.fromisoformat(old["fetched"])).days < max_age_days:
+            if old.get("fetched") and not any(g.get("error") or g.get("seed") for g in old.get("gurus", [])) and (today.date() - __import__("datetime").date.fromisoformat(old["fetched"])).days < max_age_days:
                 return old
         except ValueError:
             pass
