@@ -8,7 +8,67 @@
    "fund": "Berkshire Hathaway",
    "style": "경제적 해자 + 합리적 가격, 초장기 보유",
    "note": "본인 회사(버크셔) 자회사 지분은 13F 에 없음",
-   "error": "403 Client Error: Forbidden for url: https://data.sec.gov/submissions/CIK0001067983.json"
+   "period": "2026-09-30",
+   "filed": "2026-11-16",
+   "n": 30,
+   "total_usd": 304196581325,
+   "top1": 25.0,
+   "top5": 68.6,
+   "holdings": [
+    {
+     "name": "APPLE INC",
+     "pct": 25.0,
+     "change": "유지"
+    },
+    {
+     "name": "AMERICAN EXPRESS CO",
+     "pct": 15.2,
+     "change": "—"
+    },
+    {
+     "name": "COCA COLA CO",
+     "pct": 11.3,
+     "change": "—"
+    },
+    {
+     "name": "ALPHABET INC (CL A)",
+     "pct": 8.9,
+     "change": "—"
+    },
+    {
+     "name": "BANK OF AMER CORP",
+     "pct": 8.2,
+     "change": "—"
+    },
+    {
+     "name": "CHEVRON CORP",
+     "pct": 5.7,
+     "change": "—"
+    },
+    {
+     "name": "OCCIDENTAL PETE CORP",
+     "pct": 4.8,
+     "change": "—"
+    },
+    {
+     "name": "MOODYS CORP",
+     "pct": 3.7,
+     "change": "—"
+    },
+    {
+     "name": "CHUBB LIMITED",
+     "pct": 3.7,
+     "change": "—"
+    },
+    {
+     "name": "ALPHABET INC (CL C)",
+     "pct": 3.0,
+     "change": "—"
+    }
+   ],
+   "sold": [],
+   "url": "https://agent402.tools/reports/fund/berkshire-hathaway",
+   "seed": true
   },
   {
    "id": "pabrai",
@@ -16,7 +76,37 @@
    "fund": "Dalal Street, LLC",
    "style": "단도(Dhandho): 하방은 작고 상방은 큰 소수 집중",
    "note": "한국·터키·인도 등 미국 밖 보유는 13F 에 없음",
-   "error": "403 Client Error: Forbidden for url: https://data.sec.gov/submissions/CIK0001549575.json"
+   "period": "2026-09-30",
+   "filed": "2026-11-13",
+   "n": 4,
+   "total_usd": 362060000,
+   "top1": 45.42,
+   "top5": 100.0,
+   "holdings": [
+    {
+     "name": "WARRIOR MET COAL INC",
+     "pct": 45.42,
+     "change": "—"
+    },
+    {
+     "name": "TRANSOCEAN LTD",
+     "pct": 41.21,
+     "change": "—"
+    },
+    {
+     "name": "ALPHA METALLURGICAL RESOURCES",
+     "pct": 7.93,
+     "change": "—"
+    },
+    {
+     "name": "KASPI.KZ (ADS)",
+     "pct": 5.44,
+     "change": "추가(1,702→209,211주)"
+    }
+   ],
+   "sold": [],
+   "url": "https://valuesider.com/guru/mohnish-pabrai-dalal-street/portfolio/2026/3",
+   "seed": true
   },
   {
    "id": "lilu",
@@ -24,7 +114,57 @@
    "fund": "Himalaya Capital",
    "style": "버핏·멍거식 장기 집중, 아시아 가치주",
    "note": "",
-   "error": "403 Client Error: Forbidden for url: https://data.sec.gov/submissions/CIK0001709323.json"
+   "period": "2026-09-30",
+   "filed": "2026-11-16",
+   "n": 8,
+   "total_usd": 3780000000,
+   "top1": 24.2,
+   "top5": 93.1,
+   "holdings": [
+    {
+     "name": "PDD HOLDINGS (ADS)",
+     "pct": 24.2,
+     "change": "추가"
+    },
+    {
+     "name": "ALPHABET INC (CL A)",
+     "pct": 23.1,
+     "change": "유지"
+    },
+    {
+     "name": "ALPHABET INC (CL C)",
+     "pct": 22.1,
+     "change": "유지"
+    },
+    {
+     "name": "BERKSHIRE HATHAWAY (CL B)",
+     "pct": 14.6,
+     "change": "유지"
+    },
+    {
+     "name": "EAST WEST BANCORP",
+     "pct": 9.1,
+     "change": "유지"
+    },
+    {
+     "name": "TENCENT MUSIC (ADS)",
+     "pct": 3.1,
+     "change": "추가"
+    },
+    {
+     "name": "CROCS",
+     "pct": 2.8,
+     "change": "유지"
+    },
+    {
+     "name": "APPLE INC",
+     "pct": 1.0,
+     "change": "유지"
+    }
+   ],
+   "sold": [],
+   "url": "https://sec-api.io/insights/what-does-himalaya-capital-hold-13f-portfolio-at-q3-2026-3-78bn-in-8-holdings-entries-alphabet-45-2-sec-filing-analysis",
+   "seed": true
   },
   {
    "id": "klarman",
@@ -32,7 +172,71 @@
    "fund": "Baupost Group",
    "style": "안전마진 극대화, 현금을 무기로",
    "note": "채권·사모 자산은 13F 에 없음",
-   "error": "403 Client Error: Forbidden for url: https://data.sec.gov/submissions/CIK0001061768.json"
+   "period": "2026-09-30",
+   "filed": "2026-11-13",
+   "n": 21,
+   "total_usd": 5045853000,
+   "top1": 18.5,
+   "top5": 52.4,
+   "holdings": [
+    {
+     "name": "AMAZON.COM",
+     "pct": 18.5,
+     "change": "—"
+    },
+    {
+     "name": "ELEVANCE HEALTH",
+     "pct": 9.8,
+     "change": "—"
+    },
+    {
+     "name": "RESTAURANT BRANDS INTL",
+     "pct": 9.5,
+     "change": "—"
+    },
+    {
+     "name": "GENUINE PARTS",
+     "pct": 7.7,
+     "change": "추가 +10%"
+    },
+    {
+     "name": "FERGUSON ENTERPRISES",
+     "pct": 6.9,
+     "change": "추가 +8%"
+    },
+    {
+     "name": "WESCO INTL",
+     "pct": 5.1,
+     "change": "추가 +8%"
+    },
+    {
+     "name": "CME GROUP",
+     "pct": 3.6,
+     "change": "추가 +11%"
+    },
+    {
+     "name": "HONEYWELL AEROSPACE",
+     "pct": 3.5,
+     "change": "신규"
+    },
+    {
+     "name": "HERBALIFE",
+     "pct": 2.5,
+     "change": "추가 +11%"
+    },
+    {
+     "name": "SITEONE LANDSCAPE SUPPLY",
+     "pct": 2.2,
+     "change": "신규"
+    }
+   ],
+   "sold": [
+    "TELEFLEX",
+    "NORWEGIAN CRUISE LINE",
+    "LIBERTY GLOBAL"
+   ],
+   "url": "https://www.financialtechwiz.com/investors/seth-klarman-baupost/13f/2026-q3/",
+   "seed": true
   },
   {
    "id": "ackman",
@@ -40,7 +244,79 @@
    "fund": "Pershing Square",
    "style": "소수 우량 기업 집중 + 행동주의",
    "note": "",
-   "error": "403 Client Error: Forbidden for url: https://data.sec.gov/submissions/CIK0001336528.json"
+   "period": "2026-09-30",
+   "filed": "2026-11-16",
+   "n": 16,
+   "total_usd": 30796550126,
+   "top1": 33.48,
+   "top5": 61.5,
+   "holdings": [
+    {
+     "name": "PERSHING SQUARE INC (자사)",
+     "pct": 33.48,
+     "change": "유지"
+    },
+    {
+     "name": "UBER",
+     "pct": 7.6,
+     "change": "—"
+    },
+    {
+     "name": "AMAZON.COM",
+     "pct": 6.9,
+     "change": "—"
+    },
+    {
+     "name": "MICROSOFT",
+     "pct": 6.8,
+     "change": "축소 -35%"
+    },
+    {
+     "name": "META PLATFORMS",
+     "pct": 6.7,
+     "change": "축소 -11%"
+    },
+    {
+     "name": "BROOKFIELD",
+     "pct": 6.1,
+     "change": "축소 -11%"
+    },
+    {
+     "name": "RESTAURANT BRANDS INTL",
+     "pct": 5.1,
+     "change": "축소 -15%"
+    },
+    {
+     "name": "NETFLIX",
+     "pct": 3.5,
+     "change": "추가 +18%"
+    },
+    {
+     "name": "MASTERCARD",
+     "pct": 3.4,
+     "change": "축소 -11%"
+    },
+    {
+     "name": "INTERCONTINENTAL EXCHANGE",
+     "pct": 3.3,
+     "change": "신규"
+    },
+    {
+     "name": "VISA",
+     "pct": 3.3,
+     "change": "축소 -12%"
+    },
+    {
+     "name": "ALCON",
+     "pct": 3.1,
+     "change": "신규"
+    }
+   ],
+   "sold": [
+    "HERTZ GLOBAL"
+   ],
+   "url": "https://www.financialtechwiz.com/investors/bill-ackman-pershing-square/13f/2026-q3/",
+   "seed": true
   }
  ]
 }

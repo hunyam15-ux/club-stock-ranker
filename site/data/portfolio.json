@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25 18:31 KST",
+ "generated_at": "2026-12-25 19:08 KST",
  "cash_pct": 40,
  "cash_steps": [
   {
@@ -720,23 +720,6 @@
    "why": "F-스코어 2/8 (기준 5↑) — 재무 개선 신호 부족"
   },
   {
-   "code": "032640",
-   "name": "LG유플러스",
-   "sector": "무선통신서비스",
-   "group": "LG",
-   "total": 56.7,
-   "held": true,
-   "masters": 6,
-   "masters_known": 20,
-   "fscore": 6,
-   "grade": "yellow",
-   "mcap_eok": 63664.0,
-   "bucket": "코어",
-   "holdco": false,
-   "status": "out",
-   "why": "대가 기준 6/20개 충족(30%) — 기준 35%↑"
-  },
-  {
    "code": "265740",
    "name": "엔에프씨",
    "sector": "화장품",
@@ -1347,6 +1330,23 @@
    "holdco": false,
    "status": "out",
    "why": "F-스코어 4/8 (기준 5↑) — 재무 개선 신호 부족"
+  },
+  {
+   "code": "032640",
+   "name": "LG유플러스",
+   "sector": "무선통신서비스",
+   "group": "LG",
+   "total": 56.7,
+   "held": false,
+   "masters": 6,
+   "masters_known": 20,
+   "fscore": 6,
+   "grade": "yellow",
+   "mcap_eok": 63664.0,
+   "bucket": "코어",
+   "holdco": false,
+   "status": "out",
+   "why": "대가 기준 6/20개 충족(30%) — 기준 35%↑"
   },
   {
    "code": "215000",
