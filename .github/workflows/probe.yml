@@ -1,0 +1,13 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for ua in "club-stock-ranker hunyam15-ux@users.noreply.github.com" "Mozilla/5.0 (compatible; club-stock-ranker; hunyam15-ux@users.noreply.github.com)" "curl/8.5.0"; do
+            echo "== $ua"; curl -s -o /dev/null -w "%{http_code}\n" -A "$ua" https://data.sec.gov/submissions/CIK0001067983.json
+            curl -s -o /dev/null -w "%{http_code}\n" -A "$ua" "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=1067983&type=13F-HR&output=atom"
+            curl -s -o /dev/null -w "%{http_code}\n" -A "$ua" "https://efts.sec.gov/LATEST/search-index?q=%2213F-HR%22&ciks=0001067983"
+          done
+          curl -s -A "club-stock-ranker hunyam15-ux@users.noreply.github.com" https://data.sec.gov/submissions/CIK0001067983.json | head -c 300
