@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-25",
+ "fetched": "2026-12-26",
  "source": "SEC EDGAR 13F-HR",
  "gurus": [
   {
@@ -101,7 +101,7 @@
     {
      "name": "KASPI.KZ (ADS)",
      "pct": 5.44,
-     "change": "추가(1,702→209,211주)"
+     "change": "추가 ×123"
     }
    ],
    "sold": [],

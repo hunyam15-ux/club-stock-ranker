@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25 19:47 KST",
+ "generated_at": "2026-12-26 00:08 KST",
  "cash_pct": 40,
  "cash_steps": [
   {
@@ -1128,6 +1128,23 @@
    "why": "재무 이력(DART 사업보고서) 수집 전 — 확인 안 된 종목은 담지 않음"
   },
   {
+   "code": "035510",
+   "name": "신세계 I&C",
+   "sector": "IT서비스",
+   "group": "신세계",
+   "total": 58.0,
+   "held": false,
+   "masters": 12,
+   "masters_known": 18,
+   "fscore": 4,
+   "grade": "yellow",
+   "mcap_eok": 2352.0,
+   "bucket": "새틀라이트",
+   "holdco": false,
+   "status": "out",
+   "why": "F-스코어 4/8 (기준 5↑) — 재무 개선 신호 부족"
+  },
+  {
    "code": "003350",
    "name": "한국화장품제조",
    "sector": "화장품",
@@ -1381,23 +1398,6 @@
    "holdco": false,
    "status": "out",
    "why": "최근 3년 중 잉여현금흐름 플러스가 2년 미만"
-  },
-  {
-   "code": "049630",
-   "name": "재영솔루텍",
-   "sector": "핸드셋",
-   "group": "재영솔루텍",
-   "total": 56.5,
-   "held": false,
-   "masters": 6,
-   "masters_known": 17,
-   "fscore": 6,
-   "grade": "yellow",
-   "mcap_eok": 1294.0,
-   "bucket": "새틀라이트",
-   "holdco": false,
-   "status": "out",
-   "why": "새틀라이트 정원 2종목이 점수 더 높은 종목으로 참"
   }
  ],
  "rules": {
