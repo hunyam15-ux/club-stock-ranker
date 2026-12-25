@@ -30,6 +30,14 @@ GURUS = [
 ]
 
 
+def _seed() -> dict:
+    p = Path(__file__).resolve().parents[1] / "site" / "data" / "gurus_seed.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8")).get("gurus", {})
+    except (OSError, ValueError):
+        return {}
+
+
 def _sec(sess, url: str):
     return get(sess, url, headers=UA, timeout=40, sleep=0.25)
 
@@ -120,6 +128,15 @@ def fetch(sess, out_path: Path, max_age_days: int = 3) -> dict:
             log.info("13F %s: %s %d종목", g["name"], fl[0]["period"], len(hold))
         except Exception as e:  # noqa: BLE001
             log.warning("13F %s 실패: %s", g["name"], e)
-            res["gurus"].append({**{k: g[k] for k in ("id", "name", "fund", "style", "note")}, "error": str(e)[:120]})
+            sd = _seed().get(g["id"])
+            if sd:
+                hs = [{"name": h[0], "pct": h[1], "change": h[2] or "—"} for h in sd["holdings"]]
+                pcts = [h["pct"] for h in hs]
+                res["gurus"].append({**{k: g[k] for k in ("id", "name", "fund", "style", "note")}, "period": sd["period"],
+                                     "filed": sd["filed"], "n": sd["n"], "total_usd": sd["total_usd"], "top1": pcts[0],
+                                     "top5": round(sum(pcts[:5]), 1), "holdings": hs, "sold": sd.get("sold", []),
+                                     "url": sd["src"], "seed": True})
+            else:
+                res["gurus"].append({**{k: g[k] for k in ("id", "name", "fund", "style", "note")}, "error": str(e)[:120]})
     out_path.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res

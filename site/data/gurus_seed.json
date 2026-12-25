@@ -1,0 +1,279 @@
+{
+ "checked": "2026-12-25",
+ "note": "GitHub Actions 서버에서 SEC EDGAR 접속이 막혀(403) 13F 를 직접 읽지 못할 때 쓰는 값. 2026년 3분기(9/30) 13F 기준, 공시 값을 옮긴 집계 사이트에서 확인.",
+ "gurus": {
+  "buffett": {
+   "period": "2026-09-30",
+   "filed": "2026-11-16",
+   "n": 30,
+   "total_usd": 304196581325,
+   "holdings": [
+    [
+     "APPLE INC",
+     25.0,
+     "유지"
+    ],
+    [
+     "AMERICAN EXPRESS CO",
+     15.2,
+     ""
+    ],
+    [
+     "COCA COLA CO",
+     11.3,
+     ""
+    ],
+    [
+     "ALPHABET INC (CL A)",
+     8.9,
+     ""
+    ],
+    [
+     "BANK OF AMER CORP",
+     8.2,
+     ""
+    ],
+    [
+     "CHEVRON CORP",
+     5.7,
+     ""
+    ],
+    [
+     "OCCIDENTAL PETE CORP",
+     4.8,
+     ""
+    ],
+    [
+     "MOODYS CORP",
+     3.7,
+     ""
+    ],
+    [
+     "CHUBB LIMITED",
+     3.7,
+     ""
+    ],
+    [
+     "ALPHABET INC (CL C)",
+     3.0,
+     ""
+    ]
+   ],
+   "src": "https://agent402.tools/reports/fund/berkshire-hathaway"
+  },
+  "pabrai": {
+   "period": "2026-09-30",
+   "filed": "2026-11-13",
+   "n": 4,
+   "total_usd": 362060000,
+   "holdings": [
+    [
+     "WARRIOR MET COAL INC",
+     45.42,
+     ""
+    ],
+    [
+     "TRANSOCEAN LTD",
+     41.21,
+     ""
+    ],
+    [
+     "ALPHA METALLURGICAL RESOURCES",
+     7.93,
+     ""
+    ],
+    [
+     "KASPI.KZ (ADS)",
+     5.44,
+     "추가(1,702→209,211주)"
+    ]
+   ],
+   "src": "https://valuesider.com/guru/mohnish-pabrai-dalal-street/portfolio/2026/3"
+  },
+  "lilu": {
+   "period": "2026-09-30",
+   "filed": "2026-11-16",
+   "n": 8,
+   "total_usd": 3780000000,
+   "holdings": [
+    [
+     "PDD HOLDINGS (ADS)",
+     24.2,
+     "추가"
+    ],
+    [
+     "ALPHABET INC (CL A)",
+     23.1,
+     "유지"
+    ],
+    [
+     "ALPHABET INC (CL C)",
+     22.1,
+     "유지"
+    ],
+    [
+     "BERKSHIRE HATHAWAY (CL B)",
+     14.6,
+     "유지"
+    ],
+    [
+     "EAST WEST BANCORP",
+     9.1,
+     "유지"
+    ],
+    [
+     "TENCENT MUSIC (ADS)",
+     3.1,
+     "추가"
+    ],
+    [
+     "CROCS",
+     2.8,
+     "유지"
+    ],
+    [
+     "APPLE INC",
+     1.0,
+     "유지"
+    ]
+   ],
+   "src": "https://sec-api.io/insights/what-does-himalaya-capital-hold-13f-portfolio-at-q3-2026-3-78bn-in-8-holdings-entries-alphabet-45-2-sec-filing-analysis"
+  },
+  "klarman": {
+   "period": "2026-09-30",
+   "filed": "2026-11-13",
+   "n": 21,
+   "total_usd": 5045853000,
+   "holdings": [
+    [
+     "AMAZON.COM",
+     18.5,
+     ""
+    ],
+    [
+     "ELEVANCE HEALTH",
+     9.8,
+     ""
+    ],
+    [
+     "RESTAURANT BRANDS INTL",
+     9.5,
+     ""
+    ],
+    [
+     "GENUINE PARTS",
+     7.7,
+     "추가 +10%"
+    ],
+    [
+     "FERGUSON ENTERPRISES",
+     6.9,
+     "추가 +8%"
+    ],
+    [
+     "WESCO INTL",
+     5.1,
+     "추가 +8%"
+    ],
+    [
+     "CME GROUP",
+     3.6,
+     "추가 +11%"
+    ],
+    [
+     "HONEYWELL AEROSPACE",
+     3.5,
+     "신규"
+    ],
+    [
+     "HERBALIFE",
+     2.5,
+     "추가 +11%"
+    ],
+    [
+     "SITEONE LANDSCAPE SUPPLY",
+     2.2,
+     "신규"
+    ]
+   ],
+   "sold": [
+    "TELEFLEX",
+    "NORWEGIAN CRUISE LINE",
+    "LIBERTY GLOBAL"
+   ],
+   "src": "https://www.financialtechwiz.com/investors/seth-klarman-baupost/13f/2026-q3/"
+  },
+  "ackman": {
+   "period": "2026-09-30",
+   "filed": "2026-11-16",
+   "n": 16,
+   "total_usd": 30796550126,
+   "holdings": [
+    [
+     "PERSHING SQUARE INC (자사)",
+     33.48,
+     "유지"
+    ],
+    [
+     "UBER",
+     7.6,
+     ""
+    ],
+    [
+     "AMAZON.COM",
+     6.9,
+     ""
+    ],
+    [
+     "MICROSOFT",
+     6.8,
+     "축소 -35%"
+    ],
+    [
+     "META PLATFORMS",
+     6.7,
+     "축소 -11%"
+    ],
+    [
+     "BROOKFIELD",
+     6.1,
+     "축소 -11%"
+    ],
+    [
+     "RESTAURANT BRANDS INTL",
+     5.1,
+     "축소 -15%"
+    ],
+    [
+     "NETFLIX",
+     3.5,
+     "추가 +18%"
+    ],
+    [
+     "MASTERCARD",
+     3.4,
+     "축소 -11%"
+    ],
+    [
+     "INTERCONTINENTAL EXCHANGE",
+     3.3,
+     "신규"
+    ],
+    [
+     "VISA",
+     3.3,
+     "축소 -12%"
+    ],
+    [
+     "ALCON",
+     3.1,
+     "신규"
+    ]
+   ],
+   "sold": [
+    "HERTZ GLOBAL"
+   ],
+   "src": "https://www.financialtechwiz.com/investors/bill-ackman-pershing-square/13f/2026-q3/"
+  }
+ }
+}

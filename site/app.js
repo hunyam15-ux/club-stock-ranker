@@ -1083,7 +1083,8 @@
           <ul class="ghold">${x.holdings.slice(0, 8).map((h) => `<li><span class="gn">${esc(h.name)}</span><span class="gbar"><i style="width:${Math.min(100, h.pct / Math.max(1, x.top1) * 100)}%"></i></span><b>${h.pct.toFixed(1)}%</b><span class="gc ${/신규|추가/.test(h.change) ? "up" : /축소/.test(h.change) ? "down" : "muted"}">${esc(h.change)}</span></li>`).join("")}</ul>
           ${x.sold && x.sold.length ? `<div class="tiny muted">전량 매도: ${x.sold.map(esc).join(", ")}</div>` : ""}
           ${x.note ? `<div class="tiny muted">※ ${esc(x.note)}</div>` : ""}
-          <a class="tiny" href="${esc(x.url)}" target="_blank" rel="noopener">EDGAR 원문 →</a></div>`).join("")}</div></div>`;
+          <a class="tiny" href="${esc(x.url)}" target="_blank" rel="noopener">${x.seed ? "출처(13F 공시 집계) →" : "EDGAR 원문 →"}</a></div>`).join("")}</div>
+      ${g.gurus.some((x) => x.seed) ? `<p class="tiny muted" style="margin-top:8px">※ GitHub 서버에서 SEC 접속이 막혀, 2026년 3분기 13F 값을 옮긴 집계 사이트로 확인한 값을 씁니다(2026-12-25 확인). 다음 분기 공시(2월 중순) 후 갱신이 필요합니다.</p>` : ""}</div>`;
   }
 
   // ------------------------------------------------------------ 라우터
