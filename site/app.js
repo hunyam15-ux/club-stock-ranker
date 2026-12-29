@@ -192,7 +192,7 @@
       ["후보군", `시총 ${eok(R.min_mcap_eok || 0)} 이상 ${R.pool_n ?? ""}종목`],
       ["재무 관문", "흑자 · 현금흐름 · 부채 · F-스코어 · 대가 기준"],
       ["점수", PICK_PARTS.map(([k, l]) => `${l} ${Math.round((W[k] || 0) / tw * 100)}`).join(" · ")],
-      ["분산", `시총 ${eok(R.core_min_mcap_eok)} 이상 ${R.core_size} · 그 아래 ${R.satellite_size}종목, 같은 그룹 1개, 섹터 ${R.max_per_sector}개까지`],
+      ["분산", `시총 ${eok(R.core_min_mcap_eok)} 이상 ${R.core_size} · 그 아래 ${R.satellite_size}종목, 같은 그룹 1개, 섹터 ${R.max_per_sector}개까지 · ${R.min_score || 0}점 이상만`],
     ];
     const out = log.filter((e) => e.status === "out");
     const row = (e) => `<a class="sl2" href="#/stock/${esc(e.code)}"><b>${esc(e.name)}</b><span class="num">${isNum(e.total) ? e.total.toFixed(0) : "-"}점</span><em>${esc(e.why)}</em></a>`;

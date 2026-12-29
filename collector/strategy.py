@@ -184,6 +184,8 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
             why = "퀄리티 미달(" + ", ".join(s["score"]["quality_fails"]) + ") — 코어는 퀄리티 통과 대형주만"
         elif gate:
             why = gate
+        elif pool_mode and T(s) < sel.get("min_score", 0):
+            why = f"선정 점수 {T(s):.0f}점 — 최소 {sel['min_score']}점 필요"
         elif pool_mode and "upside_pct" in s["score"] and (s["score"]["upside_pct"] is None
                                                             or s["score"]["upside_pct"] < sel.get("min_upside_pct", 0)):
             up = s["score"]["upside_pct"]
@@ -301,7 +303,7 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
                       "max_sector_pct": dv.get("max_sector_pct"), "core_size": cs["core_size"],
                       "satellite_size": cs["satellite_size"], "core_min_mcap_eok": cs["core_min_mcap_eok"],
                       "mode": sel.get("mode", "grade"), "min_mcap_eok": sel.get("min_mcap_eok"),
-                      "min_upside_pct": sel.get("min_upside_pct"), "weights": sel.get("weights"), "pool_n": len(elig)}}
+                      "min_upside_pct": sel.get("min_upside_pct"), "min_score": sel.get("min_score"), "weights": sel.get("weights"), "pool_n": len(elig)}}
 
 
 def asset_allocation(stocks: list[dict], port: dict, cash_pct: float, macro: dict | None, cfg: dict) -> list[dict]:
