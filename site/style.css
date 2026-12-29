@@ -746,3 +746,4 @@ table.rank.my td.l a{text-decoration:none}
 #uch svg{display:block;margin:0}
 .conc{margin:0 0 14px;padding:11px 14px;border-radius:12px;background:rgba(255,143,107,.12);color:#ffb39c;font-size:13.5px;line-height:1.5}.conc b{color:#ff8f6b;margin-right:6px}
 .riskline .rk{width:auto;text-align:left}
+table.mini.bt td:first-child{white-space:nowrap}

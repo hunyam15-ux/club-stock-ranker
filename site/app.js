@@ -98,7 +98,7 @@
       <div class="folds">
         ${fold("why", "어떻게 골랐나", `${port.us?.rules?.pool_n ? `국내 ${port.rules?.pool_n} · 해외 ${port.us.rules.pool_n}종목` : `후보 ${port.rules?.pool_n ?? (port.log || []).length}종목`} 중 선정 · 탈락 이유 보기`, (port.us ? `<div class="box-t">국내</div>` : "") + selectionHtml(port) + usSelection(port.us) + riskLine(port))}
         ${fold("mkt", "시장과 현금 비중", `${ix("KOSPI", "코스피")}${IS.SPX ? ix("SPX", "S&P500") : ix("KOSDAQ", "코스닥")}`, `<div class="hgrid two">${idxCard("KOSPI", "코스피")}${idxCard("KOSDAQ", "코스닥")}${IS.SPX ? idxCard("SPX", "S&P500") : ""}${US && US.fx ? `<div class="hcard idx"><div class="hk">원/달러 환율</div><div class="hv"><b>${US.fx.usdkrw.toLocaleString("ko-KR")}원</b> ${sgn(US.fx.change_pct, 2)}</div><div class="hs">달러가 내리면 해외 주식의 원화 수익도 줄어듭니다</div></div>` : ""}</div><div class="macro2">${macroHtml(m)}</div>`)}
-        ${fold("bt", port.us ? "이 방식, 과거에 통했나 (국내만)" : "이 방식, 과거에 통했나", `<span id="btsum">백테스트 확인 중…</span>`, `${port.us ? '<p class="small muted" style="margin:0 0 10px">해외는 과거 시점의 재무 자료가 없어 백테스트하지 못했습니다. 아래는 국내 방식만의 결과입니다.</p>' : ""}<div id="btbox"></div>`)}
+        ${fold("bt", "이 방식, 과거에 통했나", `<span id="btsum">백테스트 확인 중…</span>`, `<div id="btbox"></div>`)}
       </div>`;
     Viz.bindRing($app);
     const drawIdx = () => $app.querySelectorAll(".ich").forEach((el) => Viz.indexChart(el, (IS[el.dataset.sym] || {}).rows, { height: window.innerWidth < 720 ? 70 : 96 }));
@@ -913,56 +913,56 @@
   }
 
   // ------------------------------------------------------------ 백테스트
-  let BT = null;
+  let BT = null, BTU = null;
+  const getJ = async (u) => { try { const r = await fetch(u, { cache: "no-store" }); return r.ok ? await r.json() : false; } catch (e) { return false; } };
   async function loadBT() {
-    if (BT !== null) return BT;
-    try { const r = await fetch("data/backtest.json", { cache: "no-store" }); BT = r.ok ? await r.json() : false; } catch (e) { BT = false; }
+    if (BT === null) [BT, BTU] = await Promise.all([getJ("data/backtest.json"), getJ("data/backtest_us.json")]);
     return BT;
   }
+  const BT_COL = { ours: "#3182f6", cycle: "#2fca73", hold: "#ffc342" };
   async function mountBacktest() {
     const box = document.getElementById("btbox");
     if (!box) return;
-    const bt = await loadBT();
+    await loadBT();
     const sum = document.getElementById("btsum");
-    if (!bt) { if (sum) sum.textContent = "매주 토요일 자동 계산"; box.innerHTML = '<p class="muted small">아직 결과가 없습니다.</p>'; return; }
-    if (sum) {
-      const x = bt.variants.ours.stats, y = bt.benchmark.stats;
-      sum.innerHTML = `연 <b>${x.cagr.toFixed(1)}%</b> (코스피 ${y.cagr.toFixed(1)}%) · 최대 낙폭 <b>${x.mdd.toFixed(0)}%</b> (코스피 ${y.mdd.toFixed(0)}%)`;
-    }
+    if (!BT && !BTU) { if (sum) sum.textContent = "매주 토요일 자동 계산"; box.innerHTML = '<p class="muted small">아직 결과가 없습니다.</p>'; return; }
+    if (sum) sum.innerHTML = [[BT, "국내", "코스피"], [BTU, "미국", "S&P500"]].filter((x) => x[0]).map(([b, l, n]) => `${l} 연 <b>${b.variants.ours.stats.cagr.toFixed(1)}%</b> (${n} ${b.benchmark.stats.cagr.toFixed(1)}%)`).join(" · ");
     if (!state.open.has("bt")) return;
-    box.innerHTML = backtestHtml(bt);
-    const V = bt.variants, ours = V.ours, B = bt.benchmark;
-    const ser = [{ name: "코스피", color: "#8b8f98", x: B.months, y: B.nav, width: 1.4 },
-      ...((V.old = V.balanced || V.old) ? [{ name: V.old.name, color: "#ffc342", x: V.old.months, y: V.old.nav, width: 1.2, opacity: 0.8 }] : []),
-      { name: ours.name, color: "#3182f6", x: ours.months, y: ours.nav, width: 2.2 }];
-    Viz.lines(box.querySelector(".btchart"), ser, { height: window.innerWidth < 720 ? 200 : 250, cut: (bt.assumptions?.split || "").match(/~(\d{4}-\d{2})/)?.[1] });
+    const us = BTU && (state.btm === "us" || !BT), bt = us ? BTU : BT;
+    box.innerHTML = `${BT && BTU ? `<div class="chips seg"><button class="chip ${us ? "" : "on"}" data-btm="kr">국내</button><button class="chip ${us ? "on" : ""}" data-btm="us">미국 기술주·대형주</button></div>` : ""}${backtestHtml(bt, us)}`;
+    box.querySelectorAll("[data-btm]").forEach((b) => b.addEventListener("click", () => { state.btm = b.dataset.btm; mountBacktest(); }));
+    const V = bt.variants, B = bt.benchmark;
+    Viz.lines(box.querySelector(".btchart"), [{ name: B.name, color: "#8b8f98", x: B.months, y: B.nav, width: 1.4 },
+      ...["hold", "cycle", "ours"].filter((k) => V[k]).map((k) => ({ name: V[k].name, color: BT_COL[k], x: V[k].months, y: V[k].nav, width: k === "ours" ? 2.2 : 1.5 }))],
+      { height: window.innerWidth < 720 ? 210 : 260, cut: (bt.assumptions?.split || "").match(/~(\d{4}-\d{2})/)?.[1] });
   }
-  function backtestHtml(bt) {
-    const V = bt.variants, B = bt.benchmark, ours = V.ours;
-    const st = (x) => x.stats || {};
+  function bigHtml(L) {
+    return `<div class="box-t" style="margin-top:20px">큰 변곡점에서 어떻게 됐나</div>
+      <p class="small muted" style="margin:0 0 8px">한 종목만 그냥 들고 있을 때와, 200일 평균 아래로 내려가면 팔고 올라서면 다시 살 때(매달 말 확인)를 비교했습니다.</p>
+      <div class="tblwrap"><table class="mini bt"><thead><tr><th>종목</th><th>보유 연수익</th><th>규칙 연수익</th><th>보유 최대손실</th><th>규칙 최대손실</th><th>가장 큰 하락</th><th>규칙이 판 시점</th></tr></thead><tbody>
+      ${L.map((x) => `<tr><td>${esc(x.name)}</td><td class="num">${sgnPlain(x.hold.cagr)}</td><td class="num">${sgnPlain(x.rule.cagr)}</td><td class="num">${p1(x.hold.mdd)}</td><td class="num">${p1(x.rule.mdd)}</td><td class="num">${esc(x.peak)}→${esc(x.trough)}</td><td class="num">${x.exit ? `${esc(x.exit)} (고점 ${x.exit_drop.toFixed(0)}%)` : "못 피함"}</td></tr>`).join("")}</tbody></table></div>
+      <p class="tiny muted" style="margin:8px 2px 0">지금 크게 성공한 회사만 모은 표라 '그냥 보유'가 실제보다 좋아 보입니다. 2017년에는 이들이 이길지 알 수 없었습니다.</p>`;
+  }
+  function backtestHtml(bt, us) {
+    const V = bt.variants, B = bt.benchmark, ours = V.ours, bn = us ? "S&P500" : "코스피";
+    const st = (x) => x.stats || {}, sp = (x, k) => (x.split || {})[k] || {};
+    const order = ["ours", "cycle", "weekly", "yearly", "hold", "pool", "balanced", "no_cash"].filter((k) => V[k]);
     const row = (name, x, cls = "") => `<tr class="${cls}"><td>${esc(name)}</td><td class="num">${sgnPlain(st(x).cagr)}</td><td class="num">${p1(st(x).mdd)}</td>
-      <td class="num">${isNum(st(x).sharpe) ? st(x).sharpe.toFixed(2) : "-"}</td><td class="num">${isNum(st(x).hit) ? st(x).hit.toFixed(0) + "%" : "-"}</td>
-      <td class="num">${isNum(x.turnover_ann) ? x.turnover_ann.toFixed(0) + "%" : "-"}</td><td class="num">${isNum(x.avg_hold) ? x.avg_hold : "-"}</td></tr>`;
-    const order = ["ours", "old", "no_trend", "equal", "no_gate", "no_hold", "no_cash", "delist100"].filter((k) => V[k] && !(k === "delist100" && !V[k].delist_events));
-    const sp = (x, k) => (x.split || {})[k] || {};
-    const verdict = (() => {
-      const a = sp(ours, "검증 기간"), b = sp(B, "검증 기간");
-      if (!isNum(a.cagr) || !isNum(b.cagr)) return "";
-      const d = a.cagr - b.cagr;
-      return `<div class="btv ${d >= 0 ? "ok" : "no"}">검증 기간(${esc(a.from || "")}~) 연 ${a.cagr.toFixed(1)}% vs 코스피 ${b.cagr.toFixed(1)}% — ${d >= 0 ? `연 ${d.toFixed(1)}%p 앞섬` : `연 ${Math.abs(d).toFixed(1)}%p 뒤짐`} · 최대 낙폭 ${p1(a.mdd)} vs ${p1(b.mdd)}</div>`;
-    })();
+      <td class="num">${sgnPlain(sp(x, "설계 기간").cagr)}</td><td class="num">${sgnPlain(sp(x, "검증 기간").cagr)}</td><td class="num">${isNum(x.turnover_ann) ? (x.turnover_ann / 100).toFixed(1) + "번" : "-"}</td></tr>`;
+    const d = st(ours).cagr - st(B).cagr, H = V.cycle?.holds || ours.holds, hs = ours.holds;
     return `<div class="btcard flat">
-      ${verdict}
+      <div class="btv ${d >= 0 ? "ok" : "no"}">매달 갈아타기 연 ${st(ours).cagr.toFixed(1)}% vs ${bn} ${st(B).cagr.toFixed(1)}% · 최대 손실 ${p1(st(ours).mdd)} vs ${p1(st(B).mdd)}</div>
       <div class="btchart"></div>
-      <div class="btleg"><span><i style="background:#3182f6"></i>${esc(ours.name)}</span><span><i style="background:#8b8f98"></i>코스피</span>${V.old ? `<span><i style="background:#ffc342"></i>${esc(V.old.name)}</span>` : ""}</div>
-      <div class="tblwrap"><table class="mini bt"><thead><tr><th>규칙</th><th>연수익률</th><th>최대 낙폭</th><th>샤프</th><th>월 승률<span class="tiny">vs 코스피</span></th><th>회전율(연)</th><th>평균 종목</th></tr></thead><tbody>
+      <div class="btleg">${["ours", "cycle", "hold"].filter((k) => V[k]).map((k) => `<span><i style="background:${BT_COL[k]}"></i>${esc(V[k].name)}</span>`).join("")}<span><i style="background:#8b8f98"></i>${bn}</span></div>
+      <div class="tblwrap"><table class="mini bt"><thead><tr><th>방식</th><th>연수익률</th><th>최대 손실</th><th>~2021</th><th>2022~</th><th>1년에 교체</th></tr></thead><tbody>
         ${order.map((k) => row(V[k].name, V[k], k === "ours" ? "hl" : "")).join("")}${row(B.name, B, "bm")}</tbody></table></div>
-      <div class="tblwrap"><table class="mini bt"><thead><tr><th>기간</th><th>우리 방식</th><th>코스피</th><th>우리 낙폭</th><th>코스피 낙폭</th></tr></thead><tbody>
-        ${["설계 기간", "검증 기간"].map((k) => `<tr><td>${k} <span class="tiny muted">${esc(sp(ours, k).from || "")}~${esc(sp(ours, k).to || "")}</span></td><td class="num">${sgnPlain(sp(ours, k).cagr)}</td><td class="num">${sgnPlain(sp(B, k).cagr)}</td><td class="num">${p1(sp(ours, k).mdd)}</td><td class="num">${p1(sp(B, k).mdd)}</td></tr>`).join("")}</tbody></table></div>
+      ${us && bt.big ? bigHtml(bt.big) : ""}
+      ${hs ? `<details class="smore"><summary>해마다 어떤 종목을 들고 있었나</summary><div class="tblwrap"><table class="mini bt"><thead><tr><th>연말</th><th>매달 갈아타기</th><th>꺾이면 매도</th></tr></thead><tbody>
+        ${Object.keys(hs).sort().map((y) => `<tr><td>${y}</td><td>${(hs[y] || []).map(esc).join(", ")}</td><td>${((H || {})[y] || []).map(esc).join(", ") || "현금"}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
       ${(bt.warnings || []).length ? `<p class="tiny muted" style="margin:10px 2px">${bt.warnings.map(esc).join("<br>")}</p>` : ""}
-      <details class="smore"><summary>계산 방법·가정 보기 (${esc(bt.generated_at || "")})</summary><ul class="blist small">${Object.entries(bt.assumptions || {}).map(([k, v]) => `<li>${esc(v)}</li>`).join("")}
-        <li>각 규칙 설명: ${order.map((k) => `<b>${esc(V[k].name)}</b> ${esc(V[k].desc || "")}`).join(" · ")}</li>
-        <li>과거 성과가 미래를 보장하지 않습니다. 규칙을 고를 때 이 결과를 보고 고치면 '과최적화'가 되므로, 검증 기간 숫자를 더 믿으세요.</li></ul></details></div>`;
+      <details class="smore"><summary>계산 방법·가정 보기 (${esc(bt.generated_at || "")})</summary><ul class="blist small">${Object.values(bt.assumptions || {}).map((v) => `<li>${esc(v)}</li>`).join("")}
+        <li>${order.map((k) => `<b>${esc(V[k].name)}</b> ${esc(V[k].desc || "")}`).join(" · ")}</li>
+        <li>과거 성과가 미래를 보장하지 않습니다.</li></ul></details></div>`;
   }
   const sgnPlain = (v) => (isNum(v) ? `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>` : "-");
 
