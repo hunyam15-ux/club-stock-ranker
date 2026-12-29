@@ -1,36 +1,24 @@
 {
- "generated_at": "2026-12-29 22:23 KST",
- "cash_pct": 40,
+ "generated_at": "2026-12-29 22:35 KST",
+ "cash_pct": 20,
  "cash_steps": [
   {
-   "label": "정률 기본",
-   "adj": 30
-  },
-  {
-   "label": "코스피 60·120일선 아래(하락 추세)",
-   "adj": 10
-  },
-  {
-   "label": "🟢 17종목",
-   "adj": -5
-  },
-  {
-   "label": "미국 10년물 5.04% ≥ 4.75%",
-   "adj": 5
+   "label": "직접 정한 비중(고정)",
+   "adj": 20
   }
  ],
  "allocation": [
   {
    "key": "stocks",
    "label": "국내 주식",
-   "pct": 23.5,
+   "pct": 26.5,
    "color": "#3182f6",
-   "note": "코어(대형) 19.5% · 새틀라이트(중소형) 4.0%"
+   "note": "코어(대형) 22.5% · 새틀라이트(중소형) 4.0%"
   },
   {
    "key": "etf",
    "label": "코스피200 ETF",
-   "pct": 6.5,
+   "pct": 13.5,
    "color": "#2fca73",
    "note": "종목 비중 상한으로 남은 주식 몫"
   },
@@ -44,47 +32,47 @@
   {
    "key": "us_etf",
    "label": "S&P500 ETF",
-   "pct": 0.0,
+   "pct": 10.0,
    "color": "#b197fc",
    "note": "해외 종목 상한으로 남은 몫"
   },
   {
    "key": "short_bond",
    "label": "단기채·금리형 ETF",
-   "pct": 20.0,
+   "pct": 10.0,
    "color": "#ffc342",
    "note": "KOFR·CD금리·단기 국공채 — 매일 이자, 원금 변동 작음"
   },
   {
    "key": "gov_bond",
    "label": "국채 ETF(중장기)",
-   "pct": 12.0,
+   "pct": 6.0,
    "color": "#f59e0b",
    "note": "금리 하락 시 차익 · 한국 10년물 3.65% ≥ 3.5%라 비중 확대"
   },
   {
    "key": "cash",
    "label": "현금성 (CMA·파킹통장)",
-   "pct": 8.0,
+   "pct": 4.0,
    "color": "#6b7280",
-   "note": "바로 꺼낼 수 있는 자금 · 분할매수 2·3차 미체결분(최대 16%p)도 체결 전까지 여기서 대기"
+   "note": "바로 꺼낼 수 있는 자금 · 분할매수 2·3차 미체결분(최대 18%p)도 체결 전까지 여기서 대기"
   }
  ],
  "sectors": [
   {
    "sector": "반도체와반도체장비",
-   "pct": 12.0,
+   "pct": 15.0,
    "stocks": [
     {
      "code": "000660",
      "name": "SK하이닉스",
-     "pct": 6.0,
+     "pct": 7.5,
      "bucket": "코어"
     },
     {
      "code": "005930",
      "name": "삼성전자",
-     "pct": 6.0,
+     "pct": 7.5,
      "bucket": "코어"
     }
    ]
@@ -115,7 +103,7 @@
   },
   {
    "sector": "지수 ETF(코스피200)",
-   "pct": 6.5,
+   "pct": 13.5,
    "stocks": [],
    "etf": true
   }
@@ -145,7 +133,7 @@
    "holdco": false,
    "status": "in",
    "why": "코어 후보 중 1위 (보유 유지 가산 +5)",
-   "weight_pct": 6.0
+   "weight_pct": 7.5
   },
   {
    "code": "005930",
@@ -171,7 +159,7 @@
    "holdco": false,
    "status": "in",
    "why": "코어 후보 중 2위 (보유 유지 가산 +5)",
-   "weight_pct": 6.0
+   "weight_pct": 7.5
   },
   {
    "code": "402340",
@@ -1123,68 +1111,12 @@
  },
  "stocks": [
   {
-   "code": "000270",
-   "name": "기아",
-   "sector": "자동차",
-   "bucket": "코어",
-   "weight_pct": 7.5,
-   "weight_why": "점수 57 · 안전마진 +12% · 변동성 46% · 위험 기여 23% → 7.5% (한 종목 상한 7.5% · 상한 도달)",
-   "price": 108700.0,
-   "target": 122206.656,
-   "target_source": "내재가치",
-   "total": 44.1,
-   "pick": {
-    "score": 56.8,
-    "quality": 65,
-    "value": 83,
-    "growth": 23,
-    "trend": 30,
-    "low_vol": 72
-   },
-   "grade": "red",
-   "reason": "내재가치 대비 +12%, 2026E EPS -7%, PER 업종 대비 28% 할인",
-   "is_holdco": false,
-   "plan": {
-    "entries": [
-     {
-      "step": 1,
-      "price": 108700,
-      "fraction": 0.3,
-      "basis": "현재가"
-     },
-     {
-      "step": 2,
-      "price": 103200,
-      "fraction": 0.3,
-      "basis": "현재가 -5%"
-     },
-     {
-      "step": 3,
-      "price": 97800,
-      "fraction": 0.4,
-      "basis": "현재가 -10%"
-     }
-    ],
-    "avg_entry": 102700,
-    "stop": 94400,
-    "stop_basis": "평균 진입가 -8%",
-    "supports": [
-     83800
-    ],
-    "tp1": 115500,
-    "tp1_fraction": 0.333,
-    "tp2": 122200,
-    "trailing_pct": -10,
-    "note": null
-   }
-  },
-  {
    "code": "005930",
    "name": "삼성전자",
    "sector": "반도체와반도체장비",
    "bucket": "코어",
-   "weight_pct": 6.0,
-   "weight_why": "점수 76 · 안전마진 +226% · 변동성 70% · 위험 기여 30% → 6.0% (한 종목 상한 7.5% · 섹터 상한으로 축소)",
+   "weight_pct": 7.5,
+   "weight_why": "점수 76 · 안전마진 +226% · 변동성 70% · 위험 기여 33% → 7.5% (한 종목 상한 7.5% · 상한 도달)",
    "price": 180400.0,
    "target": 410571.0,
    "target_source": "보수적 목표가",
@@ -1239,8 +1171,8 @@
    "name": "SK하이닉스",
    "sector": "반도체와반도체장비",
    "bucket": "코어",
-   "weight_pct": 6.0,
-   "weight_why": "점수 77 · 안전마진 +299% · 변동성 88% · 위험 기여 37% → 6.0% (한 종목 상한 7.5% · 섹터 상한으로 축소)",
+   "weight_pct": 7.5,
+   "weight_why": "점수 77 · 안전마진 +299% · 변동성 88% · 위험 기여 40% → 7.5% (한 종목 상한 7.5% · 상한 도달)",
    "price": 1156000.0,
    "target": 2628856.8,
    "target_source": "보수적 목표가",
@@ -1291,12 +1223,68 @@
    }
   },
   {
+   "code": "000270",
+   "name": "기아",
+   "sector": "자동차",
+   "bucket": "코어",
+   "weight_pct": 7.5,
+   "weight_why": "점수 57 · 안전마진 +12% · 변동성 46% · 위험 기여 18% → 7.5% (한 종목 상한 7.5% · 상한 도달)",
+   "price": 108700.0,
+   "target": 122206.656,
+   "target_source": "내재가치",
+   "total": 44.1,
+   "pick": {
+    "score": 56.8,
+    "quality": 65,
+    "value": 83,
+    "growth": 23,
+    "trend": 30,
+    "low_vol": 72
+   },
+   "grade": "red",
+   "reason": "내재가치 대비 +12%, 2026E EPS -7%, PER 업종 대비 28% 할인",
+   "is_holdco": false,
+   "plan": {
+    "entries": [
+     {
+      "step": 1,
+      "price": 108700,
+      "fraction": 0.3,
+      "basis": "현재가"
+     },
+     {
+      "step": 2,
+      "price": 103200,
+      "fraction": 0.3,
+      "basis": "현재가 -5%"
+     },
+     {
+      "step": 3,
+      "price": 97800,
+      "fraction": 0.4,
+      "basis": "현재가 -10%"
+     }
+    ],
+    "avg_entry": 102700,
+    "stop": 94400,
+    "stop_basis": "평균 진입가 -8%",
+    "supports": [
+     83800
+    ],
+    "tp1": 115500,
+    "tp1_fraction": 0.333,
+    "tp2": 122200,
+    "trailing_pct": -10,
+    "note": null
+   }
+  },
+  {
    "code": "007340",
    "name": "DN오토모티브",
    "sector": "자동차부품",
    "bucket": "새틀라이트",
    "weight_pct": 4.0,
-   "weight_why": "점수 68 · 안전마진 +14% · 변동성 71% · 위험 기여 10% → 4.0% (한 종목 상한 4% · 상한 도달)",
+   "weight_why": "점수 68 · 안전마진 +14% · 변동성 71% · 위험 기여 8% → 4.0% (한 종목 상한 4% · 상한 도달)",
    "price": 49000.0,
    "target": 56031.504,
    "target_source": "내재가치",
@@ -1512,9 +1500,9 @@
   "fx": {
    "usdkrw": 1331.7,
    "change_pct": -0.62,
-   "at": "2026-12-29T22:28:13+09:00"
+   "at": "2026-12-29T22:44:03+09:00"
   },
-  "index_etf_pct": 0.0,
+  "index_etf_pct": 10.0,
   "sectors": [
    {
     "sector": "반도체·하드웨어",
@@ -1567,6 +1555,13 @@
      }
     ],
     "market": "US"
+   },
+   {
+    "sector": "S&P500 ETF",
+    "pct": 10.0,
+    "stocks": [],
+    "etf": true,
+    "market": "US"
    }
   ],
   "log": [
@@ -1600,7 +1595,7 @@
     "code": "SNDK",
     "name": "샌디스크",
     "sector": "반도체·하드웨어",
-    "group": "sandiskcorp",
+    "group": "sandiskcorporation",
     "total": 84.4,
     "pick": {
      "score": 84.4,
