@@ -94,7 +94,7 @@ PICK_PARTS = [("quality", "퀄리티"), ("value", "가치"), ("growth", "성장"
 def pick_scores(pool: list[dict], sel: dict) -> None:
     """포트폴리오 선정 점수: 후보군(시총 기준 이상) 안에서의 상대평가. 각 종목에 s["pick"] 을 단다.
     퀄리티 = 대가 기준 충족률·F-스코어·ROE / 가치 = 이익·자산·FCF 수익률(+목표가 여력) /
-    성장 = 이익 성장(+최근 실적·수주) / 추세 = 최근 1개월을 뺀 12개월 수익률 / 안정성 = 낮은 변동성.
+    성장 = 이익 성장(+최근 실적·수주) / 추세 = 최근 1개월을 뺀 12개월 수익률과 최근 3개월 수익률의 평균 / 안정성 = 낮은 변동성.
     자료가 없는 항목은 30점(보수적)."""
     def inv(x):
         return 1 / x if x and x > 0 else None
@@ -114,6 +114,7 @@ def pick_scores(pool: list[dict], sel: dict) -> None:
         gr[c] = sum(g) / len(g) if g else s.get("growth")
     P = {k: _pct(v) for k, v in (("ep", ep), ("bp", bp), ("fy", fy), ("roe", roe), ("up", up), ("gr", gr))}
     P["mom"] = _pct({s["code"]: s.get("mom") for s in pool})
+    P["m3"] = _pct({s["code"]: s.get("ret_3m") for s in pool})
     P["vol"] = _pct({s["code"]: s.get("vol_annual") for s in pool}, higher=False)
     W = sel["weights"]
 
@@ -129,7 +130,7 @@ def pick_scores(pool: list[dict], sel: dict) -> None:
                              f["score"] / f["known"] * 100 if f.get("known") else None, P["roe"].get(c),
                              *(s.get("quality_extra") or [])]),
             "value": mean([P["ep"].get(c), P["bp"].get(c), P["fy"].get(c), P["up"].get(c)]),
-            "growth": P["gr"].get(c, 30.0), "trend": P["mom"].get(c, 30.0), "low_vol": P["vol"].get(c, 30.0),
+            "growth": P["gr"].get(c, 30.0), "trend": mean([P["mom"].get(c), P["m3"].get(c)]), "low_vol": P["vol"].get(c, 30.0),
         }
         tot = sum(W[k] * part[k] for k in part) / sum(W.values())
         s["pick"] = {"score": round(tot, 1), **{k: round(v) for k, v in part.items()}}

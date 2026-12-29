@@ -221,7 +221,7 @@
     const R = u.rules || {}, out = (u.log || []).filter((e) => e.status === "out").slice(0, 8);
     return `<div class="box-t" style="margin-top:22px">해외</div><ol class="steps4">
         <li><b>후보군</b><span>나스닥·뉴욕 상장, 시총 ${R.min_mcap_busd * 10}억 달러 이상 ${R.pool_n}종목</span></li>
-        <li><b>성장 점수</b><span>연간·최근 분기의 매출과 이익 증가율</span></li>
+        <li><b>성장 점수</b><span>최근 분기 매출 증가율(1년 전·직전 분기 대비)과 애널리스트 기대 상승률</span></li>
         <li><b>점수</b><span>국내와 같은 다섯 항목, 해외 후보끼리 비교</span></li>
         <li><b>선정</b><span>국내 종목과 한 줄로 세워 상위 ${R.core_size}종목 · 적자·신규 상장도 후보</span></li></ol>
       <div class="memo-t" style="margin-top:14px">점수는 높았지만 담지 않은 종목</div>
@@ -269,7 +269,7 @@
         ${kv("손절", `<span class="down">${usd(p.stop)}</span>`)}${kv("절반 익절", `<span class="up">${usd(p.tp1)}</span>`)}${kv("목표가", `<span class="up">${usd(p.tp2)}</span> ${sgn(s.upside_pct, 0)}`)}</div>
         <p class="tiny muted">목표가는 애널리스트 평균 ${usd(s.consensus)}에서 10%를 깎은 값입니다${s.cons_date ? ` (${esc(s.cons_date)} 기준)` : ""}.</p></div>
       <div class="card sec"><div class="box-t">숫자</div><div class="kv">${kv("PER", x(s.per))}${kv("PBR", x(s.pbr))}${kv("ROE", pc(s.roe))}${kv("영업이익률", pc(s.margin))}
-        ${kv("매출 성장(연)", isNum(s.rev_g) ? sgn(s.rev_g * 100, 1) : NA)}${kv("최근 분기 이익(전년비)", isNum(s.q_g) ? sgn(s.q_g * 100, 1) : NA)}${kv("12개월 수익률", sgn(s.ret_12m, 1))}${kv("변동성(연)", pc(s.vol_annual))}</div></div>`;
+        ${kv("매출 성장(연)", isNum(s.rev_g) ? sgn(s.rev_g * 100, 1) : NA)}${kv("최근 분기 매출(전년비)", isNum(s.q_rev_g) ? sgn(s.q_rev_g * 100, 1) : NA)}${kv("최근 분기 이익(전년비)", isNum(s.q_g) ? sgn(s.q_g * 100, 1) : NA)}${kv("12개월 수익률", sgn(s.ret_12m, 1))}${kv("변동성(연)", pc(s.vol_annual))}</div></div>`;
     const sp = s.spark || [];
     document.getElementById("uch").innerHTML = sp.length > 2 ? Viz.sparkline(sp, 320, 80) : "";
   }

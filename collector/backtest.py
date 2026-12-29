@@ -314,6 +314,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
                 "knife": bool(r3 is not None and r3 <= -0.3 and px < ma10),
                 "masters": masters.check(rows, mc, px), "fscore": masters.fscore(rows), "_fin_rows": rows,
                 "mom": hist[-2] / hist[0] - 1 if hist[0] and hist[-2] else None,
+                "ret_3m": r3 * 100 if r3 is not None else None,
                 "is_financial": sectors.get(c) in FIN_SECT, "is_holdco": (names.get(c) or "").endswith(("홀딩스", "지주")),
             })
         have = [x for x in cands if not x.get("nofin")]

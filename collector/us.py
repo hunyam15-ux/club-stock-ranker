@@ -3,7 +3,7 @@
 - 후보군: 나스닥·뉴욕거래소 시총 상위에서 기준(달러) 이상. TSMC·ASML 같은 ADR 포함, 한국 기업 ADR·우선주·중복 클래스 제외.
 - 자료: 시세·시총, PER·PBR·EPS·BPS, 연간 3년·분기 5개 실적, 애널리스트 평균 목표가, 1년 일봉.
 - 국내와 다른 점: 현금흐름표·유동비율이 없어 F-스코어·대가 점검표는 계산하지 않는다.
-  퀄리티 = ROE·ROA·영업이익률(금융은 ROE·ROA), 성장 = 매출·분기 매출·순이익·분기 이익 증가율. 적자·신규 상장도 후보.
+  퀄리티 = ROE·ROA·영업이익률(금융은 ROE·ROA), 성장 = 최근 분기 매출(전년비·전분기비) + 애널리스트 기대 상승률. 적자·신규 상장도 후보.
 - 못 받은 값은 None. 가격·목표가는 달러 그대로 둔다.
 """
 from __future__ import annotations
@@ -162,6 +162,12 @@ def derive(r: dict, haircut: float) -> dict:
     r["q_g"] = _growth(qs[0], qs[-1]) if len(qs) >= 5 else None   # 최근 분기 vs 1년 전 같은 분기
     qr = q.get("매출액") or []
     r["q_rev_g"] = _growth(qr[0], qr[-1]) if len(qr) >= 5 else None
+    r["qoq_rev"] = None
+    if len(qr) >= 2:
+        k = min(2, len(qr) - 1)                      # 최근 두 분기 평균(자료가 두 분기뿐이면 한 번)
+        g = _growth(qr[-1 - k], qr[-1])
+        r["qoq_rev"] = (1 + g) ** (1 / k) - 1 if g is not None else None
+    r["expect"] = r["consensus"] / r["price"] - 1 if r.get("consensus") else None
     r["mom"] = cl[-21] / cl[-min(len(cl), 252)] - 1 if len(cl) >= 150 else None
     w = cl[-252:]
     r["ret_12m"] = (cl[-1] / w[0] - 1) * 100 if len(cl) >= 200 else None
@@ -257,11 +263,16 @@ def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set) -> dict:
     return port
 
 
+GROWTH_KEYS = ("q_rev_g", "qoq_rev", "expect")   # 최근 분기 매출(전년비) · 최근 두 분기 매출 증가 속도 · 애널리스트 기대 상승률
+
+
 def add_growth_and_quality(recs: list[dict]) -> None:
-    p = {k: strategy._pct({r["code"]: r.get(k) for r in recs}) for k in ("rev_g", "q_rev_g", "ni_g", "q_g", "roa", "margin")}
+    """성장 = '앞으로'에 가까운 자료만: 지난 회계연도 이익 증가율은 경기 반등(기저효과)에 휘둘려 쓰지 않는다.
+    해외는 이익 추정치를 받을 수 없어 최근 분기 매출 속도와 애널리스트 기대 상승률로 대신한다."""
+    p = {k: strategy._pct({r["code"]: r.get(k) for r in recs}) for k in (*GROWTH_KEYS, "roa", "margin")}
     for r in recs:
-        g = [p[k][r["code"]] for k in ("rev_g", "q_rev_g", "ni_g", "q_g") if r["code"] in p[k]]
-        r["growth"] = sum(g) / len(g) if g else None
+        g = [p[k].get(r["code"], 30.0) for k in GROWTH_KEYS]      # 없는 자료는 30점(다른 항목과 같은 원칙)
+        r["growth"] = sum(g) / len(g)
         r["quality_extra"] = [p[k].get(r["code"]) for k in ("roa", "margin")]
 
 
@@ -293,7 +304,7 @@ def collect(cfg: dict, workers: int = 8) -> dict:
 
 
 FIELDS = ("code", "rcode", "name", "eng", "exchange", "sector", "industry", "price", "change_pct", "price_time", "mcap_usd", "per", "pbr", "roe",
-          "margin", "rev_g", "q_rev_g", "q_g", "loss", "new_listing", "ret_3m", "ret_12m", "vol_annual", "consensus", "target", "cons_date", "summary", "pick",
+          "margin", "rev_g", "q_rev_g", "qoq_rev", "q_g", "loss", "new_listing", "ret_3m", "ret_12m", "vol_annual", "consensus", "target", "cons_date", "summary", "pick",
           "pre_gate", "weight_pct", "weight_why", "plan", "thesis")
 
 
