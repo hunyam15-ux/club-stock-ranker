@@ -1,0 +1,27 @@
+name: probe
+on:
+  push:
+    paths: [".github/workflows/probe.yml"]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148"
+          f(){ echo; echo "=== $1"; curl -s -m 25 -w "\n[%{http_code} %{size_download}]\n" -A "$UA" -H "Referer: https://m.stock.naver.com/" "$1" | cut -c1-${2:-1500} | tail -c ${2:-1500}; }
+          A=https://api.stock.naver.com
+          f "$A/stock/exchange/NASDAQ/marketValue?page=1&pageSize=2" 2600
+          f "$A/stock/exchange/NYSE/marketValue?page=1&pageSize=100" 300
+          f "$A/stock/exchange/NYSE/marketValue?page=1&pageSize=60" 300
+          f "$A/stock/AAPL.O/basic" 5000
+          f "$A/stock/AAPL.O/integration" 5000
+          f "$A/stock/AAPL.O/finance/annual" 7000
+          f "$A/stock/AAPL.O/finance/quarter" 1500
+          f "$A/stock/AAPL.O/finance/summary" 1500
+          f "$A/chart/foreign/item/AAPL.O/day?startDateTime=202512010000&endDateTime=202612290000" 500
+          f "$A/chart/foreign/item/AAPL.O/day?startDateTime=201601010000&endDateTime=202612290000" 300
+          f "$A/marketindex/exchange/FX_USDKRW" 800
+          f "https://m.stock.naver.com/front-api/marketIndex/productDetail?category=exchange&reutersCode=FX_USDKRW" 800
+          f "$A/index/.INX/basic" 600
+          f "$A/chart/foreign/index/.INX/day?startDateTime=202512010000&endDateTime=202612290000" 300
+          f "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=5d&interval=1d" 300
