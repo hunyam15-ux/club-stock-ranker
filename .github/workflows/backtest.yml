@@ -9,7 +9,7 @@ on:
     inputs:
       fin_budget:
         description: "DART 호출 예산"
-        default: "12000"
+        default: "300"
 
 permissions:
   contents: write
@@ -40,6 +40,8 @@ jobs:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
         run: python -m collector.backtest --fin-budget ${{ github.event.inputs.fin_budget || '12000' }}
+      - name: 미국 백테스트
+        run: python -m collector.backtest_us
       - name: 결과 커밋
         if: always()
         run: |
@@ -47,6 +49,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/fin
           [ -f site/data/backtest.json ] && git add site/data/backtest.json
+          [ -f site/data/backtest_us.json ] && git add site/data/backtest_us.json
           git diff --cached --quiet || git commit -q -m "backtest: $(TZ=Asia/Seoul date +%F) 결과 · 재무 이력"
           git pull --rebase -q origin main && git push
       - name: 사이트 다시 배포

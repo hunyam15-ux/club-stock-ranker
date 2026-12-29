@@ -186,6 +186,8 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
             why = "퀄리티 미달(" + ", ".join(s["score"]["quality_fails"]) + ") — 코어는 퀄리티 통과 대형주만"
         elif gate:
             why = gate
+        elif sel.get("cycle_exit") and s.get("trend_break"):
+            why = "주가가 200일 평균 아래로 꺾임 — 다시 올라설 때까지 담지 않음"
         elif pool_mode and T(s) < sel.get("min_score", 0):
             why = f"선정 점수 {T(s):.0f}점 — 최소 {sel['min_score']}점 필요"
         elif pool_mode and sel.get("min_upside_pct") is not None and "upside_pct" in s["score"] and (s["score"]["upside_pct"] is None
@@ -254,7 +256,8 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
 
     fo = sel.get("focus")
     if fo and picks0:   # 점수 집중형: 상한 없이 점수 차이만큼 비중 차이
-        fw = focus_weights({x["code"]: T(x) for x in picks0}, investable, fo)
+        full = min(1.0, len(picks0) / cs["core_size"]) if sel.get("cycle_exit") else 1.0   # 꺾여서 비는 자리는 지수 ETF
+        fw = focus_weights({x["code"]: T(x) for x in picks0}, investable * full, fo)
         for x in picks0:
             x["weight_pct"] = fw.get(x["code"], 0.0)
         for x in [x for x in picks0 if x["code"] not in fw]:   # 너무 작은 몫은 버린다

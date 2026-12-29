@@ -38,6 +38,6 @@ def test_backtest_runs_on_fake_data(tmp_path, monkeypatch):
     assert res["mode"] == "naver" and res["warnings"]
     v = res["variants"]["ours"]
     assert v["months"] and len(v["nav"]) == len(v["months"]) and "cagr" in v["stats"]
-    assert set(res["variants"]) >= {"ours", "balanced", "even", "gate", "no_cash"}
+    assert set(res["variants"]) >= {"ours", "cycle", "yearly", "hold", "balanced", "no_cash"}
     assert res["benchmark"]["nav"] and json.loads(out.read_text())["variants"]
     _ = fin_dir

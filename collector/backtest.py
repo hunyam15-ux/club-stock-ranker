@@ -311,6 +311,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
                 "mcap_eok": mc / 1e8, "price": px, "ep": ni / mc if ni is not None else None,
                 "bp": eqp / mc if eqp else None, "fcfy": (sum(f3) / len(f3)) / mc if f3 else None, "growth": g,
                 "range_pos": (px - lo) / (hi - lo) if hi > lo else 0.5, "vol": sd * math.sqrt(12) * 100 if sd else None,
+                "trend_break": px < ma10,     # 10개월 평균 ≈ 200일 평균
                 "knife": bool(r3 is not None and r3 <= -0.3 and px < ma10),
                 "masters": masters.check(rows, mc, px), "fscore": masters.fscore(rows), "_fin_rows": rows,
                 "mom": hist[-2] / hist[0] - 1 if hist[0] and hist[-2] else None,
@@ -355,7 +356,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
         nav, navs, rets, bench, months, eqw, nhold, turns, delist = 1.0, [], [], [], [], [], [], [], 0
         w_prev: dict[str, float] = {}
         prev: set = set()
-        last_hold = []
+        last_hold, holds_y, every, since = [], {}, v.get("rebalance_months", 1), 0
         for i in range(len(mes) - 1):
             md = months_data[i]
             if not md:
@@ -369,6 +370,10 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
             port = strategy.portfolio_weights(have, cash_pct, cfg_v, prev=prev if cfg_v["strategy"].get("hold_bonus") else set())
             w_new = {x["code"]: x["weight_pct"] / 100 for x in have if x["weight_pct"] > 0}
             etf_w = port["index_etf_pct"] / 100
+            if since % every and w_prev:      # 이번 달은 안 바꾸는 변형: 오르내린 비중 그대로
+                w_new, etf_w = {c: x for c, x in w_prev.items() if P[c].get(key)}, 0.0
+            since += 1
+            holds_y[key[:4]] = [names.get(c, c) for c, _ in sorted(w_new.items(), key=lambda kv: -kv[1])[:4]]
             cash_w = max(0.0, 1 - sum(w_new.values()) - etf_w)
             # 비용: 종목 매수·매도분
             buys = sum(max(0, w_new.get(c, 0) - w_prev.get(c, 0)) for c in set(w_new) | set(w_prev))
@@ -412,6 +417,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
             "equity_pct": eqw, "n_hold": nhold, "stats": stats(navs, rets, rf_m, bench),
             "split": split_stats(months, rets, bench, rf_m, cut), "turnover_ann": round(sum(turns) / max(1, len(turns)) * 12 * 100, 0),
             "avg_hold": round(sum(nhold) / max(1, len(nhold)), 1), "delist_events": delist, "last": last_hold,
+            "holds": holds_y if v["id"] in ("ours", "cycle") else None,
             "_bench": bench,
         }
         log.info("  %s: CAGR %s%% MDD %s%%", v["name"], results[v["id"]]["stats"].get("cagr"), results[v["id"]]["stats"].get("mdd"))
