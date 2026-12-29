@@ -222,7 +222,7 @@
         <li><b>후보군</b><span>나스닥·뉴욕 상장, 시총 ${R.min_mcap_busd * 10}억 달러 이상 ${R.pool_n}종목</span></li>
         <li><b>재무 관문</b><span>3년 연속 흑자 · 매출 감소 없음 · 목표가까지 ${R.min_upside_pct}% 이상</span></li>
         <li><b>점수</b><span>국내와 같은 다섯 항목, 해외 후보끼리 비교</span></li>
-        <li><b>분산</b><span>최대 ${R.core_size}종목, 업종 ${R.max_per_sector}개까지 · 국내에서 이미 많이 담은 업종은 1개만 · ${R.min_score}점 이상만</span></li></ol>
+        <li><b>분산</b><span>최대 ${R.core_size}종목, 업종 ${R.max_per_sector}개까지 · ${R.min_score}점 이상만</span></li></ol>
       <div class="memo-t" style="margin-top:14px">점수는 높았지만 담지 않은 종목</div>
       ${out.map((e) => `<a class="sl2" href="#/us/${esc(e.code)}"><b>${esc(e.name)}</b><span class="num">${isNum(e.total) ? e.total.toFixed(0) : "-"}점</span><em>${esc(e.why)}</em></a>`).join("")}
       <p class="tiny muted" style="margin:10px 2px 0">해외는 현금흐름표·부채비율을 받을 수 없어 국내보다 재무 검증이 느슨합니다.</p>`;
@@ -240,10 +240,10 @@
     bindSeg();
     let q = "", n = 50;
     const draw = () => {
-      const V = L.map((s, i) => ({ s, i: i + 1 })).filter(({ s }) => !q || [s.name, s.eng, s.code, s.sector].join(" ").toLowerCase().includes(q));
+      const V = L.map((s, i) => ({ s, i: i + 1 })).filter(({ s }) => !q || [s.name, s.eng, s.code, s.sector, s.industry].join(" ").toLowerCase().includes(q));
       document.getElementById("uc").textContent = L.length ? `${V.length}종목` : "";
       document.getElementById("ul").innerHTML = V.slice(0, n).map(({ s, i }) => `<a class="urow" href="#/us/${esc(s.code)}"><span class="un">${i}</span>
-        <span class="hn"><b>${esc(s.name)}</b><em>${esc(s.code)} · ${esc(s.sector)}</em></span><span class="uw">${s.pre_gate ? `<span class="pb">${esc(s.pre_gate)}</span>` : pickLine(s.pick)}</span>
+        <span class="hn"><b>${esc(s.name)}</b><em>${esc(s.code)} · ${esc(s.industry || s.sector)}</em></span><span class="uw">${s.pre_gate ? `<span class="pb">${esc(s.pre_gate)}</span>` : pickLine(s.pick)}</span>
         <span class="hp"><b>${usd(s.price)}</b><em>${sgn(s.change_pct, 2)}</em></span><span class="us">${isNum(s.pick?.score) ? s.pick.score.toFixed(0) : "-"}점</span></a>`).join("")
         || `<p class="sec muted">${L.length ? "조건에 맞는 종목이 없습니다." : "해외 자료를 아직 받지 못했습니다."}</p>`;
       document.getElementById("um").style.display = V.length > n ? "" : "none";
@@ -257,7 +257,7 @@
     if (!s) { $app.innerHTML = '<div class="card sec" style="margin-top:16px"><p class="muted">해외 자료에 없는 종목입니다.</p></div>'; return; }
     const p = s.plan || {}, t = s.thesis || {}, kv = (k, v) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`;
     const x = (v, d = 1) => (isNum(v) ? v.toFixed(d) + "배" : NA), pc = (v) => (isNum(v) ? v.toFixed(1) + "%" : NA);
-    $app.innerHTML = `<div class="sec-h" style="margin-top:16px"><h2>${esc(s.name)}</h2><span class="muted small">${esc(s.code)} · ${s.exchange === "NYSE" ? "뉴욕" : "나스닥"} · ${esc(s.sector)}</span></div>
+    $app.innerHTML = `<div class="sec-h" style="margin-top:16px"><h2>${esc(s.name)}</h2><span class="muted small">${esc(s.code)} · ${s.exchange === "NYSE" ? "뉴욕" : "나스닥"} · ${esc(s.industry || s.sector)}</span></div>
       <div class="card sec"><div class="uprice"><b>${usd(s.price)}</b> ${sgn(s.change_pct, 2)} <span class="muted small">약 ${toWon(s.price)} · 시총 ${bigUsd(s.mcap_usd)}</span></div>
         ${s.summary ? `<p class="small muted" style="margin:10px 0 0">${esc(s.summary)}</p>` : ""}
         ${s.weight_pct > 0 ? `<p class="small" style="margin:10px 0 0">포트폴리오 비중 <b>${s.weight_pct.toFixed(1)}%</b></p>` : s.pre_gate ? `<p class="small pb" style="margin:10px 0 0">담지 않은 이유: ${esc(s.pre_gate)}</p>` : ""}

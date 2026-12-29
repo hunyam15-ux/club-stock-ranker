@@ -30,7 +30,7 @@ def test_select_and_scale():
     p = us.select(rs, 40, cfg, set())
     why = {e["code"]: e for e in p["log"] if e["status"] == "out"}
     assert "순손실" in why["F"]["why"] and "목표가" in why["E"]["why"]
-    assert sum(e["status"] == "in" and e["sector"] == "반도체" for e in p["log"]) == 2
+    assert sum(e["status"] == "in" and e["sector"] == "반도체·하드웨어" for e in p["log"]) == 1
     strategy.scale_portfolio(p, rs, 0.5)
     tot = sum(r["weight_pct"] for r in rs) + p["index_etf_pct"]
     assert abs(tot - 30) < 0.5
@@ -45,11 +45,11 @@ def test_universe_dedup():
     assert [u["code"] for u in us.pick_universe(L, 50)] == ["GOOGL"]
 
 
-def test_theme_limit_across_markets():
-    rs = [us.derive(rec(c, s, 1.5), 0.1) for c, s in (("A", "반도체"), ("B", "컴퓨터 하드웨어"), ("C", "은행"), ("D", "제약"))]
-    for r in rs:
-        r["mcap_eok"] = 1e6
-    us.add_growth_and_quality(rs)
-    cfg = {**CFG, "strategy": {**CFG["strategy"], "selection": {**CFG["strategy"]["selection"], "min_score": 0}}}
-    p = us.select(rs, 40, cfg, set(), ["반도체와반도체장비", "반도체와반도체장비", "자동차"])
-    assert len({"A", "B"} & set(p["core"])) == 1 and {"C", "D"} <= set(p["core"])
+
+def test_broad_sector():
+    f = us.broad_sector
+    assert {f("통합 오일 및 가스"), f("오일, 가스 정제 및 마케팅"), f("오일, 가스 탐사 및 생산"), f("오일 및 가스 수송 서비스")} == {"에너지"}
+    assert {f("반도체"), f("컴퓨터 하드웨어"), f("반도체 장비 및 테스트"), f("전화 및 소형 장치")} == {"반도체·하드웨어"}
+    assert f("은행") == f("손해보험") == f("투자 은행 및 중개 서비스") == "금융"
+    assert f("전력 유틸리티") == "유틸리티" and f("상업용 REITs") == "부동산" and f("제약") == "헬스케어"
+    assert f("항공우주 및 방위") == "산업재" and f("무알콜 음료") == "필수소비재" and f("기타 전문 소매") != "금융"

@@ -20,6 +20,30 @@ from .util import get, log, session, to_num
 A = "https://api.stock.naver.com"
 KOREAN = re.compile(r"하이닉스|신한금융|KB금융|우리금융|SK텔레콤|한국전력|포스코|LG디스플레이|^KT\b|케이티")
 FIN = re.compile(r"은행|보험|금융|투자 관리|뱅크|핀테크")
+# 네이버 해외 업종은 100여 개로 잘게 나뉘어 있어(정유·탐사·통합오일이 따로) 쏠림을 못 막는다 → 큰 업종으로 묶는다. 위에서부터 먼저 맞는 것.
+BROAD = [(k, re.compile(v)) for k, v in (
+    ("반도체·하드웨어", r"반도체|하드웨어|전자 장비|소형 장치|통신 및 네트워킹|사무용|가정용 전자"),
+    ("에너지", r"오일|가스 탐사|석유|석탄|우라늄|재생|에너지"),
+    ("유틸리티", r"유틸리티|전력"),
+    ("헬스케어", r"제약|의료|의학|생명|건강|헬스|병원|바이오"),
+    ("금융", r"은행|보험|금융|투자|펀드|핀테크|중개|증권"),
+    ("부동산", r"REIT|부동산|리츠"),
+    ("소프트웨어·인터넷", r"소프트웨어|IT 서비스|온라인|인터넷|블록체인|클라우드"),
+    ("통신·미디어", r"통신|방송|미디어|엔터테인먼트|출판|광고"),
+    ("필수소비재", r"음료|식품|담배|필수|생활|농"),
+    ("경기소비재", r"소매|할인점|자동차|타이어|의류|제화|레스토랑|호텔|레저|여행|주택|가구|백화점|게임|장난감|신발|카지노|유통|교육"),
+    ("산업재", r"항공우주|방위|기계|건설|운송|물류|철도|항공|해운|전기 부품|산업|환경|경영 지원|비즈니스|인력|상업|중장비|트럭"),
+    ("소재", r"금$|금속|철|화학|광|종이|포장|구리|알루미늄|비금속|건축 자재|목재"),
+)]
+
+
+def broad_sector(ind: str | None) -> str:
+    for k, pat in BROAD:
+        if pat.search(ind or ""):
+            return k
+    return ind or "기타"
+
+
 _local = threading.local()
 
 
@@ -125,8 +149,9 @@ def derive(r: dict, haircut: float) -> dict:
     f, q = r.get("fin") or {}, r.get("q") or {}
     rev, ebit, ni, roa = (f.get(k) or [] for k in ("매출액", "EBIT", "당기순이익", "ROA"))
     cl = [x[4] for x in r.get("_daily") or []]
-    r["sector"] = r.get("sector") or "기타"
-    r["is_financial"] = bool(FIN.search(r["sector"]))
+    r["industry"] = r.get("sector") or "기타"
+    r["is_financial"] = bool(FIN.search(r["industry"]))
+    r["sector"] = broad_sector(r["industry"])
     r["roe"] = r["eps"] / r["bps"] * 100 if r.get("eps") is not None and (r.get("bps") or 0) > 0 else None
     r["roa"] = roa[-1] if roa else None
     r["margin"] = ebit[-1] / rev[-1] * 100 if rev and ebit and rev[-1] and ebit[-1] is not None and not r["is_financial"] else None
@@ -207,25 +232,14 @@ def config_for(cfg: dict) -> dict:
     c = copy.deepcopy(cfg)
     s = c["strategy"]
     s["quality_gate"] = {"enabled": False}
+    s["diversification"]["max_per_sector"] = o.get("max_per_sector", 1)
     s["selection"].update(mode="pool", min_mcap_eok=0)
     s["core_satellite"].update(core_size=o["size"], satellite_size=0, core_min_mcap_eok=0)
     return c
 
 
-def limit_themes(recs: list[dict], kr_sectors: list[str], cfg: dict) -> None:
-    """국내·해외를 합쳐 한 테마에 쏠리지 않게: 국내에 이미 kr_min 종목 이상 담긴 테마는 해외에서 1종목만.
-    (삼성전자·하이닉스가 있는데 마이크론·TSMC·씨게이트까지 담으면 사실상 한 베팅)"""
-    for name, t in (cfg["overseas"].get("themes") or {}).items():
-        pat = re.compile(t["match"])
-        if sum(bool(pat.search(x or "")) for x in kr_sectors) >= t.get("kr_min", 2):
-            for r in recs:
-                if pat.search(r["sector"]):
-                    r["group"] = name
-
-
-def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set, kr_sectors: list[str] = ()) -> dict:
+def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set) -> dict:
     """점수·비중. recs 에 pick·weight_pct 가 달린다."""
-    limit_themes(recs, list(kr_sectors), cfg)
     port = strategy.portfolio_weights(recs, cash_pct, config_for(cfg), prev=prev)
     for e in port["log"]:
         e["why"] = e["why"].replace("코어 정원", "해외 정원").replace("코어 후보", "해외 후보") if e.get("why") else e.get("why")
@@ -267,12 +281,13 @@ def collect(cfg: dict, workers: int = 8) -> dict:
         raise RuntimeError(f"해외 종목이 {len(recs)}개뿐")
     for r in recs:
         r["mcap_eok"] = r["mcap_usd"] * fx["usdkrw"] / 1e8
+    log.info("해외 업종: %s", sorted({(r["sector"], r["industry"]) for r in recs}))
     add_growth_and_quality(recs)
     spx = fetch_daily(".INX", 420, index=True)
     return {"recs": recs, "fx": fx, "spx": spx}
 
 
-FIELDS = ("code", "rcode", "name", "eng", "exchange", "sector", "price", "change_pct", "price_time", "mcap_usd", "per", "pbr", "roe",
+FIELDS = ("code", "rcode", "name", "eng", "exchange", "sector", "industry", "price", "change_pct", "price_time", "mcap_usd", "per", "pbr", "roe",
           "margin", "rev_g", "q_g", "ret_3m", "ret_12m", "vol_annual", "consensus", "target", "cons_date", "summary", "pick",
           "pre_gate", "weight_pct", "weight_why", "plan", "thesis")
 

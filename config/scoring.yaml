@@ -207,10 +207,7 @@ overseas:
   equity_pct: 50               # 주식 몫 중 해외 비중(%) — 나머지는 국내
   min_mcap_busd: 50            # 시총 500억 달러 이상만
   size: 4                      # 최대 종목 수 (한 종목·섹터 상한은 국내와 같은 규칙을 몫에 비례해 적용)
-  themes:                      # 국내에 kr_min 종목 이상 담긴 테마는 해외에서 1종목만
-    반도체·하드웨어: {match: "반도체|하드웨어|전자 장비", kr_min: 2}
-    은행·금융: {match: "은행|금융", kr_min: 2}
-    자동차: {match: "자동차", kr_min: 2}
+  max_per_sector: 1            # 큰 업종(반도체·하드웨어, 에너지, 금융…)당 최대 종목 수
 
 # ---- 백테스트 (collector/backtest.py, 매주 토요일 + 수동 실행) ----
 backtest:
