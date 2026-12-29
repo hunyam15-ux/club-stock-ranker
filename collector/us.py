@@ -173,6 +173,7 @@ def derive(r: dict, haircut: float) -> dict:
     r["ret_12m"] = (cl[-1] / w[0] - 1) * 100 if len(cl) >= 200 else None
     r["ret_3m"] = (cl[-1] / cl[-63] - 1) * 100 if len(cl) >= 63 else None
     r["ma200"] = sum(cl[-200:]) / 200 if len(cl) >= 200 else None
+    r["trend_break"] = bool(r["ma200"] and cl[-1] < r["ma200"])
     r["low_60"] = min(cl[-60:]) if len(cl) >= 60 else None
     if len(w) >= 60:
         rt = [b / a - 1 for a, b in zip(w, w[1:])]

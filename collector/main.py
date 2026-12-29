@@ -528,6 +528,7 @@ def main(argv=None) -> int:
     cash = strategy.cash_policy(idx, n_green, cfg_sc, mac_adj)
     for r in recs:   # 추세: 최근 1개월을 뺀 12개월 수익률
         cl = [x[4] for x in (r.get("_daily") or [])][-251:]
+        r["trend_break"] = len(cl) >= 200 and cl[-1] < sum(cl[-200:]) / 200
         r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
     port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes)
     ov = cfg_sc.get("overseas") or {}

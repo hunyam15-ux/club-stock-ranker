@@ -39,6 +39,31 @@ FIN_SECT = {"은행", "증권", "손해보험", "생명보험", "창업투자", 
 
 
 # ------------------------------------------------------------------ 시세
+def expand_offsets(variants: list[dict]) -> list[dict]:
+    """몇 달에 한 번만 바꾸는 변형은 '어느 달에 바꾸느냐'의 운이 크다 → 시작 달을 모두 돌린다."""
+    out = []
+    for v in variants:
+        n = v.get("rebalance_months", 1)
+        out += [{**v, "id": f"{v['id']}#{k}", "offset": k} for k in range(n)] if 1 < n <= 12 else [v]
+    return out
+
+
+def collapse_offsets(results: dict) -> dict:
+    """시작 달별 결과 중 연수익률이 가운데인 것을 대표로, 최저·최고를 range 로 남긴다."""
+    out, groups = {}, {}
+    for k, r in results.items():
+        if "#" in k:
+            groups.setdefault(k.split("#")[0], []).append(r)
+            out.setdefault(k.split("#")[0], None)
+        else:
+            out[k] = r
+    for g, rs in groups.items():
+        rs.sort(key=lambda r: r["stats"].get("cagr") or 0)
+        out[g] = {**rs[(len(rs) - 1) // 2], "range": [rs[0]["stats"]["cagr"], rs[-1]["stats"]["cagr"]],
+                  "mdd_range": [min(r["stats"]["mdd"] for r in rs), max(r["stats"]["mdd"] for r in rs)]}
+    return out
+
+
 def month_ends(start: date, end: date) -> list[date]:
     out, d = [], date(start.year, start.month, 1)
     while d <= end:
@@ -266,7 +291,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
             res[k] = {"value": past[-1][1], "chg_1m": macro._change(past, 30)}
         return res
 
-    variants = bt.get("variants") or [{"id": "ours", "name": "우리 방식(전체 규칙)"}]
+    variants = expand_offsets(bt.get("variants") or [{"id": "ours", "name": "우리 방식(전체 규칙)"}])
     w_sc = bt.get("weights", {"value": 35, "quality": 30, "growth": 15, "price_risk": 20})
     rf_y = bt.get("cash_yield_pct", 2.5) / 100
     rf_m = (1 + rf_y) ** (1 / 12) - 1
@@ -370,7 +395,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
             port = strategy.portfolio_weights(have, cash_pct, cfg_v, prev=prev if cfg_v["strategy"].get("hold_bonus") else set())
             w_new = {x["code"]: x["weight_pct"] / 100 for x in have if x["weight_pct"] > 0}
             etf_w = port["index_etf_pct"] / 100
-            if since % every and w_prev:      # 이번 달은 안 바꾸는 변형: 오르내린 비중 그대로
+            if (since - v.get("offset", 0)) % every and w_prev:      # 이번 달은 안 바꾸는 변형: 오르내린 비중 그대로
                 w_new, etf_w = {c: x for c, x in w_prev.items() if P[c].get(key)}, 0.0
             since += 1
             holds_y[key[:4]] = [names.get(c, c) for c, _ in sorted(w_new.items(), key=lambda kv: -kv[1])[:4]]
@@ -421,6 +446,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
             "_bench": bench,
         }
         log.info("  %s: CAGR %s%% MDD %s%%", v["name"], results[v["id"]]["stats"].get("cagr"), results[v["id"]]["stats"].get("mdd"))
+    results = collapse_offsets(results)
     # 벤치마크(코스피 지수)
     first = next(iter(results.values()))
     brets = first["_bench"]

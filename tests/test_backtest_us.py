@@ -27,8 +27,9 @@ def fake(n=130, T=2700):
 def test_runs(tmp_path):
     cfg = yaml.safe_load((ROOT / "config" / "scoring.yaml").read_text(encoding="utf-8"))
     res = B.run(cfg, tmp_path / "u.json", fake())
-    assert set(res["variants"]) == {"ours", "cycle", "weekly", "hold", "pool"} and len(res["big"]) == 7
+    assert set(res["variants"]) == {"ours", "cycle", "weekly", "quarterly", "yearly", "hold", "pool"} and len(res["big"]) == 7
     v = res["variants"]
+    assert v["yearly"]["range"][0] <= v["yearly"]["stats"]["cagr"] <= v["yearly"]["range"][1]
     assert v["hold"]["turnover_ann"] < v["ours"]["turnover_ann"] < v["weekly"]["turnover_ann"]
     assert json.loads((tmp_path / "u.json").read_text())["benchmark"]["nav"]
 

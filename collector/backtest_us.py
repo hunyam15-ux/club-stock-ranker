@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 from . import strategy, us
-from .backtest import split_stats, stats
+from .backtest import collapse_offsets, split_stats, stats
 from .util import log, now_kst
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -193,6 +193,11 @@ def run(cfg: dict, out: Path, data=None) -> dict:
             ("weekly", "매주 + 꺾이면 매도", "같은 규칙을 매주 적용", wdays, chooser(True), eq),
             ("hold", "안 바꾸고 보유", "2017년 봄에 고른 8종목을 끝까지 보유", mdays, chooser(False, True), eq),
             ("pool", "후보 100종목 똑같이", "고르지 않고 그 시점 시총 상위 100종목을 같은 비중으로(비교 기준)", mdays, even, 1.0)]
+    after = [d for d in mdays if d >= t0]
+    for vid, nm, n in (("quarterly", "분기마다 + 꺾이면 매도", 3), ("yearly", "1년마다 + 꺾인 종목 제외", 12)):
+        for k in range(n):
+            spec.append((f"{vid}#{k}", nm, f"{n}개월마다만 교체(시작 달 {n}가지의 가운데 값)",
+                         [t0] + [d for j, d in enumerate(after) if j and j % n == k], chooser(True), eq))
     bm, bnav, br = monthly(I[t0:] / I[t0], dates, t0)
     V = {}
     for vid, nm, desc, days, ch, e in spec:
@@ -206,6 +211,18 @@ def run(cfg: dict, out: Path, data=None) -> dict:
                   "avg_hold": round(float(np.mean([len(h) for h in holds.values()])), 1), "mdd_daily": round(mdd_info(nav)[0] * 100, 1),
                   "holds": yr if vid in ("ours", "cycle") else None}
         log.info("  %s: %s", nm, V[vid]["stats"])
+    V = collapse_offsets(V)
+    # '안 바꾸고 보유'는 시작한 날의 운이 전부다 → 첫 2년의 각 달에 시작해, 같은 기간 갈아타기와 비교
+    base = simulate(mdays, chooser(True), P, codes, t0, eq, cost, rf_d)[0]
+    sweep = []
+    for s0 in after[:24]:
+        h = simulate(mdays, chooser(False, True), P, codes, s0, eq, cost, rf_d)[0]
+        y = (len(h) - 1) / 252
+        sweep.append((h[-1] ** (1 / y) - 1, (base[-1] / base[s0 - t0]) ** (1 / y) - 1))
+    hs = sorted(x[0] for x in sweep)
+    V["hold"].update(range=[round(hs[0] * 100, 1), round(hs[-1] * 100, 1)], median=round(hs[len(hs) // 2] * 100, 1),
+                     beat=[int(sum(a > b for a, b in sweep)), len(sweep)])
+    log.info("  보유 시작 달 24가지: %s", V["hold"]["range"] + [V["hold"]["median"]] + V["hold"]["beat"])
     res = {"generated_at": now_kst().strftime("%Y-%m-%d %H:%M KST"), "n_stocks": len(codes), "excluded": bad, "variants": V,
            "benchmark": {"name": "S&P500(가격지수)", "months": bm, "nav": [round(x, 4) for x in bnav], "stats": stats(bnav, br, rf_m),
                          "split": split_stats(bm, br, br, rf_m, cut)},

@@ -318,7 +318,7 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
                       "max_sector_pct": dv.get("max_sector_pct"), "core_size": cs["core_size"],
                       "satellite_size": cs["satellite_size"], "core_min_mcap_eok": cs["core_min_mcap_eok"],
                       "mode": sel.get("mode", "grade"), "min_mcap_eok": sel.get("min_mcap_eok"),
-                      "min_upside_pct": sel.get("min_upside_pct"), "min_score": sel.get("min_score"), "focus": fo, "weights": sel.get("weights"), "pool_n": len(elig)}}
+                      "min_upside_pct": sel.get("min_upside_pct"), "min_score": sel.get("min_score"), "focus": fo, "cycle_exit": bool(sel.get("cycle_exit")), "weights": sel.get("weights"), "pool_n": len(elig)}}
 
 
 def focus_weights(scores: dict[str, float], budget: float, fo: dict) -> dict[str, float]:
@@ -344,7 +344,8 @@ def merge_focus(port: dict, kr: list[dict], up: dict, us_: list[dict], investabl
     fo, size = sel["focus"], cfg["strategy"]["core_satellite"]["core_size"]
     cand = [(m, s) for m, L in (("KR", kr), ("US", us_)) for s in L if s.get("weight_pct")]
     cand.sort(key=lambda x: -(x[1]["pick"]["score"] + (hb if x[1]["code"] in prev else 0)))
-    fw = focus_weights({s["code"]: s["pick"]["score"] for _, s in cand[:size]}, investable, fo)
+    full = min(1.0, len(cand) / size) if sel.get("cycle_exit") else 1.0
+    fw = focus_weights({s["code"]: s["pick"]["score"] for _, s in cand[:size]}, investable * full, fo)
     for (m, s) in cand:
         w = round(fw.get(s["code"], 0.0), 1)
         p = port if m == "KR" else up
@@ -366,6 +367,7 @@ def merge_focus(port: dict, kr: list[dict], up: dict, us_: list[dict], investabl
             d["pct"] = round(d["pct"] + s["weight_pct"], 1)
             d["stocks"].append({"code": s["code"], "name": s.get("name") or s["code"], "pct": s["weight_pct"], "bucket": s["bucket"]})
         p["sectors"], p["index_etf_pct"] = sorted(by.values(), key=lambda d: -d["pct"]), 0.0
+    port["index_etf_pct"] = round(investable * (1 - full), 1)
 
 
 def re_arrow(why: str | None, w: float) -> str:

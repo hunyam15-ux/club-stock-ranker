@@ -36,7 +36,7 @@ def test_select_and_scale():
     port = {"log": [{"code": "K", "status": "in"}], "core": ["K"], "satellite": [], "sectors": [], "index_etf_pct": 0}
     strategy.merge_focus(port, kr, up, rs, 80, cfg, set())
     ws = {r["code"]: r["weight_pct"] for r in rs + kr if r["weight_pct"]}
-    assert abs(sum(ws.values()) - 80) < 0.5 and max(ws, key=ws.get) == "K" and ws["K"] > 30
+    assert abs(sum(ws.values()) + port["index_etf_pct"] - 80) < 0.5 and max(ws, key=ws.get) == "K" and ws["K"] > 25
     assert us.brief(rs[0])["plan"]["stop"] < rs[0]["price"]
 
 

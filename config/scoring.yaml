@@ -145,7 +145,7 @@ strategy:
     mode: pool                      # pool = 후보군 안 상대평가 | grade = 이전 방식(전 종목 저평가 점수 🟢·🟡)
     min_mcap_eok: 10000             # 시총 1조 미만은 포트폴리오에 담지 않음
     min_upside_pct: null            # 목표가 기준 없음(숫자를 넣으면 그만큼 여력이 있는 종목만)
-    cycle_exit: false               # true = 주가가 200일 평균 아래로 꺾인 종목은 팔고 담지 않음
+    cycle_exit: true                # 주가가 200일 평균 아래로 꺾인 종목은 팔고 담지 않음
     require_quality: false          # ROE 등 퀄리티 필수 조건 끔
     focus: {temperature: 5, min_pct: 2}   # 비중 = 점수 집중형: 5점 앞설 때마다 약 2.7배, 상한 없음 · 2% 미만은 버림
     min_score: 55                   # 선정 점수 55점 미만은 자리가 남아도 담지 않음(남는 몫은 지수 ETF)
@@ -218,13 +218,14 @@ backtest:
   cost: {commission: 0.00015, slippage: 0.001}
   weights: {value: 35, quality: 30, growth: 15, price_risk: 20}
   variants:
-    - {id: ours, name: "매달 갈아타기", desc: "지금 방식. 매달 말 점수 상위 8종목으로 교체, 상한 없이 집중"}
-    - {id: cycle, name: "매달 + 꺾이면 매도", desc: "200일(10개월) 평균 아래로 내려간 종목은 팔고 담지 않음", set: {strategy.selection.cycle_exit: true}}
-    - {id: yearly, name: "1년에 한 번 교체", desc: "같은 방식으로 고르되 12개월마다만 교체", rebalance_months: 12}
+    - {id: ours, name: "매달 갈아타기", set: {strategy.selection.cycle_exit: false}, desc: "매달 말 점수 상위 8종목으로 교체, 상한 없이 집중"}
+    - {id: cycle, name: "매달 + 꺾이면 매도", desc: "지금 방식. 200일(10개월) 평균 아래로 내려간 종목은 팔고 담지 않음", set: {strategy.selection.cycle_exit: true}}
+    - {id: quarterly, name: "분기마다 + 꺾이면 매도", desc: "3개월마다만 교체(시작 달 3가지의 가운데 값)", rebalance_months: 3, set: {strategy.selection.cycle_exit: true}}
+    - {id: yearly, name: "1년마다 + 꺾인 종목 제외", desc: "12개월마다만 교체(시작 달 12가지의 가운데 값)", rebalance_months: 12, set: {strategy.selection.cycle_exit: true}}
     - {id: hold, name: "안 바꾸고 보유", desc: "처음 고른 종목을 끝까지 보유", rebalance_months: 9999}
     - {id: balanced, name: "직전 방식", desc: "다섯 항목 균형 + 재무·목표가·섹터 제한, 한 종목 15% 상한", set: {
         strategy.selection.weights: {quality: 30, value: 25, growth: 15, trend: 20, low_vol: 10},
-        strategy.selection.focus: null, strategy.selection.min_upside_pct: 10, strategy.selection.require_quality: true,
+        strategy.selection.focus: null, strategy.selection.cycle_exit: false, strategy.selection.min_upside_pct: 10, strategy.selection.require_quality: true,
         strategy.max_weight_pct: 15, strategy.quality_gate.enabled: true, strategy.diversification.max_per_sector: 2,
         strategy.diversification.max_sector_pct: 40, strategy.core_satellite.core_min_mcap_eok: 100000,
         strategy.core_satellite.core_size: 4, strategy.core_satellite.satellite_size: 2}}

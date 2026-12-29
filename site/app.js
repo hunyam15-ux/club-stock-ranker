@@ -204,7 +204,7 @@
       ["후보군", `시총 ${eok(R.min_mcap_eok || 0)} 이상 ${R.pool_n ?? ""}종목`],
       ...(R.focus ? [] : [["재무 관문", "흑자 · 현금흐름 · 부채 · F-스코어 · 대가 기준"]]),
       ["점수", PICK_PARTS.map(([k, l]) => `${l} ${Math.round((W[k] || 0) / tw * 100)}`).join(" · ")],
-      ...(R.focus ? [["선정", `국내·해외 합쳐 점수 상위 ${R.core_size}종목 · 업종·목표가·재무 제한 없음 · 같은 그룹은 1개`], ["비중", `상한 없음 · ${R.focus.temperature}점 앞설 때마다 약 2.7배`]] : [["분산", `시총 ${eok(R.core_min_mcap_eok)} 이상 ${R.core_size} · 그 아래 ${R.satellite_size}종목, 같은 그룹 1개, 섹터 ${R.max_per_sector}개까지 · ${R.min_score || 0}점 이상만`]]),
+      ...(R.focus ? [["선정", `국내·해외 합쳐 점수 상위 ${R.core_size}종목 · 업종·목표가·재무 제한 없음 · 같은 그룹은 1개${R.cycle_exit ? " · 200일 평균 아래로 꺾인 종목은 제외" : ""}`], ["비중", `상한 없음 · ${R.focus.temperature}점 앞설 때마다 약 2.7배`]] : [["분산", `시총 ${eok(R.core_min_mcap_eok)} 이상 ${R.core_size} · 그 아래 ${R.satellite_size}종목, 같은 그룹 1개, 섹터 ${R.max_per_sector}개까지 · ${R.min_score || 0}점 이상만`]]),
     ];
     const out = log.filter((e) => e.status === "out");
     const row = (e) => `<a class="sl2" href="#/stock/${esc(e.code)}"><b>${esc(e.name)}</b><span class="num">${isNum(e.total) ? e.total.toFixed(0) : "-"}점</span><em>${esc(e.why)}</em></a>`;
@@ -919,21 +919,21 @@
     if (BT === null) [BT, BTU] = await Promise.all([getJ("data/backtest.json"), getJ("data/backtest_us.json")]);
     return BT;
   }
-  const BT_COL = { ours: "#3182f6", cycle: "#2fca73", hold: "#ffc342" };
+  const BT_COL = { ours: "#6b7bd6", cycle: "#3182f6", hold: "#ffc342" };
   async function mountBacktest() {
     const box = document.getElementById("btbox");
     if (!box) return;
     await loadBT();
     const sum = document.getElementById("btsum");
     if (!BT && !BTU) { if (sum) sum.textContent = "매주 토요일 자동 계산"; box.innerHTML = '<p class="muted small">아직 결과가 없습니다.</p>'; return; }
-    if (sum) sum.innerHTML = [[BT, "국내", "코스피"], [BTU, "미국", "S&P500"]].filter((x) => x[0]).map(([b, l, n]) => `${l} 연 <b>${b.variants.ours.stats.cagr.toFixed(1)}%</b> (${n} ${b.benchmark.stats.cagr.toFixed(1)}%)`).join(" · ");
+    if (sum) sum.innerHTML = [[BT, "국내", "코스피"], [BTU, "미국", "S&P500"]].filter((x) => x[0]).map(([b, l, n]) => `${l} 연 <b>${(b.variants.cycle || b.variants.ours).stats.cagr.toFixed(1)}%</b> (${n} ${b.benchmark.stats.cagr.toFixed(1)}%)`).join(" · ");
     if (!state.open.has("bt")) return;
     const us = BTU && (state.btm === "us" || !BT), bt = us ? BTU : BT;
     box.innerHTML = `${BT && BTU ? `<div class="chips seg"><button class="chip ${us ? "" : "on"}" data-btm="kr">국내</button><button class="chip ${us ? "on" : ""}" data-btm="us">미국 기술주·대형주</button></div>` : ""}${backtestHtml(bt, us)}`;
     box.querySelectorAll("[data-btm]").forEach((b) => b.addEventListener("click", () => { state.btm = b.dataset.btm; mountBacktest(); }));
     const V = bt.variants, B = bt.benchmark;
     Viz.lines(box.querySelector(".btchart"), [{ name: B.name, color: "#8b8f98", x: B.months, y: B.nav, width: 1.4 },
-      ...["hold", "cycle", "ours"].filter((k) => V[k]).map((k) => ({ name: V[k].name, color: BT_COL[k], x: V[k].months, y: V[k].nav, width: k === "ours" ? 2.2 : 1.5 }))],
+      ...["hold", "cycle", "ours"].filter((k) => V[k]).map((k) => ({ name: V[k].name, color: BT_COL[k], x: V[k].months, y: V[k].nav, width: k === "cycle" ? 2.2 : 1.5 }))],
       { height: window.innerWidth < 720 ? 210 : 260, cut: (bt.assumptions?.split || "").match(/~(\d{4}-\d{2})/)?.[1] });
   }
   function bigHtml(L) {
@@ -946,16 +946,18 @@
   function backtestHtml(bt, us) {
     const V = bt.variants, B = bt.benchmark, ours = V.ours, bn = us ? "S&P500" : "코스피";
     const st = (x) => x.stats || {}, sp = (x, k) => (x.split || {})[k] || {};
-    const order = ["ours", "cycle", "weekly", "yearly", "hold", "pool", "balanced", "no_cash"].filter((k) => V[k]);
-    const row = (name, x, cls = "") => `<tr class="${cls}"><td>${esc(name)}</td><td class="num">${sgnPlain(st(x).cagr)}</td><td class="num">${p1(st(x).mdd)}</td>
+    const order = ["cycle", "ours", "weekly", "quarterly", "yearly", "hold", "pool", "balanced", "no_cash"].filter((k) => V[k]);
+    const row = (name, x, cls = "") => `<tr class="${cls}"><td>${esc(name)}</td><td class="num">${sgnPlain(st(x).cagr)}${x.range && !x.beat ? `<div class="tiny muted">${x.range[0].toFixed(0)}~${x.range[1].toFixed(0)}%</div>` : ""}</td><td class="num">${p1(st(x).mdd)}</td>
       <td class="num">${sgnPlain(sp(x, "설계 기간").cagr)}</td><td class="num">${sgnPlain(sp(x, "검증 기간").cagr)}</td><td class="num">${isNum(x.turnover_ann) ? (x.turnover_ann / 100).toFixed(1) + "번" : "-"}</td></tr>`;
-    const d = st(ours).cagr - st(B).cagr, H = V.cycle?.holds || ours.holds, hs = ours.holds;
+    const now = V.cycle || ours, d = st(now).cagr - st(B).cagr, H = V.cycle?.holds || ours.holds, hs = ours.holds;
     return `<div class="btcard flat">
-      <div class="btv ${d >= 0 ? "ok" : "no"}">매달 갈아타기 연 ${st(ours).cagr.toFixed(1)}% vs ${bn} ${st(B).cagr.toFixed(1)}% · 최대 손실 ${p1(st(ours).mdd)} vs ${p1(st(B).mdd)}</div>
+      <div class="btv ${d >= 0 ? "ok" : "no"}">지금 방식(매달 + 꺾이면 매도) 연 ${st(now).cagr.toFixed(1)}% vs ${bn} ${st(B).cagr.toFixed(1)}% · 최대 손실 ${p1(st(now).mdd)} vs ${p1(st(B).mdd)}</div>
       <div class="btchart"></div>
       <div class="btleg">${["ours", "cycle", "hold"].filter((k) => V[k]).map((k) => `<span><i style="background:${BT_COL[k]}"></i>${esc(V[k].name)}</span>`).join("")}<span><i style="background:#8b8f98"></i>${bn}</span></div>
       <div class="tblwrap"><table class="mini bt"><thead><tr><th>방식</th><th>연수익률</th><th>최대 손실</th><th>~2021</th><th>2022~</th><th>1년에 교체</th></tr></thead><tbody>
-        ${order.map((k) => row(V[k].name, V[k], k === "ours" ? "hl" : "")).join("")}${row(B.name, B, "bm")}</tbody></table></div>
+        ${order.map((k) => row(V[k].name, V[k], k === "cycle" ? "hl" : "")).join("")}${row(B.name, B, "bm")}</tbody></table></div>
+      <p class="tiny muted" style="margin:6px 2px 0">작은 숫자는 시작 달을 바꿔 가며 돌렸을 때의 최저~최고입니다. 폭이 넓으면 실력보다 운의 영향이 큽니다.</p>
+      ${V.hold?.beat ? `<p class="small muted" style="margin:10px 2px 0">2017~2019년 사이 아무 달에나 골라 그대로 뒀다면 ${V.hold.beat[1]}번 중 ${V.hold.beat[0]}번은 매달 갈아탄 쪽보다 나았습니다(연 ${V.hold.range[0].toFixed(0)}~${V.hold.range[1].toFixed(0)}%, 가운데 ${V.hold.median.toFixed(0)}%).</p>` : ""}
       ${us && bt.big ? bigHtml(bt.big) : ""}
       ${hs ? `<details class="smore"><summary>해마다 어떤 종목을 들고 있었나</summary><div class="tblwrap"><table class="mini bt"><thead><tr><th>연말</th><th>매달 갈아타기</th><th>꺾이면 매도</th></tr></thead><tbody>
         ${Object.keys(hs).sort().map((y) => `<tr><td>${y}</td><td>${(hs[y] || []).map(esc).join(", ")}</td><td>${((H || {})[y] || []).map(esc).join(", ") || "현금"}</td></tr>`).join("")}</tbody></table></div></details>` : ""}

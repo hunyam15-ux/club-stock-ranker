@@ -69,3 +69,8 @@ collector/ (파이썬)  →  site/data/*.json  →  site/ (바닐라 JS 정적 S
 - 해외 성장 = 최근 분기 매출(전년비·전분기비) + 애널리스트 기대 상승률(이익 추정치는 못 받음). 없는 자료는 30점.
 - 비중: `selection.focus`(softmax, temperature 5점). 국내·해외를 `strategy.merge_focus` 로 한 줄로 세워 상위 8종목. 해외 실패 시 어제 해외 몫만큼 S&P500 ETF.
 - 되돌리려면 `backtest.variants` 의 `balanced` 에 적힌 값이 직전 설정이다.
+
+## 2026-12-30 갈아타기·변곡점
+- `selection.cycle_exit: true` — 200일 평균 아래 종목은 담지 않음(국내 백테스트는 10개월 평균). 통과 종목이 8개보다 적으면 빈자리는 코스피200 ETF.
+- `collector/backtest_us.py` → `site/data/backtest_us.json`: 미국 시총 상위 100(시점 근사)에서 추세·안정성만으로 선정. 과거 재무는 없음.
+- 분기·연 교체는 시작 달을 모두 돌려 가운데 값을 대표로, 최저~최고를 `range` 로 남긴다(교체 시점 운을 보이기 위해).
