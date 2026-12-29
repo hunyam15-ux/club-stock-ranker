@@ -27,14 +27,25 @@ def test_select_and_scale():
         r["mcap_eok"] = 1e6
     us.add_growth_and_quality(rs)
     cfg = {**CFG, "strategy": {**CFG["strategy"], "selection": {**CFG["strategy"]["selection"], "min_score": 0}}}
-    p = us.select(rs, 40, cfg, set())
-    why = {e["code"]: e for e in p["log"] if e["status"] == "out"}
-    assert "순손실" in why["F"]["why"] and "목표가" in why["E"]["why"]
-    assert sum(e["status"] == "in" and e["sector"] == "반도체·하드웨어" for e in p["log"]) == 1
-    strategy.scale_portfolio(p, rs, 0.5)
-    tot = sum(r["weight_pct"] for r in rs) + p["index_etf_pct"]
-    assert abs(tot - 30) < 0.5
+    up = us.select(rs, 20, cfg, set())
+    assert "F" in {e["code"] for e in up["log"]}          # 적자 기업도 후보
+    kr = [{**us.derive(rec("K", "조선", 1.5), 0.1), "mcap_eok": 1e6, "code": "K"}]
+    for r in kr:
+        r["weight_pct"], r["bucket"], r["weight_why"] = 80.0, "코어", "점수 99 → 80.0%"
+        r["pick"] = {"score": 99.0}
+    port = {"log": [{"code": "K", "status": "in"}], "core": ["K"], "satellite": [], "sectors": [], "index_etf_pct": 0}
+    strategy.merge_focus(port, kr, up, rs, 80, cfg, set())
+    ws = {r["code"]: r["weight_pct"] for r in rs + kr if r["weight_pct"]}
+    assert abs(sum(ws.values()) - 80) < 0.5 and max(ws, key=ws.get) == "K" and ws["K"] > 30
     assert us.brief(rs[0])["plan"]["stop"] < rs[0]["price"]
+
+
+def test_focus_weights():
+    fo = {"temperature": 5, "min_pct": 2}
+    w = strategy.focus_weights({"a": 95, "b": 70, "c": 69}, 80, fo)
+    assert w == {"a": 80}                                  # 크게 앞서면 몰빵
+    w = strategy.focus_weights({"a": 80, "b": 80, "c": 75}, 80, fo)
+    assert abs(w["a"] - w["b"]) < 1e-9 and 2.6 < w["a"] / w["c"] < 2.8
 
 
 def test_universe_dedup():

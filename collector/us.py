@@ -3,7 +3,7 @@
 - 후보군: 나스닥·뉴욕거래소 시총 상위에서 기준(달러) 이상. TSMC·ASML 같은 ADR 포함, 한국 기업 ADR·우선주·중복 클래스 제외.
 - 자료: 시세·시총, PER·PBR·EPS·BPS, 연간 3년·분기 5개 실적, 애널리스트 평균 목표가, 1년 일봉.
 - 국내와 다른 점: 현금흐름표·유동비율이 없어 F-스코어·대가 점검표는 계산하지 않는다.
-  퀄리티 = ROE·ROA·영업이익률(금융은 ROE·ROA), 재무 관문 = 3년 연속 흑자 + 매출이 줄지 않을 것.
+  퀄리티 = ROE·ROA·영업이익률(금융은 ROE·ROA), 성장 = 매출·분기 매출·순이익·분기 이익 증가율. 적자·신규 상장도 후보.
 - 못 받은 값은 None. 가격·목표가는 달러 그대로 둔다.
 """
 from __future__ import annotations
@@ -160,6 +160,8 @@ def derive(r: dict, haircut: float) -> dict:
     qk = "당기순이익" if r["is_financial"] else "EBIT"
     qs = q.get(qk) or []
     r["q_g"] = _growth(qs[0], qs[-1]) if len(qs) >= 5 else None   # 최근 분기 vs 1년 전 같은 분기
+    qr = q.get("매출액") or []
+    r["q_rev_g"] = _growth(qr[0], qr[-1]) if len(qr) >= 5 else None
     r["mom"] = cl[-21] / cl[-min(len(cl), 252)] - 1 if len(cl) >= 150 else None
     w = cl[-252:]
     r["ret_12m"] = (cl[-1] / w[0] - 1) * 100 if len(cl) >= 200 else None
@@ -176,14 +178,9 @@ def derive(r: dict, haircut: float) -> dict:
     up = (r["target"] / r["price"] - 1) * 100 if r["target"] else None
     r["mos_pct"] = up
     r["score"] = {"grade": "white", "total": 0, "upside_pct": up, "quality_fails": []}
-    gate = None
-    if len(ni) < 3 or any(x is None for x in ni):
-        gate = "3년 실적 자료가 모자람"
-    elif any(x <= 0 for x in ni):
-        gate = "최근 3년 중 순손실이 있음"
-    elif len(rev) >= 2 and rev[-1] and rev[-2] and rev[-1] < rev[-2] * 0.97:
-        gate = f"매출이 전년보다 {(1 - rev[-1] / rev[-2]) * 100:.0f}% 줄어듦"
-    r["pre_gate"] = gate
+    r["pre_gate"] = None    # 적자·신규 상장도 후보(2026-12-29~). 자료 없는 항목은 pick_scores 에서 30점
+    r["loss"] = bool(ni and ni[-1] is not None and ni[-1] <= 0)
+    r["new_listing"] = len(cl) < 150
     return r
 
 
@@ -205,6 +202,8 @@ def notes(r: dict) -> dict:
         ideas.append(f"애널리스트 평균 목표가 ${r['consensus']:,.0f} — 10% 깎아도 {up:+.0f}% 여력")
     if (r.get("q_g") or 0) > 0.1:
         ideas.append(f"최근 분기 {'순이익' if r['is_financial'] else '영업이익'} 1년 전보다 {pc(r['q_g'])}")
+    if (r.get("q_rev_g") or 0) > 0.15:
+        ideas.append(f"최근 분기 매출 1년 전보다 {pc(r['q_rev_g'])}")
     elif (r.get("ni_g") or 0) > 0.1:
         ideas.append(f"지난 회계연도 순이익 {pc(r['ni_g'])}")
     if (r.get("roe") or 0) >= 15:
@@ -223,6 +222,12 @@ def notes(r: dict) -> dict:
         risks.append(f"변동성 큼(연 {r['vol_annual']:.0f}%)")
     if r.get("cons_low") and r["cons_low"] < r["price"] * 0.85:
         risks.append(f"목표가 의견 갈림(최저 ${r['cons_low']:,.0f})")
+    if r.get("loss"):
+        risks.append("지난 회계연도 적자")
+    if r.get("new_listing"):
+        risks.append("상장한 지 얼마 안 돼 추세·변동성 자료가 부족")
+    if up is not None and up < 0:
+        risks.append(f"주가가 이미 할인한 목표가보다 {-up:.0f}% 높음")
     risks.append("달러 자산 — 원화가 오르면 환손실")
     return {"ideas": ideas, "risks": risks}
 
@@ -232,9 +237,9 @@ def config_for(cfg: dict) -> dict:
     c = copy.deepcopy(cfg)
     s = c["strategy"]
     s["quality_gate"] = {"enabled": False}
-    s["diversification"]["max_per_sector"] = o.get("max_per_sector", 1)
+    s["diversification"]["max_per_sector"] = o.get("max_per_sector", 99)
     s["selection"].update(mode="pool", min_mcap_eok=0)
-    s["core_satellite"].update(core_size=o["size"], satellite_size=0, core_min_mcap_eok=0)
+    s["core_satellite"].update(satellite_size=0, core_min_mcap_eok=0)
     return c
 
 
@@ -242,7 +247,7 @@ def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set) -> dict:
     """점수·비중. recs 에 pick·weight_pct 가 달린다."""
     port = strategy.portfolio_weights(recs, cash_pct, config_for(cfg), prev=prev)
     for e in port["log"]:
-        e["why"] = e["why"].replace("코어 정원", "해외 정원").replace("코어 후보", "해외 후보") if e.get("why") else e.get("why")
+        e["why"] = e["why"].replace("후보 중", "해외 후보 중").replace("정원", "해외 정원") if e.get("why") else e.get("why")
     port["rules"]["min_mcap_busd"] = cfg["overseas"]["min_mcap_busd"]
     for r in recs:
         r["plan"] = plan(r, cfg["strategy"]["entry_split"])
@@ -253,9 +258,9 @@ def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set) -> dict:
 
 
 def add_growth_and_quality(recs: list[dict]) -> None:
-    p = {k: strategy._pct({r["code"]: r.get(k) for r in recs}) for k in ("rev_g", "ni_g", "q_g", "roa", "margin")}
+    p = {k: strategy._pct({r["code"]: r.get(k) for r in recs}) for k in ("rev_g", "q_rev_g", "ni_g", "q_g", "roa", "margin")}
     for r in recs:
-        g = [p[k][r["code"]] for k in ("rev_g", "ni_g", "q_g") if r["code"] in p[k]]
+        g = [p[k][r["code"]] for k in ("rev_g", "q_rev_g", "ni_g", "q_g") if r["code"] in p[k]]
         r["growth"] = sum(g) / len(g) if g else None
         r["quality_extra"] = [p[k].get(r["code"]) for k in ("roa", "margin")]
 
@@ -288,7 +293,7 @@ def collect(cfg: dict, workers: int = 8) -> dict:
 
 
 FIELDS = ("code", "rcode", "name", "eng", "exchange", "sector", "industry", "price", "change_pct", "price_time", "mcap_usd", "per", "pbr", "roe",
-          "margin", "rev_g", "q_g", "ret_3m", "ret_12m", "vol_annual", "consensus", "target", "cons_date", "summary", "pick",
+          "margin", "rev_g", "q_rev_g", "q_g", "loss", "new_listing", "ret_3m", "ret_12m", "vol_annual", "consensus", "target", "cons_date", "summary", "pick",
           "pre_gate", "weight_pct", "weight_why", "plan", "thesis")
 
 

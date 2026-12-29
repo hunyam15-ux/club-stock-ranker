@@ -129,13 +129,13 @@ strategy:
   take_profit_1_progress: 0.5
   take_profit_1_fraction: 0.333
   trailing_stop_pct: -10
-  max_weight_pct: 15                # 한 종목 최대 비중(코어)
+  max_weight_pct: 100               # 한 종목 상한 없음
   grade_multiplier: {green: 1.0, yellow: 0.5, white: 0, red: 0}
   core_satellite:
     core_ratio: 0.8                 # 주식 몫의 80%는 코어(대형주), 20%는 새틀라이트(중소형)
-    core_min_mcap_eok: 100000       # 코어 = 시총 10조↑ 대형주 · 퀄리티 통과
-    core_size: 3                    # 국내 코어 최대 종목 수 (해외 4종목 별도)
-    satellite_size: 1               # 국내 새틀라이트 최대 종목 수
+    core_min_mcap_eok: 0            # 0 = 대형·중소형을 나누지 않고 점수순
+    core_size: 8                    # 국내·해외 합쳐 최대 종목 수
+    satellite_size: 0
     satellite_max_weight_pct: 8     # 새틀라이트 한 종목 최대 8%
     boost_score: 80                 # 새틀라이트가 '진짜 개꿀'(🟢·총점 80↑)이면
     boost_ratio: 0.3                #   새틀라이트 몫을 30%까지,
@@ -144,13 +144,15 @@ strategy:
   selection:                        # 포트폴리오 종목 선정 (2026-12-29 개편)
     mode: pool                      # pool = 후보군 안 상대평가 | grade = 이전 방식(전 종목 저평가 점수 🟢·🟡)
     min_mcap_eok: 10000             # 시총 1조 미만은 포트폴리오에 담지 않음
-    min_upside_pct: 10              # 보수적 목표가까지 최소 10%
+    min_upside_pct: null            # 목표가 기준 없음(숫자를 넣으면 그만큼 여력이 있는 종목만)
+    require_quality: false          # ROE 등 퀄리티 필수 조건 끔
+    focus: {temperature: 5, min_pct: 2}   # 비중 = 점수 집중형: 5점 앞설 때마다 약 2.7배, 상한 없음 · 2% 미만은 버림
     min_score: 55                   # 선정 점수 55점 미만은 자리가 남아도 담지 않음(남는 몫은 지수 ETF)
-    weights: {quality: 30, value: 25, growth: 15, trend: 20, low_vol: 10}   # 백테스트를 보기 전에 정한 값
+    weights: {quality: 15, value: 10, growth: 45, trend: 25, low_vol: 5}   # 성장 중심(2026-12-29, 사용자 요청)
   diversification:
     one_per_group: true             # 같은 그룹은 1종목만 (예: HD현대·HD건설기계, SK스퀘어·SK하이닉스)
-    max_per_sector: 2               # 한 섹터 최대 2종목
-    max_sector_pct: 40              # 한 섹터 합계는 주식 몫의 40%까지 (넘치면 지수 ETF)
+    max_per_sector: 99              # 섹터 제한 없음
+    max_sector_pct: 100
   value_weighting: true
   hold_bonus: 5                     # 이미 들고 있는 종목은 +5점으로 비교 → 매일 종목이 바뀌는 회전율을 줄임(백테스트로 검증)
   risk_model:                       # 비중 = 위험 균형(각 종목의 위험 기여 ∝ 확신도) — 1년 일간 공분산
@@ -158,7 +160,7 @@ strategy:
     min_days: 120
     shrink: 0.3                     # 공분산을 대각(각자 변동성)으로 30% 당겨 추정 오차를 줄임
   quality_gate:                     # 포트폴리오에 담기 전 재무 관문 (DART 사업보고서 2015~, day-trader-skill-kr 기준)
-    enabled: true
+    enabled: false                  # 선정 관문으로는 쓰지 않음(점수의 퀄리티 항목에는 계속 반영)
     fin_call_budget: 6000           # 실행 한 번에 쓸 DART 호출 수 (하루 한도 2만 건 안에서 며칠에 걸쳐 전 종목을 채움)
     fin_max_minutes: 20             # 재무 이력 수집에 쓸 최대 시간(넘으면 다음 실행에서 이어서)
     min_fscore: 5                   # 피오트로스키 F-스코어 8개 중 5개↑ (잴 수 있는 개수에 비례)
@@ -205,10 +207,7 @@ cash:
 # ---- 해외(미국 상장) 주식 ----
 overseas:
   enabled: true
-  equity_pct: 50               # 주식 몫 중 해외 비중(%) — 나머지는 국내
   min_mcap_busd: 50            # 시총 500억 달러 이상만
-  size: 4                      # 최대 종목 수 (한 종목·섹터 상한은 국내와 같은 규칙을 몫에 비례해 적용)
-  max_per_sector: 1            # 큰 업종(반도체·하드웨어, 에너지, 금융…)당 최대 종목 수
 
 # ---- 백테스트 (collector/backtest.py, 매주 토요일 + 수동 실행) ----
 backtest:
@@ -218,11 +217,14 @@ backtest:
   cost: {commission: 0.00015, slippage: 0.001}
   weights: {value: 35, quality: 30, growth: 15, price_risk: 20}
   variants:
-    - {id: ours, name: "지금 방식", desc: "시총 1조↑ 후보군에서 퀄리티·가치·성장·추세·안정성 상대평가"}
-    - {id: old, name: "이전 방식", desc: "전 종목 저평가 점수 순(시총 1천억↑, 추세 미반영) — 12/29 이전", set: {strategy.selection.mode: grade}}
-    - {id: no_trend, name: "추세 제외", desc: "추세 점수를 뺌", set: {strategy.selection.weights.trend: 0}}
-    - {id: equal, name: "동일 비중", desc: "위험 균형 대신 같은 비중", set: {strategy.equal_weight: true}}
-    - {id: no_gate, name: "품질 관문 없음", desc: "F-스코어·대가 기준·순손실 필터 끔", set: {strategy.quality_gate.enabled: false}}
-    - {id: no_hold, name: "보유 유지 가산 없음", desc: "매달 점수만으로 새로 고름", set: {strategy.hold_bonus: 0}}
+    - {id: ours, name: "지금 방식", desc: "성장 45·추세 25 중심, 상한 없이 점수대로 집중 (국내만)"}
+    - {id: balanced, name: "직전 방식", desc: "다섯 항목 균형 + 재무·목표가·섹터 제한, 한 종목 15% 상한", set: {
+        strategy.selection.weights: {quality: 30, value: 25, growth: 15, trend: 20, low_vol: 10},
+        strategy.selection.focus: null, strategy.selection.min_upside_pct: 10, strategy.selection.require_quality: true,
+        strategy.max_weight_pct: 15, strategy.quality_gate.enabled: true, strategy.diversification.max_per_sector: 2,
+        strategy.diversification.max_sector_pct: 40, strategy.core_satellite.core_min_mcap_eok: 100000,
+        strategy.core_satellite.core_size: 4, strategy.core_satellite.satellite_size: 2}}
+    - {id: even, name: "지금 종목 · 같은 비중", desc: "고르는 방식은 같고 비중만 똑같이", set: {strategy.selection.focus.temperature: 1000}}
+    - {id: gate, name: "지금 방식 + 재무 관문", desc: "F-스코어·대가 기준·순손실 필터를 켬", set: {strategy.quality_gate.enabled: true}}
     - {id: no_cash, name: "현금 규칙 없음", desc: "항상 주식 100%", no_cash: true}
     - {id: delist100, name: "지금 방식 · 상장폐지 −100%", desc: "보유 중 상장폐지되면 전액 손실로 계산(KRX 모드에서만 차이)", delist_minus100: true}

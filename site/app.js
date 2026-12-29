@@ -174,6 +174,7 @@
     }).join("");
 
     return `<section class="home"><div class="home-h"><h1>오늘의 포트폴리오</h1><span class="tmuted">${esc(String(m.generated_at || "").replace(" KST", ""))} 기준</span></div>
+      ${port.concentration && (port.concentration.of_equity >= 50 || port.concentration.top_pct >= 25) ? `<div class="conc"><b>집중 투자 주의</b> ${port.concentration.of_equity >= 50 ? `주식의 ${port.concentration.of_equity}%가 ${esc(port.concentration.theme)}입니다. ` : ""}${port.concentration.top_pct >= 25 ? `${esc(port.concentration.top)} 한 종목이 전체의 ${port.concentration.top_pct.toFixed(0)}%입니다. ` : ""}${isNum(port.risk?.vol_pct_total) ? `예상 변동성은 연 ${port.risk.vol_pct_total.toFixed(0)}%입니다.` : ""}</div>` : ""}
       <div class="home-g" data-ring>
         <div class="home-l">${ring}
           <div class="split">${port.us ? ((k) => `<div class="lrow"><i style="background:#3182f6"></i><span>국내 주식</span><b>${k("stocks", "etf")}%</b></div><div class="lrow"><i style="background:#8b7cf6"></i><span>해외 주식</span><b>${k("us_stocks", "us_etf")}%</b></div>`)((...ks) => alloc.filter((a) => ks.includes(a.key)).reduce((q, a) => q + a.pct, 0).toFixed(0)) : ""}
@@ -201,9 +202,9 @@
     const tw = Object.values(W).reduce((a, x) => a + x, 0) || 1;
     const steps = [
       ["후보군", `시총 ${eok(R.min_mcap_eok || 0)} 이상 ${R.pool_n ?? ""}종목`],
-      ["재무 관문", "흑자 · 현금흐름 · 부채 · F-스코어 · 대가 기준"],
+      ...(R.focus ? [] : [["재무 관문", "흑자 · 현금흐름 · 부채 · F-스코어 · 대가 기준"]]),
       ["점수", PICK_PARTS.map(([k, l]) => `${l} ${Math.round((W[k] || 0) / tw * 100)}`).join(" · ")],
-      ["분산", `시총 ${eok(R.core_min_mcap_eok)} 이상 ${R.core_size} · 그 아래 ${R.satellite_size}종목, 같은 그룹 1개, 섹터 ${R.max_per_sector}개까지 · ${R.min_score || 0}점 이상만`],
+      ...(R.focus ? [["선정", `국내·해외 합쳐 점수 상위 ${R.core_size}종목 · 업종·목표가·재무 제한 없음 · 같은 그룹은 1개`], ["비중", `상한 없음 · ${R.focus.temperature}점 앞설 때마다 약 2.7배`]] : [["분산", `시총 ${eok(R.core_min_mcap_eok)} 이상 ${R.core_size} · 그 아래 ${R.satellite_size}종목, 같은 그룹 1개, 섹터 ${R.max_per_sector}개까지 · ${R.min_score || 0}점 이상만`]]),
     ];
     const out = log.filter((e) => e.status === "out");
     const row = (e) => `<a class="sl2" href="#/stock/${esc(e.code)}"><b>${esc(e.name)}</b><span class="num">${isNum(e.total) ? e.total.toFixed(0) : "-"}점</span><em>${esc(e.why)}</em></a>`;
@@ -220,12 +221,12 @@
     const R = u.rules || {}, out = (u.log || []).filter((e) => e.status === "out").slice(0, 8);
     return `<div class="box-t" style="margin-top:22px">해외</div><ol class="steps4">
         <li><b>후보군</b><span>나스닥·뉴욕 상장, 시총 ${R.min_mcap_busd * 10}억 달러 이상 ${R.pool_n}종목</span></li>
-        <li><b>재무 관문</b><span>3년 연속 흑자 · 매출 감소 없음 · 목표가까지 ${R.min_upside_pct}% 이상</span></li>
+        <li><b>성장 점수</b><span>연간·최근 분기의 매출과 이익 증가율</span></li>
         <li><b>점수</b><span>국내와 같은 다섯 항목, 해외 후보끼리 비교</span></li>
-        <li><b>분산</b><span>최대 ${R.core_size}종목, 업종 ${R.max_per_sector}개까지 · ${R.min_score}점 이상만</span></li></ol>
+        <li><b>선정</b><span>국내 종목과 한 줄로 세워 상위 ${R.core_size}종목 · 적자·신규 상장도 후보</span></li></ol>
       <div class="memo-t" style="margin-top:14px">점수는 높았지만 담지 않은 종목</div>
       ${out.map((e) => `<a class="sl2" href="#/us/${esc(e.code)}"><b>${esc(e.name)}</b><span class="num">${isNum(e.total) ? e.total.toFixed(0) : "-"}점</span><em>${esc(e.why)}</em></a>`).join("")}
-      <p class="tiny muted" style="margin:10px 2px 0">해외는 현금흐름표·부채비율을 받을 수 없어 국내보다 재무 검증이 느슨합니다.</p>`;
+      <p class="tiny muted" style="margin:10px 2px 0">점수는 각 시장 안에서의 상대 순위라 국내 80점과 해외 80점이 똑같은 뜻은 아닙니다.</p>`;
   }
 
   // ------------------------------------------------------------ 해외 순위·상세
@@ -932,7 +933,7 @@
     box.innerHTML = backtestHtml(bt);
     const V = bt.variants, ours = V.ours, B = bt.benchmark;
     const ser = [{ name: "코스피", color: "#8b8f98", x: B.months, y: B.nav, width: 1.4 },
-      ...(V.old ? [{ name: V.old.name, color: "#ffc342", x: V.old.months, y: V.old.nav, width: 1.2, opacity: 0.8 }] : []),
+      ...((V.old = V.balanced || V.old) ? [{ name: V.old.name, color: "#ffc342", x: V.old.months, y: V.old.nav, width: 1.2, opacity: 0.8 }] : []),
       { name: ours.name, color: "#3182f6", x: ours.months, y: ours.nav, width: 2.2 }];
     Viz.lines(box.querySelector(".btchart"), ser, { height: window.innerWidth < 720 ? 200 : 250, cut: (bt.assumptions?.split || "").match(/~(\d{4}-\d{2})/)?.[1] });
   }

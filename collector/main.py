@@ -287,6 +287,14 @@ def load_my_portfolio(out_dir: Path) -> dict:
         return {}
 
 
+def prev_us_pct(out_dir: Path) -> float:
+    try:
+        d = json.loads((out_dir / "portfolio.json").read_text(encoding="utf-8"))
+        return round(sum(a["pct"] for a in d["allocation"] if a["key"] in ("us_stocks", "us_etf")), 1)
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
 def load_prev_portfolio(out_dir: Path) -> set:
     p = out_dir / "portfolio.json"
     try:
@@ -525,23 +533,32 @@ def main(argv=None) -> int:
     ov = cfg_sc.get("overseas") or {}
     usd = None
     if ov.get("enabled"):
-        share = ov["equity_pct"] / 100
         eq_total = 100 - cash["cash_pct"]
-        strategy.scale_portfolio(port, recs, 1 - share)
         try:
             usd = us.collect(cfg_sc, cfg_set.get("workers", 8))
             up = us.select(usd["recs"], cash["cash_pct"], cfg_sc, prev_codes)
-            strategy.scale_portfolio(up, usd["recs"], share)
+            strategy.merge_focus(port, recs, up, usd["recs"], eq_total, cfg_sc, prev_codes)
         except Exception as e:  # noqa: BLE001
-            log.warning("해외 수집 실패 → 해외 몫은 S&P500 ETF: %s", e)
-            usd, up = None, {"log": [], "rules": {}, "core": [], "satellite": [], "index_etf_pct": round(eq_total * share, 1),
-                             "sectors": [], "error": str(e)[:120]}
+            log.warning("해외 수집 실패 → 어제 해외 몫만큼 S&P500 ETF: %s", e)
+            held = min(prev_us_pct(out_dir), eq_total)
+            usd = None
+            strategy.scale_portfolio(port, recs, 1 - held / eq_total)
+            up = {"log": [], "rules": {}, "core": [], "satellite": [], "index_etf_pct": held, "sectors": [], "error": str(e)[:120]}
         up["sectors"] = [{**d, "market": "US"} for d in up["sectors"] if not d.get("etf")]
         port["us"] = up
-        port["share"] = {"kr": round((1 - share) * 100), "us": round(share * 100)}
         picks = [r for r in recs if r["weight_pct"] > 0] + [r for r in (usd or {}).get("recs", []) if r["weight_pct"] > 0]
         cov, codes_ = strategy.risk_model(picks, cfg_sc["strategy"].get("risk_model", {}))
-        port["risk"] = strategy.portfolio_risk(picks, cov, codes_)
+        port["risk"] = {**strategy.portfolio_risk(picks, cov, codes_), "method": "점수 집중형(상한 없음)"}
+        th: dict[str, float] = {}
+        for r in picks:
+            k = us.broad_sector(r["sector"])
+            th[k] = round(th.get(k, 0) + r["weight_pct"], 1)
+        if th:
+            k = max(th, key=th.get)
+            port["concentration"] = {"theme": k, "pct": th[k], "of_equity": round(th[k] / eq_total * 100),
+                                     "names": [r["name"] for r in picks if us.broad_sector(r["sector"]) == k],
+                                     "top": max(picks, key=lambda r: r["weight_pct"])["name"],
+                                     "top_pct": max(r["weight_pct"] for r in picks)}
     cash["effective_cash_pct"] = round(100 - sum(r["weight_pct"] for r in recs), 1)
     cash["portfolio_size"] = len(port["core"]) + len(port["satellite"])
     port["allocation"] = strategy.asset_allocation(recs, port, cash["cash_pct"], mac, cfg_sc)
@@ -551,7 +568,7 @@ def main(argv=None) -> int:
         us_st = round(sum(d["pct"] for d in port["us"]["sectors"]), 1)
         al.insert(2, {"key": "us_stocks", "label": "해외 주식", "pct": us_st, "color": "#8b7cf6", "note": "미국 상장 대형주(달러)"})
         al.insert(3, {"key": "us_etf", "label": "S&P500 ETF", "pct": port["us"]["index_etf_pct"], "color": "#b197fc",
-                      "note": "해외 종목 상한으로 남은 몫"})
+                      "note": "해외 자료를 못 받은 날의 대체"})
         if port["us"]["index_etf_pct"] > 0:
             port["us"]["sectors"].append({"sector": "S&P500 ETF", "pct": port["us"]["index_etf_pct"], "stocks": [], "etf": True,
                                           "market": "US"})
@@ -685,6 +702,7 @@ def main(argv=None) -> int:
     picks = [r for r in recs if r["weight_pct"] > 0]
     pf = {"generated_at": meta["generated_at"], "cash_pct": cash["cash_pct"], "cash_steps": cash.get("steps"),
           "allocation": port["allocation"], "sectors": port["sectors"], "log": port["log"], "rules": port["rules"],
+          "concentration": port.get("concentration"), "risk": port.get("risk"),
           "stocks": [{"code": r["code"], "name": r["name"], "sector": r["sector"], "bucket": r["bucket"],
                       "weight_pct": r["weight_pct"], "weight_why": r.get("weight_why"), "price": r["price"],
                       "target": r["target"], "target_source": r["target_source"], "total": r["score"]["total"], "pick": r.get("pick"),

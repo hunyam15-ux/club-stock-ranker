@@ -8,6 +8,12 @@ from collector.util import parse_korean_amount, round_tick, to_num
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load((ROOT / "config" / "scoring.yaml").read_text(encoding="utf-8"))
+for _k, _v in next(v for v in CFG["backtest"]["variants"] if v["id"] == "balanced")["set"].items():   # 균형형 규칙 단위 테스트
+    _n = CFG
+    for _p in _k.split(".")[:-1]:
+        _n = _n[_p]
+    _n[_k.split(".")[-1]] = _v
+
 
 
 # ------------------------------------------------------------- 시트
