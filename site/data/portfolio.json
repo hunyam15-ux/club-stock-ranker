@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29 21:57 KST",
+ "generated_at": "2026-12-29 22:12 KST",
  "cash_pct": 40,
  "cash_steps": [
   {
@@ -1350,10 +1350,10 @@
   {
    "code": "MU",
    "name": "마이크론 테크놀로지",
-   "sector": "반도체",
+   "sector": "반도체·하드웨어",
    "bucket": "코어",
    "weight_pct": 7.5,
-   "weight_why": "점수 84 · 목표가까지 +54% · 변동성 89% · 위험 기여 53% → 7.5% (한 종목 상한 7.5% · 상한 도달)",
+   "weight_why": "점수 84 · 목표가까지 +54% · 변동성 89% · 위험 기여 46% → 7.5% (한 종목 상한 7.5% · 상한 도달)",
    "price": 746.26,
    "target": 1150.119,
    "pick": {
@@ -1388,41 +1388,41 @@
    "currency": "USD"
   },
   {
-   "code": "BP",
-   "name": "BP ADR",
-   "sector": "오일, 가스 정제 및 마케팅",
+   "code": "SCCO",
+   "name": "서던 코퍼",
+   "sector": "소재",
    "bucket": "코어",
    "weight_pct": 7.5,
-   "weight_why": "점수 63 · 목표가까지 +12% · 변동성 31% · 위험 기여 14% → 7.5% (한 종목 상한 7.5% · 상한 도달)",
-   "price": 43.71,
-   "target": 48.924,
+   "weight_why": "점수 62 · 목표가까지 +42% · 변동성 55% · 위험 기여 24% → 7.5% (한 종목 상한 7.5% · 상한 도달)",
+   "price": 142.8,
+   "target": 202.5,
    "pick": {
-    "score": 63.3,
-    "quality": 33,
-    "value": 85,
-    "growth": 82,
-    "trend": 74,
-    "low_vol": 50
+    "score": 61.7,
+    "quality": 91,
+    "value": 60,
+    "growth": 86,
+    "trend": 27,
+    "low_vol": 13
    },
    "plan": {
     "entries": [
      {
-      "price": 43.71,
+      "price": 142.8,
       "ratio": 0.3
      },
      {
-      "price": 40.34,
+      "price": 133.0,
       "ratio": 0.3
      },
      {
-      "price": 39.34,
+      "price": 128.52,
       "ratio": 0.4
      }
     ],
-    "entry1": 43.71,
-    "stop": 37.67,
-    "tp1": 46.32,
-    "tp2": 48.92
+    "entry1": 142.8,
+    "stop": 123.42,
+    "tp1": 172.65,
+    "tp2": 202.5
    },
    "market": "US",
    "currency": "USD"
@@ -1430,10 +1430,10 @@
   {
    "code": "PBR",
    "name": "페트로브라스 ADR",
-   "sector": "통합 오일 및 가스",
+   "sector": "에너지",
    "bucket": "코어",
    "weight_pct": 7.5,
-   "weight_why": "점수 75 · 목표가까지 +13% · 변동성 40% · 위험 기여 18% → 7.5% (한 종목 상한 7.5% · 상한 도달)",
+   "weight_why": "점수 75 · 목표가까지 +13% · 변동성 40% · 위험 기여 8% → 7.5% (한 종목 상한 7.5% · 상한 도달)",
    "price": 16.54,
    "target": 18.648,
    "pick": {
@@ -1468,41 +1468,41 @@
    "currency": "USD"
   },
   {
-   "code": "FANG",
-   "name": "다이아몬드백 에너지",
-   "sector": "오일, 가스 탐사 및 생산",
+   "code": "KEYS",
+   "name": "키사이트 테크놀로지스",
+   "sector": "산업재",
    "bucket": "코어",
    "weight_pct": 7.5,
-   "weight_why": "점수 63 · 목표가까지 +19% · 변동성 34% · 위험 기여 15% → 7.5% (한 종목 상한 7.5% · 상한 도달)",
-   "price": 175.01,
-   "target": 207.999,
+   "weight_why": "점수 62 · 목표가까지 +11% · 변동성 50% · 위험 기여 22% → 7.5% (한 종목 상한 7.5% · 상한 도달)",
+   "price": 307.32,
+   "target": 341.505,
    "pick": {
-    "score": 63.4,
-    "quality": 40,
-    "value": 90,
-    "growth": 70,
-    "trend": 70,
-    "low_vol": 42
+    "score": 61.6,
+    "quality": 62,
+    "value": 41,
+    "growth": 93,
+    "trend": 85,
+    "low_vol": 17
    },
    "plan": {
     "entries": [
      {
-      "price": 175.01,
+      "price": 307.32,
       "ratio": 0.3
      },
      {
-      "price": 162.59,
+      "price": 282.73,
       "ratio": 0.3
      },
      {
-      "price": 157.51,
+      "price": 276.59,
       "ratio": 0.4
      }
     ],
-    "entry1": 175.01,
-    "stop": 151.14,
-    "tp1": 191.5,
-    "tp2": 208.0
+    "entry1": 307.32,
+    "stop": 264.64,
+    "tp1": 324.41,
+    "tp2": 341.5
    },
    "market": "US",
    "currency": "USD"
@@ -1512,12 +1512,12 @@
   "fx": {
    "usdkrw": 1331.3,
    "change_pct": -0.65,
-   "at": "2026-12-29T22:05:13+09:00"
+   "at": "2026-12-29T22:15:33+09:00"
   },
   "index_etf_pct": 0.0,
   "sectors": [
    {
-    "sector": "반도체",
+    "sector": "반도체·하드웨어",
     "pct": 7.5,
     "stocks": [
      {
@@ -1530,7 +1530,7 @@
     "market": "US"
    },
    {
-    "sector": "통합 오일 및 가스",
+    "sector": "에너지",
     "pct": 7.5,
     "stocks": [
      {
@@ -1543,12 +1543,12 @@
     "market": "US"
    },
    {
-    "sector": "오일, 가스 탐사 및 생산",
+    "sector": "소재",
     "pct": 7.5,
     "stocks": [
      {
-      "code": "FANG",
-      "name": "다이아몬드백 에너지",
+      "code": "SCCO",
+      "name": "서던 코퍼",
       "pct": 7.5,
       "bucket": "코어"
      }
@@ -1556,12 +1556,12 @@
     "market": "US"
    },
    {
-    "sector": "오일, 가스 정제 및 마케팅",
+    "sector": "산업재",
     "pct": 7.5,
     "stocks": [
      {
-      "code": "BP",
-      "name": "BP ADR",
+      "code": "KEYS",
+      "name": "키사이트 테크놀로지스",
       "pct": 7.5,
       "bucket": "코어"
      }
@@ -1573,8 +1573,8 @@
    {
     "code": "MU",
     "name": "마이크론 테크놀로지",
-    "sector": "반도체",
-    "group": "반도체·하드웨어",
+    "sector": "반도체·하드웨어",
+    "group": "microntechnologyinc",
     "total": 84.5,
     "pick": {
      "score": 84.5,
@@ -1599,8 +1599,8 @@
    {
     "code": "SNDK",
     "name": "샌디스크",
-    "sector": "컴퓨터 하드웨어",
-    "group": "반도체·하드웨어",
+    "sector": "반도체·하드웨어",
+    "group": "sandiskcorp",
     "total": 84.4,
     "pick": {
      "score": 84.4,
@@ -1624,7 +1624,7 @@
    {
     "code": "PBR",
     "name": "페트로브라스 ADR",
-    "sector": "통합 오일 및 가스",
+    "sector": "에너지",
     "group": "petroleobrasileiroreptg2",
     "total": 75.4,
     "pick": {
@@ -1650,8 +1650,8 @@
    {
     "code": "WDC",
     "name": "웨스턴 디지털",
-    "sector": "컴퓨터 하드웨어",
-    "group": "반도체·하드웨어",
+    "sector": "반도체·하드웨어",
+    "group": "westerndigitalcorporation",
     "total": 78.1,
     "pick": {
      "score": 78.1,
@@ -1675,8 +1675,8 @@
    {
     "code": "STX",
     "name": "씨게이트",
-    "sector": "컴퓨터 하드웨어",
-    "group": "반도체·하드웨어",
+    "sector": "반도체·하드웨어",
+    "group": "seagatetechnologyholdingsplc",
     "total": 72.5,
     "pick": {
      "score": 72.5,
@@ -1686,7 +1686,7 @@
      "trend": 96,
      "low_vol": 3
     },
-    "held": true,
+    "held": false,
     "masters": null,
     "masters_known": null,
     "fscore": null,
@@ -1695,37 +1695,12 @@
     "bucket": "코어",
     "holdco": false,
     "status": "out",
-    "why": "같은 반도체·하드웨어 그룹(마이크론 테크놀로지)이 이미 들어감 — 그룹 중복 방지"
-   },
-   {
-    "code": "TSM",
-    "name": "TSMC ADR",
-    "sector": "반도체",
-    "group": "반도체·하드웨어",
-    "total": 68.8,
-    "pick": {
-     "score": 68.8,
-     "quality": 89,
-     "value": 58,
-     "growth": 91,
-     "trend": 59,
-     "low_vol": 22
-    },
-    "held": true,
-    "masters": null,
-    "masters_known": null,
-    "fscore": null,
-    "grade": "white",
-    "mcap_eok": 24030606.6347,
-    "bucket": "코어",
-    "holdco": false,
-    "status": "out",
-    "why": "같은 반도체·하드웨어 그룹(마이크론 테크놀로지)이 이미 들어감 — 그룹 중복 방지"
+    "why": "반도체·하드웨어 섹터는 이미 1종목 — 섹터 쏠림 방지"
    },
    {
     "code": "CNQ",
     "name": "캐나다 내추럴 리소시스",
-    "sector": "오일, 가스 탐사 및 생산",
+    "sector": "에너지",
     "group": "canadiannaturalresourcesltd",
     "total": 70.2,
     "pick": {
@@ -1748,9 +1723,34 @@
     "why": "보수적 목표가까지 +3% — 최소 10% 필요"
    },
    {
+    "code": "TSM",
+    "name": "TSMC ADR",
+    "sector": "반도체·하드웨어",
+    "group": "taiwansemiconductormanufacturingcompanylimited",
+    "total": 68.8,
+    "pick": {
+     "score": 68.8,
+     "quality": 89,
+     "value": 58,
+     "growth": 91,
+     "trend": 59,
+     "low_vol": 22
+    },
+    "held": false,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 24030606.6347,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "반도체·하드웨어 섹터는 이미 1종목 — 섹터 쏠림 방지"
+   },
+   {
     "code": "LNG",
     "name": "셰니어 에너지",
-    "sector": "오일 및 가스 수송 서비스",
+    "sector": "에너지",
     "group": "cheniereenergyinc",
     "total": 68.8,
     "pick": {
@@ -1773,10 +1773,60 @@
     "why": "보수적 목표가까지 -4% — 최소 10% 필요"
    },
    {
+    "code": "FANG",
+    "name": "다이아몬드백 에너지",
+    "sector": "에너지",
+    "group": "diamondbackenergyinc",
+    "total": 63.4,
+    "pick": {
+     "score": 63.4,
+     "quality": 40,
+     "value": 90,
+     "growth": 70,
+     "trend": 70,
+     "low_vol": 42
+    },
+    "held": true,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 674603.3334,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "에너지 섹터는 이미 1종목 — 섹터 쏠림 방지"
+   },
+   {
+    "code": "BP",
+    "name": "BP ADR",
+    "sector": "에너지",
+    "group": "bpplc",
+    "total": 63.3,
+    "pick": {
+     "score": 63.3,
+     "quality": 33,
+     "value": 85,
+     "growth": 82,
+     "trend": 74,
+     "low_vol": 50
+    },
+    "held": true,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 1523287.8033,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "에너지 섹터는 이미 1종목 — 섹터 쏠림 방지"
+   },
+   {
     "code": "AMAT",
     "name": "어플라이드 머티어리얼즈",
-    "sector": "반도체 장비 및 테스트",
-    "group": "반도체·하드웨어",
+    "sector": "반도체·하드웨어",
+    "group": "appliedmaterialsinc",
     "total": 67.5,
     "pick": {
      "score": 67.5,
@@ -1795,12 +1845,12 @@
     "bucket": "코어",
     "holdco": false,
     "status": "out",
-    "why": "같은 반도체·하드웨어 그룹(마이크론 테크놀로지)이 이미 들어감 — 그룹 중복 방지"
+    "why": "반도체·하드웨어 섹터는 이미 1종목 — 섹터 쏠림 방지"
    },
    {
     "code": "ALL",
     "name": "올스테이트",
-    "sector": "손해보험",
+    "sector": "금융",
     "group": "theallstatecorporation",
     "total": 66.9,
     "pick": {
@@ -1825,7 +1875,7 @@
    {
     "code": "GILD",
     "name": "길리어드 사이언시스",
-    "sector": "제약",
+    "sector": "헬스케어",
     "group": "gileadsciencesinc",
     "total": 66.4,
     "pick": {
@@ -1850,7 +1900,7 @@
    {
     "code": "SPG",
     "name": "사이먼 프로퍼티 그룹",
-    "sector": "상업용 REITs",
+    "sector": "부동산",
     "group": "simonpropertygroupinc",
     "total": 65.4,
     "pick": {
@@ -1875,8 +1925,8 @@
    {
     "code": "ASML",
     "name": "ASML 홀딩 ADR",
-    "sector": "반도체 장비 및 테스트",
-    "group": "반도체·하드웨어",
+    "sector": "반도체·하드웨어",
+    "group": "asmlholdingnv",
     "total": 64.4,
     "pick": {
      "score": 64.4,
@@ -1895,12 +1945,12 @@
     "bucket": "코어",
     "holdco": false,
     "status": "out",
-    "why": "같은 반도체·하드웨어 그룹(마이크론 테크놀로지)이 이미 들어감 — 그룹 중복 방지"
+    "why": "반도체·하드웨어 섹터는 이미 1종목 — 섹터 쏠림 방지"
    },
    {
     "code": "PM",
     "name": "필립 모리스 인터내셔널",
-    "sector": "담배",
+    "sector": "필수소비재",
     "group": "philipmorrisinternationalinc",
     "total": 64.1,
     "pick": {
@@ -1925,7 +1975,7 @@
    {
     "code": "EOG",
     "name": "EOG 리소시스",
-    "sector": "오일, 가스 탐사 및 생산",
+    "sector": "에너지",
     "group": "eogresourcesinc",
     "total": 64.1,
     "pick": {
@@ -1950,7 +2000,7 @@
    {
     "code": "JNJ",
     "name": "존슨앤드존슨",
-    "sector": "제약",
+    "sector": "헬스케어",
     "group": "johnsonjohnson",
     "total": 64.0,
     "pick": {
@@ -1975,7 +2025,7 @@
    {
     "code": "V",
     "name": "비자",
-    "sector": "경영 지원 서비스",
+    "sector": "산업재",
     "group": "visainc",
     "total": 63.9,
     "pick": {
@@ -2000,7 +2050,7 @@
    {
     "code": "MPC",
     "name": "매러선 페트롤리엄",
-    "sector": "오일, 가스 정제 및 마케팅",
+    "sector": "에너지",
     "group": "marathonpetroleumcorporation",
     "total": 63.9,
     "pick": {
@@ -2025,7 +2075,7 @@
    {
     "code": "LLY",
     "name": "일라이 릴리",
-    "sector": "제약",
+    "sector": "헬스케어",
     "group": "elilillyandcompany",
     "total": 63.8,
     "pick": {
@@ -2050,7 +2100,7 @@
    {
     "code": "AAPL",
     "name": "애플",
-    "sector": "전화 및 소형 장치",
+    "sector": "반도체·하드웨어",
     "group": "appleinc",
     "total": 63.7,
     "pick": {
@@ -2075,7 +2125,7 @@
    {
     "code": "MA",
     "name": "마스터카드",
-    "sector": "온라인 서비스",
+    "sector": "소프트웨어·인터넷",
     "group": "mastercardincorporated",
     "total": 63.4,
     "pick": {
@@ -2098,25 +2148,300 @@
     "why": "보수적 목표가까지 -3% — 최소 10% 필요"
    },
    {
-    "code": "FANG",
-    "name": "다이아몬드백 에너지",
-    "sector": "오일, 가스 탐사 및 생산",
-    "group": "diamondbackenergyinc",
-    "total": 63.4,
+    "code": "TRV",
+    "name": "트래블러스 컴퍼니스",
+    "sector": "금융",
+    "group": "thetravelerscompaniesinc",
+    "total": 63.2,
     "pick": {
-     "score": 63.4,
-     "quality": 40,
-     "value": 90,
-     "growth": 70,
-     "trend": 70,
-     "low_vol": 42
+     "score": 63.2,
+     "quality": 47,
+     "value": 55,
+     "growth": 60,
+     "trend": 86,
+     "low_vol": 90
     },
     "held": false,
     "masters": null,
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 674603.3334,
+    "mcap_eok": 1054982.7545,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "보수적 목표가까지 -14% — 최소 10% 필요"
+   },
+   {
+    "code": "DELL",
+    "name": "델테크놀로지",
+    "sector": "반도체·하드웨어",
+    "group": "delltechnologiesinc",
+    "total": 63.1,
+    "pick": {
+     "score": 63.1,
+     "quality": 32,
+     "value": 80,
+     "growth": 90,
+     "trend": 99,
+     "low_vol": 3
+    },
+    "held": false,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 2968716.5062,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "반도체·하드웨어 섹터는 이미 1종목 — 섹터 쏠림 방지"
+   },
+   {
+    "code": "NEM",
+    "name": "뉴몬트",
+    "sector": "소재",
+    "group": "newmontcorporation",
+    "total": 62.9,
+    "pick": {
+     "score": 62.9,
+     "quality": 77,
+     "value": 72,
+     "growth": 92,
+     "trend": 31,
+     "low_vol": 18
+    },
+    "held": false,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 1493879.4226,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "최근 3년 중 순손실이 있음"
+   },
+   {
+    "code": "KO",
+    "name": "코카콜라",
+    "sector": "필수소비재",
+    "group": "thecocacolacompany",
+    "total": 62.7,
+    "pick": {
+     "score": 62.7,
+     "quality": 76,
+     "value": 28,
+     "growth": 40,
+     "trend": 86,
+     "low_vol": 97
+    },
+    "held": false,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 5432748.478,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "보수적 목표가까지 -5% — 최소 10% 필요"
+   },
+   {
+    "code": "BAM",
+    "name": "브룩필드 애셋 매니지먼트",
+    "sector": "금융",
+    "group": "brookfieldassetmanagementltd",
+    "total": 62.7,
+    "pick": {
+     "score": 62.7,
+     "quality": 89,
+     "value": 42,
+     "growth": 99,
+     "trend": 30,
+     "low_vol": 48
+    },
+    "held": false,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 1143197.4858,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "보수적 목표가까지 -1% — 최소 10% 필요"
+   },
+   {
+    "code": "MO",
+    "name": "알트리아그룹",
+    "sector": "필수소비재",
+    "group": "altriagroupinc",
+    "total": 62.6,
+    "pick": {
+     "score": 62.6,
+     "quality": 93,
+     "value": 41,
+     "growth": 3,
+     "trend": 84,
+     "low_vol": 71
+    },
+    "held": false,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 1717592.233,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "매출이 전년보다 3% 줄어듦"
+   },
+   {
+    "code": "PSX",
+    "name": "필립스 66",
+    "sector": "에너지",
+    "group": "phillips66",
+    "total": 62.3,
+    "pick": {
+     "score": 62.3,
+     "quality": 40,
+     "value": 62,
+     "growth": 72,
+     "trend": 97,
+     "low_vol": 44
+    },
+    "held": false,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 1318822.7509,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "매출이 전년보다 8% 줄어듦"
+   },
+   {
+    "code": "NVDA",
+    "name": "엔비디아",
+    "sector": "반도체·하드웨어",
+    "group": "nvidiacorp",
+    "total": 62.2,
+    "pick": {
+     "score": 62.2,
+     "quality": 97,
+     "value": 62,
+     "growth": 95,
+     "trend": 9,
+     "low_vol": 12
+    },
+    "held": false,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 45322777.2,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "반도체·하드웨어 섹터는 이미 1종목 — 섹터 쏠림 방지"
+   },
+   {
+    "code": "HPE",
+    "name": "휴렛패커드 엔터프라이즈",
+    "sector": "반도체·하드웨어",
+    "group": "hewlettpackardenterprisecompany",
+    "total": 62.2,
+    "pick": {
+     "score": 62.2,
+     "quality": 31,
+     "value": 73,
+     "growth": 99,
+     "trend": 96,
+     "low_vol": 8
+    },
+    "held": false,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 872983.4123,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "최근 3년 중 순손실이 있음"
+   },
+   {
+    "code": "AMGN",
+    "name": "암젠",
+    "sector": "헬스케어",
+    "group": "amgeninc",
+    "total": 62.0,
+    "pick": {
+     "score": 62.0,
+     "quality": 76,
+     "value": 19,
+     "growth": 73,
+     "trend": 89,
+     "low_vol": 58
+    },
+    "held": false,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 3419324.2702,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "보수적 목표가까지 -16% — 최소 10% 필요"
+   },
+   {
+    "code": "MPLX",
+    "name": "MPLX Common Units",
+    "sector": "에너지",
+    "group": "mplxcommonunits",
+    "total": 61.9,
+    "pick": {
+     "score": 61.9,
+     "quality": 77,
+     "value": 65,
+     "growth": 35,
+     "trend": 37,
+     "low_vol": 98
+    },
+    "held": false,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 800149.8308,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "목표가를 계산할 실적·추정치가 없음"
+   },
+   {
+    "code": "SCCO",
+    "name": "서던 코퍼",
+    "sector": "소재",
+    "group": "southerncoppercorp",
+    "total": 61.7,
+    "pick": {
+     "score": 61.7,
+     "quality": 91,
+     "value": 60,
+     "growth": 86,
+     "trend": 27,
+     "low_vol": 13
+    },
+    "held": false,
+    "masters": null,
+    "masters_known": null,
+    "fscore": null,
+    "grade": "white",
+    "mcap_eok": 1622192.8284,
     "bucket": "코어",
     "holdco": false,
     "status": "in",
@@ -2124,25 +2449,25 @@
     "weight_pct": 7.5
    },
    {
-    "code": "BP",
-    "name": "BP ADR",
-    "sector": "오일, 가스 정제 및 마케팅",
-    "group": "bpplc",
-    "total": 63.3,
+    "code": "KEYS",
+    "name": "키사이트 테크놀로지스",
+    "sector": "산업재",
+    "group": "keysighttechnologiesinc",
+    "total": 61.6,
     "pick": {
-     "score": 63.3,
-     "quality": 33,
-     "value": 85,
-     "growth": 82,
-     "trend": 74,
-     "low_vol": 50
+     "score": 61.6,
+     "quality": 62,
+     "value": 41,
+     "growth": 93,
+     "trend": 85,
+     "low_vol": 17
     },
     "held": false,
     "masters": null,
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1523287.8033,
+    "mcap_eok": 697004.2611,
     "bucket": "코어",
     "holdco": false,
     "status": "in",
@@ -2152,7 +2477,7 @@
   ],
   "rules": {
    "one_per_group": true,
-   "max_per_sector": 2,
+   "max_per_sector": 1,
    "max_sector_pct": 40,
    "core_size": 4,
    "satellite_size": 0,
