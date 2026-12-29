@@ -43,3 +43,13 @@ def test_universe_dedup():
     L = [x("GOOGL", "알파벳 A", "Alphabet Inc Class A", 900), x("GOOG", "알파벳 C", "Alphabet Inc Class C", 890),
          x("SKHY", "SK하이닉스 ADR", "SK Hynix ADR", 800), x("S", "작은회사", "Small", 10), x("P", "페트로 우선주 ADR", "Petro Pref ADR", 90)]
     assert [u["code"] for u in us.pick_universe(L, 50)] == ["GOOGL"]
+
+
+def test_theme_limit_across_markets():
+    rs = [us.derive(rec(c, s, 1.5), 0.1) for c, s in (("A", "반도체"), ("B", "컴퓨터 하드웨어"), ("C", "은행"), ("D", "제약"))]
+    for r in rs:
+        r["mcap_eok"] = 1e6
+    us.add_growth_and_quality(rs)
+    cfg = {**CFG, "strategy": {**CFG["strategy"], "selection": {**CFG["strategy"]["selection"], "min_score": 0}}}
+    p = us.select(rs, 40, cfg, set(), ["반도체와반도체장비", "반도체와반도체장비", "자동차"])
+    assert len({"A", "B"} & set(p["core"])) == 1 and {"C", "D"} <= set(p["core"])

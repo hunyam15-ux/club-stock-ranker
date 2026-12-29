@@ -530,7 +530,8 @@ def main(argv=None) -> int:
         strategy.scale_portfolio(port, recs, 1 - share)
         try:
             usd = us.collect(cfg_sc, cfg_set.get("workers", 8))
-            up = us.select(usd["recs"], cash["cash_pct"], cfg_sc, prev_codes)
+            up = us.select(usd["recs"], cash["cash_pct"], cfg_sc, prev_codes,
+                           [r["sector"] for r in recs if r["weight_pct"] > 0])
             strategy.scale_portfolio(up, usd["recs"], share)
         except Exception as e:  # noqa: BLE001
             log.warning("해외 수집 실패 → 해외 몫은 S&P500 ETF: %s", e)

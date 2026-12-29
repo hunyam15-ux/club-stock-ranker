@@ -222,7 +222,7 @@
         <li><b>후보군</b><span>나스닥·뉴욕 상장, 시총 ${R.min_mcap_busd * 10}억 달러 이상 ${R.pool_n}종목</span></li>
         <li><b>재무 관문</b><span>3년 연속 흑자 · 매출 감소 없음 · 목표가까지 ${R.min_upside_pct}% 이상</span></li>
         <li><b>점수</b><span>국내와 같은 다섯 항목, 해외 후보끼리 비교</span></li>
-        <li><b>분산</b><span>최대 ${R.core_size}종목, 업종 ${R.max_per_sector}개까지 · ${R.min_score}점 이상만</span></li></ol>
+        <li><b>분산</b><span>최대 ${R.core_size}종목, 업종 ${R.max_per_sector}개까지 · 국내에서 이미 많이 담은 업종은 1개만 · ${R.min_score}점 이상만</span></li></ol>
       <div class="memo-t" style="margin-top:14px">점수는 높았지만 담지 않은 종목</div>
       ${out.map((e) => `<a class="sl2" href="#/us/${esc(e.code)}"><b>${esc(e.name)}</b><span class="num">${isNum(e.total) ? e.total.toFixed(0) : "-"}점</span><em>${esc(e.why)}</em></a>`).join("")}
       <p class="tiny muted" style="margin:10px 2px 0">해외는 현금흐름표·부채비율을 받을 수 없어 국내보다 재무 검증이 느슨합니다.</p>`;

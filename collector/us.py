@@ -212,11 +212,23 @@ def config_for(cfg: dict) -> dict:
     return c
 
 
-def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set) -> dict:
+def limit_themes(recs: list[dict], kr_sectors: list[str], cfg: dict) -> None:
+    """국내·해외를 합쳐 한 테마에 쏠리지 않게: 국내에 이미 kr_min 종목 이상 담긴 테마는 해외에서 1종목만.
+    (삼성전자·하이닉스가 있는데 마이크론·TSMC·씨게이트까지 담으면 사실상 한 베팅)"""
+    for name, t in (cfg["overseas"].get("themes") or {}).items():
+        pat = re.compile(t["match"])
+        if sum(bool(pat.search(x or "")) for x in kr_sectors) >= t.get("kr_min", 2):
+            for r in recs:
+                if pat.search(r["sector"]):
+                    r["group"] = name
+
+
+def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set, kr_sectors: list[str] = ()) -> dict:
     """점수·비중. recs 에 pick·weight_pct 가 달린다."""
+    limit_themes(recs, list(kr_sectors), cfg)
     port = strategy.portfolio_weights(recs, cash_pct, config_for(cfg), prev=prev)
     for e in port["log"]:
-        e["why"] = e["why"].replace("코어 정원", "해외 정원") if e.get("why") else e.get("why")
+        e["why"] = e["why"].replace("코어 정원", "해외 정원").replace("코어 후보", "해외 후보") if e.get("why") else e.get("why")
     port["rules"]["min_mcap_busd"] = cfg["overseas"]["min_mcap_busd"]
     for r in recs:
         r["plan"] = plan(r, cfg["strategy"]["entry_split"])
