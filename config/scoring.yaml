@@ -133,7 +133,7 @@ strategy:
   grade_multiplier: {green: 1.0, yellow: 0.5, white: 0, red: 0}
   core_satellite:
     core_ratio: 0.8                 # 주식 몫의 80%는 코어(대형주), 20%는 새틀라이트(중소형)
-    core_min_mcap_eok: 20000        # 코어 = 시총 2조↑ · 퀄리티 통과
+    core_min_mcap_eok: 100000       # 코어 = 시총 10조↑ 대형주 · 퀄리티 통과
     core_size: 4                    # 코어 최대 4종목
     satellite_size: 2               # 새틀라이트 최대 2종목
     satellite_max_weight_pct: 8     # 새틀라이트 한 종목 최대 8%
@@ -143,7 +143,7 @@ strategy:
     # 비중 상한 때문에 못 쓴 주식 몫은 지수 ETF(코스피200)로 채움
   selection:                        # 포트폴리오 종목 선정 (2026-12-29 개편)
     mode: pool                      # pool = 후보군 안 상대평가 | grade = 이전 방식(전 종목 저평가 점수 🟢·🟡)
-    min_mcap_eok: 5000              # 시총 5천억 미만은 포트폴리오에 담지 않음
+    min_mcap_eok: 10000             # 시총 1조 미만은 포트폴리오에 담지 않음
     min_upside_pct: 10              # 보수적 목표가까지 최소 10%
     weights: {quality: 30, value: 25, growth: 15, trend: 20, low_vol: 10}   # 백테스트를 보기 전에 정한 값
   diversification:
@@ -208,7 +208,7 @@ backtest:
   cost: {commission: 0.00015, slippage: 0.001}
   weights: {value: 35, quality: 30, growth: 15, price_risk: 20}
   variants:
-    - {id: ours, name: "지금 방식", desc: "시총 5천억↑ 후보군에서 퀄리티·가치·성장·추세·안정성 상대평가"}
+    - {id: ours, name: "지금 방식", desc: "시총 1조↑ 후보군에서 퀄리티·가치·성장·추세·안정성 상대평가"}
     - {id: old, name: "이전 방식", desc: "전 종목 저평가 점수 순(시총 1천억↑, 추세 미반영) — 12/29 이전", set: {strategy.selection.mode: grade}}
     - {id: no_trend, name: "추세 제외", desc: "추세 점수를 뺌", set: {strategy.selection.weights.trend: 0}}
     - {id: equal, name: "동일 비중", desc: "위험 균형 대신 같은 비중", set: {strategy.equal_weight: true}}

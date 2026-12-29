@@ -160,6 +160,7 @@ def test_weights_core_satellite_and_cash():
     CFG = copy.deepcopy(globals()["CFG"])
     CFG["strategy"]["quality_gate"]["enabled"] = False
     CFG["strategy"]["selection"]["mode"] = "grade"
+    CFG["strategy"]["core_satellite"]["core_min_mcap_eok"] = 20000
     def mk(code, mcap, grade="green", total=75, sector=None, name=None):
         return {"code": code, "name": name or code, "mcap_eok": mcap, "vol_annual": 30, "mos_pct": 20,
                 "sector": sector or "업종" + code, "score": {"grade": grade, "total": total, "quality_fails": []}}
@@ -219,6 +220,8 @@ def test_pool_selection():
     import copy
     C = copy.deepcopy(CFG)
     C["strategy"]["quality_gate"]["enabled"] = False
+    C["strategy"]["selection"]["min_mcap_eok"] = 5000
+    C["strategy"]["core_satellite"]["core_min_mcap_eok"] = 20000
 
     def mk(code, mcap, per, mom, up=40):
         return {"code": code, "name": code, "mcap_eok": mcap, "vol_annual": 30, "mos_pct": 20, "sector": "s" + code,
