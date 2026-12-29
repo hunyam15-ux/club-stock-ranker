@@ -53,3 +53,9 @@ def test_broad_sector():
     assert f("은행") == f("손해보험") == f("투자 은행 및 중개 서비스") == "금융"
     assert f("전력 유틸리티") == "유틸리티" and f("상업용 REITs") == "부동산" and f("제약") == "헬스케어"
     assert f("항공우주 및 방위") == "산업재" and f("무알콜 음료") == "필수소비재" and f("기타 전문 소매") != "금융"
+
+
+def test_fixed_cash():
+    c = strategy.cash_policy(None, 0, {"cash": {**CFG["cash"], "fixed_pct": 20}})
+    assert c["cash_pct"] == 20 and c["signal_pct"] == 40
+    assert strategy.cash_policy(None, 0, {"cash": {**CFG["cash"], "fixed_pct": None}})["cash_pct"] == 40

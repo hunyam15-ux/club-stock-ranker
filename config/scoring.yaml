@@ -176,6 +176,7 @@ masters_score:
 # ---- 현금 관리: 정률투자 + 추세 + 절대모멘텀 + 매크로 불안요소 ----
 cash:
   index_symbol: KOSPI
+  fixed_pct: 20                     # 채권·현금 비중 고정(%). null 로 두면 아래 시장 신호 규칙으로 매일 계산
   base_pct: 30                      # 정률 기본: 주식 70 : 현금 30
   ma_short: 60
   ma_long: 120

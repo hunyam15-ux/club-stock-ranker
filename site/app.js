@@ -285,10 +285,10 @@
           marks: isNum(warnAt) ? [{ v: warnAt, color: "#ff6b6b", label: "경고선 " + warnAt + "%" }] : [] })}</div>`;
     };
     const steps = (c.steps || []).map((s) => `<span class="stp" data-tip="${esc(s.label)}">${esc(s.label.split(":")[0].split("(")[0].trim())} <b class="${s.adj > 0 ? "up" : s.adj < 0 ? "down" : ""}">${s.adj > 0 ? "+" : ""}${s.adj}</b></span>`).join("");
-    return `<div class="mhead"><span class="mt">불안요소 체크</span><span class="tmuted">현금 비중 계산</span><div class="steps">${steps}<span class="stp eq">= <b>${c.cash_pct}%</b></span></div></div>
+    return `<div class="mhead"><span class="mt">불안요소 체크</span><span class="tmuted">${c.fixed ? `시장 신호대로라면 ${c.signal_pct}%` : "현금 비중 계산"}</span><div class="steps">${steps}<span class="stp eq">= <b>${c.cash_pct}%</b></span></div></div>
       <div class="mgrid">${item("hy_spread", "하이일드 스프레드", cm.hy_spread_high)}${item("us10y", "미국 10년물", cm.us10y_high)}${item("kr10y", "한국 10년물(월)")}
         <div class="mg"><div class="mgh"><span>코스피 12개월</span><b class="${(mk.ret_12m || 0) >= 0 ? "up" : "down"}">${isNum(mk.ret_12m) ? (mk.ret_12m > 0 ? "+" : "") + mk.ret_12m.toFixed(1) + "%" : "N/A"}</b></div>
-          <div class="tmuted" style="font-size:12px;margin-top:8px">${isNum(mk.ret_12m) && mk.ret_12m < 0 ? "절대모멘텀 음수 → 현금 확대" : "절대모멘텀 양수"}</div></div></div>`;
+          <div class="tmuted" style="font-size:12px;margin-top:8px">${isNum(mk.ret_12m) && mk.ret_12m < 0 ? "절대모멘텀 음수 → 현금 확대 신호" : "절대모멘텀 양수"}</div></div></div>`;
   }
 
   const COMP_LABELS = [["upside", "업사이드"], ["value", "가치"], ["growth", "성장"], ["alpha", "알파"], ["price_risk", "가격·위험"]];

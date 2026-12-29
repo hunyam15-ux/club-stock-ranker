@@ -158,6 +158,7 @@ def test_entry_and_exit_plan():
 def test_weights_core_satellite_and_cash():
     import copy
     CFG = copy.deepcopy(globals()["CFG"])
+    CFG["cash"]["fixed_pct"] = None
     CFG["strategy"]["quality_gate"]["enabled"] = False
     CFG["strategy"]["selection"]["mode"] = "grade"
     CFG["strategy"]["core_satellite"]["core_min_mcap_eok"] = 20000

@@ -474,5 +474,9 @@ def cash_policy(index: dict | None, n_green: int, cfg: dict, macro_adj: tuple[in
             steps.append((w.split(" (+")[0], int(w.split("(+")[1].split("%")[0]) if "(+" in w else 0))
     total = sum(v for _, v in steps)
     pct = clamp(total, c["min_pct"], c["max_pct"])
-    return {"cash_pct": pct, "trend_state": state, "trend_desc": desc, "n_green": n_green,
+    signal = pct
+    if c.get("fixed_pct") is not None:      # 사용자가 정한 고정 비중. 신호 값은 참고로만 남긴다
+        pct = c["fixed_pct"]
+        steps = [("직접 정한 비중(고정)", pct)]
+    return {"cash_pct": pct, "signal_pct": signal, "fixed": c.get("fixed_pct") is not None, "trend_state": state, "trend_desc": desc, "n_green": n_green,
             "steps": [{"label": l, "adj": v} for l, v in steps], "rebalance_band_pct": c.get("rebalance_band_pct")}
