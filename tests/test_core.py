@@ -161,6 +161,7 @@ def test_weights_core_satellite_and_cash():
     CFG["strategy"]["quality_gate"]["enabled"] = False
     CFG["strategy"]["selection"]["mode"] = "grade"
     CFG["strategy"]["core_satellite"]["core_min_mcap_eok"] = 20000
+    CFG["strategy"]["core_satellite"].update(core_size=4, satellite_size=2)
     CFG["strategy"]["max_weight_pct"] = 20
     def mk(code, mcap, grade="green", total=75, sector=None, name=None):
         return {"code": code, "name": name or code, "mcap_eok": mcap, "vol_annual": 30, "mos_pct": 20,
@@ -223,6 +224,7 @@ def test_pool_selection():
     C["strategy"]["quality_gate"]["enabled"] = False
     C["strategy"]["selection"].update(min_mcap_eok=5000, min_score=0)
     C["strategy"]["core_satellite"]["core_min_mcap_eok"] = 20000
+    C["strategy"]["core_satellite"].update(core_size=4, satellite_size=2)
 
     def mk(code, mcap, per, mom, up=40):
         return {"code": code, "name": code, "mcap_eok": mcap, "vol_annual": 30, "mos_pct": 20, "sector": "s" + code,

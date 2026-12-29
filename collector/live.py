@@ -30,9 +30,15 @@ def snapshot(sess) -> dict:
                         "at": js.get("localTradedAt")}
         except Exception as e:  # noqa: BLE001
             log.warning("지수 %s 실패: %s", sym, e)
+    usq = {}
+    try:
+        from . import us
+        usq = us.live_quotes()
+    except Exception as e:  # noqa: BLE001
+        log.warning("해외 시세 실패: %s", e)
     times = sorted(t for t in (it.get("price_time") for it in lst) if t)
     return {"at": now_kst().strftime("%Y-%m-%dT%H:%M:%S+09:00"), "traded_at": times[-1] if times else None,
-            "status": (idx.get("KOSPI") or {}).get("status"), "n": len(q), "idx": idx, "q": q}
+            "status": (idx.get("KOSPI") or {}).get("status"), "n": len(q), "idx": idx, "q": q, "us": usq}
 
 
 def main(argv=None) -> int:

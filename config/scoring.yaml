@@ -134,8 +134,8 @@ strategy:
   core_satellite:
     core_ratio: 0.8                 # 주식 몫의 80%는 코어(대형주), 20%는 새틀라이트(중소형)
     core_min_mcap_eok: 100000       # 코어 = 시총 10조↑ 대형주 · 퀄리티 통과
-    core_size: 4                    # 코어 최대 4종목
-    satellite_size: 2               # 새틀라이트 최대 2종목
+    core_size: 3                    # 국내 코어 최대 종목 수 (해외 4종목 별도)
+    satellite_size: 1               # 국내 새틀라이트 최대 종목 수
     satellite_max_weight_pct: 8     # 새틀라이트 한 종목 최대 8%
     boost_score: 80                 # 새틀라이트가 '진짜 개꿀'(🟢·총점 80↑)이면
     boost_ratio: 0.3                #   새틀라이트 몫을 30%까지,
@@ -200,6 +200,13 @@ cash:
     base_split: {short_bond: 0.6, gov_bond: 0.15, cash: 0.25}   # 나머지: 단기채·금리형 ETF / 국채 ETF / 현금성
     duration_kr10y: 3.5             # 한국 10년물이 이 이상이면 국채 비중을 늘림(금리 하락 시 차익)
     duration_split: {short_bond: 0.5, gov_bond: 0.3, cash: 0.2}
+
+# ---- 해외(미국 상장) 주식 ----
+overseas:
+  enabled: true
+  equity_pct: 50               # 주식 몫 중 해외 비중(%) — 나머지는 국내
+  min_mcap_busd: 50            # 시총 500억 달러 이상만
+  size: 4                      # 최대 종목 수 (한 종목·섹터 상한은 국내와 같은 규칙을 몫에 비례해 적용)
 
 # ---- 백테스트 (collector/backtest.py, 매주 토요일 + 수동 실행) ----
 backtest:

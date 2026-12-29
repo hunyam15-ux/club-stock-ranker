@@ -126,7 +126,8 @@ def pick_scores(pool: list[dict], sel: dict) -> None:
         m, f = s.get("masters") or {}, s.get("fscore") or {}
         part = {
             "quality": mean([m["ratio"] * 100 if m.get("ratio") is not None else None,
-                             f["score"] / f["known"] * 100 if f.get("known") else None, P["roe"].get(c)]),
+                             f["score"] / f["known"] * 100 if f.get("known") else None, P["roe"].get(c),
+                             *(s.get("quality_extra") or [])]),
             "value": mean([P["ep"].get(c), P["bp"].get(c), P["fy"].get(c), P["up"].get(c)]),
             "growth": P["gr"].get(c, 30.0), "trend": P["mom"].get(c, 30.0), "low_vol": P["vol"].get(c, 30.0),
         }
@@ -179,7 +180,7 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
         nm = s.get("name") or s["code"]
         g, sec = s.get("group") or nm, s.get("sector") or "미분류"
         why = None
-        gate = quality_gate(s, qc)
+        gate = s.get("pre_gate") or quality_gate(s, qc)
         if big and s["score"].get("quality_fails"):
             why = "퀄리티 미달(" + ", ".join(s["score"]["quality_fails"]) + ") — 코어는 퀄리티 통과 대형주만"
         elif gate:
@@ -333,6 +334,28 @@ def asset_allocation(stocks: list[dict], port: dict, cash_pct: float, macro: dic
     for o in out:
         o["pct"] = round(o["pct"], 1)
     return out
+
+
+def scale_portfolio(port: dict, stocks: list[dict], share: float) -> None:
+    """국내·해외로 나눌 때: 한쪽 몫(share)에 맞춰 비중을 줄인다."""
+    import re
+
+    def sh(v):
+        return round(v * share, 1)
+    for s in stocks:
+        if s.get("weight_pct"):
+            s["weight_pct"] = sh(s["weight_pct"])
+            if s.get("weight_why"):
+                w = re.sub(r"→ [\d.]+%", f"→ {s['weight_pct']:.1f}%", s["weight_why"])
+                s["weight_why"] = re.sub(r"상한 ([\d.]+)%", lambda m: f"상한 {float(m.group(1)) * share:g}%", w)
+    for e in port["log"]:
+        if e.get("weight_pct"):
+            e["weight_pct"] = sh(e["weight_pct"])
+    for d in port["sectors"]:
+        for x in d["stocks"]:
+            x["pct"] = sh(x["pct"])
+        d["pct"] = round(sum(x["pct"] for x in d["stocks"]), 1) if d["stocks"] else sh(d["pct"])
+    port["index_etf_pct"] = sh(port["index_etf_pct"])
 
 
 def _closes(s: dict) -> dict:

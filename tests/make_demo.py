@@ -59,12 +59,30 @@ def main(out: str):
     text = demo_csv()
     M.fetch_csv = lambda *a, **k: text
     F.patch(setattr)
+    from collector import us
+    from .test_us import rec
+
+    def fake_us(cfg, workers=8):
+        secs = ["반도체", "소프트웨어", "은행", "제약", "온라인 서비스", "소매", "보험", "방위"]
+        rs = [us.derive({**rec(f"DM{i}", secs[i % 8], 1.1 + (i * 7 % 10) / 20, (1, 2, 3) if i % 6 else (1, -1, 2)), "name": f"데모해외{i}",
+                         "exchange": "NASDAQ", "change_pct": (i % 5) - 2, "mcap_usd": (60 - i) * 5e10, "summary": "가짜 설명."}, 0.1)
+              for i in range(60)]
+        for r in rs:
+            r["mcap_eok"] = r["mcap_usd"] * 1300 / 1e8
+        us.add_growth_and_quality(rs)
+        return {"recs": rs, "fx": {"usdkrw": 1300.0, "change_pct": 0.1}, "spx": rs[0]["_daily"]}
+    M.us.collect = fake_us
     real = M.load_yaml
 
     def cfg(p):
         d = real(p)
         if p.name == "settings.yaml":
             d["universe"]["min_listing"] = 10
+        else:
+            st = d["strategy"]
+            st["selection"].update(min_mcap_eok=0, min_score=0)
+            st["core_satellite"]["core_min_mcap_eok"] = 5000
+            st["quality_gate"]["enabled"] = False
         return d
     M.load_yaml = cfg
     assert M.main(["--out", str(out / "data")]) == 0

@@ -22,7 +22,7 @@ import yaml
 from . import consensus, macro, market, scoring, strategy, thesis, universe
 from .dart import Dart
 from .groups import group_of, is_holdco
-from . import gurus, masters, myport
+from . import gurus, masters, myport, us
 from .fin_history import Budget, FinHistory, rows_of, run_updates
 from .sheet import club_target, fetch_csv, parse_sheet
 from .util import first, log, median, now_kst, pct, session
@@ -522,9 +522,44 @@ def main(argv=None) -> int:
         cl = [x[4] for x in (r.get("_daily") or [])][-251:]
         r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
     port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes)
+    ov = cfg_sc.get("overseas") or {}
+    usd = None
+    if ov.get("enabled"):
+        share = ov["equity_pct"] / 100
+        eq_total = 100 - cash["cash_pct"]
+        strategy.scale_portfolio(port, recs, 1 - share)
+        try:
+            usd = us.collect(cfg_sc, cfg_set.get("workers", 8))
+            up = us.select(usd["recs"], cash["cash_pct"], cfg_sc, prev_codes)
+            strategy.scale_portfolio(up, usd["recs"], share)
+        except Exception as e:  # noqa: BLE001
+            log.warning("해외 수집 실패 → 해외 몫은 S&P500 ETF: %s", e)
+            usd, up = None, {"log": [], "rules": {}, "core": [], "satellite": [], "index_etf_pct": round(eq_total * share, 1),
+                             "sectors": [], "error": str(e)[:120]}
+        up["sectors"] = [{**d, "market": "US"} for d in up["sectors"] if not d.get("etf")]
+        port["us"] = up
+        port["share"] = {"kr": round((1 - share) * 100), "us": round(share * 100)}
+        picks = [r for r in recs if r["weight_pct"] > 0] + [r for r in (usd or {}).get("recs", []) if r["weight_pct"] > 0]
+        cov, codes_ = strategy.risk_model(picks, cfg_sc["strategy"].get("risk_model", {}))
+        port["risk"] = strategy.portfolio_risk(picks, cov, codes_)
     cash["effective_cash_pct"] = round(100 - sum(r["weight_pct"] for r in recs), 1)
     cash["portfolio_size"] = len(port["core"]) + len(port["satellite"])
     port["allocation"] = strategy.asset_allocation(recs, port, cash["cash_pct"], mac, cfg_sc)
+    if port.get("us"):
+        al = port["allocation"]
+        al[0]["label"], al[1]["label"] = "국내 주식", "코스피200 ETF"
+        us_st = round(sum(d["pct"] for d in port["us"]["sectors"]), 1)
+        al.insert(2, {"key": "us_stocks", "label": "해외 주식", "pct": us_st, "color": "#8b7cf6", "note": "미국 상장 대형주(달러)"})
+        al.insert(3, {"key": "us_etf", "label": "S&P500 ETF", "pct": port["us"]["index_etf_pct"], "color": "#b197fc",
+                      "note": "해외 종목 상한으로 남은 몫"})
+        if port["us"]["index_etf_pct"] > 0:
+            port["us"]["sectors"].append({"sector": "S&P500 ETF", "pct": port["us"]["index_etf_pct"], "stocks": [], "etf": True,
+                                          "market": "US"})
+        if usd and usd["spx"]:
+            c_ = [r[4] for r in usd["spx"]]
+            index_series["SPX"] = {"rows": [[r[0], r[4], *(sum(c_[i - n + 1:i + 1]) / n if i >= n - 1 else None for n in (60, 120))]
+                                            for i, r in enumerate(usd["spx"])][-250:],
+                                   "change_pct": (c_[-1] / c_[-2] - 1) * 100}
     for r in recs:
         r["_gate"] = strategy.quality_gate(r, qcfg)
         r["gate"] = r["_gate"]
@@ -639,6 +674,10 @@ def main(argv=None) -> int:
         "config": cfg_sc,
     }
     sec_out = {k: {kk: vv for kk, vv in v.items() if kk != "codes"} for k, v in secstats.items()}
+    if usd:
+        us_out = {"generated_at": meta["generated_at"], "fx": usd["fx"],
+                  "stocks": [us.brief(r) for r in sorted(usd["recs"], key=lambda r: -((r.get("pick") or {}).get("score") or 0))]}
+        (out_dir / "us.json").write_text(json.dumps(clean(us_out), ensure_ascii=False, allow_nan=False), encoding="utf-8")
     payload = {"meta": meta, "sectors": sec_out, "stocks": [brief(r) for r in recs]}
     (out_dir / "latest.json").write_text(json.dumps(clean(payload), ensure_ascii=False, allow_nan=False),
                                          encoding="utf-8")
@@ -651,6 +690,12 @@ def main(argv=None) -> int:
                       "target": r["target"], "target_source": r["target_source"], "total": r["score"]["total"], "pick": r.get("pick"),
                       "grade": r["score"]["grade"], "reason": r["score"]["reason"], "is_holdco": r.get("is_holdco"),
                       "plan": r.get("plan")} for r in sorted(picks, key=lambda x: -x["weight_pct"])]}
+    if port.get("us"):
+        pf["us"] = {"fx": (usd or {}).get("fx"), "index_etf_pct": port["us"]["index_etf_pct"], "sectors": port["us"]["sectors"],
+                    "log": port["us"]["log"], "rules": port["us"]["rules"], "error": port["us"].get("error")}
+        pf["stocks"] += [{**{k: r.get(k) for k in ("code", "name", "sector", "bucket", "weight_pct", "weight_why", "price", "target",
+                                                   "pick", "plan")}, "market": "US", "currency": "USD"}
+                         for r in sorted((usd or {}).get("recs", []), key=lambda x: -x["weight_pct"]) if r["weight_pct"] > 0]
     (out_dir / "portfolio.json").write_text(json.dumps(clean(pf), ensure_ascii=False, indent=1, allow_nan=False),
                                             encoding="utf-8")
     old_prices = out_dir / "prices"  # 이전 버전 차트 폴더 정리
