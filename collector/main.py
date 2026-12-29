@@ -428,6 +428,8 @@ def main(argv=None) -> int:
         top_n = cfg_sc["risk"].get("dart_top_n", 60)
         ranked = sorted(recs, key=lambda r: -(r["score"]["total"] or 0))
         targets = {r["code"] for r in ranked[:top_n]} | set(club)
+        min_mc = (cfg_sc["strategy"].get("selection") or {}).get("min_mcap_eok", 0)
+        targets |= {r["code"] for r in [r for r in ranked if (r.get("mcap_eok") or 0) >= min_mc][:80]}  # 포트폴리오 후보군
         try:
             dart.corp_code("005930")  # 고유번호 파일을 한 번만 받아 둔다
         except Exception as e:  # noqa: BLE001
@@ -470,7 +472,9 @@ def main(argv=None) -> int:
     if fh.enabled and dart.enabled:
         ranked = sorted(recs, key=lambda r: -(r["score"]["total"] or 0))
         first_ = [r for r in ranked if r["code"] in my_codes or r["code"] in prev_codes]
-        order = first_ + [r for r in ranked if r not in first_]
+        rest = [r for r in ranked if r not in first_]
+        min_mc = (cfg_sc["strategy"].get("selection") or {}).get("min_mcap_eok", 0)
+        order = first_ + [r for r in rest if (r.get("mcap_eok") or 0) >= min_mc] + [r for r in rest if (r.get("mcap_eok") or 0) < min_mc]
         targets = []
         for r in order:
             try:
@@ -514,6 +518,9 @@ def main(argv=None) -> int:
     mac_adj = macro.macro_adjust(mac, cfg_sc["cash"]["macro"])
     n_green = sum(1 for r in recs if r["score"]["grade"] == "green")
     cash = strategy.cash_policy(idx, n_green, cfg_sc, mac_adj)
+    for r in recs:   # 추세: 최근 1개월을 뺀 12개월 수익률
+        cl = [x[4] for x in (r.get("_daily") or [])][-251:]
+        r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
     port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes)
     cash["effective_cash_pct"] = round(100 - sum(r["weight_pct"] for r in recs), 1)
     cash["portfolio_size"] = len(port["core"]) + len(port["satellite"])
@@ -602,7 +609,7 @@ def main(argv=None) -> int:
             "masters": ({k: [r["masters"][k]["met"], r["masters"][k]["met"] + r["masters"][k]["not_met"]]
                          for k in ("graham", "buffett", "lynch")} | {"ratio": r["masters"]["ratio"]}) if r.get("masters") else None,
             "fscore": [r["fscore"]["score"], r["fscore"]["known"]] if r.get("fscore") else None,
-            "gate": r.get("gate"),
+            "gate": r.get("gate"), "pick": r.get("pick"),
             "thesis": r["thesis"], "mos_pct": r.get("mos_pct"), "intrinsic": r.get("intrinsic"),
             "alpha": {"surprise": r.get("surprise_pct"), "surprise_q": r.get("surprise_q"), "q_op_yoy": r.get("q_op_yoy"),
                       "last_q": r.get("last_q"), "orders": (r.get("orders") or {}).get("count"),
@@ -641,7 +648,7 @@ def main(argv=None) -> int:
           "allocation": port["allocation"], "sectors": port["sectors"], "log": port["log"], "rules": port["rules"],
           "stocks": [{"code": r["code"], "name": r["name"], "sector": r["sector"], "bucket": r["bucket"],
                       "weight_pct": r["weight_pct"], "weight_why": r.get("weight_why"), "price": r["price"],
-                      "target": r["target"], "target_source": r["target_source"], "total": r["score"]["total"],
+                      "target": r["target"], "target_source": r["target_source"], "total": r["score"]["total"], "pick": r.get("pick"),
                       "grade": r["score"]["grade"], "reason": r["score"]["reason"], "is_holdco": r.get("is_holdco"),
                       "plan": r.get("plan")} for r in sorted(picks, key=lambda x: -x["weight_pct"])]}
     (out_dir / "portfolio.json").write_text(json.dumps(clean(pf), ensure_ascii=False, indent=1, allow_nan=False),

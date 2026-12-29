@@ -313,6 +313,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
                 "range_pos": (px - lo) / (hi - lo) if hi > lo else 0.5, "vol": sd * math.sqrt(12) * 100 if sd else None,
                 "knife": bool(r3 is not None and r3 <= -0.3 and px < ma10),
                 "masters": masters.check(rows, mc, px), "fscore": masters.fscore(rows), "_fin_rows": rows,
+                "mom": hist[-2] / hist[0] - 1 if hist[0] and hist[-2] else None,
                 "is_financial": sectors.get(c) in FIN_SECT, "is_holdco": (names.get(c) or "").endswith(("홀딩스", "지주")),
             })
         have = [x for x in cands if not x.get("nofin")]
@@ -324,13 +325,12 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
             x["vol_annual"] = x["vol"]
             x["mos_pct"] = None
         # 위험 모형용 시계열: 네이버면 일봉 1년, KRX 면 월말 24개월
-        for x in have[:80]:
-            if daily_px.get(x["code"]):
-                ds = [(d, v) for d, v in daily_px[x["code"]].items() if d <= day][-260:]
-                x["_daily"] = [[d, 0, 0, 0, v, 0] for d, v in ds]
-            else:
-                x["_daily"] = [[mkeys[j] + "-28", 0, 0, 0, P[x["code"]][mkeys[j]], 0]
-                               for j in range(max(0, i - 24), i + 1) if P[x["code"]].get(mkeys[j])]
+        for x in have:
+            def closes(c=x["code"], day=day, i=i):
+                if daily_px.get(c):
+                    return dict([(d, v) for d, v in daily_px[c].items() if d <= day][-260:])
+                return {mkeys[j]: P[c][mkeys[j]] for j in range(max(0, i - 24), i + 1) if P[c].get(mkeys[j])}
+            x["_closes_fn"] = closes
         kd = [r for r in kospi if r[0] <= day]
         idx = market.index_trend(kd, cfg_sc["cash"]["ma_short"], cfg_sc["cash"]["ma_long"]) if len(kd) > 130 else None
         months_data.append({"key": key, "have": have, "n_all": len(cands), "n_fin": len(have), "idx": idx,
@@ -437,9 +437,10 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
                                             "+ 매도 시 거래세(연도별 0.15~0.25%)",
             "cash_yield": f"현금 연 {rf_y * 100:.1f}%", "etf": "지수 ETF 몫 = 코스피 수익률 − 보수 연 0.05%",
             "fundamentals": "그날까지 접수된 DART 사업보고서만 사용(정정 후 숫자일 수 있음)",
-            "score": "목표가·예상EPS 대신 이익수익률·PBR역수·FCF수익률(가치) + 대가 기준·F-스코어(퀄리티) + 순이익 3년 성장 + 가격 위치·변동성",
+            "score": "후보군 안 상대평가: 퀄리티(대가 기준·F-스코어·ROE) + 가치(이익·자산·FCF 수익률) + 순이익 3년 성장 + 추세(12개월, 최근 1개월 제외) + 저변동성. "
+                     "과거 시점 기록이 없는 목표가·예상EPS·수주는 빠짐",
             "split": f"설계 기간 ~{cut}, 검증 기간 그 이후", "dividends": "제외(가격 수익률)",
-            "universe": "그 달 시총 1,000억↑" + (" · 그 달 상장 전 종목(KRX)" if mode == "krx" else " · 지금 상장 종목만(네이버)"),
+            "universe": f"그 달 시총 {cfg_sc['strategy'].get('selection', {}).get('min_mcap_eok', 1000):,}억↑" + (" · 그 달 상장 전 종목(KRX)" if mode == "krx" else " · 지금 상장 종목만(네이버)"),
         },
     }
     out.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

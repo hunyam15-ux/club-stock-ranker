@@ -32,11 +32,12 @@ def test_backtest_runs_on_fake_data(tmp_path, monkeypatch):
     cfg_sc = yaml.safe_load((root / "config" / "scoring.yaml").read_text(encoding="utf-8"))
     cfg_set = yaml.safe_load((root / "config" / "settings.yaml").read_text(encoding="utf-8"))
     cfg_set["universe"]["min_mcap_eok"] = 0
+    cfg_sc["strategy"]["selection"]["min_mcap_eok"] = 0
     out = tmp_path / "bt.json"
     res = B.run(cfg_sc, cfg_set, out, fin_budget=0, months_back=30)
     assert res["mode"] == "naver" and res["warnings"]
     v = res["variants"]["ours"]
     assert v["months"] and len(v["nav"]) == len(v["months"]) and "cagr" in v["stats"]
-    assert set(res["variants"]) >= {"ours", "no_hold", "equal", "no_gate", "no_cash"}
+    assert set(res["variants"]) >= {"ours", "old", "no_trend", "equal", "no_gate", "no_cash"}
     assert res["benchmark"]["nav"] and json.loads(out.read_text())["variants"]
     _ = fin_dir

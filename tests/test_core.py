@@ -159,6 +159,7 @@ def test_weights_core_satellite_and_cash():
     import copy
     CFG = copy.deepcopy(globals()["CFG"])
     CFG["strategy"]["quality_gate"]["enabled"] = False
+    CFG["strategy"]["selection"]["mode"] = "grade"
     def mk(code, mcap, grade="green", total=75, sector=None, name=None):
         return {"code": code, "name": name or code, "mcap_eok": mcap, "vol_annual": 30, "mos_pct": 20,
                 "sector": sector or "업종" + code, "score": {"grade": grade, "total": total, "quality_fails": []}}
@@ -211,3 +212,22 @@ def test_quality_gate_masters_and_erc():
     cov = np.array([[0.04, 0.0], [0.0, 0.16]])
     w = strategy.erc_weights(cov, [1, 1])
     assert abs(w[0] / w[1] - 2) < 0.05
+
+
+def test_pool_selection():
+    """후보군 방식: 소형주 제외, 목표가 여력 없는 종목 제외, 등급 정원과 무관하게 대형주로 코어를 채운다."""
+    import copy
+    C = copy.deepcopy(CFG)
+    C["strategy"]["quality_gate"]["enabled"] = False
+
+    def mk(code, mcap, per, mom, up=40):
+        return {"code": code, "name": code, "mcap_eok": mcap, "vol_annual": 30, "mos_pct": 20, "sector": "s" + code,
+                "per": per, "pbr": 1.0, "mom": mom, "masters": {"ratio": 0.5}, "fscore": {"score": 6, "known": 8},
+                "score": {"grade": "white", "total": 50, "quality_fails": [], "upside_pct": up}}
+    st = [mk("small", 1500, 2, 0.9), mk("a", 90000, 8, 0.3), mk("b", 50000, 9, 0.2), mk("c", 40000, 10, 0.1),
+          mk("d", 30000, 11, 0.0), mk("exp", 80000, 5, 0.5, up=2), mk("m", 8000, 7, 0.2)]
+    port = strategy.portfolio_weights(st, 40, C)
+    assert port["core"] == ["a", "b", "c", "d"] and port["satellite"] == ["m"]
+    assert "small" not in {e["code"] for e in port["log"]}
+    assert "목표가" in next(e for e in port["log"] if e["code"] == "exp")["why"]
+    assert st[1]["pick"]["trend"] > st[4]["pick"]["trend"]
