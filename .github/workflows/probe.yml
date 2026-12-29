@@ -7,21 +7,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          UA="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148"
-          f(){ echo; echo "=== $1"; curl -s -m 25 -w "\n[%{http_code} %{size_download}]\n" -A "$UA" -H "Referer: https://m.stock.naver.com/" "$1" | cut -c1-${2:-1500} | tail -c ${2:-1500}; }
-          A=https://api.stock.naver.com
-          f "$A/stock/exchange/NASDAQ/marketValue?page=1&pageSize=2" 2600
-          f "$A/stock/exchange/NYSE/marketValue?page=1&pageSize=100" 300
-          f "$A/stock/exchange/NYSE/marketValue?page=1&pageSize=60" 300
-          f "$A/stock/AAPL.O/basic" 5000
-          f "$A/stock/AAPL.O/integration" 5000
-          f "$A/stock/AAPL.O/finance/annual" 7000
-          f "$A/stock/AAPL.O/finance/quarter" 1500
-          f "$A/stock/AAPL.O/finance/summary" 1500
-          f "$A/chart/foreign/item/AAPL.O/day?startDateTime=202512010000&endDateTime=202612290000" 500
-          f "$A/chart/foreign/item/AAPL.O/day?startDateTime=201601010000&endDateTime=202612290000" 300
-          f "$A/marketindex/exchange/FX_USDKRW" 800
-          f "https://m.stock.naver.com/front-api/marketIndex/productDetail?category=exchange&reutersCode=FX_USDKRW" 800
-          f "$A/index/.INX/basic" 600
-          f "$A/chart/foreign/index/.INX/day?startDateTime=202512010000&endDateTime=202612290000" 300
-          f "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=5d&interval=1d" 300
+          cat > p.py <<'P'
+          import urllib.request,json
+          A="https://api.stock.naver.com"
+          H={"User-Agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148","Referer":"https://m.stock.naver.com/"}
+          def g(u):
+              try: return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=25).read())
+              except Exception as e: return {"ERR":str(e)}
+          for c in ("NVDA.O","JPM"):
+              d=g(f"{A}/stock/{c}/integration"); print("INT",c,list(d))
+              for k,v in d.items():
+                  if k not in("industryCompareInfo","stockItemListInfo"): print("  ",k,json.dumps(v,ensure_ascii=False)[:900])
+              b=g(f"{A}/stock/{c}/basic"); print("BAS",json.dumps(b.get("stockItemTotalInfos"),ensure_ascii=False)[:2500])
+              for p in ("finance/balance","finance/cashflow","finance/annual?type=balance","overview","consensus","finance/overview","profile"):
+                  print(p,json.dumps(g(f"{A}/stock/{c}/{p}"),ensure_ascii=False)[:700])
+              f=g(f"{A}/stock/{c}/finance/annual"); print([ (r["title"],[x["value"] for x in r["columns"].values()]) for r in f.get("rowList",[])])
+          for s in (".INX",".IXIC",".NDX"):
+              d=g(f"{A}/index/{s}/basic"); print(s,d.get("closePrice"),d.get("fluctuationsRatio"),d.get("marketStatus"))
+          import collections
+          t=0
+          for ex in("NASDAQ","NYSE"):
+            for p in (1,2,3,4):
+              d=g(f"{A}/stock/exchange/{ex}/marketValue?page={p}&pageSize=100"); L=d.get("stocks",[]); 
+              print(ex,p,[(x["reutersCode"],x["stockName"],x["stockEndType"],(x.get("industryCodeType") or {}).get("industryGroupKor"),round(float(x["marketValueRaw"])/1e9)) for x in L[::12]])
+          P
+          python3 p.py
