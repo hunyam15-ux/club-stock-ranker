@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-31 06:55 KST",
+ "generated_at": "2026-12-31 07:23 KST",
  "cash_pct": 20,
  "cash_steps": [
   {
@@ -11,9 +11,9 @@
   {
    "key": "stocks",
    "label": "국내 주식",
-   "pct": 64.1,
+   "pct": 64.0,
    "color": "#3182f6",
-   "note": "코어(대형) 64.1% · 새틀라이트(중소형) 0.0%"
+   "note": "코어(대형) 64.0% · 새틀라이트(중소형) 0.0%"
   },
   {
    "key": "etf",
@@ -61,12 +61,12 @@
  "sectors": [
   {
    "sector": "건설",
-   "pct": 17.5,
+   "pct": 17.4,
    "stocks": [
     {
      "code": "294870",
      "name": "IPARK현대산업개발",
-     "pct": 17.5,
+     "pct": 17.4,
      "bucket": "코어"
     }
    ]
@@ -157,7 +157,7 @@
    "holdco": false,
    "status": "in",
    "why": "후보 중 1위 (보유 유지 가산 +5)",
-   "weight_pct": 17.5
+   "weight_pct": 17.4
   },
   {
    "code": "011200",
@@ -262,31 +262,6 @@
    "status": "in",
    "why": "후보 중 5위 (보유 유지 가산 +5)",
    "weight_pct": 5.4
-  },
-  {
-   "code": "012630",
-   "name": "HDC",
-   "sector": "건설",
-   "group": "HDC",
-   "total": 72.1,
-   "pick": {
-    "score": 72.1,
-    "quality": 59,
-    "value": 93,
-    "growth": 79,
-    "trend": 63,
-    "low_vol": 56
-   },
-   "held": true,
-   "masters": 5,
-   "masters_known": 18,
-   "fscore": 7,
-   "grade": "white",
-   "mcap_eok": 13462.0,
-   "bucket": "코어",
-   "holdco": true,
-   "status": "out",
-   "why": "같은 HDC 그룹(IPARK현대산업개발)이 이미 들어감 — 그룹 중복 방지"
   },
   {
    "code": "034730",
@@ -477,7 +452,7 @@
     "trend": 45,
     "low_vol": 65
    },
-   "held": false,
+   "held": true,
    "masters": 9,
    "masters_known": 18,
    "fscore": 7,
@@ -549,23 +524,23 @@
  },
  "concentration": {
   "theme": "산업재",
-  "pct": 32.4,
+  "pct": 32.3,
   "of_equity": 40,
   "names": [
    "IPARK현대산업개발",
    "HMM"
   ],
   "top": "IPARK현대산업개발",
-  "top_pct": 17.5
+  "top_pct": 17.4
  },
  "risk": {
   "method": "점수 집중형(상한 없음)",
-  "vol_pct_total": 25.2,
+  "vol_pct_total": 25.1,
   "vol_pct_equity": 31.4,
   "div_ratio": 2.02,
   "contrib": {
    "069960": 11.9,
-   "294870": 20.7,
+   "294870": 20.6,
    "011200": 13.2,
    "218410": 15.8,
    "457190": 11.1,
@@ -622,8 +597,8 @@
    "name": "IPARK현대산업개발",
    "sector": "건설",
    "bucket": "코어",
-   "weight_pct": 17.5,
-   "weight_why": "점수 80 · 안전마진 +19% · 변동성 40% → 17.5% ",
+   "weight_pct": 17.4,
+   "weight_why": "점수 80 · 안전마진 +19% · 변동성 40% → 17.4% ",
    "price": 27500.0,
    "target": 28413.9,
    "target_source": "보수적 목표가",
@@ -1402,12 +1377,12 @@
     "name": "핀둬둬 ADR",
     "sector": "소프트웨어·인터넷",
     "group": "pddholdingsinc",
-    "total": 48.1,
+    "total": 48.2,
     "pick": {
-     "score": 48.1,
+     "score": 48.2,
      "quality": 67,
      "value": 87,
-     "growth": 39,
+     "growth": 40,
      "trend": 40,
      "low_vol": 36
     },
