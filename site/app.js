@@ -211,6 +211,8 @@
     if (!DAY) { $app.innerHTML = '<h1 class="page">테마·단타</h1><div class="card sec"><p class="muted">아직 자료가 없습니다. 다음 갱신 뒤에 표시됩니다.</p></div>'; return; }
     const LD = LIVE.data && LIVE.data.day && LIVE.data.at.slice(0, 16).replace("T", " ") > DAY.at.slice(0, 16) ? LIVE.data.day : null;
     const at = LD ? LIVE.data.at.slice(0, 16).replace("T", " ") : DAY.at.replace(" KST", "");
+    const fresh = LD && LIVE.data.at.slice(0, 10) !== DAY.date;      // 오늘 마감 목록이 이미 나왔으면 그쪽을 쓴다
+    const opened = LD && String(LIVE.data.status || "").toUpperCase() === "OPEN";
     const byNo = Object.fromEntries(DAY.themes.map((t) => [t.no, t])), card0 = {};
     DAY.themes.forEach((t) => t.top.forEach((c) => { card0[c.c] = c; }));
     Object.values(DAY.cands).forEach((x) => x.list.forEach((c) => { card0[c.c] = { ...(card0[c.c] || {}), ...c }; }));
@@ -230,12 +232,12 @@
         <span class="hw">${t.top.slice(0, 2).map((x) => `<span>${esc(x.n)} ${sgn(x.chg, 1)}</span>`).join("")}</span><span class="hpct">${sgn(t.chg, 1)}</span></summary>
         <div class="tbody">${t.top.map((x) => srow(x, money(x))).join("") || '<p class="muted small">오른 종목이 없습니다.</p>'}</div></details>`).join("");
     const B = (DAYBT && DAYBT.setups) || {}, k = state.setup, bt = B[k], C = DAY.cands[k] || { list: [], total: 0 };
-    const liveList = LD && LD[k] ? LD[k].map(arr) : null, list = liveList || C.list;
+    const liveList = fresh && LD[k] ? LD[k].map(arr) : null, list = liveList || C.list;
     const pc = (v, d = 1) => (isNum(v) ? `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : ""}${v.toFixed(d)}%</span>` : "-");
-    const chips = SETUP_ORDER.map((s) => `<button class="chip ${s === k ? "on" : ""}" data-setup="${s}">${esc(DAY.setups[s].name)} ${LD && LD[s] ? LD[s].length : (DAY.cands[s] || {}).total ?? 0}</button>`).join("");
+    const chips = SETUP_ORDER.map((s) => `<button class="chip ${s === k ? "on" : ""}" data-setup="${s}">${esc(DAY.setups[s].name)} ${fresh && LD[s] ? LD[s].length : (DAY.cands[s] || {}).total ?? 0}</button>`).join("");
     const lost = SETUP_ORDER.filter((s) => B[s] && B[s].all.avg < 0).length, R = DAY.rules;
     const S = (DAYLOG && DAYLOG.sum) || {}, done = S.all;
-    $app.innerHTML = `<div class="home-h" style="margin:22px 0 12px"><h1 class="page" style="margin:0">테마·단타</h1><span class="tmuted">${esc(at)}${LD ? " 장중" : " 기준"}</span></div>
+    $app.innerHTML = `<div class="home-h" style="margin:22px 0 12px"><h1 class="page" style="margin:0">테마·단타</h1><span class="tmuted">${esc(at)}${opened ? " 장중" : " 기준"}</span></div>
       ${DAYBT ? `<div class="conc"><b>추천이 아니라 관찰용입니다</b> 많이 쓰는 단타 매매법 ${SETUP_ORDER.length}가지를 ${DAYBT.from.slice(0, 4)}년부터 전 종목에 돌려 보니 ${lost === SETUP_ORDER.length ? "모두" : lost + "가지가"} 손실이었습니다. 어디에 돈이 몰리는지 보는 용도로 쓰세요.</div>` : ""}
       <section class="home"><div class="home-h"><h1>오늘 강한 테마</h1><span class="tmuted">평균 등락률 순</span></div>${themes || '<p class="muted small">표시할 테마가 없습니다.</p>'}
         ${T.length > state.themes ? '<div class="morebar"><button class="chip" id="tmore">10개 더 보기</button></div>' : ""}</section>
