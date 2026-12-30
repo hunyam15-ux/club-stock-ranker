@@ -1,0 +1,21 @@
+name: probe
+on:
+  push:
+    paths: [".github/workflows/probe.yml", "probe_tmp.py", "probe_run.sh"]
+permissions:
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: .cache/px
+          key: px-20261231-${{ github.run_id }}
+          restore-keys: px-20261231-
+      - run: bash probe_run.sh
