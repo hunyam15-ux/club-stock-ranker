@@ -562,10 +562,10 @@ index 2225963..8ac16db 100644
      out = {"years": [rs[0]["year"], rs[-1]["year"]], "graham": {"items": g, **summary(g)},
 diff --git a/collector/sec_us.py b/collector/sec_us.py
 new file mode 100644
-index 0000000..d8be9c5
+index 0000000..0d40b0b
 --- /dev/null
 +++ b/collector/sec_us.py
-@@ -0,0 +1,403 @@
+@@ -0,0 +1,413 @@
 +"""미국 상장사 재무: SEC EDGAR 공시(XBRL companyfacts) → data/fin_us/<심볼>.json
 +
 +sec-edgar-mcp 같은 미국 공시 MCP 서버들이 부르는 것과 같은 공개 API(data.sec.gov, 키 없음)를 직접 부른다.
@@ -885,8 +885,9 @@ index 0000000..d8be9c5
 +
 +
 +def growth_asof(d: dict | None, asof: str) -> dict:
-+    """최근 분기 매출 전년비(q_rev_g) · 최근 두 분기 평균 증가 속도(qoq_rev). 분기 보고가 없는 회사는 연간으로 대신한다."""
-+    out = {"q_rev_g": None, "qoq_rev": None}
++    """최근 분기 매출 전년비(q_rev_g) · 최근 두 분기 평균 증가 속도(qoq_rev) · 전년비가 두 분기 전보다 빨라진 정도(accel, 계절 영향 없음).
++    분기 보고가 없는 회사는 연간으로 대신한다."""
++    out = {"q_rev_g": None, "qoq_rev": None, "accel": None}
 +    qs = [q for q in quarters_asof(d, asof) if q[2]]
 +    if qs and (_d(asof) - _d(qs[-1][0])).days <= 200:
 +        e, last = qs[-1][0], qs[-1][2]
@@ -895,6 +896,9 @@ index 0000000..d8be9c5
 +            out["q_rev_g"] = last / a - 1
 +        if b and b > 0 and last > 0:
 +            out["qoq_rev"] = (last / b) ** 0.5 - 1
++            c = _near(qs, e, 547, 2)                       # 여섯 분기 전 = 두 분기 전의 1년 전
++            if c and c > 0 and a and a > 0:
++                out["accel"] = (last / a) / (b / c) - 1
 +        return out
 +    rows = [r for r in rows_asof(d, asof) if r.get("revenue")]
 +    if len(rows) >= 2 and rows[-2]["revenue"] > 0 and (_d(asof) - _d(rows[-1]["end"])).days <= 500:
@@ -903,13 +907,19 @@ index 0000000..d8be9c5
 +    return out
 +
 +
-+def ttm_ni(d: dict | None, asof: str) -> float | None:
-+    """최근 네 분기 순이익 합. 없으면 지난 회계연도."""
++def four_quarters(d: dict | None, asof: str) -> float | None:
++    """최근 네 분기 순이익 합(네 분기가 이어져 있고 최신일 때만)"""
 +    qs = [q for q in quarters_asof(d, asof) if q[3] is not None][-4:]
 +    if len(qs) == 4 and 250 <= (_d(qs[-1][0]) - _d(qs[0][0])).days <= 290 and (_d(asof) - _d(qs[-1][0])).days <= 200:
 +        return sum(q[3] for q in qs)
++    return None
++
++
++def ttm_ni(d: dict | None, asof: str) -> float | None:
++    """최근 네 분기 순이익 합. 없으면 지난 회계연도."""
++    x = four_quarters(d, asof)
 +    rows = rows_asof(d, asof)
-+    return rows[-1].get("ni_parent") if rows else None
++    return x if x is not None else rows[-1].get("ni_parent") if rows else None
 +
 +
 +# ------------------------------------------------------------------ 환율(FRED, 일간)
@@ -948,7 +958,7 @@ index 0000000..d8be9c5
 +def ratios(d: dict | None, day: str, mcap_usd: float, usd: float | None, financial: bool, price: float | None = None) -> dict:
 +    """그날까지 접수된 공시와 그날 시가총액으로: 이익·자산·잉여현금 수익률, F-스코어, 대가 점검표, 수익성."""
 +    from . import masters
-+    out = {"ep": None, "bp": None, "fcfy": None, "fscore": None, "masters": None, "roa": None, "margin": None, "debt_ratio": None, "fin_year": None, "loss": False}
++    out = {"ep": None, "bp": None, "fcfy": None, "fscore": None, "masters": None, "roa": None, "margin": None, "debt_ratio": None, "fin_year": None, "loss": False, "ttm": False}
 +    rows = rows_asof(d, day)
 +    if not rows or (_d(day) - _d(rows[-1]["end"])).days > 600:      # 공시가 끊긴 회사
 +        return out
@@ -967,7 +977,7 @@ index 0000000..d8be9c5
 +        out["margin"] = last["op"] / last["revenue"] * 100
 +    if last.get("liabilities") is not None and (last.get("equity") or 0) > 0:
 +        out["debt_ratio"] = last["liabilities"] / last["equity"] * 100
-+    out["fin_year"], out["loss"] = last["year"], ni is not None and ni <= 0
++    out["fin_year"], out["loss"], out["ttm"] = last["year"], ni is not None and ni <= 0, four_quarters(d, day) is not None
 +    return out
 diff --git a/collector/strategy.py b/collector/strategy.py
 index baaa40f..b6b7fde 100644
@@ -1194,7 +1204,7 @@ index baaa40f..b6b7fde 100644
      etf = port.get("index_etf_pct", 0.0)
      # 목표 비중 기준 배분. 분할매수 2·3차 미체결분은 체결 전까지 현금성(CMA)에서 대기한다(안내 문구로 표시).
 diff --git a/collector/us.py b/collector/us.py
-index 967653d..e27dc2b 100644
+index 967653d..e58098a 100644
 --- a/collector/us.py
 +++ b/collector/us.py
 @@ -1,9 +1,10 @@
@@ -1267,7 +1277,7 @@ index 967653d..e27dc2b 100644
      for e in port["log"]:
          e["why"] = e["why"].replace("후보 중", "해외 후보 중").replace("정원", "해외 정원") if e.get("why") else e.get("why")
      port["rules"]["min_mcap_busd"] = cfg["overseas"]["min_mcap_busd"]
-@@ -264,17 +284,46 @@ def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set) -> dict:
+@@ -264,17 +284,51 @@ def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set) -> dict:
      return port
  
  
@@ -1307,14 +1317,19 @@ index 967653d..e27dc2b 100644
 +        r.update(fscore=x["fscore"], masters=x["masters"], debt_ratio=None if r["sector"] == "금융" else x["debt_ratio"], fcfy=x["fcfy"],
 +                 fin_src=src, fin_year=x["fin_year"], fin_cur=(d or {}).get("cur"))
 +        r["_fin"] = (d or {}).get("rows") or []
++        usd_co = r["fin_cur"] == "USD"
 +        for k, own, mine in (("per", "ep", x["ep"]), ("pbr", "bp", x["bp"])):
 +            nav = 1 / r[k] if (r.get(k) or 0) > 0 else None
-+            if mine is not None and r["fin_cur"] != "USD" and mine > 0 and (nav is None or not 0.6 < nav / mine < 1.7):
-+                r[k], nav = 1 / mine, mine
-+            r[own] = mine if mine is not None else nav
++            fresh = x["ttm"] or k == "pbr"                       # 이익은 최근 네 분기 공시가 있을 때만 SEC 가 더 새 숫자다
++            ok = nav is not None and (usd_co or mine is None or mine <= 0 or 0.25 < nav / mine < 4)   # 네이버 값은 통화가 섞여 틀릴 때가 있다
++            v = mine if mine is not None and (fresh or not ok) else nav
++            r[own] = v
++            r[k] = 1 / v if v and v > 0 else None
 +        for k in ("roa", "margin"):
 +            if r.get(k) is None:
 +                r[k] = x[k]
++        g = sec_us.growth_asof(d, day) if x["ttm"] else {}
++        r.update({k: v for k, v in g.items() if v is not None})      # 분기 매출도 공시가 있으면 공시로(백테스트와 같은 계산)
 +        e = est.get(r["code"]) or {}
 +        r.update({k: e.get(k) for k in ("fwd_rev_g", "fwd_eps_g", "rev90")}, n_est=e.get("n"), est_at=e.get("at"),
 +                 fwd_per=r["price"] / e["fwd_eps"] if e.get("cur") == "USD" and (e.get("fwd_eps") or 0) > 0 else None)
@@ -1322,7 +1337,7 @@ index 967653d..e27dc2b 100644
  
  
  def fetch_fx(sess=None) -> dict:
-@@ -298,7 +347,18 @@ def collect(cfg: dict, workers: int = 8) -> dict:
+@@ -298,7 +352,18 @@ def collect(cfg: dict, workers: int = 8) -> dict:
          raise RuntimeError(f"해외 종목이 {len(recs)}개뿐")
      for r in recs:
          r["mcap_eok"] = r["mcap_usd"] * fx["usdkrw"] / 1e8
@@ -1342,7 +1357,7 @@ index 967653d..e27dc2b 100644
      add_growth_and_quality(recs)
      spx = fetch_daily(".INX", 420, index=True)
      return {"recs": recs, "fx": fx, "spx": spx}
-@@ -306,7 +366,8 @@ def collect(cfg: dict, workers: int = 8) -> dict:
+@@ -306,7 +371,8 @@ def collect(cfg: dict, workers: int = 8) -> dict:
  
  FIELDS = ("code", "rcode", "name", "eng", "exchange", "sector", "industry", "price", "change_pct", "price_time", "mcap_usd", "per", "pbr", "roe",
            "margin", "rev_g", "q_rev_g", "qoq_rev", "q_g", "loss", "new_listing", "ret_3m", "ret_12m", "vol_annual", "consensus", "target", "cons_date", "summary", "pick",
@@ -1352,7 +1367,7 @@ index 967653d..e27dc2b 100644
  
  
  def brief(r: dict) -> dict:
-@@ -314,9 +375,18 @@ def brief(r: dict) -> dict:
+@@ -314,9 +380,18 @@ def brief(r: dict) -> dict:
      d["upside_pct"] = r["score"]["upside_pct"]
      cl = [x[4] for x in r.get("_daily") or []][-63:]
      d["spark"] = cl[::3]
