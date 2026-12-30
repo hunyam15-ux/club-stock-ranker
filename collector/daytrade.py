@@ -285,31 +285,39 @@ def build(sess, listing: list[dict], daily: dict[str, list], out_dir: Path, now,
     big = set(sorted(mcap, key=lambda c: -(mcap[c] or 0))[:100])          # 시총 100위 안은 투자경고 지정 대상이 아님
     ci = {c: i for i, c in enumerate(codes)}
 
-    def ret(i, n):
-        v = C[i, -1] / C[i, -1 - n] - 1 if C.shape[1] > n else np.nan
-        return None if np.isnan(v) else round(float(v) * 100, 1)
+    closed = dates[-1] == today                          # 마지막 봉이 오늘 것인지. 장중이면 어제 봉 + 지금 가격으로 잰다
+    vol = {it["code"]: it.get("volume") for it in items}
+
+    def ret(c, n):
+        """지금 가격 기준 최근 n거래일 수익률(오늘 포함)"""
+        i, k = ci.get(c), n + (1 if closed else 0)
+        if i is None or c not in q or C.shape[1] < k or not C[i, -k] > 0:
+            return None
+        return round(float(q[c]["price"] / C[i, -k] - 1) * 100, 1)
 
     def hot(c):
+        return c not in big and ((ret(c, 5) or 0) >= HOT5 * 100 or (ret(c, 15) or 0) >= HOT15 * 100)
+
+    def volx(c):
+        """오늘 거래량 ÷ 직전 20일 평균"""
         i = ci.get(c)
-        if i is None or c in big or C.shape[1] < 17:
-            return False
-        r5, r15 = C[i, -1] / C[i, -6] - 1, C[i, -1] / C[i, -16] - 1
-        return bool(r5 >= HOT5 or r15 >= HOT15)
+        if i is None or not vol.get(c):
+            return None
+        va = float(f["va20"][i, -1]) if closed else float(np.mean(V[i, -20:]))
+        return round(vol[c] / va, 1) if va > 0 else None
     q = {it["code"]: {"name": it["name"], "price": it["price"], "chg": it["change_pct"], "tv": (it.get("trade_value_mil") or 0) / 100}
          for it in items if it.get("price")}
 
     def card(c):
-        x, i = q[c], ci.get(c)
-        vr = None if i is None or np.isnan(f["vr"][i, -1]) else round(float(f["vr"][i, -1]), 1)
-        return {"c": c, "n": x["name"], "p": x["price"], "chg": x["chg"], "tv": round(x["tv"]), "vr": vr,
-                "r5": ret(i, 5) if i is not None else None, "hot": hot(c), "mc": round(mcap.get(c) or 0)}
+        x = q[c]
+        return {"c": c, "n": x["name"], "p": x["price"], "chg": x["chg"], "tv": round(x["tv"]), "vr": volx(c),
+                "r5": ret(c, 5), "hot": bool(hot(c)), "mc": round(mcap.get(c) or 0)}
     themes = fetch_themes(sess)
     members = fetch_members(themes)
     ranked = rank_themes(themes, members, q)
     for t in ranked:
-        idx = [ci[c] for c in members.get(t["no"], []) if c in ci]
         for n, key in ((5, "r5"), (20, "r20")):
-            v = [x for x in (ret(i, n) for i in idx) if x is not None]
+            v = [x for x in (ret(c, n) for c in members.get(t["no"], [])) if x is not None]
             t[key] = round(sum(v) / len(v), 1) if v else None
         t["top"] = [card(c) for c in t["top"]]
     best: dict[str, dict] = {}
@@ -321,7 +329,7 @@ def build(sess, listing: list[dict], daily: dict[str, list], out_dir: Path, now,
         idx = sorted(np.where(s[:, -1])[0], key=lambda i: -f["tv"][i, -1])
         cands[k] = {"total": len(idx), "list": [
             {**card(codes[i]), "close": round(float(C[i, -1])), "day": round(float(f["chg"][i, -1]) * 100, 1),
-             "tv": round(float(f["tv"][i, -1]) / 1e8), "theme": (best.get(codes[i]) or {}).get("name"),
+             "tv": round(float(f["tv"][i, -1]) / 1e8), "vr": round(float(f["vr"][i, -1]), 1), "theme": (best.get(codes[i]) or {}).get("name"),
              "stop": round_tick(float(C[i, -1]) * (1 - STOP)), "tp": round_tick(float(C[i, -1]) * (1 + TARGET))}
             for i in idx[:SIDE_TOP] if codes[i] in q]}
     res = {"at": now.strftime("%Y-%m-%d %H:%M KST"), "date": dates[-1], "themes": ranked, "cands": cands,

@@ -719,7 +719,7 @@ def main(argv=None) -> int:
     picks = [r for r in recs if r["weight_pct"] > 0]
     pf = {"generated_at": meta["generated_at"], "cash_pct": cash["cash_pct"], "cash_steps": cash.get("steps"),
           "allocation": port["allocation"], "sectors": port["sectors"], "log": port["log"], "rules": port["rules"],
-          "concentration": port.get("concentration"), "risk": port.get("risk"),
+          "concentration": port.get("concentration"), "risk": port.get("risk"), "aggr": aggr,
           "stocks": [{"code": r["code"], "name": r["name"], "sector": r["sector"], "bucket": r["bucket"],
                       "weight_pct": r["weight_pct"], "weight_why": r.get("weight_why"), "price": r["price"],
                       "target": r["target"], "target_source": r["target_source"], "total": r["score"]["total"], "pick": r.get("pick"),

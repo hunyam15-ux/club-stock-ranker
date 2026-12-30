@@ -147,7 +147,7 @@
     }).join("");
     const etf = (A.etf || []).map((e) => `${esc(e.name)} ${won(e.price)}`).join(" · ");
     $app.innerHTML = `${top}<section class="home"><div class="home-h"><h1>고수익형 포트폴리오</h1><span class="tmuted">${esc(String(m.generated_at || "").replace(" KST", ""))} 기준</span></div>
-      ${L2 ? `<div class="conc"><b>크게 잃을 수 있는 구성</b> 나스닥 2배 몫은 1986년 이후 가장 나빴을 때 ${p1(L2.usd.mdd)}까지 빠졌고, 원금을 되찾는 데 ${L2.usd.under_years.toFixed(0)}년 걸린 적이 있습니다.</div>` : ""}
+      ${L2 ? `<div class="conc"><b>크게 잃을 수 있는 구성</b> 나스닥 2배 몫은 1986년 이후 가장 나빴을 때 ${p1(L2.usd.mdd)}까지 빠졌고, 고점을 되찾는 데 ${L2.usd.under_years.toFixed(0)}년 걸린 적이 있습니다.</div>` : ""}
       ${mix ? `<div class="stat3">${stat("과거 연수익", sgn(mix.aggr.cagr, 1), `기본형 ${mix.base.cagr > 0 ? "+" : ""}${mix.base.cagr.toFixed(1)}%`)}
         ${stat("1,000만 원이", man(last), `${y0}년부터 · 기본형 ${man(lastB)}`)}
         ${stat("가장 나빴던 해", sgn(mix.aggr.worst_year[1], 0), `${mix.aggr.worst_year[0]}년 · 최대 손실 ${mix.aggr.mdd.toFixed(0)}%`)}</div>` : ""}
@@ -214,7 +214,10 @@
     const byNo = Object.fromEntries(DAY.themes.map((t) => [t.no, t])), card0 = {};
     DAY.themes.forEach((t) => t.top.forEach((c) => { card0[c.c] = c; }));
     Object.values(DAY.cands).forEach((x) => x.list.forEach((c) => { card0[c.c] = { ...(card0[c.c] || {}), ...c }; }));
-    const arr = (r) => ({ ...(card0[r[0]] || {}), c: r[0], n: r[1], p: r[2], chg: r[3], tv: r[4], vr: r[5] });
+    const arr = (r) => {      // 장중 값으로 바꾸고 5일 수익률도 지금 가격에 맞춘다
+      const o = card0[r[0]] || {}, r5 = isNum(o.r5) && o.p ? ((1 + o.r5 / 100) * r[2] / o.p - 1) * 100 : null;
+      return { ...o, c: r[0], n: r[1], p: r[2], chg: r[3], tv: r[4], vr: r[5], r5, hot: o.hot || (isNum(r5) && r5 >= 60) };
+    };
     const T = LD ? LD.themes.map((t) => ({ ...t, r5: (byNo[t.no] || {}).r5, r20: (byNo[t.no] || {}).r20, top: t.top.map(arr) })) : DAY.themes;
     const known = new Set(DATA.stocks.map((s) => s.code));
     const lk = (c) => (known.has(c) ? `href="#/stock/${esc(c)}"` : `href="https://m.stock.naver.com/domestic/stock/${esc(c)}" target="_blank" rel="noopener"`);
@@ -242,8 +245,8 @@
           <div><span>한 번 살 때마다</span><b>${pc(bt.all.avg)}</b><em>비용 뺀 평균</em></div>
           <div><span>이긴 비율</span><b>${bt.all.win.toFixed(0)}%</b><em>${bt.all.n.toLocaleString("ko-KR")}번 중</em></div>
           <div><span>2022년부터는</span><b>${pc(bt.valid.avg)}</b><em>한 번 평균</em></div></div>` : ""}</div>
-        ${list.map((x) => srow(x, `${x.theme ? esc(x.theme) + " · " : ""}${money(x)}${!liveList && isNum(x.stop) ? `<br>손절 ${n0(x.stop)} · 익절 ${n0(x.tp)}` : ""}`)).join("") || '<p class="muted small" style="padding:10px 0">조건에 맞는 종목이 없습니다.</p>'}
-        <p class="tiny muted" style="margin:10px 2px 8px">검증에 쓴 규칙: 다음 날 시가에 사서 ${R.stop}% 떨어지면 손절, ${R.target}% 오르면 익절, 아니면 ${R.days}일째 종가에 매도. 화면의 손절·익절가는 마지막 종가로 계산한 값입니다.</p></section>
+        ${list.map((x) => srow(x, `${x.theme ? esc(x.theme) + " · " : ""}${!liveList && isNum(x.day) ? `그날 ${x.day > 0 ? "+" : ""}${x.day.toFixed(1)}% · ` : ""}${money(x)}${!liveList && isNum(x.stop) ? `<br>손절 ${n0(x.stop)} · 익절 ${n0(x.tp)}` : ""}`)).join("") || '<p class="muted small" style="padding:10px 0">조건에 맞는 종목이 없습니다.</p>'}
+        <p class="tiny muted" style="margin:10px 2px 8px">검증에 쓴 규칙: 다음 날 시가에 사서 ${R.stop}% 떨어지면 손절, ${R.target}% 오르면 익절, 아니면 ${R.days}일째 종가에 매도. 화면의 손절·익절가는 신호 난 날 종가로 계산한 값입니다.</p></section>
       <div class="folds">${DAYBT ? fold("dbt", "단타로 벌 수 있었나", `${DAYBT.n_stocks.toLocaleString("ko-KR")}종목 · ${DAYBT.from.slice(0, 4)}~${DAYBT.to.slice(0, 4)}년`, dayBtHtml(DAYBT)) : ""}
         ${fold("dlog", "이 목록의 실제 성적", done ? `${done.n}번 · 이긴 비율 ${done.win}% · 평균 ${done.avg > 0 ? "+" : ""}${done.avg}%` : `${esc((DAYLOG && DAYLOG.start) || DAY.date)}부터 기록 중`, dayLogHtml(DAYLOG))}</div>`;
     $app.querySelectorAll("[data-setup]").forEach((b) => b.addEventListener("click", () => { state.setup = b.dataset.setup; const y = window.scrollY; renderDay().then(() => window.scrollTo(0, y)); }));
@@ -1063,6 +1066,7 @@
     Viz.Tip.hide();
     if (h === "#/" || h === "" || h === "#") renderHome();
     else if (h.startsWith("#/rank")) $app.querySelector("#q") && $app.dispatchEvent(new Event("redraw"));
+    else if (h.startsWith("#/day")) { renderDay().then(() => window.scrollTo(0, y)); return; }
     else if (h.startsWith("#/map")) drawMap();
     else if (h.startsWith("#/my")) renderMy();
     else if (h.startsWith("#/sectors")) renderSectors();
