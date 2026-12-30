@@ -11,6 +11,7 @@ import yaml
 CD = Path(".cache/px"); CD.mkdir(parents=True, exist_ok=True)
 logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
 T00 = time.time()
+DAYS, ROWS = 4500, 3000          # 미국은 달력 날짜 수, 국내는 거래일 수
 
 
 def say(*a):
@@ -29,13 +30,17 @@ def build_us():
     def one(u):
         for _ in range(3):
             try:
-                return u, us.fetch_daily(u["rcode"], 8200)
+                return u, us.fetch_daily(u["rcode"], DAYS)
             except Exception:  # noqa: BLE001
                 time.sleep(1)
         return u, None
     with ThreadPoolExecutor(12) as ex:
-        got = list(ex.map(one, uni))
-    spx = us.fetch_daily(".INX", 8200, index=True)
+        got = []
+        for k, x in enumerate(ex.map(one, uni)):
+            got.append(x)
+            if k % 200 == 0:
+                say("  받는 중", k, len(x[1] or []))
+    spx = us.fetch_daily(".INX", DAYS, index=True)
     save(f, got, spx, lambda u: (u["code"], u["name"], us.broad_sector(u.get("sector")), u["mcap_usd"] / u["price"]))
 
 
@@ -57,13 +62,13 @@ def build_kr():
     def one(u):
         for _ in range(3):
             try:
-                return u, market.fetch_daily(session(), u["code"], 5500)
+                return u, market.fetch_daily(session(), u["code"], ROWS)
             except Exception:  # noqa: BLE001
                 time.sleep(1)
         return u, None
     with ThreadPoolExecutor(8) as ex:
         got = list(ex.map(one, L))
-    ks = market.fetch_daily(s, "KOSPI", 5500)
+    ks = market.fetch_daily(s, "KOSPI", ROWS)
     save(f, got, ks, lambda u: (u["code"], u["name"], ind.get(u["code"], "미분류"), (u["mcap_eok"] or 0) * 1e8 / u["price"]))
 
 
@@ -488,4 +493,4 @@ def main_lev():
 if __name__ == "__main__":
     for a in sys.argv[1:]:
         say("########", a)
-        {"load": main_load, "us": main_us, "kr": main_kr, "lev": main_lev}[a]()
+        {"load": main_load, "load_us": lambda: (build_macro(), build_us()), "load_kr": build_kr, "us": main_us, "kr": main_kr, "lev": main_lev}[a]()
