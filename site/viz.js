@@ -87,11 +87,12 @@
     const all = S.flatMap((s) => s.y).filter((v) => isNum(v) && v > 0);
     const lo = Math.log(Math.min(1, ...all)), hi = Math.log(Math.max(1, ...all)), span = hi - lo || 1;
     const X = (i) => pl + (i / (n - 1)) * (W - pl - pr), Y = (v) => pt + (1 - (Math.log(v) - lo) / span) * (H - pt - pb);
-    const ticksY = [0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8].filter((v) => Math.log(v) >= lo - 0.01 && Math.log(v) <= hi + 0.01);
+    const wide = span > 3.2;       // 수십 배까지 벌어진 그림은 눈금을 성기게, 배수로
+    const ticksY = (wide ? [0.01, 0.1, 1, 10, 100, 1000] : [0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8]).filter((v) => Math.log(v) >= lo - 0.01 && Math.log(v) <= hi + 0.01);
     let grid = ticksY.map((v) => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 1 ? "#4e5968" : "#24262b"}" stroke-width="${v === 1 ? 1 : 0.6}"/>
-      <text x="${pl - 6}" y="${Y(v) + 3.5}" text-anchor="end" font-size="10" fill="#6b7280">${v === 1 ? "0%" : (v > 1 ? "+" : "") + Math.round((v - 1) * 100) + "%"}</text>`).join("");
+      <text x="${pl - 6}" y="${Y(v) + 3.5}" text-anchor="end" font-size="10" fill="#6b7280">${wide ? (v >= 1 ? v + "배" : v) : v === 1 ? "0%" : (v > 1 ? "+" : "") + Math.round((v - 1) * 100) + "%"}</text>`).join("");
     let last = "";
-    xs.forEach((m, i) => { const y = m.slice(0, 4); if (y !== last && +m.slice(5, 7) <= 2) grid += `<text x="${X(i)}" y="${H - 6}" font-size="10" fill="#6b7280" text-anchor="middle">${y}</text>`; last = y; });
+    xs.forEach((m, i) => { const y = m.slice(0, 4); if (y !== last && +m.slice(5, 7) <= 2 && (n < 200 || +y % 5 === 0)) grid += `<text x="${X(i)}" y="${H - 6}" font-size="10" fill="#6b7280" text-anchor="middle">${y}</text>`; last = y; });
     const path = (s) => s.y.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
     const cut = opts.cut ? xs.findIndex((m) => m > opts.cut) : -1;
     const band = cut > 0 ? `<rect x="${X(cut)}" y="${pt}" width="${W - pr - X(cut)}" height="${H - pt - pb}" fill="#3182f6" opacity=".05"/>

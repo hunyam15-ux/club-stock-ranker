@@ -6,7 +6,8 @@
   const $status = document.getElementById("status");
   let DATA = null;
   const detailCache = {};
-  const state = { sort: "rank", dir: 1, sector: "", market: "", grades: new Set(), mcap: "5000-1e12", q: "", club: false, shown: 30, open: new Set() };
+  const state = { sort: "rank", dir: 1, sector: "", market: "", grades: new Set(), mcap: "5000-1e12", q: "", club: false, shown: 30, open: new Set(), mode: "base", setup: "breakout", themes: 10 };
+  try { state.mode = localStorage.getItem("mode") || "base"; } catch (e) { /* 저장이 막힌 브라우저 */ }
   
   // ------------------------------------------------------------ 포맷
   const NA = '<span class="na">N/A</span>';
@@ -94,12 +95,20 @@
     };
     const mk = m.market || {}, steps = (c.steps || []).map((x) => x.label.split(":")[0]).slice(1);
     const nOut = (port.log || []).filter((e) => e.status === "out").length;
-    $app.innerHTML = `${warn}${portfolioTop()}
+    const modeSeg = m.aggr ? `<div class="chips seg mode"><button class="chip ${state.mode === "aggr" ? "" : "on"}" data-mode="base">기본형</button><button class="chip ${state.mode === "aggr" ? "on" : ""}" data-mode="aggr">고수익형</button></div>` : "";
+    const bindMode = () => $app.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
+      state.mode = b.dataset.mode;
+      try { localStorage.setItem("mode", state.mode); } catch (e) { /* 저장이 막힌 브라우저 */ }
+      renderHome();
+    }));
+    if (m.aggr && state.mode === "aggr") { renderAggr(warn + modeSeg); return; }
+    $app.innerHTML = `${warn}${modeSeg}${portfolioTop()}
       <div class="folds">
         ${fold("why", "어떻게 골랐나", `${port.us?.rules?.pool_n ? `국내 ${port.rules?.pool_n} · 해외 ${port.us.rules.pool_n}종목` : `후보 ${port.rules?.pool_n ?? (port.log || []).length}종목`} 중 선정 · 탈락 이유 보기`, (port.us ? `<div class="box-t">국내</div>` : "") + selectionHtml(port) + usSelection(port.us) + riskLine(port))}
         ${fold("mkt", "시장과 현금 비중", `${ix("KOSPI", "코스피")}${IS.SPX ? ix("SPX", "S&P500") : ix("KOSDAQ", "코스닥")}`, `<div class="hgrid two">${idxCard("KOSPI", "코스피")}${idxCard("KOSDAQ", "코스닥")}${IS.SPX ? idxCard("SPX", "S&P500") : ""}${US && US.fx ? `<div class="hcard idx"><div class="hk">원/달러 환율</div><div class="hv"><b>${US.fx.usdkrw.toLocaleString("ko-KR")}원</b> ${sgn(US.fx.change_pct, 2)}</div><div class="hs">달러가 내리면 해외 주식의 원화 수익도 줄어듭니다</div></div>` : ""}</div><div class="macro2">${macroHtml(m)}</div>`)}
         ${fold("bt", "이 방식, 과거에 통했나", `<span id="btsum">백테스트 확인 중…</span>`, `<div id="btbox"></div>`)}
       </div>`;
+    bindMode();
     Viz.bindRing($app);
     const drawIdx = () => $app.querySelectorAll(".ich").forEach((el) => Viz.indexChart(el, (IS[el.dataset.sym] || {}).rows, { height: window.innerWidth < 720 ? 70 : 96 }));
     $app.querySelectorAll("details[data-fold]").forEach((d) => d.addEventListener("toggle", () => {
@@ -111,6 +120,158 @@
     if (state.open.has("mkt")) drawIdx();
     mountBacktest();
   }
+  // ------------------------------------------------------------ 고수익형
+  let LEV = null;
+  async function renderAggr(top) {
+    if (LEV === null) LEV = await getJ("data/backtest_lev.json");
+    if ((location.hash || "#/") !== "#/" && location.hash !== "") return;
+    const m = DATA.meta, A = m.aggr, port = m.portfolio || {}, S = A.signal.ndx, W = A.weights;
+    const mix = LEV && LEV.mix, V = (LEV && LEV.variants) || {}, L2 = V.ndx2r;
+    const wn = W.ndx2r * 100, ws = W.stocks * 100;
+    const all = [...(port.sectors || []), ...((port.us || {}).sectors || [])].filter((d) => !d.etf).flatMap((d) => d.stocks.map((x) => ({ ...x, market: d.market || "KR", sector: d.sector })));
+    const tot = all.reduce((a, x) => a + x.pct, 0) || 1;
+    const P = all.map((x) => ({ ...x, w: x.pct / tot * ws })).sort((a, b) => b.w - a.w);
+    const byCode = Object.fromEntries(DATA.stocks.map((s) => [s.code, s]));
+    const man = (v) => Math.round(v * 1000).toLocaleString("ko-KR") + "만 원";
+    const parts = [{ key: "ndx", label: S.hold ? "나스닥100 2배" : "현금 대기(나스닥 몫)", value: wn, color: S.hold ? "#8b7cf6" : "#4a4f5b" },
+      ...P.map((x, i) => ({ key: "a" + x.code, label: x.name, value: x.w, color: SEC_PAL[i % SEC_PAL.length], href: `#/${x.market === "US" ? "us" : "stock"}/${x.code}` }))];
+    const eq = (S.hold ? wn : 0) + (all.length ? ws : 0);
+    const ring = Viz.ring(parts, { size: 196, thick: 22, center: { value: eq.toFixed(0) + "%", label: "지금 투자 중" } });
+    const stat = (k, v, s) => `<div><span>${k}</span><b>${v}</b><em>${s}</em></div>`;
+    const last = mix ? mix.aggr.nav[mix.aggr.nav.length - 1] : null, lastB = mix ? mix.base.nav[mix.base.nav.length - 1] : null;
+    const y0 = mix ? mix.months[0].slice(0, 4) : "";
+    const rows = P.map((x, i) => {
+      const us = x.market === "US", s = (us ? usStock(x.code) : byCode[x.code]) || {};
+      return `<a class="hold etf lk" data-k="a${esc(x.code)}" href="#/${us ? "us" : "stock"}/${esc(x.code)}"><i class="dot" style="background:${SEC_PAL[i % SEC_PAL.length]}"></i>
+        <span class="hn"><b>${esc(x.name)}</b><em>${flag(x.market)}${us ? usd(s.price) : won(s.price)} ${sgn(s.change_pct, 2)} · ${esc(x.sector)}</em></span><span class="hpct">${x.w.toFixed(1)}%</span></a>`;
+    }).join("");
+    const etf = (A.etf || []).map((e) => `${esc(e.name)} ${won(e.price)}`).join(" · ");
+    $app.innerHTML = `${top}<section class="home"><div class="home-h"><h1>고수익형 포트폴리오</h1><span class="tmuted">${esc(String(m.generated_at || "").replace(" KST", ""))} 기준</span></div>
+      ${L2 ? `<div class="conc"><b>크게 잃을 수 있는 구성</b> 나스닥 2배 몫은 1986년 이후 가장 나빴을 때 ${p1(L2.usd.mdd)}까지 빠졌고, 원금을 되찾는 데 ${L2.usd.under_years.toFixed(0)}년 걸린 적이 있습니다.</div>` : ""}
+      ${mix ? `<div class="stat3">${stat("과거 연수익", sgn(mix.aggr.cagr, 1), `기본형 ${mix.base.cagr > 0 ? "+" : ""}${mix.base.cagr.toFixed(1)}%`)}
+        ${stat("1,000만 원이", man(last), `${y0}년부터 · 기본형 ${man(lastB)}`)}
+        ${stat("가장 나빴던 해", sgn(mix.aggr.worst_year[1], 0), `${mix.aggr.worst_year[0]}년 · 최대 손실 ${mix.aggr.mdd.toFixed(0)}%`)}</div>` : ""}
+      <div class="home-g" data-ring><div class="home-l">${ring}
+          <div class="split"><div class="lrow" data-k="ndx"><i style="background:${S.hold ? "#8b7cf6" : "#4a4f5b"}"></i><span>${S.hold ? "나스닥100 2배" : "현금 대기"}</span><b>${wn.toFixed(0)}%</b></div>
+            <div class="lrow"><i style="background:#3182f6"></i><span>점수 상위 종목</span><b>${ws.toFixed(0)}%</b></div></div></div>
+        <div class="home-r">
+          <details class="hold" data-c="ndx" ${state.open.has("ndx") ? "open" : ""}><summary data-k="ndx"><i class="dot" style="background:${S.hold ? "#8b7cf6" : "#4a4f5b"}"></i>
+              <span class="hn"><b>나스닥100 2배</b><em>지수가 200일 평균 위일 때만 보유</em></span>
+              <span class="hw">${S.hold ? `<span class="pg">보유 중</span>${S.above ? "" : `<span class="pb">이번 달 말에 매도 예정</span>`}` : `<span class="pb">지금은 사지 않고 현금</span>${S.above ? `<span class="pg">이번 달 말에 매수 예정</span>` : ""}`}</span>
+              <span class="hp"><b>${S.close.toLocaleString("en-US", { maximumFractionDigits: 0 })}</b><em>200일선 ${sgn(S.gap_pct, 0)}</em></span>
+              <span class="hpct">${wn.toFixed(0)}%</span></summary>
+            <div class="hbody"><div class="hcols"><div><div class="box-t">규칙</div><ul class="blist"><li>매달 마지막 거래일에 나스닥100이 200일 평균 위면 한 달 보유, 아래면 전부 현금</li><li>마지막 확인 ${esc(S.checked)} · 지금 지수 ${S.close.toLocaleString("en-US")} · 200일 평균 ${S.ma200.toLocaleString("en-US")}</li></ul></div>
+              <div><div class="box-t">왜 이 몫이 큰가</div><ul class="blist"><li>닷컴 붕괴와 2008년이 들어간 40년 자료로 확인한 유일한 쪽입니다</li><li>종목 고르기는 과거에 지수를 못 이겨 ${ws.toFixed(0)}%로 묶었습니다</li></ul></div>
+              <div><div class="box-t">상품 예시</div><ul class="blist"><li>미국 상장: QLD</li>${etf ? `<li>국내 상장: ${etf}</li>` : ""}<li>레버리지 상품은 처음 살 때 사전교육과 기본예탁금 1,000만 원이 필요합니다</li></ul></div></div></div></details>
+          ${rows || '<p class="muted small">오늘은 담을 종목이 없습니다.</p>'}</div></div>
+        <p class="tiny muted" style="margin:12px 4px 10px">단타 몫은 넣지 않았습니다. 과거 자료에서 비용을 빼고도 남는 단타 매매법을 찾지 못했습니다(<a href="#/day">단타 탭</a>).</p></section>
+      <div class="folds">
+        ${LEV ? fold("lev", "더 올리면 어떻게 되나", "1배·2배·3배를 1986년부터 비교", levHtml(LEV)) : ""}
+        ${mix ? fold("yr", "해마다 성적", `${y0}~ 기본형·나스닥100과 비교`, yearsHtml(mix)) : ""}
+      </div>`;
+    $app.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { state.mode = b.dataset.mode; try { localStorage.setItem("mode", state.mode); } catch (e) { /* */ } renderHome(); }));
+    Viz.bindRing($app);
+    const draw = () => {
+      const a = $app.querySelector("#levch"), b = $app.querySelector("#mixch"), h = window.innerWidth < 720 ? 210 : 260;
+      if (a && state.open.has("lev")) Viz.lines(a, [["ndx2", "#ff8f6b", 1.2], ["ndx1", "#8b8f98", 1.4], ["ndx2r", "#8b7cf6", 2.2]].map(([k, c, w]) => ({ name: V[k].name, color: c, x: V[k].months, y: V[k].nav, width: w })), { height: h });
+      if (b && state.open.has("yr")) Viz.lines(b, [["base", "#ffc342", 1.4], ["ndx1", "#8b8f98", 1.4], ["aggr", "#8b7cf6", 2.2]].map(([k, c, w]) => ({ name: mix[k].name, color: c, x: mix.months, y: mix[k].nav, width: w })), { height: h });
+    };
+    $app.querySelectorAll("details[data-fold], details.hold").forEach((d) => d.addEventListener("toggle", () => { const k = d.dataset.fold || d.dataset.c; d.open ? state.open.add(k) : state.open.delete(k); draw(); }));
+    draw();
+  }
+  function levHtml(L) {
+    const V = L.variants, K = ["ndx1", "ndx1r", "ndx2r", "ndx2", "ndx3r", "ndx3"];
+    const z = V.ndx2r;
+    return `<div id="levch"></div><div class="btleg"><span><i style="background:#8b7cf6"></i>2배 + 200일 규칙(고수익형이 쓰는 것)</span><span><i style="background:#8b8f98"></i>1배 보유</span><span><i style="background:#ff8f6b"></i>2배 보유</span></div>
+      <div class="tblwrap"><table class="mini bt fit"><thead><tr><th>나스닥100</th><th>연수익</th><th>최대 손실</th><th>2000년대</th><th class="mh">2010년~</th><th>5년 들고 손실</th></tr></thead><tbody>
+      ${K.map((k) => { const v = V[k]; return `<tr class="${k === "ndx2r" ? "hl" : ""}"><td>${esc(v.name.replace("나스닥100 ", "").replace("보유", "그냥 보유").replace(/^\+ /, "1배 + ").replace(/^그냥/, "1배 그냥"))}</td><td class="num">${sgnPlain(v.usd.cagr)}</td><td class="num">${p1(v.usd.mdd)}</td><td class="num">${sgnPlain(v.eras["2000~2009"].cagr)}</td><td class="num mh">${sgnPlain(v.eras["2010~"].cagr)}</td><td class="num">${v.usd.roll["5"].loss.toFixed(0)}%</td></tr>`; }).join("")}</tbody></table></div>
+      <ul class="blist small" style="margin-top:10px"><li>같은 규칙으로 3배까지 올리면 연수익은 ${(V.ndx3r.usd.cagr - z.usd.cagr).toFixed(1)}%p 늘고, 최대 손실은 ${p1(z.usd.mdd)}에서 ${p1(V.ndx3r.usd.mdd)}로 커집니다. 크게 떨어지면 원금이 줄어든 채로 다시 올라야 하기 때문입니다.</li>
+        <li>'5년 들고 손실'은 아무 날에나 사서 5년 뒤에 손실이었을 확률입니다.</li>
+        <li>200일 규칙을 매달이 아니라 매주·매일 확인하면 2배의 연수익은 ${z.freq["매주"].cagr.toFixed(0)}~${z.freq["매일"].cagr.toFixed(0)}%로 달라집니다.</li></ul>
+      <details class="smore"><summary>계산 방법 (${esc(L.from.slice(0, 7))}~${esc(L.to.slice(0, 7))})</summary><ul class="blist small"><li>나스닥100 가격지수의 하루 수익률을 2배·3배 해서 이어 붙이고, 보수 연 ${L.fee.toFixed(2)}%와 빌린 돈의 이자를 뺐습니다. 달러 기준이고 배당·세금·환율은 뺐습니다.</li>
+        ${L.check && L.check.QLD ? `<li>실제 2배 ETF(QLD)는 2010년부터 연 ${L.check.QLD.actual}%, 같은 기간 이 계산은 연 ${L.check.QLD.sim}%였습니다.</li>` : ""}
+        <li>신호는 그날 종가로 보고 다음 거래일 종가에 바꾸는 것으로 계산했습니다. 현금은 미국 단기국채 금리를 받습니다.</li></ul></details>`;
+  }
+  function yearsHtml(mix) {
+    const ys = Object.keys(mix.aggr.years);
+    return `<div id="mixch"></div><div class="btleg"><span><i style="background:#8b7cf6"></i>고수익형</span><span><i style="background:#ffc342"></i>기본형</span><span><i style="background:#8b8f98"></i>나스닥100만 보유</span></div>
+      <div class="tblwrap"><table class="mini bt fit"><thead><tr><th>해</th><th>고수익형</th><th>기본형</th><th>나스닥100만</th></tr></thead><tbody>
+      ${ys.map((y) => `<tr><td>${y}${y === mix.months[0].slice(0, 4) ? " (봄~)" : ""}</td>${["aggr", "base", "ndx1"].map((k) => `<td class="num">${sgnPlain(mix[k].years[y])}</td>`).join("")}</tr>`).join("")}
+      <tr class="hl"><td>연평균</td>${["aggr", "base", "ndx1"].map((k) => `<td class="num">${sgnPlain(mix[k].cagr)}</td>`).join("")}</tr>
+      <tr><td>최대 손실(월말)</td>${["aggr", "base", "ndx1"].map((k) => `<td class="num">${p1(mix[k].mdd)}</td>`).join("")}</tr></tbody></table></div>
+      <p class="tiny muted" style="margin:8px 2px 0">이 10년은 나스닥이 유난히 좋았던 때입니다. 위의 1986년부터 비교한 표를 함께 보세요. 배당·세금·환율은 뺐습니다.</p>`;
+  }
+
+  // ------------------------------------------------------------ 테마·단타
+  let DAY = null, DAYBT = null, DAYLOG = null;
+  const SETUP_ORDER = ["breakout", "pullback", "bounce", "limitup"];
+  async function renderDay() {
+    if (DAY === null) [DAY, DAYBT, DAYLOG] = await Promise.all([getJ("data/day.json"), getJ("data/backtest_day.json"), getJ("data/day_log.json")]);
+    if (!location.hash.startsWith("#/day")) return;
+    if (!DAY) { $app.innerHTML = '<h1 class="page">테마·단타</h1><div class="card sec"><p class="muted">아직 자료가 없습니다. 다음 갱신 뒤에 표시됩니다.</p></div>'; return; }
+    const LD = LIVE.data && LIVE.data.day && LIVE.data.at.slice(0, 16).replace("T", " ") > DAY.at.slice(0, 16) ? LIVE.data.day : null;
+    const at = LD ? LIVE.data.at.slice(0, 16).replace("T", " ") : DAY.at.replace(" KST", "");
+    const byNo = Object.fromEntries(DAY.themes.map((t) => [t.no, t])), card0 = {};
+    DAY.themes.forEach((t) => t.top.forEach((c) => { card0[c.c] = c; }));
+    Object.values(DAY.cands).forEach((x) => x.list.forEach((c) => { card0[c.c] = { ...(card0[c.c] || {}), ...c }; }));
+    const arr = (r) => ({ ...(card0[r[0]] || {}), c: r[0], n: r[1], p: r[2], chg: r[3], tv: r[4], vr: r[5] });
+    const T = LD ? LD.themes.map((t) => ({ ...t, r5: (byNo[t.no] || {}).r5, r20: (byNo[t.no] || {}).r20, top: t.top.map(arr) })) : DAY.themes;
+    const known = new Set(DATA.stocks.map((s) => s.code));
+    const lk = (c) => (known.has(c) ? `href="#/stock/${esc(c)}"` : `href="https://m.stock.naver.com/domestic/stock/${esc(c)}" target="_blank" rel="noopener"`);
+    const hot = `<i class="hot" data-tip="거래소 투자경고 지정 기준의 상승률(5일 60% 또는 15일 100%)에 닿은 종목. 실제 지정 여부는 증권사 앱에서 확인하세요.">과열</i>`;
+    const srow = (x, extra) => `<a class="drow" ${lk(x.c)}><span class="hn"><b>${esc(x.n)}${x.hot ? hot : ""}</b><em>${extra}</em></span>
+      <span class="hp"><b>${n0(x.p)}</b><em>${sgn(x.chg, 1)}</em></span></a>`;
+    const money = (x) => `거래대금 ${eok(x.tv)}${isNum(x.vr) ? ` · 거래량 평소 ${x.vr.toFixed(1)}배` : ""}${isNum(x.r5) ? ` · 5일 ${x.r5 > 0 ? "+" : ""}${x.r5.toFixed(0)}%` : ""}`;
+    const themes = T.slice(0, state.themes).map((t, i) => `<details class="hold th" data-c="t${t.no}" ${state.open.has("t" + t.no) ? "open" : ""}><summary>
+        <span class="un">${i + 1}</span><span class="hn"><b>${esc(t.name)}</b><em>${t.up}/${t.n}종목 상승${isNum(t.r5) ? ` · 5일 ${t.r5 > 0 ? "+" : ""}${t.r5.toFixed(0)}%` : ""}${isNum(t.r20) ? ` · 20일 ${t.r20 > 0 ? "+" : ""}${t.r20.toFixed(0)}%` : ""}</em></span>
+        <span class="hw">${t.top.slice(0, 2).map((x) => `<span>${esc(x.n)} ${sgn(x.chg, 1)}</span>`).join("")}</span><span class="hpct">${sgn(t.chg, 1)}</span></summary>
+        <div class="tbody">${t.top.map((x) => srow(x, money(x))).join("") || '<p class="muted small">오른 종목이 없습니다.</p>'}</div></details>`).join("");
+    const B = (DAYBT && DAYBT.setups) || {}, k = state.setup, bt = B[k], C = DAY.cands[k] || { list: [], total: 0 };
+    const liveList = LD && LD[k] ? LD[k].map(arr) : null, list = liveList || C.list;
+    const pc = (v, d = 1) => (isNum(v) ? `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : ""}${v.toFixed(d)}%</span>` : "-");
+    const chips = SETUP_ORDER.map((s) => `<button class="chip ${s === k ? "on" : ""}" data-setup="${s}">${esc(DAY.setups[s].name)} ${LD && LD[s] ? LD[s].length : (DAY.cands[s] || {}).total ?? 0}</button>`).join("");
+    const lost = SETUP_ORDER.filter((s) => B[s] && B[s].all.avg < 0).length, R = DAY.rules;
+    const S = (DAYLOG && DAYLOG.sum) || {}, done = S.all;
+    $app.innerHTML = `<div class="home-h" style="margin:22px 0 12px"><h1 class="page" style="margin:0">테마·단타</h1><span class="tmuted">${esc(at)}${LD ? " 장중" : " 기준"}</span></div>
+      ${DAYBT ? `<div class="conc"><b>추천이 아니라 관찰용입니다</b> 많이 쓰는 단타 매매법 ${SETUP_ORDER.length}가지를 ${DAYBT.from.slice(0, 4)}년부터 전 종목에 돌려 보니 ${lost === SETUP_ORDER.length ? "모두" : lost + "가지가"} 손실이었습니다. 어디에 돈이 몰리는지 보는 용도로 쓰세요.</div>` : ""}
+      <section class="home"><div class="home-h"><h1>오늘 강한 테마</h1><span class="tmuted">평균 등락률 순</span></div>${themes || '<p class="muted small">표시할 테마가 없습니다.</p>'}
+        ${T.length > state.themes ? '<div class="morebar"><button class="chip" id="tmore">10개 더 보기</button></div>' : ""}</section>
+      <section class="home"><div class="home-h"><h1>단타 관찰 목록</h1><span class="tmuted">${liveList ? "장중 조건 충족" : `${esc(DAY.date)} 마감 기준`}</span></div>
+        <div class="chips">${chips}</div>
+        <div class="sethead"><p>${esc(DAY.setups[k].desc)}</p>${bt && isNum(bt.all.win) ? `<div class="stat3">
+          <div><span>한 번 살 때마다</span><b>${pc(bt.all.avg)}</b><em>비용 뺀 평균</em></div>
+          <div><span>이긴 비율</span><b>${bt.all.win.toFixed(0)}%</b><em>${bt.all.n.toLocaleString("ko-KR")}번 중</em></div>
+          <div><span>2022년부터는</span><b>${pc(bt.valid.avg)}</b><em>한 번 평균</em></div></div>` : ""}</div>
+        ${list.map((x) => srow(x, `${x.theme ? esc(x.theme) + " · " : ""}${money(x)}${!liveList && isNum(x.stop) ? `<br>손절 ${n0(x.stop)} · 익절 ${n0(x.tp)}` : ""}`)).join("") || '<p class="muted small" style="padding:10px 0">조건에 맞는 종목이 없습니다.</p>'}
+        <p class="tiny muted" style="margin:10px 2px 8px">검증에 쓴 규칙: 다음 날 시가에 사서 ${R.stop}% 떨어지면 손절, ${R.target}% 오르면 익절, 아니면 ${R.days}일째 종가에 매도. 화면의 손절·익절가는 마지막 종가로 계산한 값입니다.</p></section>
+      <div class="folds">${DAYBT ? fold("dbt", "단타로 벌 수 있었나", `${DAYBT.n_stocks.toLocaleString("ko-KR")}종목 · ${DAYBT.from.slice(0, 4)}~${DAYBT.to.slice(0, 4)}년`, dayBtHtml(DAYBT)) : ""}
+        ${fold("dlog", "이 목록의 실제 성적", done ? `${done.n}번 · 이긴 비율 ${done.win}% · 평균 ${done.avg > 0 ? "+" : ""}${done.avg}%` : `${esc((DAYLOG && DAYLOG.start) || DAY.date)}부터 기록 중`, dayLogHtml(DAYLOG))}</div>`;
+    $app.querySelectorAll("[data-setup]").forEach((b) => b.addEventListener("click", () => { state.setup = b.dataset.setup; const y = window.scrollY; renderDay().then(() => window.scrollTo(0, y)); }));
+    const mo = $app.querySelector("#tmore");
+    if (mo) mo.addEventListener("click", () => { state.themes += 10; const y = window.scrollY; renderDay().then(() => window.scrollTo(0, y)); });
+    $app.querySelectorAll("details[data-fold], details.hold").forEach((d) => d.addEventListener("toggle", () => { const q = d.dataset.fold || d.dataset.c; d.open ? state.open.add(q) : state.open.delete(q); }));
+  }
+  function dayBtHtml(D) {
+    const S = D.setups, R = D.rules, c = (v, d = 1) => (isNum(v) ? `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : ""}${v.toFixed(d)}%</span>` : "-");
+    return `<div class="tblwrap"><table class="mini bt fit"><thead><tr><th>매매법</th><th>한 번 평균</th><th>이긴 비율</th><th class="mh">~2021</th><th class="mh">2022~</th><th>수수료·세금만</th><th>계속했다면(연)</th></tr></thead><tbody>
+      ${[...SETUP_ORDER, "random"].filter((k) => S[k]).map((k) => { const x = S[k]; return `<tr class="${k === "random" ? "bm" : ""}"><td>${esc(x.name)}</td><td class="num">${c(x.all.avg, 2)}</td><td class="num">${isNum(x.all.win) ? x.all.win.toFixed(0) + "%" : "-"}</td><td class="num mh">${c(x.design.avg, 2)}</td><td class="num mh">${c(x.valid.avg, 2)}</td><td class="num">${c(x.no_slip, 2)}</td><td class="num">${c(x.sim.cagr, 0)}</td></tr>`; }).join("")}</tbody></table></div>
+      <ul class="blist small" style="margin-top:10px"><li>한 번 사고팔 때 약 ${R.cost}%가 비용으로 나갑니다(수수료·거래세·밀리는 가격). 며칠마다 반복하면 이것만으로 원금이 빠르게 줄어듭니다.</li>
+        <li>'수수료·세금만'은 원하는 가격에 그대로 체결됐다고 유리하게 가정한 값입니다.</li>
+        ${S.breakout && S.breakout.overnight ? `<li>종가에 사서 다음 날 시가에 파는 방식도 돌파 종목 기준 비용 전 ${S.breakout.overnight.gross > 0 ? "+" : ""}${S.breakout.overnight.gross}%, 비용을 빼면 ${S.breakout.overnight.net > 0 ? "+" : ""}${S.breakout.overnight.net}%였습니다.</li>` : ""}
+        <li>'계속했다면'은 돈을 ${R.slots}칸으로 나눠 신호가 나올 때마다 한 칸씩 산 결과입니다. 지금 상장된 종목만 써서 상장폐지된 종목이 빠졌으니 실제는 이보다 나빴을 수 있습니다.</li>
+        <li>테마 순위는 과거 기록을 구할 수 없어 검증하지 못했습니다. 그래서 ${esc((DAYLOG && DAYLOG.start) || DAY.date)}부터 이 목록의 성적을 그대로 쌓습니다.</li></ul>`;
+  }
+  function dayLogHtml(G) {
+    const L = ((G && G.trades) || []).slice().reverse(), S = (G && G.sum) || {};
+    if (!L.length) return '<p class="muted small">아직 기록이 없습니다.</p>';
+    const c = (v) => (isNum(v) ? `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>` : "-");
+    const nm = (k) => (DAY.setups[k] || {}).name || k;
+    return `${S.all ? `<div class="tblwrap"><table class="mini bt fit"><thead><tr><th>매매법</th><th>끝난 매매</th><th>이긴 비율</th><th>한 번 평균</th></tr></thead><tbody>${SETUP_ORDER.filter((k) => S[k]).map((k) => `<tr><td>${esc(nm(k))}</td><td class="num">${S[k].n}</td><td class="num">${S[k].win}%</td><td class="num">${c(S[k].avg)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      <div class="tblwrap"><table class="mini bt fit"><thead><tr><th>신호 난 날</th><th>종목</th><th>매매법</th><th>결과</th></tr></thead><tbody>
+      ${L.slice(0, 40).map((t) => `<tr><td>${esc(t.d.slice(5))}</td><td class="num">${esc(t.n)}</td><td class="num">${esc(nm(t.s))}</td><td class="num">${t.st === 0 ? c(t.r) : t.st === 1 ? "못 삼" : "진행 중"}</td></tr>`).join("")}</tbody></table></div>
+      <p class="tiny muted" style="margin:8px 2px 0">매매법마다 거래대금 큰 순으로 하루 5종목까지, 비용을 빼고 기록합니다. 지난 기록은 고치거나 지우지 않습니다.</p>`;
+  }
+
   function idxCard(sym, label) {
     const x = (DATA.meta.index_series || {})[sym] || {}, rows = x.rows || [], last = rows.length ? rows[rows.length - 1] : null;
     const y1 = rows.length ? (last[1] / rows[0][1] - 1) * 100 : null;
@@ -1106,6 +1267,7 @@
     if (!state.jumpAll) window.scrollTo(0, 0);
     if (m) { setNav("rank"); renderStock(m[1]); return; }
     if (h.startsWith("#/sectors")) { setNav("sectors"); renderSectors(); return; }
+    if (h.startsWith("#/day")) { setNav("day"); renderDay(); return; }
     if (h.startsWith("#/map")) { setNav("map"); renderMap(); return; }
     if (h.startsWith("#/my") || h.startsWith("#/rules")) { setNav("my"); renderMy(); return; }
     const u = h.match(/^#\/us\/([A-Z0-9.]+)/i);
