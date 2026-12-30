@@ -57,7 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/fin
+          git add data/fin data/fin_us
           [ -f site/data/backtest.json ] && git add site/data/backtest.json
           for f in backtest_us backtest_lev backtest_day; do [ -f site/data/$f.json ] && git add site/data/$f.json; done
           git diff --cached --quiet || git commit -q -m "backtest: $(TZ=Asia/Seoul date +%F) 결과 · 재무 이력"

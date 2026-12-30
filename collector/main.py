@@ -22,7 +22,7 @@ import yaml
 from . import consensus, macro, market, scoring, strategy, thesis, universe
 from .dart import Dart
 from .groups import group_of, is_holdco
-from . import backtest_lev, daytrade, gurus, masters, myport, us
+from . import backtest_lev, daytrade, gurus, masters, myport, sec_us, us
 from .fin_history import Budget, FinHistory, rows_of, run_updates
 from .sheet import club_target, fetch_csv, parse_sheet
 from .util import first, log, median, now_kst, pct, session
@@ -295,10 +295,11 @@ def prev_us_pct(out_dir: Path) -> float:
         return 0.0
 
 
-def load_prev_portfolio(out_dir: Path) -> set:
+def load_prev_portfolio(out_dir: Path, bucket: str | None = None) -> set:
+    """어제 담고 있던 종목코드(bucket 을 주면 그 자리의 종목만)"""
     p = out_dir / "portfolio.json"
     try:
-        return {s["code"] for s in json.loads(p.read_text(encoding="utf-8")).get("stocks", [])} if p.exists() else set()
+        return {s["code"] for s in json.loads(p.read_text(encoding="utf-8")).get("stocks", []) if bucket in (None, s.get("bucket"))} if p.exists() else set()
     except (ValueError, KeyError):
         return set()
 
@@ -476,7 +477,7 @@ def main(argv=None) -> int:
     qcfg = cfg_sc["strategy"].get("quality_gate", {})
     fh = FinHistory(sess, ROOT / "data" / "fin", budget=Budget(qcfg.get("fin_call_budget", 5000)))
     my_codes = {h.get("code") for h in (load_my_portfolio(out_dir).get("holdings") or [])}
-    prev_codes = load_prev_portfolio(out_dir)
+    prev_codes, prev_value = load_prev_portfolio(out_dir), load_prev_portfolio(out_dir, "가치주")
     if fh.enabled and dart.enabled:
         ranked = sorted(recs, key=lambda r: -(r["score"]["total"] or 0))
         first_ = [r for r in ranked if r["code"] in my_codes or r["code"] in prev_codes]
@@ -530,14 +531,14 @@ def main(argv=None) -> int:
         cl = [x[4] for x in (r.get("_daily") or [])][-251:]
         r["trend_break"] = len(cl) >= 200 and cl[-1] < sum(cl[-200:]) / 200
         r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
-    port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes)
+    port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes, prev_value=prev_value)
     ov = cfg_sc.get("overseas") or {}
     usd = None
     if ov.get("enabled"):
         eq_total = 100 - cash["cash_pct"]
         try:
             usd = us.collect(cfg_sc, cfg_set.get("workers", 8))
-            up = us.select(usd["recs"], cash["cash_pct"], cfg_sc, prev_codes)
+            up = us.select(usd["recs"], cash["cash_pct"], cfg_sc, prev_codes, prev_value)
             strategy.merge_focus(port, recs, up, usd["recs"], eq_total, cfg_sc, prev_codes)
         except Exception as e:  # noqa: BLE001
             log.warning("해외 수집 실패 → 어제 해외 몫만큼 S&P500 ETF: %s", e)
@@ -712,6 +713,10 @@ def main(argv=None) -> int:
         us_out = {"generated_at": meta["generated_at"], "fx": usd["fx"],
                   "stocks": [us.brief(r) for r in sorted(usd["recs"], key=lambda r: -((r.get("pick") or {}).get("score") or 0))]}
         (out_dir / "us.json").write_text(json.dumps(clean(us_out), ensure_ascii=False, allow_nan=False), encoding="utf-8")
+        udir = out_dir / "us"
+        udir.mkdir(exist_ok=True)
+        for r in usd["recs"]:
+            (udir / f"{sec_us.symbol(r['code'])}.json").write_text(json.dumps(clean(us.detail(r)), ensure_ascii=False, allow_nan=False), encoding="utf-8")
     payload = {"meta": meta, "sectors": sec_out, "stocks": [brief(r) for r in recs]}
     (out_dir / "latest.json").write_text(json.dumps(clean(payload), ensure_ascii=False, allow_nan=False),
                                          encoding="utf-8")

@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import argparse
+import bisect
 import copy
 import json
 import math
@@ -173,6 +174,56 @@ def split_stats(months: list[str], rets: list[float], bench: list[float], rf_m: 
     return res
 
 
+# ------------------------------------------------------------------ 200일선 아래 가치주를 사면 어땠나
+STUDY = [("cheap_up", "싸고 튼튼 · 200일선 위"), ("cheap_down", "싸고 튼튼 · 200일선 아래"), ("cheap_turn", "싸고 튼튼 · 아래지만 60일선 회복"),
+         ("rest_up", "나머지 · 200일선 위"), ("rest_down", "나머지 · 200일선 아래")]
+
+
+def value_study(months: list, sel: dict, fwd, min_value=70, min_quality=50, horizons=(1, 3, 6, 12)) -> dict:
+    """8종목 백테스트는 운이 크다 → 후보 전 종목을 묶음별로 나눠 '그 달 산 뒤 h개월 수익률 − 후보 평균'을 잰다.
+    months: 달마다 후보 목록(없으면 None), fwd(i, code, h) → 수익률 또는 None."""
+    acc = {k: {h: [] for h in horizons} for k, _ in STUDY}
+    n_of = {k: 0 for k, _ in STUDY}
+    allm = {h: [] for h in horizons}
+    for i, pool in enumerate(months):
+        if not pool:
+            continue
+        pool = [dict(x) for x in pool]
+        strategy.pick_scores(pool, sel)
+        g = {k: [] for k, _ in STUDY}
+        for s in pool:
+            cheap = s["pick"]["value"] >= min_value and s["pick"]["quality"] >= min_quality
+            g[("cheap_" if cheap else "rest_") + ("down" if s["trend_break"] else "up")].append(s["code"])
+            if cheap and s["trend_break"] and s.get("turned"):
+                g["cheap_turn"].append(s["code"])
+        for k in g:
+            n_of[k] += len(g[k])
+        for h in horizons:
+            r = {s["code"]: fwd(i, s["code"], h) for s in pool}
+            r = {c: v for c, v in r.items() if v is not None}
+            if len(r) < 20:
+                continue
+            m = sum(r.values()) / len(r)
+            allm[h].append(m)
+            for k, L in g.items():
+                x = [r[c] for c in L if c in r]
+                if x:
+                    acc[k][h].append(sum(x) / len(x) - m)
+    out = {"min_value": min_value, "min_quality": min_quality, "all": {str(h): round(sum(v) / len(v) * 100, 2) for h, v in allm.items() if v}, "groups": []}
+    for k, name in STUDY:
+        d = {"id": k, "name": name, "n": n_of[k], "h": {}}
+        for h in horizons:
+            v = acc[k][h]
+            if len(v) < 12:
+                continue
+            mu = sum(v) / len(v)
+            sd = (sum((x - mu) ** 2 for x in v) / (len(v) - 1)) ** 0.5
+            d["h"][str(h)] = {"ex": round(mu * 100, 2), "t": round(mu / (sd / (len(v) / h) ** 0.5), 1) if sd else None,   # 겹치는 기간만큼 표본을 줄여 계산
+                              "win": round(sum(1 for x in v if x > 0) / len(v) * 100), "months": len(v)}
+        out["groups"].append(d)
+    return out
+
+
 # ------------------------------------------------------------------ 실행
 def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: int | None = None) -> dict:
     sess = session()
@@ -299,6 +350,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
     cut = bt.get("split", "2021-12")
 
     # 월별 후보·점수는 변형끼리 같다 → 한 번만 계산
+    daily_ix: dict[str, tuple] = {}
     months_data = []
     for i, m in enumerate(mes):
         key = mkeys[i]
@@ -327,6 +379,12 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
             rets_m = [hist[j] / hist[j - 1] - 1 for j in range(1, len(hist)) if hist[j] and hist[j - 1]]
             sd = (sum((r - sum(rets_m) / len(rets_m)) ** 2 for r in rets_m) / max(1, len(rets_m) - 1)) ** 0.5 if len(rets_m) > 3 else None
             ma10 = sum(h[-10:]) / len(h[-10:])
+            if daily_px.get(c):      # 60일 평균 위로 돌아섰나(네이버 일봉). 월말 자료뿐이면 최근 3개월 평균
+                ds, vs = daily_ix.setdefault(c, (list(daily_px[c]), list(daily_px[c].values())))
+                j = bisect.bisect_right(ds, day)
+                d60 = vs[max(0, j - 60):j]
+            else:
+                d60 = h[-3:]
             g = None
             if len(rows) >= 4 and (rows[-4].get("ni_parent") or 0) > 0 and (ni or 0) > 0:
                 g = (ni / rows[-4]["ni_parent"]) ** (1 / 3) - 1
@@ -337,6 +395,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
                 "bp": eqp / mc if eqp else None, "fcfy": (sum(f3) / len(f3)) / mc if f3 else None, "growth": g,
                 "range_pos": (px - lo) / (hi - lo) if hi > lo else 0.5, "vol": sd * math.sqrt(12) * 100 if sd else None,
                 "trend_break": px < ma10,     # 10개월 평균 ≈ 200일 평균
+                "turned": bool(d60) and px > sum(d60) / len(d60),
                 "knife": bool(r3 is not None and r3 <= -0.3 and px < ma10),
                 "masters": masters.check(rows, mc, px), "fscore": masters.fscore(rows), "_fin_rows": rows,
                 "mom": hist[-2] / hist[0] - 1 if hist[0] and hist[-2] else None,
@@ -365,6 +424,14 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
         if i % 12 == 0:
             log.info("  %s: 후보 %d (재무 있음 %d)", key, len(cands), len(have))
 
+    sel = cfg_sc["strategy"]["selection"]
+
+    def fwd(i, c, h):
+        a, b = P[c].get(mkeys[i]), P[c].get(mkeys[i + h]) if i + h < len(mkeys) else None
+        return b / a - 1 if a and b else None
+    study = value_study([[x for x in md["have"] if x["mcap_eok"] >= sel["min_mcap_eok"]] if md else None for md in months_data], sel, fwd)
+    for g in study["groups"]:
+        log.info("  묶음 %s n=%d %s", g["name"], g["n"], {h: (x["ex"], x["t"], x["win"]) for h, x in g["h"].items()})
     results = {}
     for v in variants:
         cfg_v = copy.deepcopy(cfg_sc)
@@ -381,6 +448,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
         nav, navs, rets, bench, months, eqw, nhold, turns, delist = 1.0, [], [], [], [], [], [], [], 0
         w_prev: dict[str, float] = {}
         prev: set = set()
+        prev_value: set = set()
         last_hold, holds_y, every, since = [], {}, v.get("rebalance_months", 1), 0
         for i in range(len(mes) - 1):
             md = months_data[i]
@@ -392,11 +460,14 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
                 cash_pct = 0
             else:
                 cash_pct = strategy.cash_policy(md["idx"], 20, cfg_v, md["macro"])["cash_pct"]
-            port = strategy.portfolio_weights(have, cash_pct, cfg_v, prev=prev if cfg_v["strategy"].get("hold_bonus") else set())
+            port = strategy.portfolio_weights(have, cash_pct, cfg_v, prev=prev if cfg_v["strategy"].get("hold_bonus") else set(),
+                                              prev_value=prev_value & set(w_prev))
             w_new = {x["code"]: x["weight_pct"] / 100 for x in have if x["weight_pct"] > 0}
             etf_w = port["index_etf_pct"] / 100
             if (since - v.get("offset", 0)) % every and w_prev:      # 이번 달은 안 바꾸는 변형: 오르내린 비중 그대로
                 w_new, etf_w = {c: x for c, x in w_prev.items() if P[c].get(key)}, 0.0
+            else:
+                prev_value = set(port["value"])
             since += 1
             holds_y[key[:4]] = [names.get(c, c) for c, _ in sorted(w_new.items(), key=lambda kv: -kv[1])[:4]]
             cash_w = max(0.0, 1 - sum(w_new.values()) - etf_w)
@@ -442,7 +513,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
             "equity_pct": eqw, "n_hold": nhold, "stats": stats(navs, rets, rf_m, bench),
             "split": split_stats(months, rets, bench, rf_m, cut), "turnover_ann": round(sum(turns) / max(1, len(turns)) * 12 * 100, 0),
             "avg_hold": round(sum(nhold) / max(1, len(nhold)), 1), "delist_events": delist, "last": last_hold,
-            "holds": holds_y if v["id"] in ("ours", "cycle") else None,
+            "holds": holds_y if v["id"] in ("ours", "now") else None,
             "_bench": bench,
         }
         log.info("  %s: CAGR %s%% MDD %s%%", v["name"], results[v["id"]]["stats"].get("cagr"), results[v["id"]]["stats"].get("mdd"))
@@ -462,7 +533,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
         warnings.append(f"재무 이력이 있는 후보가 {coverage}% 뿐 — DART 수집이 끝나면(매일 조금씩) 결과가 바뀝니다.")
     res = {
         "generated_at": today.strftime("%Y-%m-%d %H:%M KST"), "mode": mode, "coverage_pct": coverage,
-        "warnings": warnings, "variants": results,
+        "warnings": warnings, "variants": results, "study": study,
         "benchmark": {"name": "코스피(가격지수)", "months": first["months"], "nav": bnav, "stats": stats(bnav, brets, rf_m),
                       "split": split_stats(first["months"], brets, brets, rf_m, cut)},
         "assumptions": {

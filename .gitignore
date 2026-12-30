@@ -11,5 +11,12 @@ site/data/latest.json
 site/data/stock/
 site/data/prices/
 site/data/us.json
+site/data/us/
 site/data/day.json
 site/data/day_base.json
+
+# 키움 연동 프로그램의 개인 기록
+trader/data/
+trader/STOP
+trader/STOP.txt
+STOP

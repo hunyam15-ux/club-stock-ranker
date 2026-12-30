@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .util import get, log, now_kst
 
-UA = {"User-Agent": "club-stock-ranker research (hunyam15-ux@users.noreply.github.com)",
+UA = {"User-Agent": "club-stock-ranker hunyam15-ux",
       "Accept-Encoding": "gzip, deflate"}
 
 GURUS = [

@@ -136,7 +136,36 @@ def pick_scores(pool: list[dict], sel: dict) -> None:
         s["pick"] = {"score": round(tot, 1), **{k: round(v) for k, v in part.items()}}
 
 
-def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set | None = None) -> dict:
+def value_exempt(s: dict, sel: dict) -> bool:
+    """200일 평균 아래여도 담을 수 있는 종목인가: 싸고(가치) · 튼튼하고(퀄리티) · (turn 이면) 60일 평균 위로 돌아선 종목."""
+    vx, p = sel.get("value_exempt"), s.get("pick")
+    return bool(vx and p and p["value"] >= vx["min_value"] and p["quality"] >= vx.get("min_quality", 0)
+                and (not vx.get("turn") or s.get("turned")))
+
+
+def value_picks(elig: list[dict], taken: list[dict], groups: dict, sel: dict, prev_value: set) -> list[dict]:
+    """가치주 자리: 200일 평균을 보지 않고 싼 순서로. 한 번 담으면 싸지 않게 될 때(가치 점수 exit_value 미만)까지 보유."""
+    vs = sel["value_slots"]
+    codes, used, out = {s["code"] for s in taken}, set(groups), []
+
+    def ok(s):
+        p = s["pick"]
+        held = s["code"] in prev_value
+        loss = s.get("loss") or ((s.get("_fin_rows") or [{}])[-1].get("ni_parent") or 0) < 0
+        return (s["code"] not in codes and not loss and p["quality"] >= vs["min_quality"]
+                and p["value"] >= (vs["exit_value"] if held else vs["min_value"]) and (held or not vs.get("turn") or s.get("turned")))
+    for s in sorted((s for s in elig if ok(s)), key=lambda s: (s["code"] not in prev_value, -s["pick"]["value"], -s["pick"]["score"])):
+        g = s.get("group") or s.get("name") or s["code"]
+        if g in used:
+            continue
+        used.add(g)
+        out.append(s)
+        if len(out) >= vs["n"]:
+            break
+    return out
+
+
+def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set | None = None, prev_value: set | None = None) -> dict:
     """코어(대형주) & 새틀라이트(중소형) + 분산 규칙 + 가치 가중.
     - selection.mode=pool: 시총 기준 이상 후보군을 선정 점수(pick_scores)순으로 훑으며 담는다.
       코어: 시총 기준 이상 · 퀄리티 통과, 최대 core_size / 새틀라이트: 중소형, 최대 satellite_size
@@ -163,8 +192,14 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
     else:           # 이전 방식: 전 종목 저평가 점수 순위의 🟢·🟡
         elig = [s for s in stocks if s["score"]["grade"] in ("green", "yellow") and s["score"]["total"]]
 
+    pen = sel.get("trend_penalty", 0) if pool_mode else 0
+    vs = sel.get("value_slots") if pool_mode else None
+    main_size = cs["core_size"] - (vs["n"] if vs else 0)
+
     def T(s):
-        return s["pick"]["score"] if pool_mode else s["score"]["total"]
+        if pool_mode:
+            return s["pick"]["score"] - (pen if s.get("trend_break") else 0)
+        return s["score"]["total"]
 
     # 이미 들고 있는 종목은 hold_bonus 만큼 유리하게(매일 종목이 바뀌는 회전율을 줄인다 — 백테스트로 검증)
     eff = {s["code"]: T(s) + (hb if s["code"] in prev else 0) for s in elig}
@@ -174,7 +209,7 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
     sec_n: dict[str, int] = {}
     skipped = 0
     for s in elig:
-        if len(core) >= cs["core_size"] and len(sat) >= cs["satellite_size"] and (skipped >= 6 or len(log) >= 16):
+        if len(core) >= main_size and len(sat) >= cs["satellite_size"] and (skipped >= 6 or len(log) >= 16):
             break
         big = (s.get("mcap_eok") or 0) >= cs["core_min_mcap_eok"]
         bucket = "코어" if big else "새틀라이트"
@@ -186,7 +221,7 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
             why = "퀄리티 미달(" + ", ".join(s["score"]["quality_fails"]) + ") — 코어는 퀄리티 통과 대형주만"
         elif gate:
             why = gate
-        elif sel.get("cycle_exit") and s.get("trend_break"):
+        elif sel.get("cycle_exit") and s.get("trend_break") and not value_exempt(s, sel):
             why = "주가가 200일 평균 아래로 꺾임 — 다시 올라설 때까지 담지 않음"
         elif pool_mode and T(s) < sel.get("min_score", 0):
             why = f"선정 점수 {T(s):.0f}점 — 최소 {sel['min_score']}점 필요"
@@ -199,8 +234,8 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
             why = f"같은 {g} 그룹({groups[g]})이 이미 들어감 — 그룹 중복 방지"
         elif sec_n.get(sec, 0) >= max_sec:
             why = f"{sec} 섹터는 이미 {max_sec}종목 — 섹터 쏠림 방지"
-        elif bucket == "코어" and len(core) >= cs["core_size"]:
-            why = f"{'' if sel.get('focus') else '코어 '}정원 {cs['core_size']}종목이 점수 더 높은 종목으로 참"
+        elif bucket == "코어" and len(core) >= main_size:
+            why = f"{'' if sel.get('focus') else '코어 '}정원 {main_size}종목이 점수 더 높은 종목으로 참"
         elif bucket == "새틀라이트" and len(sat) >= cs["satellite_size"]:
             why = f"새틀라이트 정원 {cs['satellite_size']}종목이 점수 더 높은 종목으로 참"
         entry = {"code": s["code"], "name": nm, "sector": sec, "group": g, "total": T(s), "pick": s.get("pick"),
@@ -256,14 +291,27 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
 
     fo = sel.get("focus")
     if fo and picks0:   # 점수 집중형: 상한 없이 점수 차이만큼 비중 차이
-        full = min(1.0, len(picks0) / cs["core_size"]) if sel.get("cycle_exit") else 1.0   # 꺾여서 비는 자리는 지수 ETF
-        fw = focus_weights({x["code"]: T(x) for x in picks0}, investable * full, fo)
+        full = min(1.0, len(picks0) / main_size) if sel.get("cycle_exit") else 1.0   # 꺾여서 비는 자리는 지수 ETF
+        fw = focus_weights({x["code"]: T(x) for x in picks0}, investable * full * main_size / cs["core_size"], fo)
         for x in picks0:
             x["weight_pct"] = fw.get(x["code"], 0.0)
         for x in [x for x in picks0 if x["code"] not in fw]:   # 너무 작은 몫은 버린다
             x["bucket"] = None
             core[:], sat[:] = [y for y in core if y is not x], [y for y in sat if y is not x]
             next(e for e in log if e["code"] == x["code"]).update(status="out", why=f"점수 차이로 비중이 {fo['min_pct']}% 미만")
+
+    vals = value_picks(elig, core, {s.get("group") or s.get("name") or s["code"]: 1 for s in core}, sel, prev_value or set()) if vs else []
+    for s in vals:      # 가치주 자리: 한 자리에 주식 몫의 1/정원씩 같은 비중
+        s["weight_pct"], s["bucket"] = investable / cs["core_size"], "가치주"
+        e = next((e for e in log if e["code"] == s["code"]), None)
+        if e is None:
+            e = {"code": s["code"], "name": s.get("name") or s["code"], "sector": s.get("sector") or "미분류", "group": s.get("group") or s.get("name"),
+                 "total": T(s), "pick": s.get("pick"), "held": s["code"] in prev, "masters": (s.get("masters") or {}).get("met"),
+                 "masters_known": (s.get("masters") or {}).get("known"), "fscore": (s.get("fscore") or {}).get("score"),
+                 "grade": s["score"]["grade"], "mcap_eok": s.get("mcap_eok"), "holdco": bool(s.get("is_holdco"))}
+            log.append(e)
+        e.update(status="in", bucket="가치주", why=f"가치주 자리 — 가치 점수 {s['pick']['value']} (200일 평균은 보지 않음)")
+    core += vals
 
     # 섹터 합계 상한(주식 몫 대비)
     sec_cap = investable * dv.get("max_sector_pct", 100) / 100
@@ -281,13 +329,13 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
     for s in picks:
         vol = s.get("vol_annual")
         mos = s.get("mos_pct")
-        parts = [f"점수 {T(s):.0f}"]
+        parts = [f"가치 점수 {s['pick']['value']}" if s["bucket"] == "가치주" else f"점수 {T(s):.0f}"]
         rc = (risk.get("contrib") or {}).get(s["code"])
         if mos is not None:
             parts.append(f"안전마진 {mos:+.0f}%")
         if vol is not None:
             parts.append(f"변동성 {vol:.0f}%")
-        cap = caps[s["bucket"]]
+        cap = caps.get(s["bucket"], 100)
         hit = " · 상한 도달" if s["weight_pct"] >= cap - 0.05 else ""
         cut = " · 섹터 상한으로 축소" if (s.get("sector") or "미분류") in trimmed else ""
         if rc is not None:
@@ -311,14 +359,14 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
         d["pct"] = round(d["pct"], 1)
     if etf > 0:
         sec_list.append({"sector": "지수 ETF(코스피200)", "pct": etf, "stocks": [], "etf": True})
-    return {"core": [s["code"] for s in core], "satellite": [s["code"] for s in sat], "budgets": budgets,
+    return {"core": [s["code"] for s in core], "satellite": [s["code"] for s in sat], "value": [s["code"] for s in vals], "budgets": budgets,
             "satellite_boost": boost, "index_etf_pct": etf, "caps": caps, "log": log, "sectors": sec_list,
             "risk": risk, "hold_bonus": hb, "prev": sorted(prev),
             "rules": {"one_per_group": dv.get("one_per_group", True), "max_per_sector": max_sec,
                       "max_sector_pct": dv.get("max_sector_pct"), "core_size": cs["core_size"],
                       "satellite_size": cs["satellite_size"], "core_min_mcap_eok": cs["core_min_mcap_eok"],
                       "mode": sel.get("mode", "grade"), "min_mcap_eok": sel.get("min_mcap_eok"),
-                      "min_upside_pct": sel.get("min_upside_pct"), "min_score": sel.get("min_score"), "focus": fo, "cycle_exit": bool(sel.get("cycle_exit")), "weights": sel.get("weights"), "pool_n": len(elig)}}
+                      "min_upside_pct": sel.get("min_upside_pct"), "min_score": sel.get("min_score"), "focus": fo, "cycle_exit": bool(sel.get("cycle_exit")), "value_slots": vs, "weights": sel.get("weights"), "pool_n": len(elig)}}
 
 
 def focus_weights(scores: dict[str, float], budget: float, fo: dict) -> dict[str, float]:
@@ -339,14 +387,25 @@ def focus_weights(scores: dict[str, float], budget: float, fo: dict) -> dict[str
 
 
 def merge_focus(port: dict, kr: list[dict], up: dict, us_: list[dict], investable: float, cfg: dict, prev: set) -> None:
-    """국내·해외 후보를 한 줄로 세워 상위 size 종목만, 점수대로 비중을 다시 매긴다. port·up 과 각 종목을 고친다."""
+    """국내·해외 후보를 한 줄로 세워 상위 종목만, 점수대로 비중을 다시 매긴다. port·up 과 각 종목을 고친다.
+    가치주 자리(value_slots)는 시장마다 하나씩(모자라면 다른 시장에서) 같은 비중으로 채운다."""
     sel, hb = cfg["strategy"]["selection"], cfg["strategy"].get("hold_bonus", 0)
-    fo, size = sel["focus"], cfg["strategy"]["core_satellite"]["core_size"]
-    cand = [(m, s) for m, L in (("KR", kr), ("US", us_)) for s in L if s.get("weight_pct")]
-    cand.sort(key=lambda x: -(x[1]["pick"]["score"] + (hb if x[1]["code"] in prev else 0)))
-    full = min(1.0, len(cand) / size) if sel.get("cycle_exit") else 1.0
-    fw = focus_weights({s["code"]: s["pick"]["score"] for _, s in cand[:size]}, investable * full, fo)
-    for (m, s) in cand:
+    fo, size, vs = sel["focus"], cfg["strategy"]["core_satellite"]["core_size"], sel.get("value_slots")
+    main = size - (vs["n"] if vs else 0)
+    held = [(m, s) for m, L in (("KR", kr), ("US", us_)) for s in L if s.get("weight_pct")]
+    cand = sorted((x for x in held if x[1].get("bucket") != "가치주"), key=lambda x: -(x[1]["pick"]["score"] + (hb if x[1]["code"] in prev else 0)))
+    full = min(1.0, len(cand) / main) if sel.get("cycle_exit") else 1.0
+    fw = focus_weights({s["code"]: s["pick"]["score"] for _, s in cand[:main]}, investable * full * main / size, fo)
+    vals = []
+    if vs:
+        q = {m: list(p.get("value") or []) for m, p in (("KR", port), ("US", up))}
+        while len(vals) < vs["n"] and any(q.values()):
+            for m in ("KR", "US"):
+                if q[m] and len(vals) < vs["n"]:
+                    vals.append(q[m].pop(0))
+    fw.update({c: investable / size for c in vals})
+    top = {s["code"] for _, s in cand[:main]}
+    for (m, s) in held:
         w = round(fw.get(s["code"], 0.0), 1)
         p = port if m == "KR" else up
         e = next(e for e in p["log"] if e["code"] == s["code"])
@@ -354,20 +413,23 @@ def merge_focus(port: dict, kr: list[dict], up: dict, us_: list[dict], investabl
         if w:
             e["weight_pct"] = w
             s["weight_why"] = re_arrow(s.get("weight_why"), w)
-        else:
-            s["bucket"], s["weight_why"] = None, None
-            e.pop("weight_pct", None)
-            e.update(status="out", why=f"국내·해외를 합친 상위 {size}종목에 들지 못함" if s["code"] not in {x["code"] for _, x in cand[:size]}
-                     else f"점수 차이로 비중이 {fo['min_pct']}% 미만")
-            p["core"] = [c for c in p["core"] if c != s["code"]]
+            continue
+        val = s.get("bucket") == "가치주"
+        s["bucket"], s["weight_why"] = None, None
+        e.pop("weight_pct", None)
+        e.update(status="out", why="가치주 자리가 더 싼 종목으로 참" if val else f"국내·해외를 합친 상위 {main}종목에 들지 못함" if s["code"] not in top
+                 else f"점수 차이로 비중이 {fo['min_pct']}% 미만")
+        p["core"] = [c for c in p["core"] if c != s["code"]]
     for p, L in ((port, kr), (up, us_)):
+        p["value"] = [c for c in p.get("value") or [] if c in vals]
         by: dict[str, dict] = {}
         for s in sorted((s for s in L if s.get("weight_pct")), key=lambda x: -x["weight_pct"]):
             d = by.setdefault(s.get("sector") or "미분류", {"sector": s.get("sector") or "미분류", "pct": 0.0, "stocks": []})
             d["pct"] = round(d["pct"] + s["weight_pct"], 1)
             d["stocks"].append({"code": s["code"], "name": s.get("name") or s["code"], "pct": s["weight_pct"], "bucket": s["bucket"]})
         p["sectors"], p["index_etf_pct"] = sorted(by.values(), key=lambda d: -d["pct"]), 0.0
-    port["index_etf_pct"] = round(investable * (1 - full), 1)
+    left = investable - sum(fw.values())
+    port["index_etf_pct"] = round(left, 1) if left > 0.5 else 0.0
 
 
 def re_arrow(why: str | None, w: float) -> str:
@@ -379,7 +441,7 @@ def re_arrow(why: str | None, w: float) -> str:
 def asset_allocation(stocks: list[dict], port: dict, cash_pct: float, macro: dict | None, cfg: dict) -> list[dict]:
     """전체 자산 배분: 개별주식(코어·새틀라이트) · 지수 ETF · 단기채/금리형 ETF · 국채 ETF · 현금성."""
     pk = cfg["cash"]["parking"]
-    core = sum(s["weight_pct"] for s in stocks if s.get("bucket") == "코어")
+    core = sum(s["weight_pct"] for s in stocks if s.get("bucket") in ("코어", "가치주"))
     sat = sum(s["weight_pct"] for s in stocks if s.get("bucket") == "새틀라이트")
     etf = port.get("index_etf_pct", 0.0)
     # 목표 비중 기준 배분. 분할매수 2·3차 미체결분은 체결 전까지 현금성(CMA)에서 대기한다(안내 문구로 표시).

@@ -48,8 +48,9 @@ site/           화면(HTML/JS/CSS, 빌드 불필요)
    - 데이터가 없는 항목은 30점(보수적)으로 계산
 4. **떨어지는 칼날**: 3개월 −30% 이하 + 200일선 아래 + 컨센서스 상향 없음 → 최고 🟡
 5. **리스크 감점**(희석·부채·모임 메모 키워드, 최대 30점) · **등급 정원** 🟢20 / 🟡60
-6. **포트폴리오**: 코어(시총 1조↑·퀄리티 통과 상위 10) 70% + 새틀라이트(상위 5) 30%, 비중 ∝ 총점 × (1+안전마진) ÷ 변동성, 한 종목 최대 12%
-7. **현금**: 정률 30% ± 코스피 추세(60·120일선) ± 절대모멘텀(12개월 수익률 < 0) ± 🟢 개수 ± 불안요소(하이일드 스프레드·미국 10년물, FRED)
+6. **포트폴리오**(2026-12-30부터): 국내(시총 1조↑)·미국(500억 달러↑) 대형주를 한 줄로 세운 점수(성장 45 · 추세 25 · 퀄리티 15 · 가치 10 · 안정성 5) 상위 6종목
+   + **가치주 자리 2종목**(국내 1·해외 1, 200일선을 보지 않음). 6종목의 비중은 상한 없이 점수 차이대로, 가치주는 10%씩
+7. **채권·현금**: 20% 고정 (`cash.fixed_pct`)
 
 알아둘 점
 - **실적 서프라이즈**는 발표 *직전*에 저장해 둔 분기 컨센서스와 비교해야 정확해서, 매일 분기 컨센서스를 기록합니다.
@@ -181,6 +182,10 @@ cash: {base_pct: {above_both: 20, mixed: 35, below_both: 50}, ...}
 - [korea-stock-mcp](https://github.com/jjlabsio/korea-stock-mcp) (ISC) — KRX Open API 엔드포인트·인증 방식 → `collector/krx.py`
 - [k-skill](https://github.com/NomaDamas/k-skill) (MIT) — `bok-ecos-stats` 의 한국은행 ECOS 호출 방식 → 국고채 3·10년, 기준금리(`collector/macro.py`). 공개 프록시는 자동 대량 수집 금지 조건이 있어 쓰지 않고 공식 API 를 직접 호출
 - [day-trader-skill-kr](https://github.com/sinkytiger/day-trader-skill-kr) (MIT) — 대가 점검표 기준·DART 재무 계정 매핑·백테스트 방법(시점 기준 재무, 비용, 생존편향 처리)
+
+- 미국 주식: [sec-edgar-mcp](https://github.com/stefanoamorelli/sec-edgar-mcp) · [yahoo-finance-mcp](https://github.com/Alex2Yang97/yahoo-finance-mcp) 가 쓰는 원자료(SEC EDGAR · 야후 파이낸스)를
+  `collector/sec_us.py` · `collector/yahoo_us.py` 가 직접 받습니다. 코드는 가져오지 않았습니다. 회사번호 표는 [edgartools](https://github.com/dgunning/edgartools)(MIT)에 든 SEC 목록에서 만들었습니다.
+- 키움증권: 공식 도구 [kwcli](https://pypi.org/project/kwcli/) 로 내 PC에서 주문하는 프로그램 → [trader/README.md](trader/README.md)
 
 ### GitHub Secrets
 `DART_API_KEY`(필수), `KRX_API_KEY`(백테스트 생존편향 제거·공식 시세), `ECOS_API_KEY`(선택 — 없으면 공개 데모 키)

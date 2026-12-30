@@ -1,9 +1,10 @@
 """해외(미국 상장) 주식: 네이버 증권 worldstock API 로 수집 → 국내와 같은 선정 틀(strategy.portfolio_weights)에 넣는다.
 
 - 후보군: 나스닥·뉴욕거래소 시총 상위에서 기준(달러) 이상. TSMC·ASML 같은 ADR 포함, 한국 기업 ADR·우선주·중복 클래스 제외.
-- 자료: 시세·시총, PER·PBR·EPS·BPS, 연간 3년·분기 5개 실적, 애널리스트 평균 목표가, 1년 일봉.
-- 국내와 다른 점: 현금흐름표·유동비율이 없어 F-스코어·대가 점검표는 계산하지 않는다.
-  퀄리티 = ROE·ROA·영업이익률(금융은 ROE·ROA), 성장 = 최근 분기 매출(전년비·전분기비) + 애널리스트 기대 상승률. 적자·신규 상장도 후보.
+- 네이버: 시세·시총, PER·PBR·EPS·BPS, 연간 3년·분기 5개 실적, 애널리스트 평균 목표가, 1년 일봉.
+- SEC 공시(sec_us.py): 10여 년치 매출·이익·현금흐름·부채 → F-스코어, 대가 점검표, 잉여현금 수익률, 부채비율. 비었거나 묵은 회사는 야후 재무제표.
+- 야후 파이낸스(yahoo_us.py): 다음 회계연도 매출·이익 추정치와 추정치가 3개월 새 오르내린 정도.
+  퀄리티 = 대가 기준·F-스코어·ROE·ROA·영업이익률, 성장 = 최근 분기 실적 절반 + 앞으로의 전망 절반. 적자·신규 상장도 후보.
 - 못 받은 값은 None. 가격·목표가는 달러 그대로 둔다.
 """
 from __future__ import annotations
@@ -14,8 +15,8 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
-from . import strategy
-from .util import get, log, session, to_num
+from . import sec_us, strategy, yahoo_us
+from .util import get, log, now_kst, session, to_num
 
 A = "https://api.stock.naver.com"
 KOREAN = re.compile(r"하이닉스|신한금융|KB금융|우리금융|SK텔레콤|한국전력|포스코|LG디스플레이|^KT\b|케이티")
@@ -213,6 +214,15 @@ def notes(r: dict) -> dict:
         ideas.append(f"최근 분기 매출 1년 전보다 {pc(r['q_rev_g'])}")
     elif (r.get("ni_g") or 0) > 0.1:
         ideas.append(f"지난 회계연도 순이익 {pc(r['ni_g'])}")
+    if (r.get("fwd_rev_g") or 0) >= 0.12 and r.get("n_est"):
+        ideas.append(f"내년 매출 {pc(r['fwd_rev_g'])} 예상(애널리스트 {r['n_est']}명)")
+    if (r.get("rev90") or 0) >= 0.05:
+        ideas.append(f"내년 이익 추정치가 3개월 새 {pc(r['rev90'])} 올라감")
+    fs = r.get("fscore") or {}
+    if fs.get("known", 0) >= 6 and fs["score"] / fs["known"] >= 0.75:
+        ideas.append(f"F-스코어 {fs['score']}/{fs['known']} — 재무가 좋아지는 중")
+    if (r.get("fcfy") or 0) >= 0.05:
+        ideas.append(f"잉여현금 수익률 {r['fcfy'] * 100:.0f}%(3년 평균)")
     if (r.get("roe") or 0) >= 15:
         ideas.append(f"ROE {r['roe']:.0f}%" + (f", 영업이익률 {r['margin']:.0f}%" if r.get("margin") else ""))
     if r.get("per") and r["per"] < 18:
@@ -225,6 +235,16 @@ def notes(r: dict) -> dict:
         risks.append(f"PER {r['per']:.0f}배로 비싼 편")
     if (r.get("q_g") or 0) < -0.05:
         risks.append(f"최근 분기 이익 1년 전보다 {pc(r['q_g'])}")
+    if (r.get("rev90") or 0) <= -0.05:
+        risks.append(f"내년 이익 추정치가 3개월 새 {pc(r['rev90'])} 내려감")
+    if (r.get("fwd_rev_g") or 0) < 0:
+        risks.append(f"내년 매출 {pc(r['fwd_rev_g'])} 예상")
+    if (r.get("debt_ratio") or 0) > 250:
+        risks.append(f"부채비율 {r['debt_ratio']:.0f}%")
+    if r.get("fcfy") is not None and r["fcfy"] < 0:
+        risks.append("최근 3년 잉여현금흐름이 마이너스")
+    if fs.get("known", 0) >= 6 and fs["score"] / fs["known"] <= 0.35:
+        risks.append(f"F-스코어 {fs['score']}/{fs['known']} — 재무 악화 신호")
     if (r.get("vol_annual") or 0) > 50:
         risks.append(f"변동성 큼(연 {r['vol_annual']:.0f}%)")
     if r.get("cons_low") and r["cons_low"] < r["price"] * 0.85:
@@ -250,9 +270,9 @@ def config_for(cfg: dict) -> dict:
     return c
 
 
-def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set) -> dict:
+def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set, prev_value: set | None = None) -> dict:
     """점수·비중. recs 에 pick·weight_pct 가 달린다."""
-    port = strategy.portfolio_weights(recs, cash_pct, config_for(cfg), prev=prev)
+    port = strategy.portfolio_weights(recs, cash_pct, config_for(cfg), prev=prev, prev_value=prev_value)
     for e in port["log"]:
         e["why"] = e["why"].replace("후보 중", "해외 후보 중").replace("정원", "해외 정원") if e.get("why") else e.get("why")
     port["rules"]["min_mcap_busd"] = cfg["overseas"]["min_mcap_busd"]
@@ -264,17 +284,51 @@ def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set) -> dict:
     return port
 
 
-GROWTH_KEYS = ("q_rev_g", "qoq_rev", "expect")   # 최근 분기 매출(전년비) · 최근 두 분기 매출 증가 속도 · 애널리스트 기대 상승률
+ACTUAL = ("q_rev_g", "qoq_rev")                          # 최근 분기 매출(전년비) · 최근 두 분기 매출 증가 속도
+FORWARD = ("fwd_rev_g", "fwd_eps_g", "rev90", "expect")   # 내년 매출·이익 추정 증가율 · 3개월간 추정치 상향폭 · 목표가까지 기대 상승률
 
 
-def add_growth_and_quality(recs: list[dict]) -> None:
-    """성장 = '앞으로'에 가까운 자료만: 지난 회계연도 이익 증가율은 경기 반등(기저효과)에 휘둘려 쓰지 않는다.
-    해외는 이익 추정치를 받을 수 없어 최근 분기 매출 속도와 애널리스트 기대 상승률로 대신한다."""
-    p = {k: strategy._pct({r["code"]: r.get(k) for r in recs}) for k in (*GROWTH_KEYS, "roa", "margin")}
+def add_growth_and_quality(recs: list[dict], forward=FORWARD, actual=ACTUAL) -> None:
+    """성장 = 이미 나온 분기 실적(절반) + 애널리스트가 보는 앞날(절반).
+    지난 회계연도 이익 증가율은 경기 반등(기저효과)에 휘둘려 쓰지 않는다. 과거 추정치 기록이 없는 백테스트에서는 forward=() 로 실적만 쓴다.
+    없는 자료는 30점(다른 항목과 같은 원칙). 절반 넘는 종목에서 비어 있는 항목은 그날 자료를 못 받은 것으로 보고 모두에게서 뺀다."""
+    p = {k: strategy._pct({r["code"]: r.get(k) for r in recs}) for k in (*actual, *forward, "roa", "margin")}
+    fwd = [k for k in forward if len(p[k]) >= len(recs) / 2]
     for r in recs:
-        g = [p[k].get(r["code"], 30.0) for k in GROWTH_KEYS]      # 없는 자료는 30점(다른 항목과 같은 원칙)
-        r["growth"] = sum(g) / len(g)
-        r["quality_extra"] = [p[k].get(r["code"]) for k in ("roa", "margin")]
+        c = r["code"]
+        parts = [sum(p[k].get(c, 30.0) for k in ks) / len(ks) for ks in (actual, fwd) if ks]
+        r["growth"] = sum(parts) / len(parts)
+        r["quality_extra"] = [p[k].get(c) for k in ("roa", "margin")]
+
+
+def enrich(recs: list[dict], day: str, fx, est: dict[str, dict]) -> None:
+    """SEC(없으면 야후) 재무와 야후 추정치를 붙인다. 네이버 PER·PBR 이 통화가 섞여 크게 어긋난 외국 기업은 공시로 다시 계산한다."""
+    n = {}
+    for r in recs:
+        d, src = sec_us.live(r["code"], day)
+        usd = fx.to_usd(d.get("cur"), day) if d else None
+        x = sec_us.ratios(d, day, r["mcap_usd"], usd, r["sector"] == "금융", r["price"])
+        n[src] = n.get(src, 0) + 1
+        r.update(fscore=x["fscore"], masters=x["masters"], debt_ratio=None if r["sector"] == "금융" else x["debt_ratio"], fcfy=x["fcfy"],
+                 fin_src=src, fin_year=x["fin_year"], fin_cur=(d or {}).get("cur"))
+        r["_fin"] = (d or {}).get("rows") or []
+        usd_co = r["fin_cur"] == "USD"
+        for k, own, mine in (("per", "ep", x["ep"]), ("pbr", "bp", x["bp"])):
+            nav = 1 / r[k] if (r.get(k) or 0) > 0 else None
+            fresh = x["ttm"] or k == "pbr"                       # 이익은 최근 네 분기 공시가 있을 때만 SEC 가 더 새 숫자다
+            ok = nav is not None and (usd_co or mine is None or mine <= 0 or 0.25 < nav / mine < 4)   # 네이버 값은 통화가 섞여 틀릴 때가 있다
+            v = mine if mine is not None and (fresh or not ok) else nav
+            r[own] = v
+            r[k] = 1 / v if v and v > 0 else None
+        for k in ("roa", "margin"):
+            if r.get(k) is None:
+                r[k] = x[k]
+        g = sec_us.growth_asof(d, day) if x["ttm"] else {}
+        r.update({k: v for k, v in g.items() if v is not None})      # 분기 매출도 공시가 있으면 공시로(백테스트와 같은 계산)
+        e = est.get(r["code"]) or {}
+        r.update({k: e.get(k) for k in ("fwd_rev_g", "fwd_eps_g", "rev90")}, n_est=e.get("n"), est_at=e.get("at"),
+                 fwd_per=r["price"] / e["fwd_eps"] if e.get("cur") == "USD" and (e.get("fwd_eps") or 0) > 0 else None)
+    log.info("해외 재무 출처: %s · 추정치 %d/%d", n, sum(1 for r in recs if r["est_at"]), len(recs))
 
 
 def fetch_fx(sess=None) -> dict:
@@ -298,7 +352,18 @@ def collect(cfg: dict, workers: int = 8) -> dict:
         raise RuntimeError(f"해외 종목이 {len(recs)}개뿐")
     for r in recs:
         r["mcap_eok"] = r["mcap_usd"] * fx["usdkrw"] / 1e8
-    log.info("해외 업종: %s", sorted({(r["sector"], r["industry"]) for r in recs}))
+    today, codes = now_kst(), [r["code"] for r in recs]
+    try:      # 하루에 90종목씩 돌아가며 새 공시 확인(나흘이면 한 바퀴). 실패해도 저장해 둔 공시를 쓴다
+        sec_us.refresh(codes, today, max_age=4, budget=90)
+        sec_us.fill_yahoo(codes, today)
+    except Exception as e:  # noqa: BLE001
+        log.warning("SEC 갱신 실패(저장해 둔 공시 사용): %s", e)
+    try:
+        est = yahoo_us.fetch_all(codes, today)
+    except Exception as e:  # noqa: BLE001
+        log.warning("야후 추정치 실패: %s", e)
+        est = {}
+    enrich(recs, today.strftime("%Y-%m-%d"), sec_us.FX(session()), est)
     add_growth_and_quality(recs)
     spx = fetch_daily(".INX", 420, index=True)
     return {"recs": recs, "fx": fx, "spx": spx}
@@ -306,7 +371,8 @@ def collect(cfg: dict, workers: int = 8) -> dict:
 
 FIELDS = ("code", "rcode", "name", "eng", "exchange", "sector", "industry", "price", "change_pct", "price_time", "mcap_usd", "per", "pbr", "roe",
           "margin", "rev_g", "q_rev_g", "qoq_rev", "q_g", "loss", "new_listing", "ret_3m", "ret_12m", "vol_annual", "consensus", "target", "cons_date", "summary", "pick",
-          "pre_gate", "weight_pct", "weight_why", "plan", "thesis")
+          "pre_gate", "weight_pct", "weight_why", "plan", "thesis", "bucket", "fwd_rev_g", "fwd_eps_g", "rev90", "n_est", "est_at", "fwd_per", "fcfy", "debt_ratio",
+          "fin_src", "fin_year")
 
 
 def brief(r: dict) -> dict:
@@ -314,7 +380,16 @@ def brief(r: dict) -> dict:
     d["upside_pct"] = r["score"]["upside_pct"]
     cl = [x[4] for x in r.get("_daily") or []][-63:]
     d["spark"] = cl[::3]
+    d["fscore"] = [r["fscore"]["score"], r["fscore"]["known"]] if r.get("fscore") else None
+    d["masters"] = [r["masters"]["met"], r["masters"]["known"]] if r.get("masters") else None
     return d
+
+
+def detail(r: dict) -> dict:
+    """종목 화면을 열 때만 받는 자료: 점검표 항목별 결과 · 연도별 재무 · 1년 일봉"""
+    keep = ("year", "end", "revenue", "op", "ni_parent", "ocf", "capex", "dps", "equity_parent", "liabilities")
+    return {"code": r["code"], "masters": r.get("masters"), "fscore": r.get("fscore"), "fin_cur": r.get("fin_cur"), "fin_src": r.get("fin_src"),
+            "fin": [{k: x.get(k) for k in keep} for x in r.get("_fin") or []], "chart": (r.get("_daily") or [])[-252:]}
 
 
 def live_quotes(min_busd: float = 50) -> dict:

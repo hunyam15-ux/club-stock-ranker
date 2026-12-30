@@ -126,8 +126,8 @@ MIX = {"ndx2r": 0.7, "stocks": 0.3}        # 고수익형: 40년 검증이 있�
 def mixes(lev: dict, site_data: Path) -> dict | None:
     """국내·미국 종목 백테스트(월별)와 섞는다. 종목 몫 = 두 백테스트에서 채권·현금 20%를 뺀 순수 종목 수익을 반반"""
     try:
-        kr = json.loads((site_data / "backtest.json").read_text(encoding="utf-8"))["variants"]["cycle"]
-        uu = json.loads((site_data / "backtest_us.json").read_text(encoding="utf-8"))["variants"]["cycle"]
+        kr, uu = ((v.get("now") or v["cycle"]) for v in (json.loads((site_data / f).read_text(encoding="utf-8"))["variants"]
+                                                          for f in ("backtest.json", "backtest_us.json")))
     except Exception as e:  # noqa: BLE001
         log.warning("종목 백테스트 없음: %s", e)
         return None

@@ -2,7 +2,7 @@
 
 저장소: https://github.com/hunyam15-ux/club-stock-ranker · 사이트: https://hunyam15-ux.github.io/club-stock-ranker/
 스프레드시트(Claude Sheets): https://claude.ai/artifact/RubUfHbB5n6y33bG1ewzrY
-마지막 정리: 2026-12-26
+마지막 정리: 2026-12-30
 
 ## 1. 지금 구조 (한 장 요약)
 
@@ -86,3 +86,25 @@ collector/ (파이썬)  →  site/data/*.json  →  site/ (바닐라 JS 정적 S
 - **장중 시세** `intraday.yml`: GitHub 예약은 */10 으로 걸어도 하루 4~5번만 돌았다 → 한 번 시작하면 15:40 까지 10분마다 반복(`live.next_wait`). 휴장일이면 바로 끝난다.
   러너를 장중 내내 쓰므로(하루 약 6시간) GitHub 이 사용량을 문제 삼으면 `next_wait` 의 600초를 늘린다. 네이버 API 는 브라우저 직접 호출(CORS)을 막아 GitHub 을 거쳐야 한다.
 - 주간 백테스트(`backtest.yml`)에 `only=day` 입력: 단타·고수익형만 다시 계산(약 9분).
+
+## 2026-12-30 (밤) 미국 자료 보강 · 가치주 자리 · 키움 연동
+### 미국 자료: SEC + 야후
+- 미국 주식 MCP 서버(sec-edgar-mcp, yahoo-finance-mcp)들이 부르는 원자료를 GitHub Actions 에서 직접 부른다. 사이트는 사람 없이 돌아서 MCP 서버를 거칠 수 없다.
+- `collector/sec_us.py` — `data.sec.gov` companyfacts → `data/fin_us/<심볼>.json`(연간 2013~, 분기 매출·순이익, 접수일). 처음 접수된 값만 쓴다.
+  - User-Agent 에 URL 이나 noreply 메일이 들어가면 403. `club-stock-ranker hunyam15-ux` 는 된다. `www.sec.gov`(13F 원문·회사 목록)는 여전히 403 → 현인 포트폴리오는 `gurus_seed.json` 그대로.
+  - 심볼→CIK 는 `data/cik.json`(edgartools 6.8.0 에 든 SEC 목록). 새 상장사는 야후 공시 링크에서 찾는다. 지주회사로 번호가 바뀐 곳은 `PREV_CIK`.
+  - SEC 쪽 반영이 늦은 외국 기업(TSMC·도요타 등 17곳)은 화면·점수에만 야후 재무제표를 쓴다(백테스트에는 쓰지 않음).
+- `collector/yahoo_us.py` — yfinance 로 내년 매출·이익 추정치, 90일간 추정치 변화 → `data/us_est.json`(14일까지 재사용).
+- 해외 점수: 퀄리티 = 대가 기준·F-스코어·ROE·ROA·영업이익률 / 성장 = 최근 분기 매출(전년비·두 분기 속도) 절반 + 전망(내년 매출·이익, 추정치 변화, 목표가 여력) 절반.
+- 종목 상세용 `site/data/us/<심볼>.json` 은 배포본에만 있다.
+### 가치주 자리 (`strategy.selection.value_slots`)
+- 걱정: 200일선 규칙 때문에 싼 종목을 바닥에서 못 산다. 과거 자료로 확인(`backtest.value_study`): 비싼 종목은 200일선 아래가 확실히 나빴지만, 싸고 튼튼한 종목(가치 70↑·퀄리티 50↑)은 위아래 차이가 거의 없었다(한국·미국 모두).
+- 미리 정한 대안 7가지를 모두 돌려 '8자리 중 2자리는 200일선을 보지 않는 가치주(국내 1·해외 1)'를 채택. 새로 담기: 가치 70↑·퀄리티 50↑·흑자, 팔기: 가치 50 아래.
+- 결과: 국내 5.4→5.8%(최대 손실 −42→−41%), 미국 18.0→17.2%(−26→−17%). 수익은 비슷하고 낙폭이 줄었다. 끄려면 `value_slots: null`.
+- 미국 백테스트가 이제 사이트와 같은 함수로 재무까지 본다. 성장 계산식을 조금만 바꿔도 연 13~17% 로 달라진다(`g_accel`, `g_yoy`) → 낮은 쪽으로 기대할 것.
+- 알려진 약점: 두 분기 매출 속도에는 계절 영향이 섞여 있다(여행·유통 등). 큰 일회성 이익(구글의 지분 평가이익 등)이 PER 을 싸 보이게 한다.
+### 키움 연동 (`trader/`)
+- 내 PC 에서만 된다(키움은 등록된 IP 만 받음). 공식 패키지 `kwcli==1.0.3`(파이썬 3.13, 저작권은 키움 — 저장소에 복사하지 말 것)을 `uv` 로 실행. 안내는 `trader/README.md`.
+- `plan.py`(계산만) → `broker.py`(키움 호출) → `app.py`(명령·안전장치). 모의투자는 자동, 실전은 주문표를 보고 정해진 문장을 입력해야 나간다. `auto` 는 실전에서 거부한다.
+- 시험: `tests/test_trader.py`(가짜 증권사), `tests/test_trader_kwcli.py`(공식 패키지 + 가짜 키움 서버, 파이썬 3.13 + kwcli 가 있을 때만). 실제 키움 서버와는 아직 연결해 보지 않았다.
+- 해외 주식 주문은 키움 REST 에 있지만 모의투자가 없어 넣지 않았다(목록만 안내).

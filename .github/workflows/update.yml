@@ -49,7 +49,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/history site/data/portfolio.json data/fin
+          git add site/data/history site/data/portfolio.json data/fin data/fin_us
+          [ -f data/us_est.json ] && git add data/us_est.json
           [ -f site/data/gurus.json ] && git add site/data/gurus.json
           [ -f site/data/day_log.json ] && git add site/data/day_log.json
           git diff --cached --quiet || git commit -m "history: $(TZ=Asia/Seoul date +%F) 컨센서스 스냅샷 · 포트폴리오"

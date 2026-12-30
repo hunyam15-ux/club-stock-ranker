@@ -70,7 +70,7 @@
       dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(r[1])); dot.setAttribute("opacity", "1");
       const ch = (r[1] / rows[0][1] - 1) * 100;
       Tip.show(p.clientX, p.clientY, `<b>${r[0]}</b><br>${fmt(r[1])} <span style="color:${ch >= 0 ? UP : DOWN}">${ch >= 0 ? "+" : ""}${ch.toFixed(1)}%</span> <span class="tmuted">(1년 전 대비)</span>`
-        + (isNum(r[2]) ? `<br><span style="color:#ffc342">60일선</span> ${fmt(r[2])}` : "") + (isNum(r[3]) ? ` · <span style="color:#a78bfa">120일선</span> ${fmt(r[3])}` : ""));
+        + (isNum(r[2]) ? `<br><span style="color:#ffc342">${(opts.labels || ["60일선"])[0]}</span> ${fmt(r[2])}` : "") + (isNum(r[3]) ? ` · <span style="color:#a78bfa">${(opts.labels || [0, "120일선"])[1]}</span> ${fmt(r[3])}` : ""));
     };
     const leave = () => { xh.setAttribute("opacity", "0"); dot.setAttribute("opacity", "0"); Tip.hide(); };
     svg.addEventListener("mousemove", move); svg.addEventListener("touchmove", move, { passive: true });

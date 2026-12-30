@@ -59,7 +59,8 @@ def main(out: str):
     text = demo_csv()
     M.fetch_csv = lambda *a, **k: text
     F.patch(setattr)
-    from collector import us
+    from collector import sec_us, us
+    from .test_backtest_us import OneToOne, fake_fin
     from .test_us import rec
 
     def fake_us(cfg, workers=8):
@@ -69,6 +70,10 @@ def main(out: str):
               for i in range(60)]
         for r in rs:
             r["mcap_eok"] = r["mcap_usd"] * 1300 / 1e8
+        fin = fake_fin([(r, None) for r in rs])
+        sec_us.live = lambda code, day: (fin[code], "SEC")
+        us.enrich(rs, "2026-06-30", OneToOne(), {r["code"]: {"fwd_rev_g": (i % 9 - 2) / 20, "fwd_eps_g": (i % 7 - 1) / 10, "rev90": (i % 5 - 2) / 20, "n": 20 + i,
+                                                               "fwd_eps": 6.0, "cur": "USD", "at": "2026-06-30"} for i, r in enumerate(rs)})
         us.add_growth_and_quality(rs)
         return {"recs": rs, "fx": {"usdkrw": 1300.0, "change_pct": 0.1}, "spx": rs[0]["_daily"]}
     M.us.collect = fake_us

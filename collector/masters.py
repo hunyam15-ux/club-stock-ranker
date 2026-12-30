@@ -8,6 +8,10 @@ trader-kr-masters/masters.py 를 그대로 옮겼다(그 원본은 그레이엄 
 """
 from __future__ import annotations
 
+CUR = {"KRW": "원", "USD": "달러", "EUR": "유로", "TWD": "대만달러", "JPY": "엔", "GBP": "파운드", "CHF": "스위스프랑", "CNY": "위안",
+       "CAD": "캐나다달러", "DKK": "덴마크크로네", "BRL": "헤알", "INR": "루피", "MXN": "페소", "SEK": "스웨덴크로나", "NOK": "노르웨이크로네"}
+
+
 def won(x):
     if x is None:
         return "-"
@@ -62,15 +66,17 @@ def crit(cid, label, value, rule, ok, note=""):
 
 # ---------------------------------------------------------------- 그레이엄 (방어적 투자자)
 
-def graham(rows, mk):
+def graham(rows, mk, cur="KRW", usd=None):
+    """cur: 재무제표 통화, usd: 그 통화 1단위 = 몇 달러(원화면 필요 없음)"""
     last = rows[-1]
     n = len(rows)
     ni = [r.get("ni_parent") for r in rows]
     cap = (mk or {}).get("mktcap")
     out = []
     rev = last.get("revenue")
-    out.append(crit("G1", "규모", "매출 %s 원" % won(rev), "매출 1조 원 이상",
-                    None if rev is None else rev >= 1e12, "원래 기준은 1971년 미국 매출 1억 달러"))
+    krw = cur == "KRW"
+    out.append(crit("G1", "규모", "매출 %s %s" % (won(rev), CUR.get(cur, cur)), "매출 1조 원 이상" if krw else "매출 10억 달러 이상",
+                    None if rev is None or not (krw or usd) else rev >= 1e12 if krw else rev * usd >= 1e9, "원래 기준은 1971년 미국 매출 1억 달러"))
     cr = last.get("current_ratio")
     fin_note = "유동·비유동 구분이 없는 재무제표 (금융업 등)" if last.get("current_assets") is None else ""
     out.append(crit("G2", "유동비율", "-" if cr is None else "%.2f" % cr, "2.0 이상", None if cr is None else cr >= 2.0,
@@ -83,7 +89,7 @@ def graham(rows, mk):
     known = [x for x in ni if x is not None]
     losses = sum(1 for x in known if x <= 0)
     out.append(crit("G4", "이익 안정", "%d년 중 적자 %d년" % (len(known), losses), "자료 있는 모든 해 흑자",
-                    None if len(known) < 5 else losses == 0, "원래 10년. DART 자료는 2015년부터"))
+                    None if len(known) < 5 else losses == 0, "원래 10년. 자료는 " + ("2015년부터(DART)" if krw else "2013년부터(SEC)")))
     dps = [r.get("dps") for r in rows if r.get("dps") is not None]
     out.append(crit("G5", "배당 기록", "%d년 중 배당 %d년" % (len(dps), sum(1 for x in dps if x > 0)),
                     "자료 있는 모든 해 현금배당", None if len(dps) < 5 else all(x > 0 for x in dps), "원래 20년"))
@@ -224,13 +230,14 @@ def summary(cs):
 
 
 
-def check(rows: list[dict], mktcap: float | None, price: float | None, mk_start: dict | None = None) -> dict | None:
-    """rows: 연도순(가장 최근이 끝). 3년 미만이면 None."""
+def check(rows: list[dict], mktcap: float | None, price: float | None, mk_start: dict | None = None, cur: str = "KRW",
+          usd: float | None = None) -> dict | None:
+    """rows: 연도순(가장 최근이 끝). 3년 미만이면 None. mktcap·price 는 rows 와 같은 통화."""
     if not rows or len(rows) < 3:
         return None
     rs = derive(rows)
     mk = {"mktcap": mktcap, "price": price} if mktcap else None
-    g = graham(rs, mk)
+    g = graham(rs, mk, cur, usd)
     b = buffett(rs, mk, mk_start)
     kind, ly = lynch(rs, mk)
     out = {"years": [rs[0]["year"], rs[-1]["year"]], "graham": {"items": g, **summary(g)},
