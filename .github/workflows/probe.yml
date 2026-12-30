@@ -1,16 +1,19 @@
 name: probe
 on:
   push:
-    paths: [".github/workflows/probe.yml"]
+    paths: [".github/workflows/probe.yml", "probe.patch", "probe_tmp.py"]
+permissions:
+  contents: write
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q -r requirements.txt && python3 probe_tmp.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: probe, path: probe_out, retention-days: 1}
+      - run: pip install -q -r requirements.txt $(cat probe_req.txt 2>/dev/null)
+      - run: "[ -s probe.patch ] && git apply probe.patch || true"
+      - env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python3 -m collector.backtest --out /tmp/b.json --fin-budget 0 && python3 probe_tmp.py
