@@ -152,6 +152,8 @@ def value_picks(elig: list[dict], taken: list[dict], groups: dict, sel: dict, pr
         p = s["pick"]
         held = s["code"] in prev_value
         loss = s.get("loss") or ((s.get("_fin_rows") or [{}])[-1].get("ni_parent") or 0) < 0
+        if vs.get("skip_holdco") and s.get("is_holdco"):      # 지주사는 늘 싸게 거래돼(지주 할인) '싸다'가 신호가 되지 못한다
+            return False
         return (s["code"] not in codes and not loss and p["quality"] >= vs["min_quality"]
                 and p["value"] >= (vs["exit_value"] if held else vs["min_value"]) and (held or not vs.get("turn") or s.get("turned")))
     for s in sorted((s for s in elig if ok(s)), key=lambda s: (s["code"] not in prev_value, -s["pick"]["value"], -s["pick"]["score"])):

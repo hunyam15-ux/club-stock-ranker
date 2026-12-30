@@ -14,6 +14,12 @@ _NOT_HOLD_RE = re.compile(r"지주회사에서\s*제외|지주회사\s*요건.{0
 
 # 이름 앞부분으로 그룹을 정한다. 긴 접두어부터 검사(HDC를 HD보다 먼저).
 _PREFIX = [
+    ("IPARK", "HDC"), ("아이파크", "HDC"), ("현대산업개발", "HDC"),      # HDC현대산업개발 → IPARK현대산업개발(2026)
+    ("한올바이오파마", "대웅"), ("이수", "이수"), ("다우", "다우"), ("키움", "다우"), ("BGF", "BGF"), ("덕산", "덕산"), ("HLB", "HLB"),
+    ("아시아나", "한진"), ("진에어", "한진"), ("에어부산", "한진"), ("제주항공", "애경"), ("AK", "애경"), ("애경", "애경"),
+    ("호텔신라", "삼성"), ("제일기획", "삼성"), ("에스원", "삼성"), ("멀티캠퍼스", "삼성"), ("레인보우로보틱스", "삼성"),
+    ("코웨이", "넷마블"), ("넷마블", "넷마블"), ("스튜디오드래곤", "CJ"), ("가온전선", "LS"), ("INVENI", "LS"), ("E1", "LS"),
+    ("태영", "태영"), ("티와이", "태영"), ("SBS", "태영"), ("SNT", "SNT"), ("쿠쿠", "쿠쿠"), ("지누스", "현대백화점"),
     ("HDC", "HDC"), ("HD", "HD현대"), ("현대중공업", "HD현대"), ("현대미포", "HD현대"), ("현대일렉트릭", "HD현대"),
     ("SK", "SK"), ("LG", "LG"), ("LX", "LX"), ("LS", "LS"), ("GS", "GS"), ("CJ", "CJ"), ("DL", "DL"),
     ("HL", "HL"), ("KCC", "KCC"), ("OCI", "OCI"), ("DB", "DB"), ("KG", "KG"),
@@ -35,6 +41,9 @@ _HYUNDAI_MOTOR = {"현대차", "기아", "현대모비스", "현대글로비스"
                   "현대제철", "현대비앤지스틸", "이노션", "현대차증권", "현대무벡스"}
 
 
+_EXACT = {"에스엠": "카카오"}
+
+
 def is_holdco(r: dict) -> bool:
     if r.get("is_financial"):
         return False  # 금융지주는 은행·증권 업종끼리 비교하는 게 맞다
@@ -47,11 +56,40 @@ def is_holdco(r: dict) -> bool:
     return bool(_HOLD_RE.search(text))
 
 
+_SPOKEN = [("에이치디씨", "HDC"), ("에이치디", "HD"), ("에스케이", "SK"), ("엘지", "LG"), ("지에스", "GS"), ("엘에스", "LS"), ("엘엑스", "LX"),
+           ("씨제이", "CJ"), ("케이티", "KT"), ("디엘", "DL"), ("에이치엘", "HL"), ("케이씨씨", "KCC"), ("오씨아이", "OCI"), ("디비", "DB")]
+
+
+def corp_name(s: str | None) -> str:
+    """공시의 회사 이름 → 상장 이름과 견줄 수 있게: '에이치디씨 주식회사' → 'HDC'"""
+    s = re.sub(r"주식회사|유한회사|\(주\)|㈜|\s", "", s or "")
+    for a, b in _SPOKEN:
+        if s.startswith(a):
+            return b + s[len(a):]
+    return s
+
+
+def link_groups(recs: list[dict]) -> int:
+    """최대주주가 다른 상장사면 그 회사와 같은 그룹으로 묶는다(이름만으로는 모르는 모회사·자회사). 묶은 수를 돌려준다."""
+    by = {corp_name(r.get("name")): r for r in recs}
+    n = 0
+    for _ in range(3):                       # 손자회사까지
+        for r in recs:
+            p = by.get(corp_name(((r.get("dart") or {}).get("holder") or {}).get("name")))
+            if p and p is not r and r.get("group") != p.get("group"):
+                r["group"] = p["group"]
+                n += 1
+    return n
+
+
 def group_of(name: str | None) -> str:
     n = (name or "").strip()
     base = re.sub(r"(우|우B|2우B|3우B)$", "", n)
+    base = re.sub(r"(홀딩스|지주)$", "", base) or base      # 풍산홀딩스 = 풍산
     if base in _HYUNDAI_MOTOR:
         return "현대차"
+    if base in _EXACT:
+        return _EXACT[base]
     for pre, g in _PREFIX:
         if base.startswith(pre):
             return g

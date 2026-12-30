@@ -111,3 +111,12 @@ def test_refusal_and_wrong_account(srv, tmp_path):
         bk.order("buy", "005930", 1, 70000)
     with pytest.raises(P.Stop, match="맞추세요"):
         Kiwoom("real")                                   # 설정은 실전인데 등록된 키는 모의 → 멈춤
+
+
+def test_cash_is_the_safest_number(monkeypatch):
+    bk = Kiwoom.__new__(Kiwoom)
+    for body, want in (({"ord_alow_amt": "000000005000000", "d2_entra": "000000003000000", "100stk_ord_alow_amt": "000000004000000"}, 3_000_000),
+                       ({"ord_alow_amt": "000000005000000", "d2_entra": "000000005000000", "100stk_ord_alow_amt": "000000000000000"}, 5_000_000),
+                       ({"ord_alow_amt": "000000005000000", "d2_entra": "-00000001000000"}, 0), ({"d2_entra": "000000005000000"}, 0)):
+        monkeypatch.setattr(bk, "_read", lambda *a, b=body: b, raising=False)
+        assert bk.cash() == want

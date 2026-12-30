@@ -371,7 +371,7 @@
       ...(R.focus ? [] : [["재무 관문", "흑자 · 현금흐름 · 부채 · F-스코어 · 대가 기준"]]),
       ["점수", PICK_PARTS.map(([k, l]) => `${l} ${Math.round((W[k] || 0) / tw * 100)}`).join(" · ")],
       ...(R.focus ? [["선정", `국내·해외 합쳐 점수 상위 ${R.core_size - (R.value_slots ? R.value_slots.n : 0)}종목 · 같은 그룹은 1개${R.cycle_exit ? " · 200일 평균 아래로 꺾인 종목은 제외" : ""}`],
-        ...(R.value_slots ? [["가치주 자리", `${R.value_slots.n}종목(국내·해외 하나씩). 가장 싸고 재무가 튼튼한 종목을 200일 평균과 상관없이 담고, 비싸질 때까지 보유`]] : []), ["비중", `상한 없음 · ${R.focus.temperature}점 앞설 때마다 약 2.7배`]] : [["분산", `시총 ${eok(R.core_min_mcap_eok)} 이상 ${R.core_size} · 그 아래 ${R.satellite_size}종목, 같은 그룹 1개, 섹터 ${R.max_per_sector}개까지 · ${R.min_score || 0}점 이상만`]]),
+        ...(R.value_slots ? [["가치주 자리", `${R.value_slots.n}종목(국내·해외 하나씩). 가장 싸고 재무가 튼튼한 종목을 200일 평균과 상관없이 담고, 비싸질 때까지 보유. 지주사는 늘 싸게 거래돼 뺌`]] : []), ["비중", `상한 없음 · ${R.focus.temperature}점 앞설 때마다 약 2.7배`]] : [["분산", `시총 ${eok(R.core_min_mcap_eok)} 이상 ${R.core_size} · 그 아래 ${R.satellite_size}종목, 같은 그룹 1개, 섹터 ${R.max_per_sector}개까지 · ${R.min_score || 0}점 이상만`]]),
     ];
     const out = log.filter((e) => e.status === "out");
     const row = (e) => `<a class="sl2" href="#/stock/${esc(e.code)}"><b>${esc(e.name)}</b><span class="num">${isNum(e.total) ? e.total.toFixed(0) : "-"}점</span><em>${esc(e.why)}</em></a>`;
@@ -1165,12 +1165,12 @@
   function studyHtml(bt, V, row) {
     const S = bt.study, G = S && S.groups;
     if (!G) return "";
-    const alt = ["now", "cycle", "vexempt", "vturn", "vslot_turn", "pen5", "pen10", "g_accel", "g_yoy"].filter((k) => V[k]), c = (g, h) => (g.h[h] ? sgnPlain(g.h[h].ex) : "-");
+    const alt = ["now", "cycle", "vexempt", "vturn", "vslot_turn", "vslot_hold", "pen5", "pen10", "g_accel", "g_yoy"].filter((k) => V[k]), c = (g, h) => (g.h[h] ? sgnPlain(g.h[h].ex) : "-");
     return `<details class="smore"><summary>200일선 아래로 떨어진 가치주를 사면 어땠나</summary>
       <p class="small muted" style="margin:6px 2px 8px">매달 후보 전체를 '싸고 재무가 튼튼한 종목'과 나머지로, 다시 200일 평균 위와 아래로 나눠 그 뒤 수익률을 쟀습니다. 숫자는 같은 달 후보 평균보다 얼마나 나았는지입니다.</p>
       <div class="tblwrap"><table class="mini bt wr"><thead><tr><th>묶음</th><th>3개월 뒤</th><th>6개월 뒤</th><th>12개월 뒤</th></tr></thead><tbody>
       ${G.map((g) => `<tr class="${g.id === "cheap_down" ? "hl" : ""}"><td>${esc(g.name)}</td>${["3", "6", "12"].map((h) => `<td class="num">${c(g, h)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-      <p class="small" style="margin:10px 2px">200일선은 비싼 종목을 거르는 데는 도움이 됐지만, 싸고 튼튼한 종목에서는 위아래 차이가 거의 없었습니다. 그래서 여덟 자리 중 두 자리는 200일선을 보지 않고 가치주로 채웁니다.${(G.find((g) => g.id === "cheap_down")?.h["12"]?.ex ?? 0) < -1 ? " 다만 이 기간 이 시장에서는 싼 종목이 후보 평균보다 덜 올랐습니다. 가치주 자리는 수익보다 하락을 줄이는 몫입니다." : ""} 차이가 크지 않아 확실한 법칙은 아닙니다.</p>
+      <p class="small" style="margin:10px 2px">200일선은 비싼 종목을 거르는 데는 도움이 됐지만, 싸고 튼튼한 종목에서는 위아래 차이가 거의 없었습니다. 그래서 여덟 자리 중 두 자리는 200일선을 보지 않고 가치주로 채웁니다.${V.now && V.cycle ? ` 이 자리를 두면 연수익률은 ${V.cycle.stats.cagr.toFixed(1)}%에서 ${V.now.stats.cagr.toFixed(1)}%로, 최대 손실은 ${V.cycle.stats.mdd.toFixed(0)}%에서 ${V.now.stats.mdd.toFixed(0)}%로 바뀌었습니다.` : ""} 수익을 더 내는 규칙이라기보다, 싼 종목을 바닥에서도 살 수 있게 열어 둔 자리입니다.</p>
       <div class="box-t" style="margin-top:14px">다르게 바꿔 봤다면</div>
       <div class="tblwrap"><table class="mini bt"><thead><tr><th>방식</th><th>연수익률</th><th>최대 손실</th><th>~2021</th><th>2022~</th><th>1년에 교체</th></tr></thead><tbody>${alt.map((k) => row(V[k].name, V[k], k === "now" ? "hl" : "")).join("")}</tbody></table></div>
       ${V.g_accel && V.g_yoy ? `<p class="tiny muted" style="margin:6px 2px 0">성장을 재는 식만 조금 바꿔도 연수익률이 ${Math.min(...["now", "g_accel", "g_yoy"].map((k) => V[k].stats.cagr)).toFixed(0)}~${Math.max(...["now", "g_accel", "g_yoy"].map((k) => V[k].stats.cagr)).toFixed(0)}%로 달라집니다. 앞으로의 기대치는 낮은 쪽으로 보는 편이 안전합니다.</p>` : ""}</details>`;

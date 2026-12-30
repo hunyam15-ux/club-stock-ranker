@@ -21,19 +21,31 @@ REPRT = {"11011": "사업보고서", "11014": "3분기보고서", "11012": "반�
 
 
 class Dart:
+    """DART 서버가 멈추면(연결 실패가 잇따르면) 이번 실행에서는 더 부르지 않는다 — 한 번에 1분씩 기다리다 전체 갱신이 멈추는 것을 막는다."""
+    _bad = [0]                 # 잇따른 연결 실패 수(객체끼리 같이 센다)
+    MAX_BAD = 6
+
     def __init__(self, sess, cache_dir: Path):
         self.key = os.environ.get("DART_API_KEY", "").strip()
         self.sess = sess
         self.cache_dir = cache_dir
         self._corp: dict[str, str] | None = None
+        self._corp_failed = False
 
     @property
     def enabled(self) -> bool:
         return bool(self.key)
 
     def _call(self, name: str, **params) -> dict:
+        if self._bad[0] >= self.MAX_BAD:
+            raise RuntimeError("DART 응답 없음 — 이번 실행에서는 건너뜀")
         params["crtfc_key"] = self.key
-        r = get(self.sess, f"{BASE}/{name}.json", params=params, sleep=0.15)
+        try:
+            r = get(self.sess, f"{BASE}/{name}.json", params=params, sleep=0.15, retries=1)
+        except Exception:
+            self._bad[0] += 1
+            raise
+        self._bad[0] = 0
         js = r.json()
         st = js.get("status")
         if st == "013":  # 조회된 데이터 없음
@@ -45,7 +57,13 @@ class Dart:
     # ------------------------------------------------------------ 고유번호
     def corp_code(self, stock_code: str) -> str | None:
         if self._corp is None:
-            self._corp = self._load_corp_codes()
+            if self._corp_failed:
+                raise RuntimeError("DART 고유번호 파일을 받지 못함")
+            try:
+                self._corp = self._load_corp_codes()
+            except Exception:
+                self._corp_failed = True       # 종목마다 다시 받으려다 몇 시간을 쓰지 않게
+                raise
         return self._corp.get(stock_code)
 
     def _load_corp_codes(self) -> dict[str, str]:

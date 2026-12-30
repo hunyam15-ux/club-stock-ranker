@@ -21,7 +21,7 @@ import yaml
 
 from . import consensus, macro, market, scoring, strategy, thesis, universe
 from .dart import Dart
-from .groups import group_of, is_holdco
+from .groups import group_of, is_holdco, link_groups
 from . import backtest_lev, daytrade, gurus, masters, myport, sec_us, us
 from .fin_history import Budget, FinHistory, rows_of, run_updates
 from .sheet import club_target, fetch_csv, parse_sheet
@@ -531,6 +531,9 @@ def main(argv=None) -> int:
         cl = [x[4] for x in (r.get("_daily") or [])][-251:]
         r["trend_break"] = len(cl) >= 200 and cl[-1] < sum(cl[-200:]) / 200
         r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
+    log.info("최대주주로 같은 그룹에 묶은 종목: %d", link_groups(recs))
+    if len(hold) >= 30:       # 백테스트가 지주사를 가려내는 데 쓴다
+        (ROOT / "data" / "holdco.json").write_text(json.dumps({r["code"]: r["name"] for r in sorted(hold, key=lambda r: r["code"])}, ensure_ascii=False, indent=0), encoding="utf-8")
     port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes, prev_value=prev_value)
     ov = cfg_sc.get("overseas") or {}
     usd = None

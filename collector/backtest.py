@@ -349,6 +349,8 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
     cost = bt.get("cost", {"commission": 0.00015, "slippage": 0.001})
     cut = bt.get("split", "2021-12")
 
+    hf = ROOT / "data" / "holdco.json"      # 지금 지주사인 회사(매일 갱신에서 저장). 과거에도 지주사였다고 본다
+    holdcos = set(json.loads(hf.read_text(encoding="utf-8"))) if hf.exists() else set()
     # 월별 후보·점수는 변형끼리 같다 → 한 번만 계산
     daily_ix: dict[str, tuple] = {}
     months_data = []
@@ -400,7 +402,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
                 "masters": masters.check(rows, mc, px), "fscore": masters.fscore(rows), "_fin_rows": rows,
                 "mom": hist[-2] / hist[0] - 1 if hist[0] and hist[-2] else None,
                 "ret_3m": r3 * 100 if r3 is not None else None,
-                "is_financial": sectors.get(c) in FIN_SECT, "is_holdco": (names.get(c) or "").endswith(("홀딩스", "지주")),
+                "is_financial": sectors.get(c) in FIN_SECT, "is_holdco": c in holdcos or ((names.get(c) or "").endswith(("홀딩스", "지주")) and sectors.get(c) not in FIN_SECT),
             })
         have = [x for x in cands if not x.get("nofin")]
         score_month(have, w_sc)

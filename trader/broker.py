@@ -95,10 +95,14 @@ class Kiwoom:
 
     # ---- 조회
     def cash(self) -> float:
-        """미수 없이 살 수 있는 현금: 주문가능금액·증거금 100% 주문가능금액·D+2 추정예수금 중 가장 작은 값"""
+        """미수 없이 살 수 있는 현금: 주문가능금액·D+2 추정예수금·증거금 100% 주문가능금액(값이 있을 때) 중 가장 작은 값"""
         b = self._read("kt00001", ACNT, {"qry_tp": "3"})
-        xs = [num(b[k], True) for k in ("ord_alow_amt", "100stk_ord_alow_amt", "d2_entra") if str(b.get(k) or "").strip()]
-        return max(0.0, min(xs)) if xs else 0.0
+        got = {k: num(b[k], True) for k in ("ord_alow_amt", "d2_entra", "100stk_ord_alow_amt") if str(b.get(k) or "").strip()}
+        if "ord_alow_amt" not in got:
+            return 0.0
+        if got.get("100stk_ord_alow_amt") == 0 and got["ord_alow_amt"] > 0:      # 채워 주지 않는 계좌가 있을 수 있어 0 이면 보지 않는다
+            got.pop("100stk_ord_alow_amt")
+        return max(0.0, min(got.values()))
 
     def account(self) -> tuple[float, list[Holding]]:
         """(추정예탁자산, 보유 종목)"""

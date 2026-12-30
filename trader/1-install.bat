@@ -1,6 +1,7 @@
 @echo off
 chcp 65001 >nul
-cd /d "%~dp0\.."
+cd /d "%~dp0"
+if not exist trader\app.py cd ..
 set PYTHONUTF8=1
 set "PATH=%PATH%;%USERPROFILE%\.local\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links"
 where uv >nul 2>nul || winget install --id astral-sh.uv -e
