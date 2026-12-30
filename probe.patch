@@ -169,7 +169,7 @@ index 4fbd6a8..f196d0b 100644
          log.warning("종목 백테스트 없음: %s", e)
          return None
 diff --git a/collector/backtest_us.py b/collector/backtest_us.py
-index bdef209..dc59ec2 100644
+index bdef209..a3d68e1 100644
 --- a/collector/backtest_us.py
 +++ b/collector/backtest_us.py
 @@ -1,8 +1,8 @@
@@ -211,7 +211,7 @@ index bdef209..dc59ec2 100644
  
  
  def load(start: str, min_busd: float = 3.0, pages: int = 12, workers: int = 10):
-@@ -78,21 +80,43 @@ def signal_days(dates: list[str], freq: str) -> list[int]:
+@@ -78,21 +80,47 @@ def signal_days(dates: list[str], freq: str) -> list[int]:
      return [i for i in range(len(dates) - 1) if k(dates[i]) != k(dates[i + 1])]
  
  
@@ -233,9 +233,13 @@ index bdef209..dc59ec2 100644
 +class Pool:
 +    """t일 종가 기준 시총 상위 n종목과 점수 재료(그날까지 알 수 있던 것만)."""
 +
-+    def __init__(self, P, shares, codes, names, sectors, fin, fx, dates, ma, ma60):
-+        self.__dict__.update(P=P, shares=shares, codes=codes, names=names, sectors=sectors, fin=fin, fx=fx, dates=dates, ma=ma, ma60=ma60)
-+        self.memo, self.fmemo = {}, {}
++    def __init__(self, P, shares, codes, names, sectors, fin, fx, dates, ma, ma60, actual=us.ACTUAL, fmemo=None):
++        self.__dict__.update(P=P, shares=shares, codes=codes, names=names, sectors=sectors, fin=fin, fx=fx, dates=dates, ma=ma, ma60=ma60, actual=actual)
++        self.memo, self.fmemo = {}, {} if fmemo is None else fmemo
++
++    def other(self, actual):
++        """같은 자료로 성장 계산식만 바꾼 후보(계산식에 얼마나 민감한지 보려고)"""
++        return Pool(self.P, self.shares, self.codes, self.names, self.sectors, self.fin, self.fx, self.dates, self.ma, self.ma60, actual, self.fmemo)
 +
 +    def top(self, t: int, n: int) -> list[int]:
 +        old = ~np.isnan(self.P[:, t - 251]) & ~np.isnan(self.P[:, t])
@@ -264,13 +268,13 @@ index bdef209..dc59ec2 100644
 +                            "vol_annual": float(np.std(np.diff(np.log(P[i, t - 250:t + 1])))) * 252 ** 0.5 * 100,
 +                            "trend_break": bool(P[i, t] < self.ma[i, t]), "turned": bool(P[i, t] > self.ma60[i, t]),
 +                            "score": {"grade": "white", "total": 0, "quality_fails": []}})
-+            us.add_growth_and_quality(out, forward=())
++            us.add_growth_and_quality(out, forward=(), actual=self.actual)
 +            self.memo[t, n] = out
 +        return [dict(x) for x in self.memo[t, n]]
  
  
  def simulate(days: list[int], choose, P, codes, t0: int, eq: float, cost: float, rf_d: float):
-@@ -161,47 +185,86 @@ def big_names(P, codes, names, ma, dates, t0, mdays, cost, rf_d):
+@@ -161,47 +189,88 @@ def big_names(P, codes, names, ma, dates, t0, mdays, cost, rf_d):
      return out
  
  
@@ -323,7 +327,7 @@ index bdef209..dc59ec2 100644
 +    base_cfg = us.config_for(cfg)
 +    sel_ = base_cfg["strategy"]["selection"]
 +
-+    def chooser(sets=None, once=False):
++    def chooser(sets=None, once=False, pl=pool):
 +        c, state = with_set(base_cfg, sets or {}), {"val": set()}
  
 -    def chooser(cycle, once=False):
@@ -331,7 +335,7 @@ index bdef209..dc59ec2 100644
              if once and prev:
                  return None
 -            return pick(t, P, shares, codes, ma, prev, cycle, fo, hb)
-+            have = pool.at(t)
++            have = pl.at(t)
 +            port = strategy.portfolio_weights(have, 0, c, prev=prev, prev_value=state["val"] & prev)
 +            state["val"] = set(port["value"])
 +            return {x["code"]: x["weight_pct"] / 100 for x in have if x["weight_pct"] > 0}
@@ -361,6 +365,8 @@ index bdef209..dc59ec2 100644
 +    for v in bt.get("variants") or []:
 +        if v["id"] in VALUE_IDS:
 +            spec.append((v["id"], v["name"], v.get("desc", ""), mdays, lambda v=v: chooser(v["set"]), eq))
++    for vid, nm, keys in (("g_accel", "성장 계산: 계절 영향 뺌", ("q_rev_g", "accel")), ("g_yoy", "성장 계산: 1년 전 비교만", ("q_rev_g",))):
++        spec.append((vid, nm, "지금 방식에서 분기 매출로 성장을 재는 식만 바꿈 — 결과가 계산식에 얼마나 민감한지 보려는 것", mdays, lambda keys=keys: chooser(pl=pool.other(keys)), eq))
 +    for vid, nm, n in (("quarterly", "분기마다 교체", 3), ("yearly", "1년마다 교체", 12)):
          for k in range(n):
 -            spec.append((f"{vid}#{k}", nm, f"{n}개월마다만 교체(시작 달 {n}가지의 가운데 값)",
@@ -375,7 +381,7 @@ index bdef209..dc59ec2 100644
          ms, vals, r = monthly(nav, dates, t0)
          yr = {}
          for d, h in holds.items():
-@@ -209,25 +272,39 @@ def run(cfg: dict, out: Path, data=None) -> dict:
+@@ -209,25 +278,39 @@ def run(cfg: dict, out: Path, data=None) -> dict:
          V[vid] = {"name": nm, "desc": desc, "months": ms, "nav": [round(x, 4) for x in vals], "stats": stats(vals, r, rf_m, br),
                    "split": split_stats(ms, r, br, rf_m, cut), "turnover_ann": round(to * 100),
                    "avg_hold": round(float(np.mean([len(h) for h in holds.values()])), 1), "mdd_daily": round(mdd_info(nav)[0] * 100, 1),
@@ -1204,7 +1210,7 @@ index baaa40f..b6b7fde 100644
      etf = port.get("index_etf_pct", 0.0)
      # 목표 비중 기준 배분. 분할매수 2·3차 미체결분은 체결 전까지 현금성(CMA)에서 대기한다(안내 문구로 표시).
 diff --git a/collector/us.py b/collector/us.py
-index 967653d..e58098a 100644
+index 967653d..423cc48 100644
 --- a/collector/us.py
 +++ b/collector/us.py
 @@ -1,9 +1,10 @@
@@ -1290,18 +1296,18 @@ index 967653d..e58098a 100644
 -    """성장 = '앞으로'에 가까운 자료만: 지난 회계연도 이익 증가율은 경기 반등(기저효과)에 휘둘려 쓰지 않는다.
 -    해외는 이익 추정치를 받을 수 없어 최근 분기 매출 속도와 애널리스트 기대 상승률로 대신한다."""
 -    p = {k: strategy._pct({r["code"]: r.get(k) for r in recs}) for k in (*GROWTH_KEYS, "roa", "margin")}
-+def add_growth_and_quality(recs: list[dict], forward=FORWARD) -> None:
++def add_growth_and_quality(recs: list[dict], forward=FORWARD, actual=ACTUAL) -> None:
 +    """성장 = 이미 나온 분기 실적(절반) + 애널리스트가 보는 앞날(절반).
 +    지난 회계연도 이익 증가율은 경기 반등(기저효과)에 휘둘려 쓰지 않는다. 과거 추정치 기록이 없는 백테스트에서는 forward=() 로 실적만 쓴다.
 +    없는 자료는 30점(다른 항목과 같은 원칙). 절반 넘는 종목에서 비어 있는 항목은 그날 자료를 못 받은 것으로 보고 모두에게서 뺀다."""
-+    p = {k: strategy._pct({r["code"]: r.get(k) for r in recs}) for k in (*ACTUAL, *forward, "roa", "margin")}
++    p = {k: strategy._pct({r["code"]: r.get(k) for r in recs}) for k in (*actual, *forward, "roa", "margin")}
 +    fwd = [k for k in forward if len(p[k]) >= len(recs) / 2]
      for r in recs:
 -        g = [p[k].get(r["code"], 30.0) for k in GROWTH_KEYS]      # 없는 자료는 30점(다른 항목과 같은 원칙)
 -        r["growth"] = sum(g) / len(g)
 -        r["quality_extra"] = [p[k].get(r["code"]) for k in ("roa", "margin")]
 +        c = r["code"]
-+        parts = [sum(p[k].get(c, 30.0) for k in ks) / len(ks) for ks in (ACTUAL, fwd) if ks]
++        parts = [sum(p[k].get(c, 30.0) for k in ks) / len(ks) for ks in (actual, fwd) if ks]
 +        r["growth"] = sum(parts) / len(parts)
 +        r["quality_extra"] = [p[k].get(c) for k in ("roa", "margin")]
 +
