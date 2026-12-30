@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30 13:16 KST",
+ "generated_at": "2026-12-30 13:40 KST",
  "cash_pct": 20,
  "cash_steps": [
   {
@@ -146,7 +146,7 @@
    "masters_known": 18,
    "fscore": 3,
    "grade": "yellow",
-   "mcap_eok": 18125.0,
+   "mcap_eok": 18157.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
@@ -172,7 +172,7 @@
    "masters_known": 20,
    "fscore": 3,
    "grade": "red",
-   "mcap_eok": 231565.0,
+   "mcap_eok": 231093.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
@@ -191,14 +191,14 @@
     "value": 41,
     "growth": 98,
     "trend": 88,
-    "low_vol": 45
+    "low_vol": 46
    },
    "held": true,
    "masters": 5,
    "masters_known": 16,
    "fscore": 2,
    "grade": "red",
-   "mcap_eok": 32912.0,
+   "mcap_eok": 32755.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
@@ -224,7 +224,7 @@
    "masters_known": 20,
    "fscore": 6,
    "grade": "red",
-   "mcap_eok": 24531.0,
+   "mcap_eok": 24106.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
@@ -250,7 +250,7 @@
    "masters_known": 17,
    "fscore": 3,
    "grade": "red",
-   "mcap_eok": 132496.0,
+   "mcap_eok": 133084.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
@@ -268,7 +268,7 @@
     "quality": 30,
     "value": 8,
     "growth": 100,
-    "trend": 88,
+    "trend": 89,
     "low_vol": 24
    },
    "held": true,
@@ -276,7 +276,7 @@
    "masters_known": 12,
    "fscore": 4,
    "grade": "red",
-   "mcap_eok": 27257.0,
+   "mcap_eok": 27167.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
@@ -288,14 +288,14 @@
    "name": "SK",
    "sector": "석유와가스",
    "group": "SK",
-   "total": 76.0,
+   "total": 76.1,
    "pick": {
-    "score": 76.0,
+    "score": 76.1,
     "quality": 67,
-    "value": 60,
+    "value": 61,
     "growth": 92,
     "trend": 67,
-    "low_vol": 36
+    "low_vol": 35
    },
    "held": false,
    "masters": 4,
@@ -327,7 +327,7 @@
    "masters_known": 18,
    "fscore": 7,
    "grade": "green",
-   "mcap_eok": 7859606.0,
+   "mcap_eok": 7845470.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -338,9 +338,9 @@
    "name": "SK스퀘어",
    "sector": "반도체와반도체장비",
    "group": "SK",
-   "total": 74.7,
+   "total": 74.6,
    "pick": {
-    "score": 74.7,
+    "score": 74.6,
     "quality": 70,
     "value": 71,
     "growth": 96,
@@ -352,7 +352,7 @@
    "masters_known": 13,
    "fscore": 4,
    "grade": "green",
-   "mcap_eok": 890487.0,
+   "mcap_eok": 886529.0,
    "bucket": "코어",
    "holdco": true,
    "status": "out",
@@ -363,21 +363,21 @@
    "name": "삼성생명",
    "sector": "생명보험",
    "group": "삼성",
-   "total": 74.1,
+   "total": 74.3,
    "pick": {
-    "score": 74.1,
+    "score": 74.3,
     "quality": 38,
     "value": 71,
     "growth": 92,
-    "trend": 69,
-    "low_vol": 49
+    "trend": 70,
+    "low_vol": 50
    },
    "held": false,
    "masters": 3,
    "masters_known": 9,
    "fscore": 3,
    "grade": "yellow",
-   "mcap_eok": 531000.0,
+   "mcap_eok": 532000.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -388,9 +388,9 @@
    "name": "삼성전자",
    "sector": "반도체와반도체장비",
    "group": "삼성",
-   "total": 73.9,
+   "total": 73.8,
    "pick": {
-    "score": 73.9,
+    "score": 73.8,
     "quality": 73,
     "value": 72,
     "growth": 91,
@@ -402,7 +402,7 @@
    "masters_known": 20,
    "fscore": 6,
    "grade": "green",
-   "mcap_eok": 10271912.0,
+   "mcap_eok": 10260219.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -427,7 +427,7 @@
    "masters_known": 18,
    "fscore": 4,
    "grade": "white",
-   "mcap_eok": 16894.0,
+   "mcap_eok": 16808.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -438,21 +438,21 @@
    "name": "효성티앤씨",
    "sector": "무역회사와판매업체",
    "group": "효성",
-   "total": 73.0,
+   "total": 73.1,
    "pick": {
-    "score": 73.0,
+    "score": 73.1,
     "quality": 40,
     "value": 83,
     "growth": 87,
-    "trend": 64,
+    "trend": 65,
     "low_vol": 70
    },
    "held": false,
    "masters": 5,
    "masters_known": 18,
    "fscore": 4,
-   "grade": "yellow",
-   "mcap_eok": 12247.0,
+   "grade": "white",
+   "mcap_eok": 12204.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -470,14 +470,14 @@
     "value": 10,
     "growth": 99,
     "trend": 84,
-    "low_vol": 21
+    "low_vol": 20
    },
    "held": false,
    "masters": 6,
    "masters_known": 18,
    "fscore": 3,
    "grade": "red",
-   "mcap_eok": 106117.0,
+   "mcap_eok": 105923.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -488,9 +488,9 @@
    "name": "NHN",
    "sector": "IT서비스",
    "group": "NHN",
-   "total": 72.7,
+   "total": 72.8,
    "pick": {
-    "score": 72.7,
+    "score": 72.8,
     "quality": 45,
     "value": 39,
     "growth": 84,
@@ -502,7 +502,7 @@
    "masters_known": 17,
    "fscore": 5,
    "grade": "red",
-   "mcap_eok": 27674.0,
+   "mcap_eok": 27641.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -532,7 +532,7 @@
    "trend": 25,
    "low_vol": 5
   },
-  "pool_n": 297
+  "pool_n": 298
  },
  "concentration": {
   "theme": "산업재",
@@ -570,10 +570,10 @@
    "bucket": "코어",
    "weight_pct": 19.6,
    "weight_why": "점수 79 · 안전마진 +102% · 변동성 40% → 19.6% ",
-   "price": 27500.0,
+   "price": 27550.0,
    "target": 28413.9,
    "target_source": "보수적 목표가",
-   "total": 58.2,
+   "total": 58.1,
    "pick": {
     "score": 79.4,
     "quality": 38,
@@ -589,13 +589,13 @@
     "entries": [
      {
       "step": 1,
-      "price": 27500,
+      "price": 27550,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 26100,
+      "price": 26150,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
@@ -613,7 +613,7 @@
      20300,
      16900
     ],
-    "tp1": 27950,
+    "tp1": 28000,
     "tp1_fraction": 0.333,
     "tp2": 28400,
     "trailing_pct": -10,
@@ -626,11 +626,11 @@
    "sector": "해운사",
    "bucket": "코어",
    "weight_pct": 16.7,
-   "weight_why": "점수 79 · 안전마진 -18% · 변동성 41% → 16.7% ",
-   "price": 24550.0,
-   "target": 20222.4,
+   "weight_why": "점수 79 · 안전마진 -17% · 변동성 41% → 16.7% ",
+   "price": 24500.0,
+   "target": 20235.6,
    "target_source": "내재가치",
-   "total": 40.6,
+   "total": 40.7,
    "pick": {
     "score": 78.6,
     "quality": 50,
@@ -640,19 +640,19 @@
     "low_vol": 80
    },
    "grade": "red",
-   "reason": "내재가치 대비 -18%, 최근 수주 공시 매출 대비 43%",
+   "reason": "내재가치 대비 -17%, 최근 수주 공시 매출 대비 43%",
    "is_holdco": false,
    "plan": {
     "entries": [
      {
       "step": 1,
-      "price": 24550,
+      "price": 24500,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 23300,
+      "price": 23250,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
@@ -663,8 +663,8 @@
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 23200,
-    "stop": 21300,
+    "avg_entry": 23150,
+    "stop": 21250,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
      19840,
@@ -683,17 +683,17 @@
    "bucket": "코어",
    "weight_pct": 11.2,
    "weight_why": "점수 77 · 변동성 70% → 11.2% ",
-   "price": 63000.0,
+   "price": 62700.0,
    "target": 79200.0,
    "target_source": "보수적 목표가",
-   "total": 23.9,
+   "total": 24.1,
    "pick": {
     "score": 76.6,
     "quality": 28,
     "value": 41,
     "growth": 98,
     "trend": 88,
-    "low_vol": 45
+    "low_vol": 46
    },
    "grade": "red",
    "reason": "최근 연간 영업적자, ROE -3.4% < 5%, 최근 분기 영업이익 YoY +333%",
@@ -702,30 +702,30 @@
     "entries": [
      {
       "step": 1,
-      "price": 63000,
+      "price": 62700,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 59800,
+      "price": 59500,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 56700,
+      "price": 56400,
       "fraction": 0.4,
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 59500,
-    "stop": 54700,
+    "avg_entry": 59200,
+    "stop": 54400,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
      35100
     ],
-    "tp1": 71100,
+    "tp1": 71000,
     "tp1_fraction": 0.333,
     "tp2": 79200,
     "trailing_pct": -10,
@@ -738,11 +738,11 @@
    "sector": "통신장비",
    "bucket": "코어",
    "weight_pct": 7.1,
-   "weight_why": "점수 74 · 안전마진 -67% · 변동성 119% → 7.1% ",
-   "price": 92300.0,
-   "target": 30672.0,
+   "weight_why": "점수 74 · 안전마진 -70% · 변동성 119% → 7.1% ",
+   "price": 90700.0,
+   "target": 26949.6,
    "target_source": "내재가치",
-   "total": 32.8,
+   "total": 33.0,
    "pick": {
     "score": 74.3,
     "quality": 61,
@@ -752,31 +752,31 @@
     "low_vol": 5
    },
    "grade": "red",
-   "reason": "내재가치 대비 -67%, PER 업종 대비 171% 할증, 실적 서프라이즈 +36%",
+   "reason": "PER 업종 대비 204% 할증, 내재가치 대비 -70%, 실적 서프라이즈 +36%",
    "is_holdco": false,
    "plan": {
     "entries": [
      {
       "step": 1,
-      "price": 92300,
+      "price": 90700,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 87600,
+      "price": 86100,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 83000,
+      "price": 81600,
       "fraction": 0.4,
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 87200,
-    "stop": 80100,
+    "avg_entry": 85700,
+    "stop": 78800,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
      34400
@@ -794,10 +794,10 @@
    "bucket": "코어",
    "weight_pct": 6.1,
    "weight_why": "점수 74 · 안전마진 -37% · 변동성 69% → 6.1% ",
-   "price": 67600.0,
-   "target": 42807.552,
+   "price": 67900.0,
+   "target": 43021.056,
    "target_source": "내재가치",
-   "total": 27.3,
+   "total": 27.2,
    "pick": {
     "score": 73.6,
     "quality": 50,
@@ -813,25 +813,25 @@
     "entries": [
      {
       "step": 1,
-      "price": 67600,
+      "price": 67900,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 64200,
+      "price": 64500,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 60800,
+      "price": 61100,
       "fraction": 0.4,
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 63900,
-    "stop": 58700,
+    "avg_entry": 64200,
+    "stop": 59000,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
      41500,
@@ -850,8 +850,8 @@
    "bucket": "코어",
    "weight_pct": 6.0,
    "weight_why": "점수 74 · 안전마진 -96% · 변동성 96% → 6.0% ",
-   "price": 90200.0,
-   "target": 3763.488,
+   "price": 89900.0,
+   "target": 3750.88,
    "target_source": "내재가치",
    "total": 32.3,
    "pick": {
@@ -859,35 +859,35 @@
     "quality": 30,
     "value": 8,
     "growth": 100,
-    "trend": 88,
+    "trend": 89,
     "low_vol": 24
    },
    "grade": "red",
-   "reason": "PER 업종 대비 4942% 할증, 내재가치 대비 -96%, 컨센서스 상향 +36.8%",
+   "reason": "PER 업종 대비 4936% 할증, 내재가치 대비 -96%, 컨센서스 상향 +36.8%",
    "is_holdco": false,
    "plan": {
     "entries": [
      {
       "step": 1,
-      "price": 90200,
+      "price": 89900,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 85600,
+      "price": 85400,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 81100,
+      "price": 80900,
       "fraction": 0.4,
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 85200,
-    "stop": 78300,
+    "avg_entry": 85000,
+    "stop": 78100,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
      57000,
@@ -982,9 +982,9 @@
  ],
  "us": {
   "fx": {
-   "usdkrw": 1334.7,
-   "change_pct": 0.13,
-   "at": "2026-12-30T13:21:53+09:00"
+   "usdkrw": 1335.1,
+   "change_pct": 0.16,
+   "at": "2026-12-30T13:45:33+09:00"
   },
   "index_etf_pct": 0.0,
   "sectors": [
@@ -1035,7 +1035,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 10749969.3478,
+    "mcap_eok": 10753191.0364,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1060,7 +1060,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1352656.7299,
+    "mcap_eok": 1353062.1114,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1085,7 +1085,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1145461.0431,
+    "mcap_eok": 1145804.3295,
     "bucket": "코어",
     "holdco": false,
     "status": "in",
@@ -1111,7 +1111,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 928231.7177,
+    "mcap_eok": 928509.9021,
     "bucket": "코어",
     "holdco": false,
     "status": "in",
@@ -1137,7 +1137,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1846827.7809,
+    "mcap_eok": 1847381.262,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1162,7 +1162,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 827927.7379,
+    "mcap_eok": 828175.8619,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1187,7 +1187,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 671143.1554,
+    "mcap_eok": 671344.2922,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1212,7 +1212,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 23715400.5019,
+    "mcap_eok": 23722507.837,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1237,7 +1237,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1041076.2326,
+    "mcap_eok": 1041388.2357,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1262,7 +1262,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 25411712.1884,
+    "mcap_eok": 25419327.8959,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1287,7 +1287,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 3131146.1553,
+    "mcap_eok": 3132084.5373,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1312,7 +1312,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1450534.461,
+    "mcap_eok": 1450969.1757,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1337,7 +1337,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1708007.6557,
+    "mcap_eok": 1708519.5334,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1362,7 +1362,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1546743.8886,
+    "mcap_eok": 1547207.4366,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1387,7 +1387,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 3924271.4782,
+    "mcap_eok": 3925447.5542,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
