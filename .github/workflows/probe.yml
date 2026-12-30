@@ -1,7 +1,7 @@
 name: probe
 on:
   push:
-    paths: [".github/workflows/probe.yml", "probe.patch", "probe_tmp.py"]
+    paths: [".github/workflows/probe.yml", "probe.patch", "probe_tmp.py", "probe_run.sh"]
 permissions:
   contents: write
 jobs:
@@ -16,4 +16,4 @@ jobs:
       - run: "[ -s probe.patch ] && git apply probe.patch || true"
       - env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
-        run: python3 probe_tmp.py && git config user.name bot && git config user.email 41898282+github-actions[bot]@users.noreply.github.com && git add data/fin_us data/us_est.json && git commit -qm 'data: 미국 재무(SEC) · 추정치(야후) 첫 수집' && git stash -q -u && git pull --rebase -q origin main && git push
+        run: bash probe_run.sh
