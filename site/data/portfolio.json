@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30 13:40 KST",
+ "generated_at": "2026-12-30 15:37 KST",
  "cash_pct": 20,
  "cash_steps": [
   {
@@ -11,9 +11,9 @@
   {
    "key": "stocks",
    "label": "국내 주식",
-   "pct": 66.7,
+   "pct": 67.0,
    "color": "#3182f6",
-   "note": "코어(대형) 66.7% · 새틀라이트(중소형) 0.0%"
+   "note": "코어(대형) 67.0% · 새틀라이트(중소형) 0.0%"
   },
   {
    "key": "etf",
@@ -25,7 +25,7 @@
   {
    "key": "us_stocks",
    "label": "해외 주식",
-   "pct": 13.2,
+   "pct": 13.1,
    "color": "#8b7cf6",
    "note": "미국 상장 대형주(달러)"
   },
@@ -61,42 +61,42 @@
  "sectors": [
   {
    "sector": "건설",
-   "pct": 25.7,
+   "pct": 25.3,
    "stocks": [
     {
      "code": "294870",
      "name": "IPARK현대산업개발",
-     "pct": 19.6,
+     "pct": 19.7,
      "bucket": "코어"
     },
     {
      "code": "028050",
      "name": "삼성E&A",
-     "pct": 6.1,
+     "pct": 5.6,
      "bucket": "코어"
     }
    ]
   },
   {
    "sector": "해운사",
-   "pct": 16.7,
+   "pct": 17.2,
    "stocks": [
     {
      "code": "011200",
      "name": "HMM",
-     "pct": 16.7,
+     "pct": 17.2,
      "bucket": "코어"
     }
    ]
   },
   {
    "sector": "제약",
-   "pct": 11.2,
+   "pct": 11.3,
    "stocks": [
     {
      "code": "009420",
      "name": "한올바이오파마",
-     "pct": 11.2,
+     "pct": 11.3,
      "bucket": "코어"
     }
    ]
@@ -115,12 +115,12 @@
   },
   {
    "sector": "화학",
-   "pct": 6.0,
+   "pct": 6.1,
    "stocks": [
     {
      "code": "457190",
      "name": "이수스페셜티케미컬",
-     "pct": 6.0,
+     "pct": 6.1,
      "bucket": "코어"
     }
    ]
@@ -132,9 +132,9 @@
    "name": "IPARK현대산업개발",
    "sector": "건설",
    "group": "IPARK현대산업개발",
-   "total": 79.4,
+   "total": 79.5,
    "pick": {
-    "score": 79.4,
+    "score": 79.5,
     "quality": 38,
     "value": 81,
     "growth": 96,
@@ -145,22 +145,22 @@
    "masters": 7,
    "masters_known": 18,
    "fscore": 3,
-   "grade": "yellow",
-   "mcap_eok": 18157.0,
+   "grade": "white",
+   "mcap_eok": 18256.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
    "why": "후보 중 1위 (보유 유지 가산 +5)",
-   "weight_pct": 19.6
+   "weight_pct": 19.7
   },
   {
    "code": "011200",
    "name": "HMM",
    "sector": "해운사",
    "group": "HMM",
-   "total": 78.6,
+   "total": 78.8,
    "pick": {
-    "score": 78.6,
+    "score": 78.8,
     "quality": 50,
     "value": 67,
     "growth": 93,
@@ -172,59 +172,59 @@
    "masters_known": 20,
    "fscore": 3,
    "grade": "red",
-   "mcap_eok": 231093.0,
+   "mcap_eok": 232980.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
    "why": "후보 중 2위 (보유 유지 가산 +5)",
-   "weight_pct": 16.7
+   "weight_pct": 17.2
   },
   {
    "code": "009420",
    "name": "한올바이오파마",
    "sector": "제약",
    "group": "한올바이오파마",
-   "total": 76.6,
+   "total": 76.7,
    "pick": {
-    "score": 76.6,
+    "score": 76.7,
     "quality": 28,
-    "value": 41,
+    "value": 42,
     "growth": 98,
     "trend": 88,
-    "low_vol": 46
+    "low_vol": 45
    },
    "held": true,
    "masters": 5,
    "masters_known": 16,
    "fscore": 2,
    "grade": "red",
-   "mcap_eok": 32755.0,
+   "mcap_eok": 32650.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
    "why": "후보 중 3위 (보유 유지 가산 +5)",
-   "weight_pct": 11.2
+   "weight_pct": 11.3
   },
   {
    "code": "218410",
    "name": "RFHIC",
    "sector": "통신장비",
    "group": "RFHIC",
-   "total": 74.3,
+   "total": 74.4,
    "pick": {
-    "score": 74.3,
+    "score": 74.4,
     "quality": 61,
     "value": 20,
     "growth": 87,
     "trend": 95,
-    "low_vol": 5
+    "low_vol": 4
    },
    "held": true,
    "masters": 10,
    "masters_known": 20,
    "fscore": 6,
    "grade": "red",
-   "mcap_eok": 24106.0,
+   "mcap_eok": 24558.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
@@ -232,40 +232,14 @@
    "weight_pct": 7.1
   },
   {
-   "code": "028050",
-   "name": "삼성E&A",
-   "sector": "건설",
-   "group": "삼성",
-   "total": 73.6,
-   "pick": {
-    "score": 73.6,
-    "quality": 50,
-    "value": 46,
-    "growth": 79,
-    "trend": 94,
-    "low_vol": 47
-   },
-   "held": true,
-   "masters": 8,
-   "masters_known": 17,
-   "fscore": 3,
-   "grade": "red",
-   "mcap_eok": 133084.0,
-   "bucket": "코어",
-   "holdco": false,
-   "status": "in",
-   "why": "후보 중 5위 (보유 유지 가산 +5)",
-   "weight_pct": 6.1
-  },
-  {
    "code": "457190",
    "name": "이수스페셜티케미컬",
    "sector": "화학",
    "group": "이수스페셜티케미컬",
-   "total": 73.5,
+   "total": 73.6,
    "pick": {
-    "score": 73.5,
-    "quality": 30,
+    "score": 73.6,
+    "quality": 29,
     "value": 8,
     "growth": 100,
     "trend": 89,
@@ -276,33 +250,59 @@
    "masters_known": 12,
    "fscore": 4,
    "grade": "red",
-   "mcap_eok": 27167.0,
+   "mcap_eok": 27590.0,
+   "bucket": "코어",
+   "holdco": false,
+   "status": "in",
+   "why": "후보 중 5위 (보유 유지 가산 +5)",
+   "weight_pct": 6.1
+  },
+  {
+   "code": "028050",
+   "name": "삼성E&A",
+   "sector": "건설",
+   "group": "삼성",
+   "total": 73.2,
+   "pick": {
+    "score": 73.2,
+    "quality": 51,
+    "value": 41,
+    "growth": 79,
+    "trend": 95,
+    "low_vol": 47
+   },
+   "held": true,
+   "masters": 8,
+   "masters_known": 17,
+   "fscore": 3,
+   "grade": "red",
+   "mcap_eok": 133476.0,
    "bucket": "코어",
    "holdco": false,
    "status": "in",
    "why": "후보 중 6위 (보유 유지 가산 +5)",
-   "weight_pct": 6.0
+   "weight_pct": 5.6
   },
   {
    "code": "034730",
    "name": "SK",
    "sector": "석유와가스",
    "group": "SK",
-   "total": 76.1,
+   "total": 76.0,
    "pick": {
-    "score": 76.1,
+    "score": 76.0,
     "quality": 67,
     "value": 61,
     "growth": 92,
-    "trend": 67,
-    "low_vol": 35
+    "trend": 66,
+    "low_vol": 36
    },
    "held": false,
    "masters": 4,
    "masters_known": 16,
    "fscore": 7,
    "grade": "red",
-   "mcap_eok": 375564.0,
+   "mcap_eok": 377014.0,
    "bucket": "코어",
    "holdco": true,
    "status": "out",
@@ -327,7 +327,7 @@
    "masters_known": 18,
    "fscore": 7,
    "grade": "green",
-   "mcap_eok": 7845470.0,
+   "mcap_eok": 7944422.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -338,12 +338,12 @@
    "name": "SK스퀘어",
    "sector": "반도체와반도체장비",
    "group": "SK",
-   "total": 74.6,
+   "total": 74.7,
    "pick": {
-    "score": 74.6,
+    "score": 74.7,
     "quality": 70,
     "value": 71,
-    "growth": 96,
+    "growth": 97,
     "trend": 50,
     "low_vol": 21
    },
@@ -352,7 +352,7 @@
    "masters_known": 13,
    "fscore": 4,
    "grade": "green",
-   "mcap_eok": 886529.0,
+   "mcap_eok": 902360.0,
    "bucket": "코어",
    "holdco": true,
    "status": "out",
@@ -363,21 +363,21 @@
    "name": "삼성생명",
    "sector": "생명보험",
    "group": "삼성",
-   "total": 74.3,
+   "total": 74.2,
    "pick": {
-    "score": 74.3,
+    "score": 74.2,
     "quality": 38,
     "value": 71,
     "growth": 92,
     "trend": 70,
-    "low_vol": 50
+    "low_vol": 49
    },
    "held": false,
    "masters": 3,
    "masters_known": 9,
    "fscore": 3,
-   "grade": "yellow",
-   "mcap_eok": 532000.0,
+   "grade": "white",
+   "mcap_eok": 540000.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -388,13 +388,13 @@
    "name": "삼성전자",
    "sector": "반도체와반도체장비",
    "group": "삼성",
-   "total": 73.8,
+   "total": 73.9,
    "pick": {
-    "score": 73.8,
+    "score": 73.9,
     "quality": 73,
     "value": 72,
     "growth": 91,
-    "trend": 50,
+    "trend": 49,
     "low_vol": 44
    },
    "held": false,
@@ -402,7 +402,7 @@
    "masters_known": 20,
    "fscore": 6,
    "grade": "green",
-   "mcap_eok": 10260219.0,
+   "mcap_eok": 10295297.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -427,7 +427,7 @@
    "masters_known": 18,
    "fscore": 4,
    "grade": "white",
-   "mcap_eok": 16808.0,
+   "mcap_eok": 17101.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -445,14 +445,14 @@
     "value": 83,
     "growth": 87,
     "trend": 65,
-    "low_vol": 70
+    "low_vol": 69
    },
    "held": false,
    "masters": 5,
    "masters_known": 18,
    "fscore": 4,
    "grade": "white",
-   "mcap_eok": 12204.0,
+   "mcap_eok": 12291.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -463,13 +463,13 @@
    "name": "레인보우로보틱스",
    "sector": "기계",
    "group": "레인보우로보틱스",
-   "total": 73.0,
+   "total": 73.1,
    "pick": {
-    "score": 73.0,
+    "score": 73.1,
     "quality": 35,
     "value": 10,
     "growth": 99,
-    "trend": 84,
+    "trend": 85,
     "low_vol": 20
    },
    "held": false,
@@ -477,7 +477,7 @@
    "masters_known": 18,
    "fscore": 3,
    "grade": "red",
-   "mcap_eok": 105923.0,
+   "mcap_eok": 107669.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -492,7 +492,7 @@
    "pick": {
     "score": 72.8,
     "quality": 45,
-    "value": 39,
+    "value": 40,
     "growth": 84,
     "trend": 95,
     "low_vol": 9
@@ -502,7 +502,7 @@
    "masters_known": 17,
    "fscore": 5,
    "grade": "red",
-   "mcap_eok": 27641.0,
+   "mcap_eok": 27318.0,
    "bucket": "코어",
    "holdco": false,
    "status": "out",
@@ -532,11 +532,11 @@
    "trend": 25,
    "low_vol": 5
   },
-  "pool_n": 298
+  "pool_n": 302
  },
  "concentration": {
   "theme": "산업재",
-  "pct": 42.4,
+  "pct": 42.5,
   "of_equity": 53,
   "names": [
    "IPARK현대산업개발",
@@ -544,7 +544,7 @@
    "삼성E&A"
   ],
   "top": "IPARK현대산업개발",
-  "top_pct": 19.6
+  "top_pct": 19.7
  },
  "risk": {
   "method": "점수 집중형(상한 없음)",
@@ -552,15 +552,57 @@
   "vol_pct_equity": 34.5,
   "div_ratio": 1.85,
   "contrib": {
-   "294870": 22.2,
-   "011200": 13.7,
+   "294870": 22.3,
+   "011200": 14.3,
    "218410": 17.1,
-   "457190": 11.4,
-   "028050": 8.8,
-   "009420": 23.2,
+   "457190": 11.6,
+   "028050": 7.9,
+   "009420": 23.5,
    "BAM": 1.1,
    "MPWR": 2.4
   }
+ },
+ "aggr": {
+  "weights": {
+   "ndx2r": 0.7,
+   "stocks": 0.3
+  },
+  "signal": {
+   "ndx": {
+    "date": "2026-12-29",
+    "close": 27755.77,
+    "ma200": 28332.52,
+    "gap_pct": -2.0,
+    "above": false,
+    "checked": "2026-11-30",
+    "hold": false,
+    "from_high_pct": -11.1
+   },
+   "kospi": {
+    "date": "2026-12-30",
+    "close": 5177.8,
+    "ma200": 6477.58,
+    "gap_pct": -20.1,
+    "above": false,
+    "checked": "2026-11-30",
+    "hold": false,
+    "from_high_pct": -43.2
+   }
+  },
+  "etf": [
+   {
+    "code": "409820",
+    "name": "KODEX 미국나스닥100레버리지(합성 H)",
+    "price": 16665.0,
+    "change_pct": -0.6
+   },
+   {
+    "code": "418660",
+    "name": "TIGER 미국나스닥100레버리지(합성)",
+    "price": 31720.0,
+    "change_pct": -0.24
+   }
+  ]
  },
  "stocks": [
   {
@@ -568,52 +610,52 @@
    "name": "IPARK현대산업개발",
    "sector": "건설",
    "bucket": "코어",
-   "weight_pct": 19.6,
-   "weight_why": "점수 79 · 안전마진 +102% · 변동성 40% → 19.6% ",
-   "price": 27550.0,
+   "weight_pct": 19.7,
+   "weight_why": "점수 80 · 안전마진 +19% · 변동성 40% → 19.7% ",
+   "price": 27700.0,
    "target": 28413.9,
    "target_source": "보수적 목표가",
-   "total": 58.1,
+   "total": 50.0,
    "pick": {
-    "score": 79.4,
+    "score": 79.5,
     "quality": 38,
     "value": 81,
     "growth": 96,
     "trend": 74,
     "low_vol": 81
    },
-   "grade": "yellow",
-   "reason": "안전마진 +102%, 최근 수주 공시 매출 대비 56%, 보수적 목표가 대비 +3%",
+   "grade": "white",
+   "reason": "보수적 목표가 대비 +3%, 최근 수주 공시 매출 대비 56%",
    "is_holdco": false,
    "plan": {
     "entries": [
      {
       "step": 1,
-      "price": 27550,
+      "price": 27700,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 26150,
+      "price": 26300,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 24750,
+      "price": 24900,
       "fraction": 0.4,
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 26000,
-    "stop": 23900,
+    "avg_entry": 26150,
+    "stop": 24050,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
      20300,
      16900
     ],
-    "tp1": 28000,
+    "tp1": 28050,
     "tp1_fraction": 0.333,
     "tp2": 28400,
     "trailing_pct": -10,
@@ -625,14 +667,14 @@
    "name": "HMM",
    "sector": "해운사",
    "bucket": "코어",
-   "weight_pct": 16.7,
-   "weight_why": "점수 79 · 안전마진 -17% · 변동성 41% → 16.7% ",
-   "price": 24500.0,
-   "target": 20235.6,
+   "weight_pct": 17.2,
+   "weight_why": "점수 79 · 안전마진 -17% · 변동성 41% → 17.2% ",
+   "price": 24700.0,
+   "target": 20446.8,
    "target_source": "내재가치",
-   "total": 40.7,
+   "total": 40.5,
    "pick": {
-    "score": 78.6,
+    "score": 78.8,
     "quality": 50,
     "value": 67,
     "growth": 93,
@@ -646,25 +688,25 @@
     "entries": [
      {
       "step": 1,
-      "price": 24500,
+      "price": 24700,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 23250,
+      "price": 23450,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 22050,
+      "price": 22200,
       "fraction": 0.4,
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 23150,
-    "stop": 21250,
+    "avg_entry": 23300,
+    "stop": 21450,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
      19840,
@@ -681,19 +723,19 @@
    "name": "한올바이오파마",
    "sector": "제약",
    "bucket": "코어",
-   "weight_pct": 11.2,
-   "weight_why": "점수 77 · 변동성 70% → 11.2% ",
-   "price": 62700.0,
+   "weight_pct": 11.3,
+   "weight_why": "점수 77 · 변동성 70% → 11.3% ",
+   "price": 62500.0,
    "target": 79200.0,
    "target_source": "보수적 목표가",
-   "total": 24.1,
+   "total": 24.2,
    "pick": {
-    "score": 76.6,
+    "score": 76.7,
     "quality": 28,
-    "value": 41,
+    "value": 42,
     "growth": 98,
     "trend": 88,
-    "low_vol": 46
+    "low_vol": 45
    },
    "grade": "red",
    "reason": "최근 연간 영업적자, ROE -3.4% < 5%, 최근 분기 영업이익 YoY +333%",
@@ -702,30 +744,30 @@
     "entries": [
      {
       "step": 1,
-      "price": 62700,
+      "price": 62500,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 59500,
+      "price": 59300,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 56400,
+      "price": 56200,
       "fraction": 0.4,
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 59200,
-    "stop": 54400,
+    "avg_entry": 59000,
+    "stop": 54200,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
      35100
     ],
-    "tp1": 71000,
+    "tp1": 70800,
     "tp1_fraction": 0.333,
     "tp2": 79200,
     "trailing_pct": -10,
@@ -738,104 +780,48 @@
    "sector": "통신장비",
    "bucket": "코어",
    "weight_pct": 7.1,
-   "weight_why": "점수 74 · 안전마진 -70% · 변동성 119% → 7.1% ",
-   "price": 90700.0,
-   "target": 26949.6,
+   "weight_why": "점수 74 · 안전마진 -73% · 변동성 119% → 7.1% ",
+   "price": 92400.0,
+   "target": 24566.4,
    "target_source": "내재가치",
-   "total": 33.0,
+   "total": 32.9,
    "pick": {
-    "score": 74.3,
+    "score": 74.4,
     "quality": 61,
     "value": 20,
     "growth": 87,
     "trend": 95,
-    "low_vol": 5
+    "low_vol": 4
    },
    "grade": "red",
-   "reason": "PER 업종 대비 204% 할증, 내재가치 대비 -70%, 실적 서프라이즈 +36%",
+   "reason": "PER 업종 대비 240% 할증, 내재가치 대비 -73%, 실적 서프라이즈 +36%",
    "is_holdco": false,
    "plan": {
     "entries": [
      {
       "step": 1,
-      "price": 90700,
+      "price": 92400,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 86100,
+      "price": 87700,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 81600,
+      "price": 83100,
       "fraction": 0.4,
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 85700,
-    "stop": 78800,
+    "avg_entry": 87300,
+    "stop": 80200,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
      34400
-    ],
-    "tp1": null,
-    "tp2": null,
-    "trailing_pct": -10,
-    "note": "목표가가 없거나 현재가 이하 → 신규 매수 대상 아님, 보유 시 추적 손절만 적용"
-   }
-  },
-  {
-   "code": "028050",
-   "name": "삼성E&A",
-   "sector": "건설",
-   "bucket": "코어",
-   "weight_pct": 6.1,
-   "weight_why": "점수 74 · 안전마진 -37% · 변동성 69% → 6.1% ",
-   "price": 67900.0,
-   "target": 43021.056,
-   "target_source": "내재가치",
-   "total": 27.2,
-   "pick": {
-    "score": 73.6,
-    "quality": 50,
-    "value": 46,
-    "growth": 79,
-    "trend": 94,
-    "low_vol": 47
-   },
-   "grade": "red",
-   "reason": "내재가치 대비 -37%, 52주 고점권(88%), 최근 분기 영업이익 YoY +184%",
-   "is_holdco": false,
-   "plan": {
-    "entries": [
-     {
-      "step": 1,
-      "price": 67900,
-      "fraction": 0.3,
-      "basis": "현재가"
-     },
-     {
-      "step": 2,
-      "price": 64500,
-      "fraction": 0.3,
-      "basis": "현재가 -5%"
-     },
-     {
-      "step": 3,
-      "price": 61100,
-      "fraction": 0.4,
-      "basis": "현재가 -10%"
-     }
-    ],
-    "avg_entry": 64200,
-    "stop": 59000,
-    "stop_basis": "평균 진입가 -8%",
-    "supports": [
-     41500,
-     38300
     ],
     "tp1": null,
     "tp2": null,
@@ -848,46 +834,46 @@
    "name": "이수스페셜티케미컬",
    "sector": "화학",
    "bucket": "코어",
-   "weight_pct": 6.0,
-   "weight_why": "점수 74 · 안전마진 -96% · 변동성 96% → 6.0% ",
-   "price": 89900.0,
-   "target": 3750.88,
+   "weight_pct": 6.1,
+   "weight_why": "점수 74 · 안전마진 -96% · 변동성 96% → 6.1% ",
+   "price": 91300.0,
+   "target": 3564.912,
    "target_source": "내재가치",
-   "total": 32.3,
+   "total": 32.1,
    "pick": {
-    "score": 73.5,
-    "quality": 30,
+    "score": 73.6,
+    "quality": 29,
     "value": 8,
     "growth": 100,
     "trend": 89,
     "low_vol": 24
    },
    "grade": "red",
-   "reason": "PER 업종 대비 4936% 할증, 내재가치 대비 -96%, 컨센서스 상향 +36.8%",
+   "reason": "PER 업종 대비 5282% 할증, 내재가치 대비 -96%, 컨센서스 상향 +36.8%",
    "is_holdco": false,
    "plan": {
     "entries": [
      {
       "step": 1,
-      "price": 89900,
+      "price": 91300,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 85400,
+      "price": 86700,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 80900,
+      "price": 82100,
       "fraction": 0.4,
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 85000,
-    "stop": 78100,
+    "avg_entry": 86200,
+    "stop": 79300,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
      57000,
@@ -900,12 +886,68 @@
    }
   },
   {
+   "code": "028050",
+   "name": "삼성E&A",
+   "sector": "건설",
+   "bucket": "코어",
+   "weight_pct": 5.6,
+   "weight_why": "점수 73 · 안전마진 -63% · 변동성 68% → 5.6% ",
+   "price": 68100.0,
+   "target": 25406.976,
+   "target_source": "내재가치",
+   "total": 27.2,
+   "pick": {
+    "score": 73.2,
+    "quality": 51,
+    "value": 41,
+    "growth": 79,
+    "trend": 95,
+    "low_vol": 47
+   },
+   "grade": "red",
+   "reason": "내재가치 대비 -63%, PER 업종 대비 153% 할증, 최근 분기 영업이익 YoY +184%",
+   "is_holdco": false,
+   "plan": {
+    "entries": [
+     {
+      "step": 1,
+      "price": 68100,
+      "fraction": 0.3,
+      "basis": "현재가"
+     },
+     {
+      "step": 2,
+      "price": 64600,
+      "fraction": 0.3,
+      "basis": "현재가 -5%"
+     },
+     {
+      "step": 3,
+      "price": 61200,
+      "fraction": 0.4,
+      "basis": "현재가 -10%"
+     }
+    ],
+    "avg_entry": 64300,
+    "stop": 59100,
+    "stop_basis": "평균 진입가 -8%",
+    "supports": [
+     41500,
+     38300
+    ],
+    "tp1": null,
+    "tp2": null,
+    "trailing_pct": -10,
+    "note": "목표가가 없거나 현재가 이하 → 신규 매수 대상 아님, 보유 시 추적 손절만 적용"
+   }
+  },
+  {
    "code": "BAM",
    "name": "브룩필드 애셋 매니지먼트",
    "sector": "금융",
    "bucket": "코어",
-   "weight_pct": 7.1,
-   "weight_why": "점수 74 · 목표가까지 -1% · 변동성 32% → 7.1% ",
+   "weight_pct": 7.0,
+   "weight_why": "점수 74 · 목표가까지 -1% · 변동성 32% → 7.0% ",
    "price": 52.38,
    "target": 51.885,
    "pick": {
@@ -982,20 +1024,20 @@
  ],
  "us": {
   "fx": {
-   "usdkrw": 1335.1,
-   "change_pct": 0.16,
-   "at": "2026-12-30T13:45:33+09:00"
+   "usdkrw": 1331.8,
+   "change_pct": -0.09,
+   "at": "2026-12-30T15:40:33+09:00"
   },
   "index_etf_pct": 0.0,
   "sectors": [
    {
     "sector": "금융",
-    "pct": 7.1,
+    "pct": 7.0,
     "stocks": [
      {
       "code": "BAM",
       "name": "브룩필드 애셋 매니지먼트",
-      "pct": 7.1,
+      "pct": 7.0,
       "bucket": "코어"
      }
     ],
@@ -1035,7 +1077,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 10753191.0364,
+    "mcap_eok": 10726612.1056,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1060,7 +1102,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1353062.1114,
+    "mcap_eok": 1349717.714,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1085,12 +1127,12 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1145804.3295,
+    "mcap_eok": 1142972.2163,
     "bucket": "코어",
     "holdco": false,
     "status": "in",
     "why": "해외 후보 중 1위 (보유 유지 가산 +5)",
-    "weight_pct": 7.1
+    "weight_pct": 7.0
    },
    {
     "code": "MPWR",
@@ -1111,7 +1153,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 928509.9021,
+    "mcap_eok": 926214.881,
     "bucket": "코어",
     "holdco": false,
     "status": "in",
@@ -1137,7 +1179,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1847381.262,
+    "mcap_eok": 1842815.0436,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1162,7 +1204,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 828175.8619,
+    "mcap_eok": 826128.8389,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1187,7 +1229,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 671344.2922,
+    "mcap_eok": 669684.9138,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1212,7 +1254,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 23722507.837,
+    "mcap_eok": 23663872.3222,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1237,7 +1279,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1041388.2357,
+    "mcap_eok": 1038814.2104,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1262,7 +1304,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 25419327.8959,
+    "mcap_eok": 25356498.3086,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1287,7 +1329,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 3132084.5373,
+    "mcap_eok": 3124342.8858,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1312,7 +1354,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1450969.1757,
+    "mcap_eok": 1447382.779,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1337,7 +1379,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1708519.5334,
+    "mcap_eok": 1704296.543,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1362,7 +1404,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 1547207.4366,
+    "mcap_eok": 1543383.1654,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1387,7 +1429,7 @@
     "masters_known": null,
     "fscore": null,
     "grade": "white",
-    "mcap_eok": 3925447.5542,
+    "mcap_eok": 3915744.9275,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
