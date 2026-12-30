@@ -18,12 +18,16 @@ jobs:
           path: .cache/px
           key: px2-none
           restore-keys: px2-
-      - name: "lev"
-        run: "python probe_tmp.py lev"
       - name: "us"
         run: "python -W ignore probe_tmp.py us"
-      - name: "kr"
-        run: "python -W ignore probe_tmp.py kr"
+      - name: "table"
+        run: "python -W ignore probe_tmp.py table"
+      - name: "detail"
+        run: "python -W ignore probe_tmp.py detail"
+      - name: "load_long"
+        run: "python -W ignore probe_tmp.py load_long"
+      - name: "long"
+        run: "python -W ignore probe_tmp.py long"
       - uses: actions/cache/save@v4
         if: always()
         with:

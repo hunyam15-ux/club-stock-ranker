@@ -490,7 +490,109 @@ def main_lev():
         print("    ", names[i], f"{c[i] * 100:.1f}/{d[i] * 100:.0f}")
 
 
+def load_res(tag):
+    z = np.load(CD / f"res_{tag}.npz")
+    return [tuple(json.loads(x)) for x in z["names"]], z["R"].astype(float), [str(x) for x in z["months"]], z["turns"]
+
+
+def main_table():
+    """집중도(몇 종목)와 방식별 표: 한 칸의 운이 아니라 이웃까지 고르게 좋은지"""
+    N, R, months, T = load_res("us")
+    ix = {n: i for i, n in enumerate(N)}
+    c, d = stat(R); cut = np.array([k <= "2021-12" for k in months]); c1, _ = stat(R[:, cut]); c2, _ = stat(R[:, ~cut])
+    mom = ["추세(12·3개월)", "12개월 모멘텀", "6개월 모멘텀", "3개월 모멘텀", "위험조정 모멘텀", "위험조정 6개월", "52주 신고가 근접", "추세 기울기×직선성", "시장 뺀 모멘텀", "급증+모멘텀", "모멘텀×변동성", "최근 급등 피하기"]
+    for st, mf in ((0, 0), (1, 0), (0, 1)):
+        print("== 200일선", st, "시장 필터", mf, "(전체/최대손실 | 앞 → 뒤)")
+        for fq in ("M", "W"):
+            for pn in ("시총100", "거래대금100", "시총200"):
+                for f in mom:
+                    print("  ", fq, pn, f.ljust(12), " ".join(f"[{k}] {c[i] * 100:5.1f}/{d[i] * 100:4.0f} {c1[i] * 100:4.0f}→{c2[i] * 100:4.0f}" for k in KS for i in [ix[("가격", fq, pn, f, k, st, mf)]]))
+                A = [[ix[("가격", fq, pn, f, k, st, mf)] for f in mom] for k in KS]
+                print("  ", fq, pn, "** 12방식 평균", " ".join(f"[{k}] {c[a].mean() * 100:5.1f}/{d[a].mean() * 100:4.0f} {c1[a].mean() * 100:4.0f}→{c2[a].mean() * 100:4.0f}" for k, a in zip(KS, A)))
+    print("== 재무를 함께 본 방식")
+    for fq in ("M", "W"):
+        for f in fam_fund():
+            for st in (0, 1):
+                print("  ", fq, f.ljust(12), st, " ".join(f"[{k}] {c[i] * 100:5.1f}/{d[i] * 100:4.0f} {c1[i] * 100:4.0f}→{c2[i] * 100:4.0f}" for k in KS for i in [ix[("재무", fq, "시총100", f, k, st, 0)]]))
+
+
+def main_detail():
+    """대표 방식 몇 개: 해마다 성적, 담은 종목, 일별 최대손실"""
+    from collector import backtest_us as bu
+    m = Mkt("us", "2017-04"); months = months_of(m)
+    fam = families_price()
+    for fn, kind, n, k, fq in (("추세(12·3개월)", "mc", 200, 1, "M"), ("추세(12·3개월)", "mc", 100, 1, "M"), ("추세(12·3개월)", "mc", 100, 2, "M"), ("추세(12·3개월)", "mc", 100, 3, "M"), ("추세(12·3개월)", "mc", 200, 3, "M"), ("추세(12·3개월)", "dv", 100, 3, "M"),
+                               ("추세(12·3개월)", "mc", 100, 5, "M"), ("12개월 모멘텀", "mc", 100, 3, "M"), ("6개월 모멘텀", "dv", 100, 2, "W"), ("6개월 모멘텀", "mc", 100, 3, "M")):
+        F = {}
+
+        def ch(t, prev):
+            p = m.pool(t, kind, n)
+            if t not in F:
+                F[t] = price_feats(m, t)
+            x = fam[fn]({a: b[p] for a, b in F[t].items()}); o = np.argsort(-np.where(np.isnan(x), -1e9, x))[:k]
+            return {m.codes[p[a]]: 1 / k for a in o}
+        nav, to, holds = bu.simulate(m.M if fq == "M" else m.W, ch, m.P, m.codes, m.M[0], 1.0, .0015, 1.025 ** (1 / 252) - 1)
+        yy = (len(nav) - 1) / 252
+        d0 = m.dates[m.M[0]:]
+        yr, pv = {}, 1.0
+        for i, d in enumerate(d0):
+            if i + 1 == len(d0) or d0[i + 1][:4] != d[:4]:
+                yr[d[:4]] = round((nav[i] / pv - 1) * 100); pv = nav[i]
+        tax = np.prod([1 + (x / 100 * (.78 if x > 0 else 1)) for x in yr.values()]) ** (1 / yy) - 1
+        print(f"## {fn} {kind}{n} {k}종목 {fq}: 연 {(nav[-1] ** (1 / yy) - 1) * 100:.1f}% (양도세 22% 뒤 {tax * 100:.1f}%) 일별 최대손실 {bu.mdd_info(nav)[0] * 100:.1f}% 회전 {to * 100:.0f}% 해마다 {yr}")
+        L = [(m.dates[t][:7], "·".join(h)) for t, h in holds.items()]
+        if fq == "M":
+            out, last = [], None
+            for a, b in L:
+                if b != last:
+                    out.append(f"{a} {b}")
+                last = b
+            print("     ", " | ".join(out))
+        # 어떤 종목이 벌어 줬나
+        g = {}
+        ts = sorted(holds)
+        ci = {c: i for i, c in enumerate(m.codes)}
+        for a, b in zip(ts, ts[1:] + [len(m.dates) - 2]):
+            for c, w in holds[a].items():
+                g[c] = g.get(c, 0) + w * np.log(m.P[ci[c], b + 1] / m.P[ci[c], a + 1])
+        s = sorted(g.items(), key=lambda x: -x[1])
+        print("      기여(로그 합):", [(c, round(v, 2)) for c, v in s[:10]], "…", [(c, round(v, 2)) for c, v in s[-6:]])
+
+
+def main_long():
+    """같은 방식을 2006~2017 봄에도(2008년 금융위기 포함). 지금 상장된 종목만이라 실제보다 좋게 나온다"""
+    m = Mkt("us_long", "2006-01"); months = months_of(m)
+    F = all_feats_m(m)
+    keep = {k: v for k, v in families_price().items() if k in ("추세(12·3개월)", "12개월 모멘텀", "6개월 모멘텀", "3개월 모멘텀", "추세 기울기×직선성", "시장 뺀 모멘텀", "저변동성", "52주 신고가 근접")}
+    N, R, T = grid(m, {"시총100": ("mc", 100), "거래대금100": ("dv", 100), "시총200": ("mc", 200)}, keep, F, .0015, .0015, RF, months, "가격", freqs=("M",))
+    a = np.array([k < "2017-05" for k in months])
+    c, d = stat(R[:, a]); e, h = stat(R[:, ~a]); al, dl = stat(R)
+    b = index_monthly(m, months); print("S&P500 2006~2017.4", brief(b[a]), "| 2017.5~", brief(b[~a]))
+    for i, n in enumerate(N):
+        if n[5] == 0 and n[6] == 0:
+            print("  ", n[2], n[3], n[4], f"2006~2017.4: {c[i] * 100:.1f}/{d[i] * 100:.0f} | 2017.5~: {e[i] * 100:.1f}/{h[i] * 100:.0f} | 20년: {al[i] * 100:.1f}/{dl[i] * 100:.0f}")
+
+
+def all_feats_m(m):
+    return {t: price_feats(m, t) for t in m.M}
+
+
+def load_long():
+    from collector import us
+    global DAYS
+    f = CD / "us_long.npz"
+    if f.exists():
+        return
+    DAYS = 8200
+    g = CD / "us.npz"; bak = CD / "us_bak.npz"
+    g.rename(bak)
+    try:
+        build_us(); g.rename(f)
+    finally:
+        bak.rename(g)
+
+
 if __name__ == "__main__":
     for a in sys.argv[1:]:
         say("########", a)
-        {"load": main_load, "load_us": lambda: (build_macro(), build_us()), "load_kr": build_kr, "us": main_us, "kr": main_kr, "lev": main_lev}[a]()
+        {"load": main_load, "load_us": lambda: (build_macro(), build_us()), "load_kr": build_kr, "us": main_us, "kr": main_kr, "lev": main_lev, "table": main_table, "detail": main_detail, "long": main_long, "load_long": load_long}[a]()
