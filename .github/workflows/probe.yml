@@ -14,5 +14,4 @@ jobs:
           path: .cache/ohlc.npz
           key: ohlc-research-1
       - run: pip install -q -r requirements.txt
-      - run: python -m collector.backtest_lev --out /tmp/lev.json
-      - run: python -m collector.backtest_day --out /tmp/day.json --cache .cache/ohlc.npz && python3 -c "import json;d=json.load(open('/tmp/day.json'));[print('YEARS',k,v['sim']['years']) for k,v in d['setups'].items()];print('BENCH',d['bench'],d['n_stocks'],d['from'],d['to'],[ (k,v['cant_buy']) for k,v in d['setups'].items()])"
+      - run: python3 probe_tmp.py
