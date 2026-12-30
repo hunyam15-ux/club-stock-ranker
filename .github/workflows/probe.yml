@@ -1,0 +1,19 @@
+name: probe
+on:
+  push:
+    paths: [".github/workflows/probe.yml", "probe.patch", "probe_tmp.py", "probe_run.sh"]
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt yfinance
+      - run: "[ -s probe.patch ] && git apply probe.patch || true"
+      - env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: bash probe_run.sh

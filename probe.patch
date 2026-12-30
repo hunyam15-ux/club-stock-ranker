@@ -1,0 +1,202 @@
+diff --git a/collector/backtest.py b/collector/backtest.py
+index 63aa3ff..ba37908 100644
+--- a/collector/backtest.py
++++ b/collector/backtest.py
+@@ -349,6 +349,8 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
+     cost = bt.get("cost", {"commission": 0.00015, "slippage": 0.001})
+     cut = bt.get("split", "2021-12")
+ 
++    hf = ROOT / "data" / "holdco.json"      # 지금 지주사인 회사(매일 갱신에서 저장). 과거에도 지주사였다고 본다
++    holdcos = set(json.loads(hf.read_text(encoding="utf-8"))) if hf.exists() else set()
+     # 월별 후보·점수는 변형끼리 같다 → 한 번만 계산
+     daily_ix: dict[str, tuple] = {}
+     months_data = []
+@@ -400,7 +402,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
+                 "masters": masters.check(rows, mc, px), "fscore": masters.fscore(rows), "_fin_rows": rows,
+                 "mom": hist[-2] / hist[0] - 1 if hist[0] and hist[-2] else None,
+                 "ret_3m": r3 * 100 if r3 is not None else None,
+-                "is_financial": sectors.get(c) in FIN_SECT, "is_holdco": (names.get(c) or "").endswith(("홀딩스", "지주")),
++                "is_financial": sectors.get(c) in FIN_SECT, "is_holdco": c in holdcos or ((names.get(c) or "").endswith(("홀딩스", "지주")) and sectors.get(c) not in FIN_SECT),
+             })
+         have = [x for x in cands if not x.get("nofin")]
+         score_month(have, w_sc)
+diff --git a/collector/dart.py b/collector/dart.py
+index 9e3efca..d0ab82c 100644
+--- a/collector/dart.py
++++ b/collector/dart.py
+@@ -21,19 +21,31 @@ REPRT = {"11011": "사업보고서", "11014": "3분기보고서", "11012": "반
+ 
+ 
+ class Dart:
++    """DART 서버가 멈추면(연결 실패가 잇따르면) 이번 실행에서는 더 부르지 않는다 — 한 번에 1분씩 기다리다 전체 갱신이 멈추는 것을 막는다."""
++    _bad = [0]                 # 잇따른 연결 실패 수(객체끼리 같이 센다)
++    MAX_BAD = 6
++
+     def __init__(self, sess, cache_dir: Path):
+         self.key = os.environ.get("DART_API_KEY", "").strip()
+         self.sess = sess
+         self.cache_dir = cache_dir
+         self._corp: dict[str, str] | None = None
++        self._corp_failed = False
+ 
+     @property
+     def enabled(self) -> bool:
+         return bool(self.key)
+ 
+     def _call(self, name: str, **params) -> dict:
++        if self._bad[0] >= self.MAX_BAD:
++            raise RuntimeError("DART 응답 없음 — 이번 실행에서는 건너뜀")
+         params["crtfc_key"] = self.key
+-        r = get(self.sess, f"{BASE}/{name}.json", params=params, sleep=0.15)
++        try:
++            r = get(self.sess, f"{BASE}/{name}.json", params=params, sleep=0.15, retries=1)
++        except Exception:
++            self._bad[0] += 1
++            raise
++        self._bad[0] = 0
+         js = r.json()
+         st = js.get("status")
+         if st == "013":  # 조회된 데이터 없음
+@@ -45,7 +57,13 @@ class Dart:
+     # ------------------------------------------------------------ 고유번호
+     def corp_code(self, stock_code: str) -> str | None:
+         if self._corp is None:
+-            self._corp = self._load_corp_codes()
++            if self._corp_failed:
++                raise RuntimeError("DART 고유번호 파일을 받지 못함")
++            try:
++                self._corp = self._load_corp_codes()
++            except Exception:
++                self._corp_failed = True       # 종목마다 다시 받으려다 몇 시간을 쓰지 않게
++                raise
+         return self._corp.get(stock_code)
+ 
+     def _load_corp_codes(self) -> dict[str, str]:
+diff --git a/collector/groups.py b/collector/groups.py
+index b2a09f3..7376748 100644
+--- a/collector/groups.py
++++ b/collector/groups.py
+@@ -14,6 +14,12 @@ _NOT_HOLD_RE = re.compile(r"지주회사에서\s*제외|지주회사\s*요건.{0
+ 
+ # 이름 앞부분으로 그룹을 정한다. 긴 접두어부터 검사(HDC를 HD보다 먼저).
+ _PREFIX = [
++    ("IPARK", "HDC"), ("아이파크", "HDC"), ("현대산업개발", "HDC"),      # HDC현대산업개발 → IPARK현대산업개발(2026)
++    ("한올바이오파마", "대웅"), ("이수", "이수"), ("다우", "다우"), ("키움", "다우"), ("BGF", "BGF"), ("덕산", "덕산"), ("HLB", "HLB"),
++    ("아시아나", "한진"), ("진에어", "한진"), ("에어부산", "한진"), ("제주항공", "애경"), ("AK", "애경"), ("애경", "애경"),
++    ("호텔신라", "삼성"), ("제일기획", "삼성"), ("에스원", "삼성"), ("멀티캠퍼스", "삼성"), ("레인보우로보틱스", "삼성"),
++    ("코웨이", "넷마블"), ("넷마블", "넷마블"), ("스튜디오드래곤", "CJ"), ("가온전선", "LS"), ("INVENI", "LS"), ("E1", "LS"),
++    ("태영", "태영"), ("티와이", "태영"), ("SBS", "태영"), ("SNT", "SNT"), ("쿠쿠", "쿠쿠"), ("지누스", "현대백화점"),
+     ("HDC", "HDC"), ("HD", "HD현대"), ("현대중공업", "HD현대"), ("현대미포", "HD현대"), ("현대일렉트릭", "HD현대"),
+     ("SK", "SK"), ("LG", "LG"), ("LX", "LX"), ("LS", "LS"), ("GS", "GS"), ("CJ", "CJ"), ("DL", "DL"),
+     ("HL", "HL"), ("KCC", "KCC"), ("OCI", "OCI"), ("DB", "DB"), ("KG", "KG"),
+@@ -35,6 +41,9 @@ _HYUNDAI_MOTOR = {"현대차", "기아", "현대모비스", "현대글로비스"
+                   "현대제철", "현대비앤지스틸", "이노션", "현대차증권", "현대무벡스"}
+ 
+ 
++_EXACT = {"에스엠": "카카오"}
++
++
+ def is_holdco(r: dict) -> bool:
+     if r.get("is_financial"):
+         return False  # 금융지주는 은행·증권 업종끼리 비교하는 게 맞다
+@@ -47,11 +56,40 @@ def is_holdco(r: dict) -> bool:
+     return bool(_HOLD_RE.search(text))
+ 
+ 
++_SPOKEN = [("에이치디씨", "HDC"), ("에이치디", "HD"), ("에스케이", "SK"), ("엘지", "LG"), ("지에스", "GS"), ("엘에스", "LS"), ("엘엑스", "LX"),
++           ("씨제이", "CJ"), ("케이티", "KT"), ("디엘", "DL"), ("에이치엘", "HL"), ("케이씨씨", "KCC"), ("오씨아이", "OCI"), ("디비", "DB")]
++
++
++def corp_name(s: str | None) -> str:
++    """공시의 회사 이름 → 상장 이름과 견줄 수 있게: '에이치디씨 주식회사' → 'HDC'"""
++    s = re.sub(r"주식회사|유한회사|\(주\)|㈜|\s", "", s or "")
++    for a, b in _SPOKEN:
++        if s.startswith(a):
++            return b + s[len(a):]
++    return s
++
++
++def link_groups(recs: list[dict]) -> int:
++    """최대주주가 다른 상장사면 그 회사와 같은 그룹으로 묶는다(이름만으로는 모르는 모회사·자회사). 묶은 수를 돌려준다."""
++    by = {corp_name(r.get("name")): r for r in recs}
++    n = 0
++    for _ in range(3):                       # 손자회사까지
++        for r in recs:
++            p = by.get(corp_name(((r.get("dart") or {}).get("holder") or {}).get("name")))
++            if p and p is not r and r.get("group") != p.get("group"):
++                r["group"] = p["group"]
++                n += 1
++    return n
++
++
+ def group_of(name: str | None) -> str:
+     n = (name or "").strip()
+     base = re.sub(r"(우|우B|2우B|3우B)$", "", n)
++    base = re.sub(r"(홀딩스|지주)$", "", base) or base      # 풍산홀딩스 = 풍산
+     if base in _HYUNDAI_MOTOR:
+         return "현대차"
++    if base in _EXACT:
++        return _EXACT[base]
+     for pre, g in _PREFIX:
+         if base.startswith(pre):
+             return g
+diff --git a/collector/main.py b/collector/main.py
+index c67b7c0..8d7474e 100644
+--- a/collector/main.py
++++ b/collector/main.py
+@@ -21,7 +21,7 @@ import yaml
+ 
+ from . import consensus, macro, market, scoring, strategy, thesis, universe
+ from .dart import Dart
+-from .groups import group_of, is_holdco
++from .groups import group_of, is_holdco, link_groups
+ from . import backtest_lev, daytrade, gurus, masters, myport, sec_us, us
+ from .fin_history import Budget, FinHistory, rows_of, run_updates
+ from .sheet import club_target, fetch_csv, parse_sheet
+@@ -531,6 +531,9 @@ def main(argv=None) -> int:
+         cl = [x[4] for x in (r.get("_daily") or [])][-251:]
+         r["trend_break"] = len(cl) >= 200 and cl[-1] < sum(cl[-200:]) / 200
+         r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
++    log.info("최대주주로 같은 그룹에 묶은 종목: %d", link_groups(recs))
++    if len(hold) >= 30:       # 백테스트가 지주사를 가려내는 데 쓴다
++        (ROOT / "data" / "holdco.json").write_text(json.dumps({r["code"]: r["name"] for r in sorted(hold, key=lambda r: r["code"])}, ensure_ascii=False, indent=0), encoding="utf-8")
+     port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes, prev_value=prev_value)
+     ov = cfg_sc.get("overseas") or {}
+     usd = None
+diff --git a/collector/strategy.py b/collector/strategy.py
+index b6b7fde..75e7618 100644
+--- a/collector/strategy.py
++++ b/collector/strategy.py
+@@ -152,6 +152,8 @@ def value_picks(elig: list[dict], taken: list[dict], groups: dict, sel: dict, pr
+         p = s["pick"]
+         held = s["code"] in prev_value
+         loss = s.get("loss") or ((s.get("_fin_rows") or [{}])[-1].get("ni_parent") or 0) < 0
++        if vs.get("skip_holdco") and s.get("is_holdco"):      # 지주사는 늘 싸게 거래돼(지주 할인) '싸다'가 신호가 되지 못한다
++            return False
+         return (s["code"] not in codes and not loss and p["quality"] >= vs["min_quality"]
+                 and p["value"] >= (vs["exit_value"] if held else vs["min_value"]) and (held or not vs.get("turn") or s.get("turned")))
+     for s in sorted((s for s in elig if ok(s)), key=lambda s: (s["code"] not in prev_value, -s["pick"]["value"], -s["pick"]["score"])):
+diff --git a/config/scoring.yaml b/config/scoring.yaml
+index dd1c630..cb97f0d 100644
+--- a/config/scoring.yaml
++++ b/config/scoring.yaml
+@@ -148,7 +148,8 @@ strategy:
+     cycle_exit: true                # 주가가 200일 평균 아래로 꺾인 종목은 팔고 담지 않음(가치주 자리는 예외)
+     # 가치주 자리(2026-12-30): 8자리 중 n자리는 200일 평균을 보지 않고 '싸고 튼튼한' 종목으로 — 국내 1·해외 1, 자리마다 같은 비중
+     #   새로 담기: 가치 min_value 이상 · 퀄리티 min_quality 이상 · 흑자 / 팔기: 가치가 exit_value 아래로 내려가면(= 비싸지면). 끄려면 null
+-    value_slots: {n: 2, min_value: 70, exit_value: 50, min_quality: 50}
++    #   skip_holdco: 지주사 제외(늘 할인돼 거래되므로 '싸다'가 신호가 되지 못함)
++    value_slots: {n: 2, min_value: 70, exit_value: 50, min_quality: 50, skip_holdco: true}
+     require_quality: false          # ROE 등 퀄리티 필수 조건 끔
+     focus: {temperature: 5, min_pct: 2}   # 비중 = 점수 집중형: 5점 앞설 때마다 약 2.7배, 상한 없음 · 2% 미만은 버림
+     min_score: 55                   # 선정 점수 55점 미만은 자리가 남아도 담지 않음(남는 몫은 지수 ETF)
+@@ -230,7 +231,8 @@ backtest:
+     # 200일선 규칙이 가치주를 막는 문제의 대안들 — 결과를 보기 전에 정해 두고 모두 공개한다(2026-12-30). 여기서 '가치주 자리 2개'를 골라 지금 방식이 됐다
+     - {id: vexempt, name: "가치주는 예외", desc: "가치 70점·퀄리티 50점 이상이면 200일선 아래여도 담음", set: {strategy.selection.value_slots: null, strategy.selection.value_exempt: {min_value: 70, min_quality: 50}}}
+     - {id: vturn, name: "가치주 예외, 60일선 회복 뒤", desc: "위와 같되 60일 평균 위로 돌아선 종목만", set: {strategy.selection.value_slots: null, strategy.selection.value_exempt: {min_value: 70, min_quality: 50, turn: true}}}
+-    - {id: vslot_turn, name: "가치주 자리 2개, 60일선 회복 뒤", desc: "가치주 자리에 60일 평균 위로 돌아선 종목만 새로 담음", set: {strategy.selection.value_slots: {n: 2, min_value: 70, exit_value: 50, min_quality: 50, turn: true}}}
++    - {id: vslot_turn, name: "가치주 자리 2개, 60일선 회복 뒤", desc: "가치주 자리에 60일 평균 위로 돌아선 종목만 새로 담음", set: {strategy.selection.value_slots.turn: true}}
++    - {id: vslot_hold, name: "가치주 자리에 지주사도", desc: "가치주 자리에 지주사를 허용", set: {strategy.selection.value_slots.skip_holdco: false}}
+     - {id: pen5, name: "제외 대신 5점 감점", desc: "200일선 아래 종목을 빼지 않고 5점만 깎음", set: {strategy.selection.value_slots: null, strategy.selection.cycle_exit: false, strategy.selection.trend_penalty: 5}}
+     - {id: pen10, name: "제외 대신 10점 감점", desc: "200일선 아래 종목을 빼지 않고 10점만 깎음", set: {strategy.selection.value_slots: null, strategy.selection.cycle_exit: false, strategy.selection.trend_penalty: 10}}
+     - {id: balanced, name: "직전 방식", desc: "다섯 항목 균형 + 재무·목표가·섹터 제한, 한 종목 15% 상한", set: {
