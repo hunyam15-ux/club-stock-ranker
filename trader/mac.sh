@@ -1,6 +1,7 @@
 #!/bin/bash
-# 맥·리눅스: bash trader/mac.sh install | login | plan | auto | status | run
-cd "$(dirname "$0")/.." || exit 1
+# 맥·리눅스: bash mac.sh install | plan | login | auto | status | run
+cd "$(dirname "$0")" || exit 1
+[ -f trader/app.py ] || cd ..
 export PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
 if ! command -v uv >/dev/null; then
   if command -v brew >/dev/null; then brew install uv; else echo "uv 가 없습니다. https://docs.astral.sh/uv/ 안내대로 설치한 뒤 다시 실행하세요."; exit 1; fi
@@ -11,5 +12,5 @@ case "$1" in
   login) $RUN kiwoomcli setup ;;
   plan) $RUN python -m trader plan --cash "${2:-10000000}" ;;
   auto|status|run) $RUN python -m trader "$1" ;;
-  *) echo "사용법: bash trader/mac.sh install | login | plan | auto | status | run" ;;
+  *) echo "사용법: bash mac.sh install | plan | login | auto | status | run" ;;
 esac

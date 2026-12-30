@@ -388,6 +388,17 @@ def focus_weights(scores: dict[str, float], budget: float, fo: dict) -> dict[str
     return {}
 
 
+def round_sum(w: dict[str, float], nd: int = 1) -> dict[str, float]:
+    """소수 첫째 자리로 맞추되 합계가 틀어지지 않게, 반올림에서 가장 많이 깎인 것부터 올린다."""
+    import math
+    k = 10 ** nd
+    lo = {c: math.floor(v * k + 1e-6) for c, v in w.items()}
+    left = round(sum(w.values()) * k) - sum(lo.values())
+    for c in sorted(w, key=lambda c: lo[c] - w[c] * k)[:max(0, left)]:
+        lo[c] += 1
+    return {c: v / k for c, v in lo.items()}
+
+
 def merge_focus(port: dict, kr: list[dict], up: dict, us_: list[dict], investable: float, cfg: dict, prev: set) -> None:
     """국내·해외 후보를 한 줄로 세워 상위 종목만, 점수대로 비중을 다시 매긴다. port·up 과 각 종목을 고친다.
     가치주 자리(value_slots)는 시장마다 하나씩(모자라면 다른 시장에서) 같은 비중으로 채운다."""
@@ -406,9 +417,10 @@ def merge_focus(port: dict, kr: list[dict], up: dict, us_: list[dict], investabl
                 if q[m] and len(vals) < vs["n"]:
                     vals.append(q[m].pop(0))
     fw.update({c: investable / size for c in vals})
+    fw = round_sum(fw)
     top = {s["code"] for _, s in cand[:main]}
     for (m, s) in held:
-        w = round(fw.get(s["code"], 0.0), 1)
+        w = fw.get(s["code"], 0.0)
         p = port if m == "KR" else up
         e = next(e for e in p["log"] if e["code"] == s["code"])
         s["weight_pct"] = w

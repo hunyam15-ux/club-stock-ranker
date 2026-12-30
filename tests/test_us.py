@@ -119,6 +119,13 @@ def test_focus_weights():
     assert abs(w["a"] - w["b"]) < 1e-9 and 2.6 < w["a"] / w["c"] < 2.8
 
 
+def test_round_sum():
+    w = {"a": 17.46, "b": 14.88, "c": 9.97, "d": 6.29, "e": 5.36, "f": 6.04, "g": 10.0, "h": 10.0}
+    r = strategy.round_sum(w)
+    assert round(sum(r.values()), 6) == 80.0 and all(abs(r[c] - w[c]) < 0.1 for c in w)      # 그냥 반올림하면 80.1
+    assert strategy.round_sum({}) == {} and strategy.round_sum({"a": 80.0}) == {"a": 80.0}
+
+
 def test_universe_dedup():
     def x(code, name, eng, m):
         return {"type": "stock", "code": code, "name": name, "eng": eng, "price": 1, "mcap_usd": m * 1e9}

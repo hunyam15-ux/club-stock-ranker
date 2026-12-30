@@ -532,8 +532,10 @@ def main(argv=None) -> int:
         r["trend_break"] = len(cl) >= 200 and cl[-1] < sum(cl[-200:]) / 200
         r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
     log.info("최대주주로 같은 그룹에 묶은 종목: %d", link_groups(recs))
-    if len(hold) >= 30:       # 백테스트가 지주사를 가려내는 데 쓴다
-        (ROOT / "data" / "holdco.json").write_text(json.dumps({r["code"]: r["name"] for r in sorted(hold, key=lambda r: r["code"])}, ensure_ascii=False, indent=0), encoding="utf-8")
+    if len(hold) >= 30:       # 백테스트가 지주사를 가려내는 데 쓴다. 오늘 분석 대상이 아닌 회사는 전에 적어 둔 대로 둔다
+        hf, seen = ROOT / "data" / "holdco.json", {r["code"] for r in recs}
+        keep = {c: n for c, n in (json.loads(hf.read_text(encoding="utf-8")) if hf.exists() else {}).items() if c not in seen}
+        hf.write_text(json.dumps(dict(sorted({**keep, **{r["code"]: r["name"] for r in hold}}.items())), ensure_ascii=False, indent=0), encoding="utf-8")
     port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes, prev_value=prev_value)
     ov = cfg_sc.get("overseas") or {}
     usd = None
