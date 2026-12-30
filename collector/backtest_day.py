@@ -163,7 +163,7 @@ def run(out: Path, cache: Path | None = None, panel=None, start="2015-07", cut="
         res[k] = {"name": D.SETUPS.get(k, {}).get("name", "아무 종목이나"), "desc": D.SETUPS.get(k, {}).get("desc", "거래대금 50억 넘는 종목 중 무작위(비교 기준)"),
                   "no_slip": round(float(free.mean()) * 100, 2) if len(free) else None,
                   "overnight": {"gross": round(float(ov.mean()) * 100, 2), "net": round(float(ovc.mean()) * 100, 2)} if len(ov) > 20 else None,
-                  "all": describe(r[ok]), "design": describe(r[a]), "valid": describe(r[b]), "cant_buy": round(float((state == 1).mean()) * 100, 1),
+                  "all": describe(r[ok]), "design": describe(r[a]), "valid": describe(r[b]), "cant_buy": round(float((state == 1).mean()) * 100, 1) if len(state) else None,
                   "sim": {**nav_stats(nav, dates[t0:]), "trades": n_tr},
                   "nav": [round(float(x), 4) for x in _monthly(nav, dates[t0:])[1]]}
         log.info("%s: %s | 설계 %s | 검증 %s | 5칸 %s", res[k]["name"], res[k]["all"], res[k]["design"], res[k]["valid"],
