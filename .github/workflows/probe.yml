@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q -r requirements.txt $(cat probe_req.txt 2>/dev/null)
+      - run: pip install -q -r requirements.txt yfinance
       - run: "[ -s probe.patch ] && git apply probe.patch || true"
       - env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
