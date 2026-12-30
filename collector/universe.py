@@ -45,6 +45,7 @@ def fetch_listing(sess) -> list[dict]:
                 "change_pct": to_num(it.get("fluctuationsRatio")),
                 "mcap_eok": to_num(it.get("marketValue")),
                 "trade_value_mil": to_num(it.get("accumulatedTradingValue")),
+                "volume": to_num(it.get("accumulatedTradingVolumeRaw") or it.get("accumulatedTradingVolume")),
                 "price_time": it.get("localTradedAt"),
                 "trading": ((it.get("tradeStopType") or {}).get("name") or "TRADING") == "TRADING",
             })

@@ -10,7 +10,15 @@
 """
 from __future__ import annotations
 
+import json
+import re
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
 import numpy as np
+
+from . import market
+from .util import get, log, round_tick, session, to_num
 
 SETUPS = {
     "breakout": {"name": "거래량 돌파", "desc": "20일 최고가를 평소 3배 거래량으로 뚫은 종목"},
@@ -133,3 +141,229 @@ def trades(ev_i, ev_t, O, H, L, C, V, stop=STOP, target=TARGET, days=DAYS):
         else:
             state[j] = 2
     return entry, xd, xp, state
+
+
+# ------------------------------------------------------------------ 테마(네이버)
+THEME_URL = "https://m.stock.naver.com/api/stocks/theme"
+NOT_THEME = re.compile(r"신규상장")          # 재료가 아니라 상장 시기로 묶인 그룹
+HOT5, HOT15 = 0.60, 1.00                      # 거래소 투자경고 지정 기준의 상승률(5일 60%·15일 100%)
+MIN_THEME_TV = 300                            # 억원. 거래가 거의 없는 테마는 순위에서 뺀다
+SIDE_TOP = 12
+
+
+def fetch_themes(sess) -> list[dict]:
+    out = []
+    for page in range(1, 8):
+        js = get(sess, THEME_URL, params={"page": page, "pageSize": 100}, sleep=0.1).json()
+        for g in js.get("groups") or []:
+            out.append({"no": g["no"], "name": g["name"], "chg": to_num(g.get("changeRate")), "up": g.get("riseCount"),
+                        "down": g.get("fallCount"), "n": g.get("totalCount")})
+        if page * 100 >= (js.get("totalCount") or 0):
+            break
+    return out
+
+
+def fetch_members(themes: list[dict], workers: int = 6) -> dict[int, list[str]]:
+    def one(t):
+        codes, page = [], 1
+        try:
+            while True:
+                js = get(session(), f"{THEME_URL}/{t['no']}", params={"page": page, "pageSize": 100}, sleep=0.1).json()
+                got = [x["itemCode"] for x in js.get("stocks") or [] if x.get("itemCode")]
+                codes += got
+                if len(got) < 100:
+                    return t["no"], codes
+                page += 1
+        except Exception:  # noqa: BLE001
+            return t["no"], codes
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        return dict(ex.map(one, themes))
+
+
+def leaders(codes, q: dict[str, dict], top: int = 6) -> list[str]:
+    """대장주: 많이 오르면서 돈도 많이 몰린 순(등락률 × √거래대금)"""
+    L = [(q[c]["chg"] * (q[c]["tv"] or 0) ** 0.5, c) for c in codes if c in q and (q[c]["chg"] or 0) > 0]
+    return [c for _, c in sorted(L, reverse=True)[:top]]
+
+
+def rank_themes(themes: list[dict], members: dict, q: dict[str, dict]) -> list[dict]:
+    """q: {종목: {name, price, chg(%), tv(억)}}"""
+    out = []
+    for t in themes:
+        codes = members.get(t["no"]) or members.get(str(t["no"])) or []
+        tv = sum(q[c]["tv"] or 0 for c in codes if c in q)
+        if NOT_THEME.search(t["name"]) or t["chg"] is None or (t["n"] or 0) < 4 or tv < MIN_THEME_TV:
+            continue
+        out.append({**t, "tv": round(tv), "top": leaders(codes, q)})
+    return sorted(out, key=lambda t: -t["chg"])
+
+
+# ------------------------------------------------------------------ 하루 한 번: 장 마감 자료로
+def panel(daily: dict[str, list], upto: str | None = None, days: int = 70):
+    """{종목: 일봉} → (날짜, 종목, O·H·L·C·V). upto 이후 날짜는 버린다(장중 미완성 봉 제외)."""
+    cnt: dict[str, int] = {}
+    for dd in daily.values():
+        for r in dd[-days - 5:]:
+            cnt[r[0]] = cnt.get(r[0], 0) + 1
+    dates = sorted(d for d, n in cnt.items() if n >= max(1, len(daily) * 0.05) and (not upto or d <= upto))[-days:]
+    ix = {d: i for i, d in enumerate(dates)}
+    codes = list(daily)
+    X = np.full((5, len(codes), len(dates)), np.nan)
+    for i, c in enumerate(codes):
+        for r in daily[c][-days - 5:]:
+            j = ix.get(r[0])
+            if j is not None:
+                X[:, i, j] = r[1:6]
+    O, H, L, C, V = X
+    halt = ~(O > 0) & (C > 0)
+    for a in (O, H, L):
+        a[halt] = C[halt]
+    V[halt] = 0
+    return dates, codes, (O, H, L, C, V)
+
+
+def update_log(path: Path, dates, codes, A, sig, f, names, per_setup: int = 5) -> dict:
+    """화면에 띄운 후보가 실제로 어떻게 됐는지 그대로 쌓는다(고치거나 지우지 않는다)."""
+    from .backtest import tax_rate
+    O, H, L, C, V = A
+    lg = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"start": dates[-1], "trades": []}
+    tr = lg["trades"]
+    seen = {(t["d"], t["c"], t["s"]) for t in tr}
+    for k, s in sig.items():
+        idx = sorted(np.where(s[:, -1])[0], key=lambda i: -f["tv"][i, -1])[:per_setup]
+        for i in idx:
+            if (dates[-1], codes[i], k) not in seen:
+                tr.append({"d": dates[-1], "c": codes[i], "n": names.get(codes[i], codes[i]), "s": k, "p": round(float(C[i, -1]))})
+    di, ci = {d: i for i, d in enumerate(dates)}, {c: i for i, c in enumerate(codes)}
+    side = COMMISSION + SLIPPAGE
+    for t in tr:
+        if "st" in t or t["d"] not in di or t["c"] not in ci:
+            continue
+        i, j = ci[t["c"]], di[t["d"]]
+        en, xd, xp, st = (x[0] for x in trades(np.array([i]), np.array([j]), O, H, L, C, V))
+        if st == 1:
+            t["st"] = 1                                          # 살 수 없었음
+        elif st == 0:
+            tax = tax_rate(int(dates[xd][:4]))
+            t.update(st=0, e=round(float(en)), x=round(float(xp)), xd=dates[xd],
+                     r=round(float((xp * (1 - side - tax)) / (en * (1 + side)) - 1) * 100, 2))
+    done = [t for t in tr if t.get("st") == 0]
+    lg["sum"] = {k: {"n": len(r), "win": round(sum(x > 0 for x in r) / len(r) * 100), "avg": round(sum(r) / len(r), 2)}
+                 for k in [*SETUPS, "all"] if (r := [t["r"] for t in done if k in ("all", t["s"])])}
+    lg["trades"] = tr[-1500:]
+    path.write_text(json.dumps(lg, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+    return lg
+
+
+def build(sess, listing: list[dict], daily: dict[str, list], out_dir: Path, now, workers: int = 8) -> dict:
+    """day.json(화면) · day_base.json(장중 갱신용 기준값) · day_log.json(실제 성적)"""
+    from . import universe
+    items = [it for it in listing if universe.is_excluded({**it, "trading": True}, {}) is None]
+    miss = [it["code"] for it in items if it["code"] not in daily]
+
+    def one(c):
+        try:
+            return c, market.fetch_daily(session(), c, 80)
+        except Exception:  # noqa: BLE001
+            return c, None
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        extra = {c: dd for c, dd in ex.map(one, miss) if dd}
+    ok = {it["code"] for it in items}
+    daily = {**{c: dd for c, dd in daily.items() if dd and c in ok}, **extra}
+    today = now.strftime("%Y-%m-%d")
+    done = now.hour * 60 + now.minute >= 15 * 60 + 35                    # 정규장이 끝난 뒤에만 오늘 봉을 쓴다
+    upto = today if done else max((dd[-1][0] for dd in daily.values() if dd[-1][0] < today), default=None)
+    if not done:
+        prev = {r[0] for dd in list(daily.values())[:50] for r in dd if r[0] < today}
+        upto = max(prev) if prev else upto
+    dates, codes, A = panel(daily, upto)
+    O, H, L, C, V = A
+    f = features(*A)
+    sig = signals(*A, f)
+    names = {it["code"]: it["name"] for it in items}
+    mcap = {it["code"]: it.get("mcap_eok") for it in items}
+    big = set(sorted(mcap, key=lambda c: -(mcap[c] or 0))[:100])          # 시총 100위 안은 투자경고 지정 대상이 아님
+    ci = {c: i for i, c in enumerate(codes)}
+
+    def ret(i, n):
+        v = C[i, -1] / C[i, -1 - n] - 1 if C.shape[1] > n else np.nan
+        return None if np.isnan(v) else round(float(v) * 100, 1)
+
+    def hot(c):
+        i = ci.get(c)
+        if i is None or c in big or C.shape[1] < 17:
+            return False
+        r5, r15 = C[i, -1] / C[i, -6] - 1, C[i, -1] / C[i, -16] - 1
+        return bool(r5 >= HOT5 or r15 >= HOT15)
+    q = {it["code"]: {"name": it["name"], "price": it["price"], "chg": it["change_pct"], "tv": (it.get("trade_value_mil") or 0) / 100}
+         for it in items if it.get("price")}
+
+    def card(c):
+        x, i = q[c], ci.get(c)
+        vr = None if i is None or np.isnan(f["vr"][i, -1]) else round(float(f["vr"][i, -1]), 1)
+        return {"c": c, "n": x["name"], "p": x["price"], "chg": x["chg"], "tv": round(x["tv"]), "vr": vr,
+                "r5": ret(i, 5) if i is not None else None, "hot": hot(c), "mc": round(mcap.get(c) or 0)}
+    themes = fetch_themes(sess)
+    members = fetch_members(themes)
+    ranked = rank_themes(themes, members, q)
+    for t in ranked:
+        idx = [ci[c] for c in members.get(t["no"], []) if c in ci]
+        for n, key in ((5, "r5"), (20, "r20")):
+            v = [x for x in (ret(i, n) for i in idx) if x is not None]
+            t[key] = round(sum(v) / len(v), 1) if v else None
+        t["top"] = [card(c) for c in t["top"]]
+    best: dict[str, dict] = {}
+    for t in ranked:                                                       # 종목마다 오늘 가장 강한 테마 하나
+        for c in members.get(t["no"], []):
+            best.setdefault(c, t)
+    cands = {}
+    for k, s in sig.items():
+        idx = sorted(np.where(s[:, -1])[0], key=lambda i: -f["tv"][i, -1])
+        cands[k] = {"total": len(idx), "list": [
+            {**card(codes[i]), "close": round(float(C[i, -1])), "day": round(float(f["chg"][i, -1]) * 100, 1),
+             "tv": round(float(f["tv"][i, -1]) / 1e8), "theme": (best.get(codes[i]) or {}).get("name"),
+             "stop": round_tick(float(C[i, -1]) * (1 - STOP)), "tp": round_tick(float(C[i, -1]) * (1 + TARGET))}
+            for i in idx[:SIDE_TOP] if codes[i] in q]}
+    res = {"at": now.strftime("%Y-%m-%d %H:%M KST"), "date": dates[-1], "themes": ranked, "cands": cands,
+           "rules": {"stop": STOP * 100, "target": TARGET * 100, "days": DAYS}, "setups": SETUPS}
+    (out_dir / "day.json").write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+    with np.errstate(all="ignore"):
+        va20, hi20 = np.nanmean(V[:, -20:], axis=1), np.nanmax(H[:, -20:], axis=1)
+    base = {"date": dates[-1], "s": {c: [round(float(hi20[i]), 1), round(float(va20[i]))] for c, i in ci.items()
+                                     if np.isfinite(hi20[i]) and np.isfinite(va20[i]) and va20[i] > 0},
+            "m": {str(k): v for k, v in members.items()}}
+    (out_dir / "day_base.json").write_text(json.dumps(base, separators=(",", ":")), encoding="utf-8")
+    if done or upto != today:
+        update_log(out_dir / "day_log.json", dates, codes, A, sig, f, names)
+    log.info("단타: %s 기준 테마 %d개, 후보 %s", dates[-1], len(ranked), {k: v["total"] for k, v in cands.items()})
+    return res
+
+
+# ------------------------------------------------------------------ 장중 10분마다: 시세 목록만으로
+def intraday(sess, listing: list[dict], base: dict) -> dict:
+    """전 종목 시세 + 어제까지의 기준값(20일 최고가·평균 거래량)으로 지금 강한 테마와 '오늘 조건을 채운' 종목을 낸다."""
+    from . import universe
+    q, vol = {}, {}
+    for it in listing:
+        if it.get("price") and universe.is_excluded({**it, "trading": True}, {}) is None:
+            q[it["code"]] = {"name": it["name"], "price": it["price"], "chg": it["change_pct"], "tv": (it.get("trade_value_mil") or 0) / 100}
+            vol[it["code"]] = it.get("volume")
+    ref = base.get("s") or {}
+
+    def row(c):
+        x, b = q[c], ref.get(c)
+        return [c, x["name"], x["price"], x["chg"], round(x["tv"]), round(vol[c] / b[1], 1) if b and vol.get(c) else None]
+    themes = rank_themes(fetch_themes(sess), base.get("m") or {}, q)[:40]
+    for t in themes:
+        t["top"] = [row(c) for c in t["top"]]
+    brk, lim = [], []
+    for c, x in q.items():
+        b = ref.get(c)
+        if not b or not vol.get(c) or x["price"] < 1000 or x["tv"] < 100 or x["chg"] is None:
+            continue
+        if x["chg"] >= 29:
+            lim.append(row(c))
+        elif 5 <= x["chg"] <= 20 and x["price"] > b[0] and vol[c] >= 3 * b[1]:
+            brk.append(row(c))
+    key = lambda r: -r[4]  # noqa: E731
+    return {"themes": themes, "breakout": sorted(brk, key=key)[:SIDE_TOP], "limitup": sorted(lim, key=key)[:SIDE_TOP]}

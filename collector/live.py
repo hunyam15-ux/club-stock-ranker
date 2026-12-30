@@ -1,4 +1,4 @@
-"""장중 시세 스냅샷 → live.json (약 10분마다 GitHub Actions 가 실행해 'live' 브랜치에 올린다).
+"""장중 시세 스냅샷 → live.json ('live' 브랜치). 국내 장중에는 한 작업이 10분 간격으로 반복한다(intraday.yml).
 
 전 종목 현재가·등락률은 네이버 시가총액 목록(페이지당 100종목, 코스피+코스닥 약 30회 요청)으로 한 번에 받고,
 지수는 지수 기본정보로 받는다. 사이트는 이 파일을 1분마다 다시 읽어 화면의 가격만 바꾼다(점수는 장 마감 후 갱신).
@@ -12,6 +12,7 @@ from pathlib import Path
 from . import universe
 from .util import get, log, now_kst, session, to_num
 
+BASE_URL = "https://hunyam15-ux.github.io/club-stock-ranker/data/day_base.json"
 INDEX_URL = "https://m.stock.naver.com/api/index/{sym}/basic"
 
 
@@ -36,17 +37,44 @@ def snapshot(sess) -> dict:
         usq = us.live_quotes()
     except Exception as e:  # noqa: BLE001
         log.warning("해외 시세 실패: %s", e)
+    day = None
+    try:
+        from . import daytrade
+        base = get(sess, BASE_URL, params={"t": now_kst().strftime("%Y%m%d%H")}, timeout=20).json()
+        day = daytrade.intraday(sess, lst, base)
+    except Exception as e:  # noqa: BLE001
+        log.warning("테마 실패: %s", e)
     times = sorted(t for t in (it.get("price_time") for it in lst) if t)
     return {"at": now_kst().strftime("%Y-%m-%dT%H:%M:%S+09:00"), "traded_at": times[-1] if times else None,
-            "status": (idx.get("KOSPI") or {}).get("status"), "n": len(q), "idx": idx, "q": q, "us": usq}
+            "status": (idx.get("KOSPI") or {}).get("status"), "n": len(q), "idx": idx, "q": q, "us": usq, "day": day}
+
+
+def next_wait(now, status: str | None = None) -> int:
+    """다음 갱신까지 몇 초 쉴지. 0 이면 끝(국내 장이 아님·휴장일)."""
+    m = now.hour * 60 + now.minute
+    if now.weekday() >= 5 or m < 8 * 60 + 20 or m >= 15 * 60 + 40:
+        return 0
+    if m < 9 * 60 + 1:
+        return (9 * 60 + 1 - m) * 60
+    if m >= 9 * 60 + 15 and m < 15 * 60 + 20 and str(status or "").upper() != "OPEN":
+        return 0
+    return 600
 
 
 def main(argv=None) -> int:
     import logging
     ap = argparse.ArgumentParser()
+    ap.add_argument("--wait", help="live.json 을 보고 다음 갱신까지 쉴 초를 출력")
     ap.add_argument("--out", default="live.json")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    if a.wait:
+        try:
+            st = json.loads(Path(a.wait).read_text(encoding="utf-8")).get("status")
+        except Exception:  # noqa: BLE001
+            st = "OPEN"          # 이번에 실패했으면 한 번 더 해 본다
+        print(next_wait(now_kst(), st))
+        return 0
     snap = snapshot(session())
     if snap["n"] < 1000:
         log.error("시세가 %d종목뿐 → 올리지 않음", snap["n"])

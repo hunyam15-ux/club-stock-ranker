@@ -11,6 +11,10 @@ on:
         description: "DART 호출 예산"
         default: "300"
 
+      only:
+        description: "비우면 전부, day 면 단타·고수익형만"
+        default: ""
+
 permissions:
   contents: write
   actions: write   # 끝나고 사이트 재배포(update.yml) 실행
@@ -36,12 +40,18 @@ jobs:
           key: krx-${{ github.run_id }}
           restore-keys: krx-
       - name: 백테스트
+        if: ${{ github.event.inputs.only != 'day' }}
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
         run: python -m collector.backtest --fin-budget ${{ github.event.inputs.fin_budget || '12000' }}
       - name: 미국 백테스트
+        if: ${{ github.event.inputs.only != 'day' }}
         run: python -m collector.backtest_us
+      - name: 고수익형(지수 레버리지) 백테스트
+        run: python -m collector.backtest_lev
+      - name: 단타 백테스트
+        run: python -m collector.backtest_day
       - name: 결과 커밋
         if: always()
         run: |
@@ -49,7 +59,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/fin
           [ -f site/data/backtest.json ] && git add site/data/backtest.json
-          [ -f site/data/backtest_us.json ] && git add site/data/backtest_us.json
+          for f in backtest_us backtest_lev backtest_day; do [ -f site/data/$f.json ] && git add site/data/$f.json; done
           git diff --cached --quiet || git commit -q -m "backtest: $(TZ=Asia/Seoul date +%F) 결과 · 재무 이력"
           git pull --rebase -q origin main && git push
       - name: 사이트 다시 배포

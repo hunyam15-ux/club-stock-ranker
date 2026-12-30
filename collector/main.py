@@ -22,7 +22,7 @@ import yaml
 from . import consensus, macro, market, scoring, strategy, thesis, universe
 from .dart import Dart
 from .groups import group_of, is_holdco
-from . import gurus, masters, myport, us
+from . import backtest_lev, daytrade, gurus, masters, myport, us
 from .fin_history import Budget, FinHistory, rows_of, run_updates
 from .sheet import club_target, fetch_csv, parse_sheet
 from .util import first, log, median, now_kst, pct, session
@@ -626,6 +626,22 @@ def main(argv=None) -> int:
     except Exception as e:  # noqa: BLE001
         log.warning("13F 수집 실패: %s", e)
 
+    # 6-3) 고수익형(지수 2배 + 200일 규칙)의 지금 신호 · 테마·단타 --------------------
+    aggr = None
+    try:
+        sigs = {"ndx": backtest_lev.current([(r[0], r[4]) for r in us.fetch_daily(".NDX", 700, index=True)]),
+                "kospi": backtest_lev.current([(r[0], r[4]) for r in market.fetch_daily(sess, "KOSPI", 420)])}
+        aggr = {"weights": backtest_lev.MIX, "signal": sigs, "etf": [
+            {"code": c, "name": by_code[c]["name"], "price": by_code[c]["price"], "change_pct": by_code[c]["change_pct"]}
+            for c in ("409820", "418660") if c in by_code]}
+        log.info("고수익형 신호: %s", sigs)
+    except Exception as e:  # noqa: BLE001
+        log.warning("고수익형 신호 실패: %s", e)
+    try:
+        daytrade.build(sess, listing, {r["code"]: r["_daily"] for r in recs if r.get("_daily")}, out_dir, today, ucfg.get("workers", 8))
+    except Exception as e:  # noqa: BLE001
+        log.warning("테마·단타 실패: %s", e)
+
     # 7) 저장 -------------------------------------------------------------
     sdir = out_dir / "stock"
     sdir.mkdir(parents=True, exist_ok=True)
@@ -686,7 +702,7 @@ def main(argv=None) -> int:
         "universe": {"listed": len(listing), "analyzed": len(recs), "excluded": excluded, "filters": ucfg},
         "sheet": {"rows": sheet_stats["rows"], "club_stocks": len(club), "excluded": sheet_stats["foreign_or_no_ticker"]},
         "dart_enabled": dart.enabled, "market": idx, "cash": cash, "macro": mac, "index_series": index_series,
-        "portfolio": port, "my": my_res,
+        "portfolio": port, "my": my_res, "aggr": aggr,
         "grade_counts": {g: sum(1 for r in recs if r["score"]["grade"] == g) for g in scoring.GRADES},
         "revision_snapshot_age_days": snap["_age"] if snap else None,
         "config": cfg_sc,

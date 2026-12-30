@@ -39,6 +39,12 @@ def test_pipeline_end_to_end(tmp_path, monkeypatch):
     assert det["pitches"] and det["chart"] and det["summary"]
     assert sum(s["weight_pct"] for s in st) <= 100
     assert any((tmp_path / "history").glob("*.json"))
+    day = json.loads((tmp_path / "day.json").read_text(encoding="utf-8"))
+    assert day["themes"] and all("신규상장" not in t["name"] for t in day["themes"]) and set(day["cands"]) == set(day["setups"])
+    base = json.loads((tmp_path / "day_base.json").read_text(encoding="utf-8"))
+    assert len(base["s"]) > 30 and base["m"] and (tmp_path / "day_log.json").exists()
+    ag = data["meta"]["aggr"]
+    assert set(ag["signal"]) == {"ndx", "kospi"} and isinstance(ag["signal"]["ndx"]["hold"], bool)
     my = data["meta"]["my"]
     assert my and len(my["holdings"]) == 2 and my["total"] > 1000000 and isinstance(my["flags"], list)
     _ = yaml

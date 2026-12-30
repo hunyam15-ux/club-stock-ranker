@@ -111,6 +111,57 @@ def monthly(nav, dates):
     return list(last), [round(v, 4) for v in last.values()]
 
 
+def current(rows: list[tuple[str, float]]) -> dict:
+    """200일 규칙의 지금 상태. hold = 지난달 마지막 거래일에 확인한 결과(이번 달 내내 유지)"""
+    dates, p = [d for d, _ in rows], np.array([v for _, v in rows], float)
+    ma = sma(p, MA)
+    j = int(np.where(checks(dates, "M") & ~np.isnan(ma))[0][-1])
+    return {"date": dates[-1], "close": round(float(p[-1]), 2), "ma200": round(float(ma[-1]), 2), "gap_pct": round(float(p[-1] / ma[-1] - 1) * 100, 1),
+            "above": bool(p[-1] >= ma[-1]), "checked": dates[j], "hold": bool(p[j] >= ma[j]), "from_high_pct": round(float(p[-1] / p[-250:].max() - 1) * 100, 1)}
+
+
+MIX = {"ndx2r": 0.7, "stocks": 0.3}        # 고수익형: 40년 검증이 있는 쪽을 크게, 지수를 못 이긴 종목 선정은 30%까지
+
+
+def mixes(lev: dict, site_data: Path) -> dict | None:
+    """국내·미국 종목 백테스트(월별)와 섞는다. 종목 몫 = 두 백테스트에서 채권·현금 20%를 뺀 순수 종목 수익을 반반"""
+    try:
+        kr = json.loads((site_data / "backtest.json").read_text(encoding="utf-8"))["variants"]["cycle"]
+        uu = json.loads((site_data / "backtest_us.json").read_text(encoding="utf-8"))["variants"]["cycle"]
+    except Exception as e:  # noqa: BLE001
+        log.warning("종목 백테스트 없음: %s", e)
+        return None
+    rf = 1.025 ** (1 / 12) - 1
+
+    def rets(m, n, first=None):
+        out, prev = {}, first
+        for a, b in zip(m, n):
+            if prev:
+                out[a] = b / prev - 1
+            prev = b
+        return out
+    pure = [{m: (r - 0.2 * rf) / 0.8 for m, r in rets(v["months"], v["nav"], 1.0).items()} for v in (kr, uu)]
+    nd = {k: rets(lev[k]["months"], lev[k]["nav"]) for k in ("ndx1", "ndx2r")}
+    ms = [m for m in kr["months"] if m in pure[1] and m in nd["ndx2r"]]
+    out = {}
+    for k, nm, g in (("base", "기본형(종목 80 + 채권·현금 20)", lambda m: 0.4 * pure[0][m] + 0.4 * pure[1][m] + 0.2 * rf),
+                     ("aggr", "고수익형", lambda m: MIX["ndx2r"] * nd["ndx2r"][m] + MIX["stocks"] * (pure[0][m] + pure[1][m]) / 2),
+                     ("ndx1", "나스닥100만 보유", lambda m: nd["ndx1"][m])):
+        v, pk, dd, nav, yr = 1.0, 1.0, 0.0, [], {}
+        for m in ms:
+            x = g(m)
+            v *= 1 + x
+            pk = max(pk, v)
+            dd = min(dd, v / pk - 1)
+            nav.append(round(v, 4))
+            yr[m[:4]] = yr.get(m[:4], 1.0) * (1 + x)
+        w = min(yr, key=yr.get)
+        out[k] = {"name": nm, "nav": nav, "cagr": round((v ** (12 / len(ms)) - 1) * 100, 1), "mdd": round(dd * 100, 1),
+                  "worst_year": [w, round((yr[w] - 1) * 100, 1)], "years": {y: round((x - 1) * 100, 1) for y, x in yr.items()}}
+        log.info("섞은 결과 %s: %s", nm, {x: out[k][x] for x in ("cagr", "mdd", "worst_year")})
+    return {"months": ms, "weights": MIX, **out}
+
+
 def run(out: Path | None, data=None) -> dict:
     if data is None:
         s = session()
@@ -172,9 +223,9 @@ def run(out: Path | None, data=None) -> dict:
         kor = {"from": kd[t0], "index": summarize(kp[t0:] / kp[t0], kd[t0:], (3,)), "lev2": summarize(kl[t0:] / kl[t0], kd[t0:], (3,)),
                "lev2r": summarize(rule / rule[0], kd[t0:], (3,))}
         log.info("코스피200 2배: %s", {k: ({x: v[x] for x in ("cagr", "mdd", "worst_year")} if isinstance(v, dict) else v) for k, v in kor.items()})
-    ma = sma(p, MA)
-    result = {"generated_at": now_kst().strftime("%Y-%m-%d %H:%M KST"), "from": D0[0], "to": D0[-1], "variants": res, "check": check, "kospi": kor,
-              "now": {"date": dates[-1], "index": float(p[-1]), "ma200": round(float(ma[-1]), 2), "above": bool(p[-1] >= ma[-1])}}
+    mix = mixes(res, out.parent if out else ROOT / "site" / "data")
+    result = {"generated_at": now_kst().strftime("%Y-%m-%d %H:%M KST"), "from": D0[0], "to": D0[-1], "variants": res, "check": check, "kospi": kor, "mix": mix,
+              "fee": FEE * 100}
     if out:
         out.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     return result

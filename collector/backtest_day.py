@@ -143,9 +143,6 @@ def run(out: Path, cache: Path | None = None, panel=None, start="2015-07", cut="
         if len(c):
             ctrl[rng.choice(c, min(5, len(c)), replace=False), t] = True
     res = {}
-    allsig = np.zeros_like(ctrl)
-    for k in ("breakout", "pullback"):
-        allsig |= sig[k]
     for k, s in [*sig.items(), ("random", ctrl)]:
         ev_i, ev_t = np.nonzero(s[:, t0:])
         ev_t = ev_t + t0
@@ -153,10 +150,19 @@ def run(out: Path, cache: Path | None = None, panel=None, start="2015-07", cut="
         ok = state == 0
         r = np.full(len(ev_i), np.nan)
         r[ok] = net_returns(en[ok], xp[ok], xd[ok], years)
-        mth = np.array([dates[t][:7] for t in ev_t])
+        mth = np.array([dates[t][:7] for t in ev_t], dtype=str)
         a, b = ok & (mth <= cut), ok & (mth > cut)
+        # 가정을 유리하게 바꿔 보기: 슬리피지 0원 / 신호 난 날 종가에 사서 다음 날 시가에 팔기
+        tax = np.array([tax_rate(int(years[d])) for d in xd[ok]])
+        free = xp[ok] * (1 - D.COMMISSION - tax) / (en[ok] * (1 + D.COMMISSION)) - 1
+        nx = np.minimum(ev_t + 1, C.shape[1] - 1)
+        go = (ev_t + 1 < C.shape[1]) & (V[ev_i, nx] > 0) & (f["chg"][ev_i, ev_t] < 0.29)      # 상한가에 묶인 종목은 종가에 살 수 없음
+        ov = O[ev_i[go], nx[go]] / C[ev_i[go], ev_t[go]] - 1
+        ovc = ov - np.array([2 * (D.COMMISSION + 0.001) + tax_rate(int(years[t])) for t in ev_t[go]])
         nav, n_tr = slot_sim(ev_i, ev_t, f["tv"][ev_i, ev_t], en, xd, xp, state, C, dates, t0)
         res[k] = {"name": D.SETUPS.get(k, {}).get("name", "아무 종목이나"), "desc": D.SETUPS.get(k, {}).get("desc", "거래대금 50억 넘는 종목 중 무작위(비교 기준)"),
+                  "no_slip": round(float(free.mean()) * 100, 2) if len(free) else None,
+                  "overnight": {"gross": round(float(ov.mean()) * 100, 2), "net": round(float(ovc.mean()) * 100, 2)} if len(ov) > 20 else None,
                   "all": describe(r[ok]), "design": describe(r[a]), "valid": describe(r[b]), "cant_buy": round(float((state == 1).mean()) * 100, 1),
                   "sim": {**nav_stats(nav, dates[t0:]), "trades": n_tr},
                   "nav": [round(float(x), 4) for x in _monthly(nav, dates[t0:])[1]]}

@@ -10,3 +10,6 @@ venv/
 site/data/latest.json
 site/data/stock/
 site/data/prices/
+site/data/us.json
+site/data/day.json
+site/data/day_base.json
