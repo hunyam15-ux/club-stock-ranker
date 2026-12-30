@@ -312,7 +312,7 @@ def report(tag, names, R, months, bench=None):
     say(f"==== {tag}: {len(names)}가지")
     for th in (0.2, 0.3, 0.4, 0.5):
         print(f"   전체 기간 연 {th * 100:.0f}% 이상: {(c >= th).sum()}가지 | 앞 기간 {(c1 >= th).sum()} | 뒤 기간 {(c2 >= th).sum()} | 둘 다 {((c1 >= th) & (c2 >= th)).sum()}")
-    print("   가운데 값 전체", round(np.median(c) * 100, 1), "앞", round(np.median(c1) * 100, 1), "뒤", round(np.median(c2) * 100, 1), "| 앞·뒤 순위 상관", round(float(pd.Series(c1).corr(pd.Series(c2), method="spearman")), 2))
+    print("   가운데 값 전체", round(np.median(c) * 100, 1), "앞", round(np.median(c1) * 100, 1), "뒤", round(np.median(c2) * 100, 1), "| 앞·뒤 순위 상관", round(float(np.corrcoef(pd.Series(c1).rank(), pd.Series(c2).rank())[0, 1]), 2))
     print("   -- 전체 기간 상위 20")
     for i in np.argsort(-c)[:20]:
         print("    ", names[i], f"전체 {c[i] * 100:.1f}/{d[i] * 100:.0f} 앞 {c1[i] * 100:.1f} 뒤 {c2[i] * 100:.1f}")
@@ -440,7 +440,7 @@ def main_kr():
     months = months_of(m)
     say("국내", len(m.codes), months[0], months[-1])
     F = all_feats(m)
-    N, R, T = grid(m, {"시총100": ("mc", 100), "거래대금100": ("dv", 100), "시총200": ("mc", 200), "시총400": ("mc", 400)}, families_price(), F, .00115, .00315, RF, months, "국내")
+    N, R, T = grid(m, {"시총100": ("mc", 100), "시총200": ("mc", 200), "시총400": ("mc", 400)}, families_price(), F, .00115, .00315, RF, months, "국내")
     save_res("kr", N, R, months, T)
     report("국내 종목", N, R, months, index_monthly(m, months))
     rnd(m, months, .00115, .00315)
