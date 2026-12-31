@@ -75,6 +75,17 @@ def test_empty_seats_stay_in_cash():
     assert holds == {300: []} and 1 < nav[-1] < 1.01
 
 
+def test_one_stock_per_company():
+    def x(code, eng, usd, name="가", type="stock"):
+        return {"code": code, "eng": eng, "name": name, "type": type, "price": 10.0, "trade_usd": usd}
+    L = [x("GOOG", "Alphabet Inc Class C", 9), x("GOOGL", "Alphabet Inc Class A", 8), x("BRK A", "Berkshire Hathaway Inc Class A", 1), x("BRK B", "Berkshire Hathaway Inc Class B", 5),
+         x("QQQ", "Invesco QQQ", 99, type="etf"), x("AA", "", 3), x("BB", "", 2), x("PF", "Some Pref", 7, name="무슨 우선주")]
+    assert [r["code"] for r in hot.busiest(L)] == ["GOOG", "BRK B", "AA", "BB"]
+    assert [r["code"] for r in hot.busiest(L, ["GOOGL"])] == ["GOOGL", "BRK B", "AA", "BB"]      # 이미 쓰던 종목을 유지
+    codes = hot.load_codes()
+    assert "GOOGL" in codes and "GOOG" not in codes and "BRK B" in codes
+
+
 def test_signal_day_around_month_turn():
     D = ["2026-11-27", "2026-11-30", "2026-12-01", "2026-12-30"]
     assert D[hot.signal_index(D, datetime(2026, 12, 31, 9, 0, tzinfo=KST))] == "2026-11-30"      # 뉴욕은 아직 12월 30일 저녁

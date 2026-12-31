@@ -133,6 +133,19 @@ def week_ends(dates: list[str]) -> list[int]:
     return [i for i in range(len(w) - 1) if w[i] != w[i + 1]]
 
 
+def busiest(listing: list[dict], prefer=()) -> list[dict]:
+    """개별 주식을 오늘 거래대금 순으로. 한 회사는 한 종목만(알파벳 A·C 처럼 여럿이면 prefer 에 있는 것, 없으면 가장 많이 거래된 것)"""
+    from . import us
+    keep, seen, out = set(prefer), set(), []
+    rows = [x for x in listing if x["type"] == "stock" and x["price"] and not us.KOREAN.search(x["name"] or "") and "우선주" not in (x["name"] or "")]
+    for x in sorted(rows, key=lambda x: (x["code"] not in keep, -(x.get("trade_usd") or 0))):
+        k = us.company_key(x["eng"]) or x["code"]
+        if k not in seen:
+            seen.add(k)
+            out.append(x)
+    return sorted(out, key=lambda x: -(x.get("trade_usd") or 0))
+
+
 # ------------------------------------------------------------------ 지금 담을 종목
 def signal_index(dates: list[str], now: datetime) -> int:
     """지난달 마지막 거래일. now 는 뉴욕 시각 — 달이 바뀌었으면 자료의 마지막 날이 곧 지난달 마지막 거래일일 수 있다"""
@@ -144,11 +157,13 @@ def current(listing: list[dict], now: datetime | None = None, data=None) -> dict
     """사이트에 보여 줄 이번 달 3종목과 '지금 다시 고르면'. listing: us.fetch_listing 결과(오늘 거래대금이 큰 순으로 추린다)"""
     from . import us
     now = now or now_kst()
-    info = {}
-    for x in listing:
-        if x["type"] == "stock" and x["price"] and not us.KOREAN.search(x["name"] or "") and "우선주" not in (x["name"] or ""):
-            info.setdefault(x["code"], x)
-    busy = sorted(info, key=lambda c: -(info[c].get("trade_usd") or 0))[:180]
+    L = busiest(listing, load_codes())
+    if sum(1 for x in L if x.get("trade_usd")) >= 100:
+        L = L[:180]
+    else:                                          # 거래량이 비어 있는 시간이면 시가총액 순으로 넉넉히
+        L = sorted(L, key=lambda x: -(x["mcap_usd"] or 0))[:300]
+    info = {x["code"]: x for x in L}
+    busy = list(info)
     src = "야후 파이낸스"
     if data is None:
         try:
@@ -246,6 +261,7 @@ def run(out: Path | None, data=None, names: dict[str, str] | None = None) -> dic
     if data is None:
         want = load_codes()
         data = fetch(want, START)
+        log.info("야후 일봉 %d/%d종목 · 못 받음 %s", len(data[2]), len(want), sorted(set(want) - set(data[2]))[:30])
         if len(data[2]) < 0.93 * len(want):
             raise RuntimeError(f"야후 일봉이 모자람({len(data[2])}/{len(want)}) — 지난 결과를 그대로 둔다")
     dates, idx, codes, P, V = data
@@ -311,10 +327,10 @@ def main(argv=None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     names = {}
     try:        # 지금 거래가 많은 종목을 목록에 보탠다
-        L = [x for x in us.fetch_listing(12) if x["type"] == "stock" and x["price"] and not us.KOREAN.search(x["name"] or "") and "우선주" not in (x["name"] or "")]
+        old = load_codes()
+        L = busiest(us.fetch_listing(12), old)
         names = {x["code"]: x["name"] for x in L}
-        busy = [x["code"] for x in sorted(L, key=lambda x: -(x.get("trade_usd") or 0))[:120] if x.get("trade_usd")]
-        CODES.write_text(json.dumps(sorted(set(load_codes()) | set(busy)), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        CODES.write_text(json.dumps(sorted(set(old) | {x["code"] for x in L[:120] if x.get("trade_usd")}), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     except Exception as e:  # noqa: BLE001
         log.warning("해외 목록: %s", e)
     run(Path(a.out), names=names)
