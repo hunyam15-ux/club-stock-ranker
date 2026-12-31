@@ -1,3 +1,64 @@
+diff --git a/collector/consensus.py b/collector/consensus.py
+index 999800e..68d27f6 100644
+--- a/collector/consensus.py
++++ b/collector/consensus.py
+@@ -65,6 +65,14 @@ def fetch_naver_annual(sess, code: str) -> dict:
+     return parse_naver_annual(js)
+ 
+ 
++def base_year(annual: dict, today_year: int) -> int:
++    """'올해'로 볼 회계연도 = 실적이 아직 확정되지 않은 첫 해.
++    달력의 해가 바뀌어도 지난해 실적이 발표되기 전(1~3월)에는 지난해 추정치가 기준이다(2027-01-01에 추정치가 통째로 비던 오류)."""
++    act = [int(y) for y, v in annual.items() if not v.get("estimate")]
++    est = [int(y) for y, v in annual.items() if v.get("estimate") and (not act or int(y) > max(act))]
++    return min(est) if est else max(act) + 1 if act else today_year
++
++
+ def estimates_for(annual: dict, year: int) -> dict:
+     """전년·올해·내년 값과 성장률."""
+     def g(y):
+diff --git a/collector/main.py b/collector/main.py
+index 320fae2..1c04d5c 100644
+--- a/collector/main.py
++++ b/collector/main.py
+@@ -159,7 +159,8 @@ def collect_one(base: dict, st, today: datetime, cfg_set: dict) -> dict:
+     rec["is_etf"] = base.get("end_type") == "etf" or (nv.get("stock_type") or "").lower() == "etf"
+     rec["summary"] = summary
+ 
+-    est = consensus.estimates_for(annual, today.year)
++    est = consensus.estimates_for(annual, consensus.base_year(annual, today.year))
++    fy = est["year"]
+     rec["annual"] = {y: annual[y] for y in sorted(annual)[-5:]}
+     rec["est"] = est
+     rec["quarters"] = quarters
+@@ -173,12 +174,12 @@ def collect_one(base: dict, st, today: datetime, cfg_set: dict) -> dict:
+     eps_cur, eps_next = est["cur"].get("eps"), est["next"].get("eps")
+     fwd_eps, fwd_basis, short = None, None, None
+     if eps_cur is not None and eps_next is not None:
+-        w = (12 - today.month) / 12
++        w = max(0.0, min(1.0, ((fy - today.year) * 12 + 12 - today.month) / 12))      # 그 회계연도가 끝날 때까지 남은 몫
+         fwd_eps, fwd_basis, short = w * eps_cur + (1 - w) * eps_next, "12개월 선행", "12M 선행"
+     elif eps_next is not None:
+-        fwd_eps, fwd_basis, short = eps_next, f"{today.year + 1}E", f"{today.year + 1}E"
++        fwd_eps, fwd_basis, short = eps_next, f"{fy + 1}E", f"{fy + 1}E"
+     elif eps_cur is not None and est["cur"].get("estimate"):
+-        fwd_eps, fwd_basis, short = eps_cur, f"{today.year}E", f"{today.year}E"
++        fwd_eps, fwd_basis, short = eps_cur, f"{fy}E", f"{fy}E"
+     fwd_per = price / fwd_eps if (price and fwd_eps) else None
+     if fwd_per is None and nv.get("fwd_per_naver") is not None:
+         fwd_per, fwd_basis = nv["fwd_per_naver"], "네이버 추정PER"
+@@ -423,9 +424,9 @@ def main(argv=None) -> int:
+         r["surprise_pct"], r["surprise_q"] = surprise(r["code"], r["quarters"], history)
+         r["orders"] = None
+         est = r["est"]
+-        r["eps_growth_label"] = f"{today.year + 1}E EPS" if est.get("eps_g_next") is not None else f"{today.year}E EPS"
++        r["eps_growth_label"] = f"{est['year'] + (est.get('eps_g_next') is not None)}E EPS"
+         r["turnaround"] = bool(est.get("turnaround_next") or (est.get("eps_g_next") is None and est.get("turnaround_cur")))
+-        r["revision_pct"], r["revision_basis"] = revision(r["code"], r["annual"], today.year, snap)
++        r["revision_pct"], r["revision_basis"] = revision(r["code"], r["annual"], est["year"], snap)
+         r["dilution_pct"] = None
+     score_all(recs)
+ 
 diff --git a/collector/strategy.py b/collector/strategy.py
 index b275689..6d0e22b 100644
 --- a/collector/strategy.py

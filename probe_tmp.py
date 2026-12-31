@@ -396,3 +396,35 @@ if __name__ == '__main__':
         for k in (f'EA:{A}/20', f'EX:{A}/20'):
             J += [(f'{k} 매일', DAY, {**B, 'kind': k}), (f'{k} 8위', WS, {**B, 'kind': k, 'H': 8}), (f'{k} 50일선', WS, {**B, 'kind': k, 'stay': UP50}), (f'{k} 같은 비중', WS, {**B, 'kind': k, 'w': 'chg'}), (f'{k} 후보30/80/100', WS, {**B, 'kind': k, 'pools': (30, 80, 100)})]
         panel(J); print(round(time.time() - t_), '초')
+    if step == 'm':
+        from multiprocessing import Pool
+        A = '189,210,231,251,273'; B = dict(kind=f'EM:{A}/20', H=5, K=3, w='rchg', stay=ONES)
+        J = [('EM 그대로', WS, B)]
+        for x in (.1, .15, .2, .25, .3, .35): J.append((f'  산 값 -{x*100:.0f}% 손절', WS, {**B, 'stop': x}))
+        for x in (.15, .2, .25, .3):
+            for l, k in (('5위 안이어도 50일선 아래면 매도', {'stay': UP50}), ('같은 비중', {'w': 'chg'}), ('4위까지', {'H': 4}), ('6위까지', {'H': 6}), ('매일 확인', None), ('후보 50만', {'pools': (50,)})):
+                J.append((f'  손절 -{x*100:.0f}% · {l}', DAY if k is None else WS, {**B, 'stop': x, **(k or {})}))
+        J += [('  손절 -20% · 매달', MS, {**B, 'stop': .2}), ('  손절 -20% · 고점 -25%', WS, {**B, 'stop': .2, 'trail': .25}), ('  손절 -20% · 200일선 매도', WS, {**B, 'stop': .2, 'stay': UP})]
+        panel(J)
+        # 조건을 조금씩 바꾼 묶음: 기간 묶음 3 × 최근 제외 2 × 보유 3 × 손절 4 × 후보 3 × 요일 5
+        KS = [f'EM:{a}/{b}' for a in (A, '210,231,251', '189,251') for b in (10, 20)]
+        for k in KS:
+            for po in POOLS: order(k, po)
+        NB = [(k, H, x, po, o) for k in KS for H in (4, 5, 6) for x in (.15, .2, .25, .3) for po in POOLS for o in range(5)]
+        OLD = [(f'M:{a}:{b}', po, o) for a in (231, 251, 273) for b in (10, 20) for po in POOLS for o in range(11)]
+        for k, po, _ in OLD: order(k, po)
+        def nb(q):
+            if len(q) == 5: k = dict(kind=q[0], H=q[1], stop=q[2], pool=q[3], K=3, w='rchg', stay=ONES); s_ = WS[q[4]]
+            else: k = dict(kind=q[0], pool=q[1]); s_ = MS[q[2]]
+            x = sim(s_, A17, T, **k)[0]; y = sim(s_, T0, A17, **k)[0]
+            return (*st(x), *st(y), st(x[:A22 - A17 + 1])[0], st(x[A22 - A17:])[0])
+        globals()['nb'] = nb
+        with Pool(os.cpu_count()) as p: R1 = np.array(p.map(nb, NB, chunksize=8)); R0 = np.array(p.map(nb, OLD, chunksize=8))
+        for nm, R in (('지난 규칙 주변', R0), ('새 규칙 주변', R1)):
+            q = lambda j: [round(float(v), 1) for v in np.percentile(R[:, j], (0, 10, 25, 50, 75, 90, 100))]
+            print(f'{nm} {len(R)}가지 | 17~ 연수익 {q(0)} 손실 {q(1)} | 99~17 연수익 {q(2)} 손실 {q(3)} | 앞 {q(4)[3]} 뒤 {q(5)[3]} | 40% 넘은 비율 {np.mean(R[:,0]>=40)*100:.0f}%')
+        F2 = dict(kind=f'EM:{A}/20', H=5, K=3, w='rchg', stay=ONES, stop=.2)
+        for po in POOLS: print('후보', po, '요일별 17~', [round(st(sim(WS[o], A17, T, pool=po, **F2)[0])[0], 1) for o in range(5)], '전체(99~)', [round(st(sim(WS[o], T0, T, pool=po, **F2)[0])[0], 1) for o in range(5)])
+        O = order(f'EM:{A}/20', 50)
+        print('지금 순위', D[-1], [(codes[i], round(float(P[i, -21] / P[i, -252] - 1) * 100), 'O' if UP[i, -1] else 'X') for i in O[T - 1][:12]])
+        print(round(time.time() - t_), '초')
