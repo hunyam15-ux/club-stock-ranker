@@ -866,6 +866,30 @@ def main_final():
                     print("  ", pn.rjust(3), ("매주" if o == "W" else f"월+{o}일").ljust(6), " ".join(out))
 
 
+def main_hot():
+    """새 모듈로 같은 숫자가 나오는지 + 종목 목록 + 네이버 목록에 거래대금이 있는지"""
+    from collector import hot, us
+    logging.getLogger("club").setLevel(logging.INFO); logging.getLogger().setLevel(logging.INFO)
+    js = us._js("/stock/exchange/NASDAQ/marketValue", params={"page": 1, "pageSize": 2})
+    print(json.dumps(js["stocks"][0], ensure_ascii=False)[:2500])
+    m = Mkt("us_ylong", "1999-06")
+    ever = set()
+    for t in sorted(set(m.M) | set(m.W)):
+        ever |= set(m.pool(t, "dv", 100).tolist())
+    L = sorted(m.codes[i] for i in ever)
+    print("CODES", len(L), json.dumps(L, separators=(",", ":")))
+    nm = dict(zip(m.codes, m.names))
+    r = hot.run(None, data=(m.dates, m.I, m.codes, m.P, m.V), names=nm)
+    r.pop("months"); r.pop("nav"); r.pop("spx_nav")
+    print("RES", json.dumps(r, ensure_ascii=False))
+    # 무작위로 골랐다면(거래대금 50위 안)
+    mm = months_of(m); a = np.array([k >= "2017-05" for k in mm])
+    g = np.random.default_rng(7); pl = [m.pool(t, "dv", 50) for t in m.M]
+    I = np.stack([np.stack([p[g.choice(50, 3, replace=False)] for p in pl]) for _ in range(3000)])
+    R = to_monthly(run_batch(m, m.M, I, np.full(I.shape, 1 / 3), .0015, .0015, RF)[0], month_of(m, m.M), mm)
+    c, d = stat(R[:, a]); print("무작위 3종목(후보 50) 최근 10년: 가운데", round(np.median(c) * 100, 1), "상위 1%", round(np.quantile(c, .99) * 100, 1), "최고", round(c.max() * 100, 1), "40% 이상", int((c >= .4).sum()))
+
+
 def all_feats_m(m):
     return {t: price_feats(m, t) for t in m.M}
 
@@ -888,4 +912,4 @@ def load_long():
 if __name__ == "__main__":
     for a in sys.argv[1:]:
         say("########", a)
-        {"load": main_load, "load_us": lambda: (build_macro(), build_us()), "load_kr": build_kr, "us": main_us, "kr": main_kr, "lev": main_lev, "table": main_table, "detail": main_detail, "long": main_long, "load_long": load_long, "all": main_all, "load_yahoo": load_yahoo, "y": main_y, "table_kr": lambda: table("kr", "국내", ("시총100", "시총200", "시총400"), MOM), "load_long_y": load_long_y, "load_kr_y": load_kr_y, "eras": main_eras, "kr2": main_kr2, "final": main_final}[a]()
+        {"load": main_load, "load_us": lambda: (build_macro(), build_us()), "load_kr": build_kr, "us": main_us, "kr": main_kr, "lev": main_lev, "table": main_table, "detail": main_detail, "long": main_long, "load_long": load_long, "all": main_all, "load_yahoo": load_yahoo, "y": main_y, "table_kr": lambda: table("kr", "국내", ("시총100", "시총200", "시총400"), MOM), "load_long_y": load_long_y, "load_kr_y": load_kr_y, "eras": main_eras, "kr2": main_kr2, "final": main_final, "hot": main_hot}[a]()
