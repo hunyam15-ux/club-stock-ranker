@@ -1,0 +1,13 @@
+diff --git a/collector/strategy.py b/collector/strategy.py
+index b275689..6d0e22b 100644
+--- a/collector/strategy.py
++++ b/collector/strategy.py
+@@ -232,6 +232,8 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set
+             up = s["score"]["upside_pct"]
+             why = ("목표가를 계산할 실적·추정치가 없음" if up is None else
+                    f"보수적 목표가까지 {up:+.0f}% — 최소 {sel.get('min_upside_pct', 0)}% 필요")
++        elif pool_mode and s["pick"]["value"] < (sel.get("min_value") or 0):
++            why = f"비쌈 — 이익·자산·현금흐름에 비해 비싼 쪽(가치 점수 {s['pick']['value']})"
+         elif dv.get("one_per_group", True) and g in groups:
+             why = f"같은 {g} 그룹({groups[g]})이 이미 들어감 — 그룹 중복 방지"
+         elif sec_n.get(sec, 0) >= max_sec:

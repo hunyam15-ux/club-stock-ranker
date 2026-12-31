@@ -52,8 +52,20 @@ def score(kind, idx, t):
     if kind == '12·6': return -(rk(m(251)) + rk(m(126)))
     if kind == '12·6·3': return -(rk(m(251)) + rk(m(126)) + rk(m(63, 0)))
     if kind == '위험조정': return m(251) / (ret[idx, t - 250:t + 1].std(axis=1) + 1e-9)
+    if kind.startswith('M:'):
+        a, b = map(int, kind[2:].split(':')); return np.nan_to_num(m(a, b), nan=-9)
     if kind.startswith('R:'):
-        a, b, v = map(int, kind[2:].split(':')); return m(a, b) / (ret[idx, t - v + 1:t + 1].std(axis=1) + 1e-9)
+        a, b, v = map(int, kind[2:].split(':')); return np.nan_to_num(m(a, b), nan=-9) / (ret[idx, t - v + 1:t + 1].std(axis=1) + 1e-9)
+    if kind.startswith('L:'):      # 로그수익 ÷ 변동성
+        a, b, v = map(int, kind[2:].split(':')); return np.log(P[idx, t - b] / P[idx, t - a]) / (ret[idx, t - v + 1:t + 1].std(axis=1) + 1e-9)
+    if kind.startswith('ER:') or kind.startswith('EM:'):   # 여러 기간의 순위 평균. ER=상승률÷변동성, EM=상승률
+        L, b = kind[3:].split('/'); b = int(b); sd = ret[idx, t - 250:t + 1].std(axis=1) + 1e-9; q = 0
+        for a in map(int, L.split(',')):
+            x = np.nan_to_num(P[idx, t - b] / P[idx, t - a] - 1, nan=-9); q = q - rk(x / sd if kind[1] == 'R' else x)
+        return q
+    if kind.startswith('ES:'):     # 여러 기간의 (상승률÷변동성÷√기간) 평균
+        L, b = kind[3:].split('/'); b = int(b); sd = ret[idx, t - 250:t + 1].std(axis=1) + 1e-9
+        return np.mean([np.nan_to_num(P[idx, t - b] / P[idx, t - a] - 1, nan=-9) / sd / np.sqrt(a - b) for a in map(int, L.split(','))], axis=0)
     if kind.startswith('S:'):      # 추세의 매끄러움: 로그가격 회귀 기울기 × 결정계수
         w = int(kind[2:]); y = np.log(P[idx, t - w:t + 1]); x = np.arange(w + 1) - w / 2; yc = y - y.mean(axis=1, keepdims=True); b = yc @ x / (x @ x)
         return b * (b ** 2 * (x @ x) / (yc ** 2).sum(axis=1))
@@ -334,3 +346,23 @@ if __name__ == '__main__':
         J.append(('  매출이 줄었거나 모르는 종목만', WS, {**F, 'entry': UP & (G2 < 0)}))
         for x in (0, .1, .2): J.append((f'  12-1 월1회 · 분기 매출 {x*100:.0f}%↑', MS, {'entry': UP & (G2 >= x)}))
         panel(J); print('(99~17 열은 매출 자료가 2013년부터라 뜻이 없음)', round(time.time() - t_), '초')
+    if step == 'j':
+        base = dict(H=5, K=3, w='rchg', stay=ONES)
+        J = [('지금 규칙(12-1 월1회 3위)', MS, {}), ('위험조정 251/20', WS, F)]
+        for k in ('L:251:20:251', 'ER:189,210,231,251,273/20', 'ER:189,251/20', 'ER:126,189,251/20', 'ER:231,251,273/20', 'ER:126,251/20', 'EM:189,210,231,251,273/20', 'EM:126,189,251/20', 'EM:189,251/20',
+                  'ES:189,210,231,251,273/20', 'ES:126,189,251/20', 'ES:189,251/20', 'ES:63,126,189,251/20', 'ES:63,126,189,251/0', 'ES:189,251/10', 'ES:126,189,251/10'):
+            J.append((f'  {k}', WS, {**base, 'kind': k}))
+        for k in ('ES:126,189,251/20', 'ES:189,210,231,251,273/20', 'ER:189,210,231,251,273/20'):
+            J.append((f'  {k} 매일', DAY, {**base, 'kind': k})); J.append((f'  {k} 월1회', MS, {**base, 'kind': k})); J.append((f'  {k} 같은 비중', WS, {**base, 'kind': k, 'w': 'chg'}))
+            J.append((f'  {k} 8위까지', WS, {**base, 'kind': k, 'H': 8})); J.append((f'  {k} 50일선', WS, {**base, 'kind': k, 'stay': UP50}))
+            J.append((f'  {k} 후보30/80/100', WS, {**base, 'kind': k, 'pools': (30, 80, 100)}))
+        for x in (.15, .2, .25, .3): J.append((f'위험조정 · 고점 대비 -{x*100:.0f}% 매도', WS, {**F, 'trail': x}))
+        for x in (.1, .15, .2, .25): J.append((f'위험조정 · 산 값 -{x*100:.0f}% 손절', WS, {**F, 'stop': x}))
+        panel(J)
+        print('이웃 평균: 기간(231·251·273) × 최근 제외(10·20) × 후보(40·50·60)')
+        N = []
+        for nm, mk, sg, kw in (('상승률 · 월1회 3위', 'M', MS, {}), ('상승률 · 월1회 · 5위까지 · 50/30/20', 'M', MS, base), ('상승률 · 매주 · 5위까지 · 50/30/20', 'M', WS, base), ('위험조정 · 월1회 3위', 'R', MS, {}),
+                               ('위험조정 · 매주 · 5위까지 · 50/30/20', 'R', WS, base), ('위험조정 · 매주 · 5위까지 · 같은 비중', 'R', WS, {**base, 'w': 'chg'}), ('위험조정 · 매일 · 5위까지 · 50/30/20', 'R', DAY, base), ('위험조정 · 매주 · 8위까지', 'R', WS, {**base, 'H': 8})):
+            for a in (231, 251, 273):
+                for b in (10, 20): N.append((f'{nm} [{a}/{b}]', sg, {**kw, 'kind': f'R:{a}:{b}:251' if mk == 'R' else f'M:{a}:{b}'}))
+        panel(N); print(round(time.time() - t_), '초')
