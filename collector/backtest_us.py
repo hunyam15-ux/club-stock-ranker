@@ -26,7 +26,7 @@ from .util import log, now_kst, session
 ROOT = Path(__file__).resolve().parents[1]
 BIG = ["NVDA", "AAPL", "GOOGL", "META", "TSLA", "AMZN", "MSFT"]
 POOL, MA, WIDE = 100, 200, 300       # WIDE: 묶음별 비교(value_study)는 더 넓은 300종목으로
-VALUE_IDS = ("vexempt", "vturn", "vslot_turn", "pen5", "pen10")   # config 의 가치주 규칙 대안을 그대로 가져다 쓴다
+SHARED = ("before", "cycle", "pen0")                         # config 의 국내 변형 중 미국에도 똑같이 돌려 보는 것
 
 
 def load(start: str, min_busd: float = 3.0, pages: int = 12, workers: int = 10):
@@ -248,19 +248,20 @@ def run(cfg: dict, out: Path, data=None, fin=None, fx=None) -> dict:
 
     def even(t, prev):
         return {codes[i]: 1 / POOL for i in pool.top(t, POOL)}
-    no_val = {"strategy.selection.value_slots": None}
-    off = {**no_val, "strategy.selection.cycle_exit": False}
-    spec = [("now", "지금 방식", "매달 말 점수 상위 6종목 + 가치주 2종목으로 교체(6종목은 200일 평균 아래면 매도)", mdays, lambda: chooser(), eq),
-            ("cycle", "가치주 자리 없이", "8자리 모두 200일 평균 아래면 팔고 담지 않음", mdays, lambda: chooser(no_val), eq),
-            ("ours", "200일선도 안 봄", "매달 말 점수 상위 8종목으로 교체만", mdays, lambda: chooser(off), eq),
+    S = "strategy.selection."
+    kr_gate = cfg["strategy"]["selection"].get("min_value") or 40
+    spec = [("now", "지금 방식", "매달 말 점수 상위 8종목. 200일 평균 아래로 꺾인 종목은 팔되, 싸고 튼튼하면 5점만 깎고 후보로 둠", mdays, lambda: chooser(), eq),
+            ("ours", "200일선은 안 봄", "매달 말 점수 상위 8종목으로 교체만", mdays, lambda: chooser({S + "cycle_exit": False, S + "trend_penalty": 0}), eq),
+            ("gate40", "국내처럼 비싼 종목 빼기", f"가치 {kr_gate}점 미만은 담지 않음(국내에 쓰는 기준). 미국에서는 크게 오른 종목 대부분이 늘 비싸 보여 오히려 나빴다", mdays,
+             lambda: chooser({S + "min_value": kr_gate}), eq),
             ("weekly", "매주 교체", "지금 방식을 매주 적용", wdays, lambda: chooser(), eq),
             ("trend", "추세만(재무 없이)", "성장·가치·퀄리티를 빼고 추세 25 : 안정성 5 로만 고름", mdays,
-             lambda: chooser({**no_val, "strategy.selection.weights": {"quality": 0, "value": 0, "growth": 0, "trend": 25, "low_vol": 5}}), eq),
+             lambda: chooser({S + "value_exempt": None, S + "weights": {"quality": 0, "value": 0, "growth": 0, "trend": 25, "low_vol": 5}}), eq),
             ("hold", "안 바꾸고 보유", "2017년 봄에 고른 8종목을 끝까지 보유", mdays, lambda: chooser(once=True), eq),
             ("pool", "후보 100종목 똑같이", "고르지 않고 그 시점 시총 상위 100종목을 같은 비중으로(비교 기준)", mdays, lambda: even, 1.0)]
     for v in bt.get("variants") or []:
-        if v["id"] in VALUE_IDS:
-            spec.append((v["id"], v["name"], v.get("desc", ""), mdays, lambda v=v: chooser(v["set"]), eq))
+        if v["id"] in SHARED:
+            spec.append((v["id"], v["name"], v.get("desc", ""), mdays, lambda v=v: chooser({k: x for k, x in v["set"].items() if not k.endswith(".min_value")}), eq))
     for vid, nm, keys in (("g_accel", "성장 계산: 계절 영향 뺌", ("q_rev_g", "accel")), ("g_yoy", "성장 계산: 1년 전 비교만", ("q_rev_g",))):
         spec.append((vid, nm, "지금 방식에서 분기 매출로 성장을 재는 식만 바꿈 — 결과가 계산식에 얼마나 민감한지 보려는 것", mdays, lambda keys=keys: chooser(pl=pool.other(keys)), eq))
     for vid, nm, n in (("quarterly", "분기마다 교체", 3), ("yearly", "1년마다 교체", 12)):

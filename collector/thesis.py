@@ -49,7 +49,7 @@ def conservative_target(r: dict, cfg: dict) -> tuple[float | None, str | None]:
     cons_h = cons * tc["consensus_haircut"] if cons else None
     if cons_h and r.get("is_holdco"):
         cons_h *= 1 - tc.get("holdco_haircut", 0)  # 지주사 목표가(NAV 기반)도 할인이 현실화되지 않는 경우가 많다
-    if cons_h and iv:
+    if cons_h and iv and tc.get("mode") == "conservative":
         return (cons_h, "보수적 목표가") if cons_h <= iv else (iv, "내재가치")
     if cons_h:
         return cons_h, "보수적 목표가"
@@ -75,33 +75,25 @@ def sensitivity(r: dict, cfg: dict) -> dict | None:
     return {"eps": eps, "pers": pers, "rows": rows, "price": price, "basis": r.get("fwd_basis_short")}
 
 
-# ------------------------------------------------------------------ 선정 프로세스
+# ------------------------------------------------------------------ 포트폴리오에 담기는 조건
 def process(r: dict, cfg: dict) -> list[dict]:
-    sc = r["score"]
-    q = cfg["quality"]
-    steps = [{"name": "① 유니버스", "ok": True,
-              "note": "모임 발표 종목(기준 예외)" if r.get("club_only") else "보통주 · 시총·거래대금 기준 통과"}]
-    fails = sc.get("quality_fails") or []
-    steps.append({"name": "② 퀄리티", "ok": not fails,
-                  "note": "흑자 · ROE ≥ {0}% · 부채 ≤ {1}% · 희석 < {2}%".format(q["min_roe"], q["max_debt_ratio"], q["max_dilution_pct"])
-                  if not fails else " / ".join(fails)})
-    up = sc.get("upside_pct")
-    steps.append({"name": "③ 밸류(안전마진)", "ok": (r.get("mos_pct") if r.get("mos_pct") is not None else -1) >= 0 and (up or -1) > 0,
-                  "note": f"안전마진 {_p(r['mos_pct'])}" if r.get("mos_pct") is not None else "내재가치 산출 불가"})
-    a = sc["components"]["alpha"]
-    bits = []
-    if a.get("surprise") is not None:
-        bits.append(f"서프라이즈 {_p(a['surprise'], 1)}")
-    elif r.get("q_op_yoy") is not None:
-        bits.append(f"분기 OP YoY {_p(r['q_op_yoy'])}")
-    if (r.get("orders") or {}).get("count"):
-        bits.append(f"수주 공시 {r['orders']['count']}건")
-    if a.get("revision") is not None:
-        bits.append(f"컨센서스 {_p(a['revision'], 1)}")
-    steps.append({"name": "④ 알파(실적·수주)", "ok": (a.get("score") or 0) >= 55, "note": " · ".join(bits) or "신호 없음"})
-    steps.append({"name": "⑤ 추세·위험", "ok": not sc.get("falling_knife"),
-                  "note": "하락 추세(−3점)" if sc.get("falling_knife") else
-                  (f"변동성 연 {r['vol_annual']:.0f}%" if r.get("vol_annual") is not None else "")})
+    """포트폴리오 선정(strategy.blocked)과 똑같은 조건을 하나씩 보여 준다. ok=None 은 판단할 자료가 없음"""
+    from .strategy import value_exempt
+    sel, p, up = cfg["strategy"]["selection"], r["pick"], r["score"].get("upside_pct")
+    big = (r.get("mcap_eok") or 0) >= sel["min_mcap_eok"]
+    ex = value_exempt(r, sel)
+    need, mv = sel.get("min_upside_pct"), sel.get("min_value")
+    steps = [{"name": f"시총 {sel['min_mcap_eok'] / 10000:g}조 원 이상", "ok": big, "note": f"{(r.get('mcap_eok') or 0) / 10000:.1f}조 원"}]
+    if mv is not None:
+        steps.append({"name": "비싸지 않은가", "ok": p["value"] >= mv, "note": f"가치 {p['value']}점 ({mv}점 이상이어야 함)"})
+    if need is not None:
+        steps.append({"name": "목표가까지 남은 폭", "ok": up is not None and up >= need,
+                      "note": "목표가를 계산할 자료가 없음" if up is None else f"{_p(up)} ({need}% 넘게 남아야 새로 담음)"})
+    if sel.get("cycle_exit"):
+        g200 = r.get("gap200")
+        steps.append({"name": "200일 평균 위", "ok": not r.get("trend_break") or ex,
+                      "note": (f"200일 평균보다 {_p(g200)}" if g200 is not None else "상장한 지 200일이 안 됨") + (" · 싸고 튼튼해서 예외" if ex and r.get("trend_break") else "")})
+    steps.append({"name": f"점수 {sel.get('min_score', 0)}점 이상", "ok": p["score"] >= sel.get("min_score", 0), "note": f"{p['score']:.0f}점"})
     return steps
 
 
@@ -161,11 +153,11 @@ def build(r: dict, macro_notes: list[str] | None = None) -> dict:
 
     # ---------- Risk
     for f in sc.get("quality_fails") or []:
-        risks.append((60, f"퀄리티 미달(감점): {f}"))
+        risks.append((60, f))
     if r.get("is_holdco"):
-        risks.append((58, "지주사 — 자회사 지분가치로 움직이고 '지주 할인'이 잘 안 풀림 (지주사끼리 PER 비교 + 목표가 20% 추가 할인 반영)"))
+        risks.append((58, "지주사 — 자회사 지분가치로 움직이고 '지주 할인'이 잘 안 풀림 (목표가를 20% 더 깎아 반영)"))
     if sc.get("falling_knife"):
-        risks.append((50, f"하락 추세 — 3개월 {_p(r.get('ret_3m') or 0)}, 200일선 아래 (−3점, 분할매수로 접근)"))
+        risks.append((50, f"하락 추세 — 3개월 {_p(r.get('ret_3m') or 0)}, 200일선 아래"))
     if up is not None and up <= 0:
         risks.append((55, f"현재가가 {target_label(r.get('target_source'))}({_w(r['target'])}) 이상"))
     if r.get("target_cons") and r.get("price") and r["target_cons"] / r["price"] >= 2:
@@ -177,12 +169,12 @@ def build(r: dict, macro_notes: list[str] | None = None) -> dict:
     if rev is not None and rev <= -3:
         risks.append((-rev * 4, f"최근 컨센서스 EPS 하향 {_p(rev, 1)}"))
     if per and per > 0 and bper and per / bper >= 1.5:
-        risks.append((25, f"PER {per:.1f}배로 업종 중앙값 {bper:.1f}배 대비 {(per / bper - 1) * 100:.0f}% 고평가"))
+        risks.append((25, f"PER {per:.1f}배로 업종 가운데 값({bper:.1f}배)보다 높음"))
     if g is not None and g <= -10:
         risks.append((min(-g, 60), f"{r.get('eps_growth_label') or '예상 EPS'} {_p(g)} 감소 예상"))
     rp = r.get("range_pos")
     if rp is not None and rp >= 0.85:
-        risks.append((25, f"52주 고점권({rp * 100:.0f}%) — 추격매수 주의"))
+        risks.append((25, f"52주 최고가에 가까움(1년 가격 범위의 {rp * 100:.0f}% 지점)"))
     dil = r.get("dilution_pct")
     if dil is not None and dil >= 3:
         risks.append((min(dil * 3, 50), f"CB·BW·유상증자 잠재 희석 {dil:.1f}% (DART)"))
@@ -207,7 +199,7 @@ def build(r: dict, macro_notes: list[str] | None = None) -> dict:
     # ---------- 목표가 근거
     tbasis = []
     if r.get("target_source") == "보수적 목표가":
-        tbasis.append(f"보수적 목표가 = 컨센서스 {_w(r['target_cons'])} × 0.9 (낙관 편향 할인)")
+        tbasis.append(f"보수적 목표가 = 증권사 평균 {_w(r['target_cons'])}에서 10%{'와 지주사 할인 20%를' if r.get('is_holdco') else '를'} 깎은 값")
     if r.get("intrinsic"):
         tbasis.append(f"내재가치 {_w(r['intrinsic'])} = {r.get('intrinsic_basis')}")
     if r.get("target_cons"):

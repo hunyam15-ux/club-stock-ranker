@@ -1,8 +1,8 @@
 # ============================================================
-#  매수 점수·등급·매매 전략 설정 (보수적 버전)
+#  점수·등급·매매 전략 설정
 #  - 숫자만 바꾸고 저장 → 다음 갱신(또는 Actions 수동 실행) 때 반영
-#  - 각 항목 0~100점, 총점 = 가중평균 − 리스크 감점
-#  - 데이터가 없는 항목은 '제외'하지 않고 missing_component_score(보수적 점수)로 계산
+#  - 화면의 점수·등급·순위와 포트폴리오는 모두 strategy.selection 의 점수 하나를 쓴다(2027-01-01)
+#  - 바로 아래 1차 점수(quality ~ risk)는 종목별 부품: '성장·알파' 항목이 포트폴리오 점수의 성장 재료가 되고, DART 조회 순서를 정한다
 # ============================================================
 
 # ---- 종목 선정 프로세스 ① 퀄리티 체크 (걸린 항목당 감점 = 가치 함정 회피) ----
@@ -27,19 +27,18 @@ weights:
   price_risk: 15     # 52주 위치 · 3개월 수익률 · 저변동성
 missing_component_score: 30   # 데이터 없는 항목 점수(보수적)
 
-# ---- 등급 기준 (총점) ----
+# ---- 1차 점수의 등급 기준(화면에는 안 나온다. 화면 등급은 strategy.selection) ----
 grades:
-  green: 66                  # (√ 곡선 도입으로 점수대가 전반적으로 내려가 70→66)
+  green: 66
   yellow: 55
   white: 45
   min_coverage: 0.7          # 충족률 70% 미만이면 🔴 대신 ⚪(데이터 부족) 표시
   red_if_negative_upside: true
-  max_green: 20              # 🟢 정원
-  max_yellow: 60             # 🟡 정원
 
 # ---- 목표가 (보수적) ----
 target:
-  mode: conservative         # conservative = min(컨센서스×할인, 내재가치) | consensus_first
+  mode: consensus            # consensus = 증권사 목표가×할인(없으면 내재가치) | conservative = 둘 중 낮은 값 | consensus_first
+                             # (2027-01-01: '지금 이익 × 업종 PER'인 내재가치를 목표가로 쓰면 성장주가 모두 '비쌈'이 돼 성장 중심 선정과 어긋났다)
   consensus_haircut: 0.9     # 증권사 목표가는 낙관 편향 → 10% 할인해서 사용
   intrinsic_eps_haircut: 0.2 # 내재가치 = 예상 EPS × (1−20%) × 업종 중앙 PER (모임 자료의 'EPS 감익 × PER' 방식)
   intrinsic_per_cap: 25      # 업종 PER 상한
@@ -141,18 +140,21 @@ strategy:
     boost_ratio: 0.3                #   새틀라이트 몫을 30%까지,
     boost_max_weight_pct: 15        #   한 종목 15%까지 허용
     # 비중 상한 때문에 못 쓴 주식 몫은 지수 ETF(코스피200)로 채움
-  selection:                        # 포트폴리오 종목 선정 (2026-12-29 개편)
+  selection:                        # 종목 점수·등급·포트폴리오 선정 (화면과 포트폴리오가 이것 하나를 쓴다)
+    version: "2027-01-01"           # 고르는 규칙을 바꾸면 이 값도 바꾼다 → 그날은 어제 담은 종목에 주는 가산점 없이 새로 고른다
     mode: pool                      # pool = 후보군 안 상대평가 | grade = 이전 방식(전 종목 저평가 점수 🟢·🟡)
     min_mcap_eok: 10000             # 시총 1조 미만은 포트폴리오에 담지 않음
-    min_upside_pct: null            # 목표가 기준 없음(숫자를 넣으면 그만큼 여력이 있는 종목만)
-    cycle_exit: true                # 주가가 200일 평균 아래로 꺾인 종목은 팔고 담지 않음(가치주 자리는 예외)
-    # 가치주 자리(2026-12-30): 8자리 중 n자리는 200일 평균을 보지 않고 '싸고 튼튼한' 종목으로 — 국내 1·해외 1, 자리마다 같은 비중
-    #   새로 담기: 가치 min_value 이상 · 퀄리티 min_quality 이상 · 흑자 / 팔기: 가치가 exit_value 아래로 내려가면(= 비싸지면). 끄려면 null
-    #   skip_holdco: 지주사 제외(늘 할인돼 거래되므로 '싸다'가 신호가 되지 못함)
-    value_slots: {n: 2, min_value: 70, exit_value: 50, min_quality: 50, skip_holdco: true}
+    # 비싼 종목은 담지 않는다(2027-01-01, 사용자 지적 '비싸다고 사지 말라면서 왜 비중이 크냐')
+    min_value: 40                   # 국내: 가치 점수(이익·자산·현금흐름 수익률·목표가 여력의 상대 순위) 40점 미만은 🔴비쌈 → 과거 성적 연 4.5% → 11.5%(35점 10.1%, 45점 8.7%). 해외는 overseas.min_value
+    min_upside_pct: 10              # 10% 깎은 목표가까지 10% 넘게 남은 종목만 담는다. 목표가보다 비싸면 🔴비쌈(과거 목표가 기록이 없어 검증은 못 함)
+    cycle_exit: true                # 주가가 200일 평균 아래로 꺾인 종목은 팔고 담지 않음
+    value_exempt: {min_value: 70, min_quality: 50}   # 다만 싸고(가치) 튼튼하면(퀄리티) 200일 평균 아래여도 후보. 점수로 똑같이 겨룬다
+    trend_penalty: 5                # 200일 평균 아래면 점수에서 5점을 깎는다(국내 과거 성적: 0점 9.7%, 3점 11.0%, 5점 11.5%, 10점 11.7%, 아예 제외 11.9%. 미국은 차이 없음)
+    value_slots: null               # (2026-12-30~31에 쓰던 가치주 자리. 점수가 낮은 종목이 10%씩 담겨 없앰)
     require_quality: false          # ROE 등 퀄리티 필수 조건 끔
     focus: {temperature: 5, min_pct: 2}   # 비중 = 점수 집중형: 5점 앞설 때마다 약 2.7배, 상한 없음 · 2% 미만은 버림
-    min_score: 55                   # 선정 점수 55점 미만은 자리가 남아도 담지 않음(남는 몫은 지수 ETF)
+    min_score: 55                   # 55점 미만은 ⚪관망. 자리가 남아도 담지 않음(남는 몫은 지수 ETF)
+    green_score: 65                 # 65점 이상이고 막히는 조건이 없으면 🟢매수 후보, 그 아래는 🟡관심
     weights: {quality: 15, value: 10, growth: 45, trend: 25, low_vol: 5}   # 성장 중심(2026-12-29, 사용자 요청)
   diversification:
     one_per_group: true             # 같은 그룹은 1종목만 (예: HD현대·HD건설기계, SK스퀘어·SK하이닉스)
@@ -213,6 +215,7 @@ cash:
 overseas:
   enabled: true
   min_mcap_busd: 50            # 시총 500억 달러 이상만
+  min_value: null              # 해외는 '지금 이익'으로 본 가격 기준을 쓰지 않음(과거 자료에서 40점 기준은 연 17% → 9%로 나빠짐). 목표가 기준은 국내와 같음
 
 # ---- 백테스트 (collector/backtest.py, 매주 토요일 + 수동 실행) ----
 backtest:
@@ -222,20 +225,21 @@ backtest:
   cost: {commission: 0.00015, slippage: 0.001}
   weights: {value: 35, quality: 30, growth: 15, price_risk: 20}
   variants:
-    - {id: now, name: "지금 방식", desc: "매달 말 점수 상위 6종목 + 가치주 2종목으로 교체. 6종목은 200일(10개월) 평균 아래로 내려가면 팔고, 가치주는 비싸질 때까지 보유"}
-    - {id: cycle, name: "가치주 자리 없이", desc: "2026-12-30 전까지의 방식. 8자리 모두 200일 평균 아래면 팔고 담지 않음", set: {strategy.selection.value_slots: null}}
-    - {id: ours, name: "200일선도 안 봄", desc: "매달 말 점수 상위 8종목으로 교체만", set: {strategy.selection.cycle_exit: false, strategy.selection.value_slots: null}}
+    - {id: now, name: "지금 방식", desc: "매달 말 점수 상위 8종목. 비싼 종목(가치 40점 미만)과 200일 평균 아래로 꺾인 종목은 빼되, 싸고 튼튼하면 5점만 깎고 후보로 둠"}
+    - {id: before, name: "직전 방식", desc: "2026-12-31까지의 방식: 가격을 보지 않고 6종목 + 가치주 자리 2종목", set: {strategy.selection.min_value: null, strategy.selection.value_exempt: null, strategy.selection.trend_penalty: 0, strategy.selection.value_slots: {n: 2, min_value: 70, exit_value: 50, min_quality: 50, skip_holdco: true}}}
+    - {id: cycle, name: "꺾이면 무조건 제외", desc: "싸고 튼튼한 종목도 200일 평균 아래면 팔고 담지 않음", set: {strategy.selection.value_exempt: null}}
+    - {id: pen0, name: "꺾여도 감점 없음", desc: "200일 평균 아래의 싼 종목을 5점 깎지 않고 그대로 겨루게 함", set: {strategy.selection.trend_penalty: 0}}
+    - {id: ours, name: "200일선은 안 봄", desc: "비싼 종목만 빼고 매달 말 점수 상위 8종목", set: {strategy.selection.cycle_exit: false, strategy.selection.trend_penalty: 0}}
+    - {id: g0, name: "비싼 종목도 담음", desc: "지금 방식에서 가격 기준만 뺌", set: {strategy.selection.min_value: null}}
+    - {id: g30, name: "가격 기준 30점", desc: "기준 숫자를 바꿔도 비슷한지 보려는 것", set: {strategy.selection.min_value: 30}}
+    - {id: g35, name: "가격 기준 35점", desc: "위와 같음", set: {strategy.selection.min_value: 35}}
+    - {id: g45, name: "가격 기준 45점", desc: "위와 같음", set: {strategy.selection.min_value: 45}}
+    - {id: g50, name: "가격 기준 50점", desc: "위와 같음", set: {strategy.selection.min_value: 50}}
     - {id: quarterly, name: "분기마다 교체", desc: "지금 방식을 3개월마다만(시작 달 3가지의 가운데 값)", rebalance_months: 3}
     - {id: yearly, name: "1년마다 교체", desc: "지금 방식을 12개월마다만(시작 달 12가지의 가운데 값)", rebalance_months: 12}
     - {id: hold, name: "안 바꾸고 보유", desc: "처음 고른 종목을 끝까지 보유", rebalance_months: 9999}
-    # 200일선 규칙이 가치주를 막는 문제의 대안들 — 결과를 보기 전에 정해 두고 모두 공개한다(2026-12-30). 여기서 '가치주 자리 2개'를 골라 지금 방식이 됐다
-    - {id: vexempt, name: "가치주는 예외", desc: "가치 70점·퀄리티 50점 이상이면 200일선 아래여도 담음", set: {strategy.selection.value_slots: null, strategy.selection.value_exempt: {min_value: 70, min_quality: 50}}}
-    - {id: vturn, name: "가치주 예외, 60일선 회복 뒤", desc: "위와 같되 60일 평균 위로 돌아선 종목만", set: {strategy.selection.value_slots: null, strategy.selection.value_exempt: {min_value: 70, min_quality: 50, turn: true}}}
-    - {id: vslot_turn, name: "가치주 자리 2개, 60일선 회복 뒤", desc: "가치주 자리에 60일 평균 위로 돌아선 종목만 새로 담음", set: {strategy.selection.value_slots.turn: true}}
-    - {id: vslot_hold, name: "가치주 자리에 지주사도", desc: "가치주 자리에 지주사를 허용", set: {strategy.selection.value_slots.skip_holdco: false}}
-    - {id: pen5, name: "제외 대신 5점 감점", desc: "200일선 아래 종목을 빼지 않고 5점만 깎음", set: {strategy.selection.value_slots: null, strategy.selection.cycle_exit: false, strategy.selection.trend_penalty: 5}}
-    - {id: pen10, name: "제외 대신 10점 감점", desc: "200일선 아래 종목을 빼지 않고 10점만 깎음", set: {strategy.selection.value_slots: null, strategy.selection.cycle_exit: false, strategy.selection.trend_penalty: 10}}
-    - {id: balanced, name: "직전 방식", desc: "다섯 항목 균형 + 재무·목표가·섹터 제한, 한 종목 15% 상한", set: {
+    - {id: balanced, name: "2026년 12월 중순 방식", desc: "다섯 항목 균형 + 재무·목표가·섹터 제한, 한 종목 15% 상한", set: {
+        strategy.selection.min_value: null, strategy.selection.value_exempt: null, strategy.selection.trend_penalty: 0,
         strategy.selection.weights: {quality: 30, value: 25, growth: 15, trend: 20, low_vol: 10},
         strategy.selection.value_slots: null, strategy.selection.focus: null, strategy.selection.cycle_exit: false, strategy.selection.min_upside_pct: 10, strategy.selection.require_quality: true,
         strategy.max_weight_pct: 15, strategy.quality_gate.enabled: true, strategy.diversification.max_per_sector: 2,

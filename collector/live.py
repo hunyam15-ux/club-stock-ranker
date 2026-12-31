@@ -1,4 +1,4 @@
-"""장중 시세 스냅샷 → live.json ('live' 브랜치). 국내 장중에는 한 작업이 10분 간격으로 반복한다(intraday.yml).
+"""장중 시세 스냅샷 → live.json ('live' 브랜치). 국내·미국 장중에는 한 작업이 10분 간격으로 반복한다(intraday.yml).
 
 전 종목 현재가·등락률은 네이버 시가총액 목록(페이지당 100종목, 코스피+코스닥 약 30회 요청)으로 한 번에 받고,
 지수는 지수 기본정보로 받는다. 사이트는 이 파일을 1분마다 다시 읽어 화면의 가격만 바꾼다(점수는 장 마감 후 갱신).
@@ -50,15 +50,20 @@ def snapshot(sess) -> dict:
 
 
 def next_wait(now, status: str | None = None) -> int:
-    """다음 갱신까지 몇 초 쉴지. 0 이면 끝(국내 장이 아님·휴장일)."""
+    """다음 갱신까지 몇 초 쉴지. 0 이면 끝(국내도 미국도 장이 아님·휴장일)."""
     m = now.hour * 60 + now.minute
-    if now.weekday() >= 5 or m < 8 * 60 + 20 or m >= 15 * 60 + 40:
+    if now.weekday() < 5 and 8 * 60 + 20 <= m < 15 * 60 + 40:
+        if m < 9 * 60 + 1:
+            return (9 * 60 + 1 - m) * 60
+        if m >= 9 * 60 + 15 and m < 15 * 60 + 20 and str(status or "").upper() != "OPEN":
+            return 0
+        return 600
+    from . import hot
+    ny = now.astimezone(hot.NY)
+    m = ny.hour * 60 + ny.minute
+    if ny.weekday() >= 5 or ny.strftime("%Y-%m-%d") in hot.holidays(ny.year) or m < 9 * 60 or m >= 16 * 60 + 5:
         return 0
-    if m < 9 * 60 + 1:
-        return (9 * 60 + 1 - m) * 60
-    if m >= 9 * 60 + 15 and m < 15 * 60 + 20 and str(status or "").upper() != "OPEN":
-        return 0
-    return 600
+    return (9 * 60 + 31 - m) * 60 if m < 9 * 60 + 31 else 600
 
 
 def main(argv=None) -> int:

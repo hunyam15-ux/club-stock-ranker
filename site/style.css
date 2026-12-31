@@ -798,3 +798,43 @@ table.mini.bt.wr td:first-child{white-space:normal;min-width:104px;line-height:1
 .fold .smore summary::after{content:none}
 .fold .smore summary{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.18)}
 table.bt.wr{min-width:0}
+
+/* ===== 2027-01-01 초고위험형: 지금 살 종목 ===== */
+.hotbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;background:var(--card2);border-radius:14px;padding:10px 14px;margin:-4px 0 6px;font-size:13.5px;color:var(--ink2)}
+.hotbar input{width:92px;margin:0 4px 0 8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;text-align:right;appearance:textfield;-moz-appearance:textfield}
+.hotbar input:focus{outline:2px solid var(--blue);outline-offset:0}
+.hotbar input::-webkit-outer-spin-button,.hotbar input::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.hold.hb summary{grid-template-columns:10px minmax(0,1fr) auto 14px;gap:5px 14px}
+.hpct em{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:var(--ink3);letter-spacing:-.2px;white-space:nowrap}
+.hs1{grid-column:2 / 4;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.hs1 i{font-style:normal;font-weight:700;color:#7fe3a8;margin-right:7px}
+.hs1.no i{color:#ffb08f}
+.hold.hb .hn b .mk{margin:0 0 0 7px;vertical-align:2px}
+.buybox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 16px}
+.buybox>div{background:var(--card2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.buybox span{font-size:12px;color:var(--ink3)}
+.buybox b{font-size:16px;letter-spacing:-.3px;white-space:nowrap}
+.hcols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tips{margin:12px 6px 16px}
+.tips li{margin:6px 0}
+.tips b{color:var(--ink)}
+.home .stat3:last-child{margin-bottom:10px}
+table.mini.bt tr.grp td{padding-top:16px;color:var(--ink);font-weight:700;text-align:left}
+.ps{color:var(--ink);font-weight:700}
+.pbars em{font-style:normal;font-size:11px;color:var(--ink3)}
+.scoreviz .pbars{flex:1;min-width:210px}
+.scoreviz .pbars div{grid-template-columns:78px minmax(0,1fr) 24px}
+@media (max-width:760px){
+  .hold.hb summary{grid-template-columns:10px minmax(0,1fr) auto 14px;gap:4px 10px}
+  .hold.hb .hbody{padding-left:2px}
+  .hcols.two{grid-template-columns:minmax(0,1fr)}
+  .hotbar{padding:10px 12px;font-size:13px}
+  .hotbar input{width:78px}
+  .scoreviz .pbars{width:100%}
+}
+.hlinks{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;font-size:13.5px}
+.hlinks a{color:#8fb8ff;text-decoration:none;font-weight:700}
+.hnote{background:var(--card2);border-radius:12px;padding:13px 14px;margin:0 0 16px;font-size:13.5px;line-height:1.6;color:var(--ink2)}
+.hnote p{margin:0 0 8px}.hnote p:last-child{margin:0}
+.hnote b{color:var(--ink)}
+.hnote a{color:#8fb8ff;text-decoration:none}

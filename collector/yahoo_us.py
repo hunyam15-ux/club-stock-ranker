@@ -108,3 +108,18 @@ def fetch_all(codes: list[str], today: datetime, workers: int = 4) -> dict[str, 
     STORE.write_text(json.dumps(keep, ensure_ascii=False, separators=(",", ":")).replace("},", "},\n"), encoding="utf-8")
     log.info("야후 추정치: %d/%d 받음%s · 보관 %d", ok, len(codes), " (호출 제한에 걸려 멈춤)" if stop else "", len(keep))
     return keep
+
+
+def earnings(codes: list[str]) -> dict[str, dict]:
+    """다음 실적 발표일 {코드: {date, est(예상일인가)}}. 못 받은 종목은 빠진다"""
+    import yfinance as yf
+    out = {}
+    for c in codes:
+        try:
+            q = yf.Ticker(symbol(c)).calendar or {}
+            d = q.get("Earnings Date") or []
+            if d:
+                out[c] = {"date": str(min(d))[:10], "est": bool(q.get("Is Earnings Date Estimate"))}
+        except Exception as e:  # noqa: BLE001
+            log.debug("실적 발표일 %s: %s", c, e)
+    return out

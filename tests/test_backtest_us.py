@@ -51,7 +51,7 @@ def test_runs(tmp_path):
     cfg = yaml.safe_load((ROOT / "config" / "scoring.yaml").read_text(encoding="utf-8"))
     data = fake()
     res = B.run(cfg, tmp_path / "u.json", data, fake_fin(data[0]), OneToOne())
-    assert set(res["variants"]) == {"now", "ours", "cycle", "weekly", "trend", "quarterly", "yearly", "hold", "pool", "g_accel", "g_yoy", *B.VALUE_IDS} and len(res["big"]) == 7
+    assert set(res["variants"]) == {"now", "ours", "gate40", "weekly", "trend", "quarterly", "yearly", "hold", "pool", "g_accel", "g_yoy", *B.SHARED} and len(res["big"]) == 7
     assert res["coverage_pct"] > 95 and [g["id"] for g in res["study"]["groups"]][:2] == ["cheap_up", "cheap_down"]
     v = res["variants"]
     assert v["yearly"]["range"][0] <= v["yearly"]["stats"]["cagr"] <= v["yearly"]["range"][1]

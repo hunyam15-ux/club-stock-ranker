@@ -1,4 +1,4 @@
-"""초고위험형(거래대금 50위 안에서 12개월 상승률 1~3위) 규칙과 백테스트"""
+"""초고위험형(거래대금 50위 안에서 1년 가까이 가장 많이 오른 3종목) 규칙과 백테스트"""
 import json
 from datetime import datetime, timedelta, timezone
 
@@ -32,14 +32,18 @@ def test_rank_uses_only_past_and_follows_the_rule():
     P2, V2 = P.copy(), V.copy()
     P2[:, t + 1:] *= 5
     V2[:, t + 1:] *= 9
-    assert hot.Ranker(P2, V2).rank(t) == a                            # 뒤의 값이 바뀌어도 그날 순위는 그대로
+    assert hot.Ranker(P2, V2).rank(t) == a                                # 뒤의 값이 바뀌어도 그날 순위는 그대로
     dv = (P * V)[:, t - hot.DVN + 1:t + 1].sum(axis=1)
-    assert {i for i, _, _ in a} == set(np.argsort(-dv)[:50].tolist())     # 60일 거래대금 상위 50
-    mom = [P[i, t - 20] / P[i, t - 251] - 1 for i, _, _ in a]
-    assert mom == sorted(mom, reverse=True) and abs(mom[0] - a[0][1]) < 1e-12
-    pick = hot.Ranker(P, V).pick(t)
-    ok = [i for i, _, _ in a if P[i, t] >= P[i, t - 199:t + 1].mean()][:3]
-    assert [i for i, _ in pick] == ok
+    pool = np.argsort(-dv)[:50].tolist()
+    assert {i for i, _ in a} == set(pool)                                 # 60일 거래대금 상위 50
+    pos = {i: 0 for i in pool}                                            # 다섯 기간의 순위를 더한 값이 작은 순
+    for b in hot.LOOKS:
+        for k, i in enumerate(sorted(pool, key=lambda i: -(P[i, t - 20] / P[i, t - b]))):
+            pos[i] += k
+    q = [pos[i] for i, _ in a]
+    assert q == sorted(q)
+    assert all(up == (P[i, t] >= P[i, t - 199:t + 1].mean()) for i, up in a)
+    assert hot.buys(a) == [i for i, up in a if up][:3]
 
 
 def test_new_listing_needs_a_year():
@@ -47,32 +51,80 @@ def test_new_listing_needs_a_year():
     P[0, :300] = np.nan
     V[0] *= 1000
     r = hot.Ranker(P, V)
-    assert all(i != 0 for i, _, _ in r.rank(400)) and any(i == 0 for i, _, _ in r.rank(560))
+    assert all(i != 0 for i, _ in r.rank(400)) and any(i == 0 for i, _ in r.rank(560))
+
+
+def test_check_days_are_weekly():
+    D = bdays("2026-11-02", 60)
+    D.remove("2026-11-26")                                                # 추수감사절
+    c = [D[i] for i in hot.check_days(D, 3)]                              # 목요일
+    assert "2026-11-25" in c and "2026-11-19" in c and len(c) == len({datetime.fromisoformat(d).isocalendar()[:2] for d in D})
+    assert D[hot.check_days(D, 0)[0]] == "2026-11-02"
+
+
+def flat(T=360, n=3):
+    P = np.ones((n, T)) * 10.0
+    for i in range(n):
+        P[i, 100:] = 20.0 - i                                             # 9~13개월 상승률 0위 > 1위 > 2위
+    return P, np.ones((n, T)) * 1e6
 
 
 def test_simulate_by_hand():
-    T = 330
-    P = np.ones((3, T)) * 10.0
-    P[0, 200:] = 20.0                                                  # 12개월 동안 두 배 → 1등
-    P[0, 305:] = 22.0                                                  # 산 뒤 +10%
-    V = np.ones((3, T)) * 1e6
+    P, V = flat()
+    P[0, 305:] = 22.0                                                     # 산 뒤 +10%
     R = hot.Ranker(P, V)
-    nav, turn, holds = hot.simulate(R, [300], 300, k=1, pool=3, cost=0.0015)
-    assert holds == {300: [0]}
+    nav, _, trades, hold = hot.simulate(R, [300], 300, w=(1.0,), pool=3, vcap=None, cost=0.0015)
+    assert list(hold) == [0] and hold[0][0] == 301 and not trades
     rf = (1 + hot.RF) ** (1 / 252) - 1
-    bought = 1 + rf                                                    # 신호 다음 날 종가에 가진 돈 전부로 산다
-    cash = -bought * 0.0015                                            # 비용은 현금에서 뺀다
-    for t in range(302, T):
+    bought = 1 + rf                                                       # 신호 다음 날 종가에 가진 돈 전부로 산다
+    cash = -bought * 0.0015                                               # 비용은 현금에서 뺀다
+    for _ in range(302, P.shape[1]):
         cash *= 1 + rf
     assert abs(nav[-1] - (bought * 1.1 + cash)) < 1e-9
 
 
+def test_wild_stock_gets_less_money():
+    P, V = flat(n=4)
+    P[0, 50:301] *= np.where(np.arange(251) % 2, 1.0, 1.1)                # 날마다 ±10% → 연 150% 안팎
+    R = hot.Ranker(P, V)
+    v = R.vol(0, 300)
+    assert v > 1.3
+    got = R.weights([0, 1, 2], 300)
+    assert abs(got[0] - 0.5 / v) < 1e-9 and got[1:] == [0.3, 0.2]
+    nav, _, _, hold = hot.simulate(R, [300], 300, pool=4)
+    assert abs(sum(h[2] for h in hold.values()) - (0.5 / v + 0.5)) < 0.02  # 남는 돈은 현금
+    assert R.weights([0, 1, 2], 300, vcap=None) == [0.5, 0.3, 0.2]
+
+
+def test_stop_sells_one_and_waits_for_the_next_check():
+    P, V = flat(n=5)
+    P[0, 306:] = 15.0                                                     # 20 → 15: 산 값보다 25% 아래
+    R = hot.Ranker(P, V)
+    nav, _, trades, hold = hot.simulate(R, [300, 320], 300, pool=5, vcap=None)
+    assert trades[0][:3] == (301, 307, 0) and trades[0][4] and abs(trades[0][3] + 0.25) < 1e-9
+    assert 0 not in hold and set(hold) == {1, 2, 3}                       # 빈자리는 다음 확인 날(320)에 채운다
+    assert hold[3][0] == 321 and hold[1][0] == 301
+
+
+def test_keeps_until_out_of_top_five():
+    P, V = flat(n=8)
+    P[0, 303:] = 19.99
+    R = hot.Ranker(P, V)
+    for j, want in ((4, True), (6, False)):                               # 한 달 뒤 순위에서 j위로 밀림
+        Q = P.copy()
+        Q[3:, 310:] = 60.0 - np.arange(5)[:, None]
+        R = hot.Ranker(Q, V)
+        rk = [i for i, _ in R.rank(330, 8)]
+        k = rk.index(0)
+        _, _, _, hold = hot.simulate(R, [300, 330], 300, pool=8, keep=k + (1 if want else 0), vcap=None)
+        assert (0 in hold) == want
+
+
 def test_empty_seats_stay_in_cash():
-    T = 330
-    P = np.ones((4, T)) * 10.0
-    P[:, 280:] = 5.0                                                   # 모두 200일 평균 아래 → 아무것도 담지 않는다
-    nav, _, holds = hot.simulate(hot.Ranker(P, np.ones((4, T)) * 1e6), [300], 300)
-    assert holds == {300: []} and 1 < nav[-1] < 1.01
+    P = np.ones((4, 360)) * 10.0
+    P[:, 280:] = 5.0                                                      # 모두 200일 평균 아래 → 아무것도 담지 않는다
+    nav, _, trades, hold = hot.simulate(hot.Ranker(P, np.ones((4, 360)) * 1e6), [300], 300)
+    assert not hold and not trades and 1 < nav[-1] < 1.01
 
 
 def test_one_stock_per_company():
@@ -86,27 +138,62 @@ def test_one_stock_per_company():
     assert "GOOGL" in codes and "GOOG" not in codes and "BRK B" in codes
 
 
-def test_signal_day_around_month_turn():
-    D = ["2026-11-27", "2026-11-30", "2026-12-01", "2026-12-30"]
-    assert D[hot.signal_index(D, datetime(2026, 12, 31, 9, 0, tzinfo=KST))] == "2026-11-30"      # 뉴욕은 아직 12월 30일 저녁
-    D.append("2026-12-31")
-    assert D[hot.signal_index(D, datetime(2027, 1, 1, 9, 0, tzinfo=KST))] == "2026-11-30"        # 뉴욕 12월 31일 저녁: 아직 12월
-    assert D[hot.signal_index(D, datetime(2027, 1, 1, 16, 40, tzinfo=KST))] == "2026-12-31"
+def test_exchange_holidays():
+    assert hot.holidays(2026) == ["2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25"]
+    h = hot.holidays(2027)
+    assert h[0] == "2027-01-01" and "2027-03-26" in h and "2027-07-05" in h and "2027-12-24" in h
+    assert "2027-12-31" not in h + hot.holidays(2028) and hot.holidays(2023)[0] == "2023-01-02"
 
 
-def test_current_and_fallback(monkeypatch):
+def test_current_ignores_the_unfinished_session(monkeypatch):
     from . import fake_sources as F
     L = F.fake_hot_listing()
     data = F.fake_hot_prices([x["code"] for x in L], "")
-    r = hot.current(L, data=data)
-    assert len(r["hold"]) == 3 and abs(sum(x["weight_pct"] for x in r["hold"]) + r["cash_pct"] - 100) < 0.2
-    assert r["signal"][:7] < r["last"][:7] and r["trade"][:7] == r["last"][:7] and r["hold"][0]["mom_pct"] >= r["hold"][1]["mom_pct"]
+    last = datetime.fromisoformat(data[0][-1])
+    eve = datetime(last.year, last.month, last.day, 17, 0, tzinfo=hot.NY)
+    a = hot.current(L, now=eve, data=data)
+    assert a["last"] == data[0][-1] and len(a["buy"]) == 3 and a["cash_pct"] == 0 and [x["w"] for x in a["rows"] if x["act"] == "buy"] == [50, 30, 20]
+    assert [x["rank"] for x in a["rows"]] == sorted(x["rank"] for x in a["rows"]) and len(a["next"]) == 2
+    for x in a["rows"]:
+        assert x["act"] == ("buy" if x["code"] in a["buy"] else "keep" if x["rank"] <= 5 else "sell") and (x["up"] or x["act"] != "buy")
+    noon = hot.current(L, now=eve.replace(hour=12), data=data)                      # 장중에는 어제 종가로 고른 목록을 그대로 보여 준다
+    assert noon["last"] == data[0][-2]
+    P2 = data[3].copy()
+    P2[:, -1] *= np.random.default_rng(0).uniform(0.5, 1.5, len(P2))
+    assert hot.current(L, now=eve.replace(hour=12), data=(*data[:3], P2, data[4]))["buy"] == noon["buy"]
 
     def blocked(*a, **k):
         raise RuntimeError("429")
     monkeypatch.setattr(hot, "fetch", blocked)
     monkeypatch.setattr(hot, "fetch_naver", lambda info, codes, days: data)
     assert hot.current(L)["src"] == "네이버 증권"
+
+
+def test_explain_says_why_and_what_to_watch():
+    from . import fake_sources as F
+    L = F.fake_hot_listing()
+    h = hot.current(L, data=F.fake_hot_prices([x["code"] for x in L], ""))
+    x, y = [r for r in h["rows"] if r["act"] == "buy"][:2]
+    recs = {x["code"]: {"q_rev_g": 0.29, "q_g": 0.5, "fwd_rev_g": 0.2, "n_est": 20, "rev90": 0.12, "consensus": x["price"] / 1.5, "loss": True, "score": {"grade": "red"}},
+            y["code"]: {"q_rev_g": -0.1, "fwd_rev_g": -0.05, "n_est": 9, "rev90": -0.2, "consensus": y["price"] * 1.3}}
+    hot.explain(h, recs, {x["code"]: {"date": "2027-02-02", "est": True}})
+    t = " ".join(x["why"])
+    assert "+29%" in t and "애널리스트 20명" in t and "+12%" in t and x["earn"] == "2027-02-02" and x["grade"] == "red" and "+29%" in x["tag"] and x["dear"] == 33
+    assert any("50% 비쌈" in c for c in x["care"]) and any("적자" in c for c in x["care"])
+    assert any("+30%" in c for c in y["why"]) and any("-10%" in c for c in y["care"]) and any("줄어들" in c for c in y["care"])
+    assert y["dear"] is None and all(r["why"] and r["tag"] and len(r["why"]) <= 5 and len(r["care"]) <= 4 for r in h["rows"])
+    json.dumps(h, allow_nan=False)
+
+
+def test_notes_expire():
+    from datetime import date
+    n = hot.load_notes(date(2027, 1, 1))
+    assert set(n) >= {"MRNA"} and all(v["why"] and v["watch"] and v["src"][0]["url"].startswith("https://") for v in n.values())
+    assert not hot.load_notes(date(2028, 1, 1))
+
+
+def test_particle():
+    assert [hot.ro(x) for x in ("크라우드 스트라이크 홀딩스", "모더나", "인텔", "마벨 테크놀로지 그룹", "AMD(어드밴스드)")] == ["크라우드 스트라이크 홀딩스로", "모더나로", "인텔로", "마벨 테크놀로지 그룹으로", "AMD(어드밴스드)로"]
 
 
 def test_fetch_stops_before_the_given_day(monkeypatch):
@@ -121,19 +208,24 @@ def test_run_is_consistent():
     D, idx, codes, P, V = world(60, 7300, 5, "1998-01-02")
     r = hot.run(None, data=(D, idx, codes, P, V))
     json.dumps(r, allow_nan=False)
-    assert r["recent"]["from"] == "2017-05" and len(r["eras"]) == 3 and len(r["grid"]) == 8 and all(len(g["cells"]) == 5 for g in r["grid"])
-    base = next(g for g in r["grid"] if g["k"] == 3 and g["pool"] == 50)["cells"][0]
-    assert abs(base["recent"] - r["recent"]["cagr"]) < 1e-9 and abs(base["all"] - r["all"]["cagr"]) < 1e-9
+    assert r["recent"]["from"] == "2017-05" and len(r["eras"]) == 3 and len(r["days"]) == 5
+    assert r["recent"]["cagr"] == sorted(d["recent"] for d in r["days"])[2]          # 대표는 가운데 요일
+    assert next(d for d in r["days"] if d["day"] == r["rule"]["day"])["all"] == r["all"]["cagr"]
+    now = [x for x in r["table"] if x["now"]]
+    assert {x["group"] for x in now} == {x["group"] for x in r["table"]} and len(now) == len({x["group"] for x in r["table"]})      # 묶음마다 지금 규칙이 한 줄
+    assert all(x["mid"] == r["base"]["mid"] for x in now if x["group"] != "후보") and all(x["lo"] <= x["mid"] <= x["hi"] for x in r["table"])
     v = 1.0
     for x in r["years"].values():
         v *= 1 + x / 100
-    assert abs(v / r["nav"][-1] - 1) < 0.02                            # 해마다 수익률을 곱하면 전체와 같다
-    assert len(r["holds"]) == 24 and all(len(x["c"]) <= 3 for x in r["holds"])
-    nav = dict(zip(r["months"], r["nav"]))
-    v = 1.0
-    for x in r["holds"]:
-        v *= 1 + x["r"] / 100
-    first = r["holds"][0]["m"]
-    before = r["months"][r["months"].index(first) - 1]
-    assert abs(v / (r["nav"][-1] / nav[before]) - 1) < 0.12            # 달마다 수익을 곱하면 그동안의 순자산 변화와 비슷하다(교체일 하루 차이)
+    assert abs(v / r["nav"][-1] - 1) < 0.02                                # 해마다 수익률을 곱하면 전체와 같다
     assert r["recent"]["after_tax"] <= r["recent"]["cagr"] and r["recent"]["range"][0] <= r["recent"]["cagr"] <= r["recent"]["range"][1]
+    assert r["trades"]["gain"] > 0 > r["trades"]["loss"] and r["log"][-1]["out"] is None and r["log"][-1]["in"] <= r["to"]
+    assert r["cases"]["all"]["n"] > 100 and r["cases"]["all"]["lo1"] < r["cases"]["all"]["med1"] < r["cases"]["all"]["hi1"]
+
+
+def test_cases_match_a_direct_count():
+    D, idx, codes, P, V = world(60, 700, 7)
+    R = hot.Ranker(P, V)
+    s = hot.situations(R, idx, D, 300)["all"]
+    x = [P[i, t + 22] / P[i, t + 1] - 1 for t in range(300, 700 - 22) for i in hot.buys(R.rank(t))]
+    assert s["med1"] == round(float(np.median(x)) * 100, 1) and s["win1"] == round(np.mean(np.array(x) > 0) * 100)

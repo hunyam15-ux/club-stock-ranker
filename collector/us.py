@@ -197,7 +197,7 @@ def plan(r: dict, split: list[float]) -> dict:
     p = r["price"]
     e = [p, min(p * 0.95, max(r.get("low_60") or 0, p * 0.92)), p * 0.90]
     avg = sum(a * b for a, b in zip(e, split))
-    stop, t = avg * 0.92, r["target"]
+    stop, t = avg * 0.92, r["target"] if (r["target"] or 0) > p else None      # 목표가보다 비싼 종목은 익절 가격을 내지 않는다
     rd = lambda x: round(x, 2)  # noqa: E731
     return {"entries": [{"price": rd(x), "ratio": s} for x, s in zip(e, split)], "entry1": rd(e[0]), "stop": rd(min(stop, e[2] * 0.98)),
             "tp1": rd(p + (t - p) / 2) if t else None, "tp2": rd(t) if t else None}
@@ -233,7 +233,7 @@ def notes(r: dict) -> dict:
     if r.get("ma200") and r["price"] < r["ma200"]:
         risks.append("200일 평균 아래 — 하락 추세")
     if (r.get("per") or 0) > 35:
-        risks.append(f"PER {r['per']:.0f}배로 비싼 편")
+        risks.append(f"PER {r['per']:.0f}배로 높은 편")
     if (r.get("q_g") or 0) < -0.05:
         risks.append(f"최근 분기 이익 1년 전보다 {pc(r['q_g'])}")
     if (r.get("rev90") or 0) <= -0.05:
@@ -255,7 +255,7 @@ def notes(r: dict) -> dict:
     if r.get("new_listing"):
         risks.append("상장한 지 얼마 안 돼 추세·변동성 자료가 부족")
     if up is not None and up < 0:
-        risks.append(f"주가가 이미 할인한 목표가보다 {-up:.0f}% 높음")
+        risks.append(f"주가가 10% 깎은 목표가보다 이미 {(1 / (1 + up / 100) - 1) * 100:.0f}% 높음")
     risks.append("달러 자산 — 원화가 오르면 환손실")
     return {"ideas": ideas, "risks": risks}
 
@@ -266,18 +266,22 @@ def config_for(cfg: dict) -> dict:
     s = c["strategy"]
     s["quality_gate"] = {"enabled": False}
     s["diversification"]["max_per_sector"] = o.get("max_per_sector", 99)
-    s["selection"].update(mode="pool", min_mcap_eok=0)
+    s["selection"].update(mode="pool", min_mcap_eok=0, min_value=o.get("min_value"))
     s["core_satellite"].update(satellite_size=0, core_min_mcap_eok=0)
     return c
 
 
 def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set, prev_value: set | None = None) -> dict:
-    """점수·비중. recs 에 pick·weight_pct 가 달린다."""
-    port = strategy.portfolio_weights(recs, cash_pct, config_for(cfg), prev=prev, prev_value=prev_value)
+    """점수·등급·비중. recs 에 pick·weight_pct 가 달린다."""
+    c = config_for(cfg)
+    strategy.unify(recs, c["strategy"]["selection"], small=lambda r: r.get("extra"), small_why=f"시총 {cfg['overseas']['min_mcap_busd'] * 10}억 달러 미만이라 포트폴리오에는 담지 않음")
+    port = strategy.portfolio_weights([r for r in recs if not r.get("extra")], cash_pct, c, prev=prev, prev_value=prev_value)
     for e in port["log"]:
-        e["why"] = e["why"].replace("후보 중", "해외 후보 중").replace("정원", "해외 정원") if e.get("why") else e.get("why")
+        e["why"] = e["why"].replace("후보 중", "해외 후보 중").replace("점수가 더 높은", "해외에서 점수가 더 높은") if e.get("why") else e.get("why")
     port["rules"]["min_mcap_busd"] = cfg["overseas"]["min_mcap_busd"]
     for r in recs:
+        if r.get("extra"):
+            r.update(weight_pct=0.0, bucket=None, weight_why=None)
         r["plan"] = plan(r, cfg["strategy"]["entry_split"])
         r["thesis"] = notes(r)
         if r.get("weight_why"):
@@ -293,8 +297,12 @@ def add_growth_and_quality(recs: list[dict], forward=FORWARD, actual=ACTUAL) -> 
     """성장 = 이미 나온 분기 실적(절반) + 애널리스트가 보는 앞날(절반).
     지난 회계연도 이익 증가율은 경기 반등(기저효과)에 휘둘려 쓰지 않는다. 과거 추정치 기록이 없는 백테스트에서는 forward=() 로 실적만 쓴다.
     없는 자료는 30점(다른 항목과 같은 원칙). 절반 넘는 종목에서 비어 있는 항목은 그날 자료를 못 받은 것으로 보고 모두에게서 뺀다."""
-    p = {k: strategy._pct({r["code"]: r.get(k) for r in recs}) for k in (*actual, *forward, "roa", "margin")}
-    fwd = [k for k in forward if len(p[k]) >= len(recs) / 2]
+    main = [r for r in recs if not r.get("extra")]               # 초고위험형 때문에 받아 둔 작은 회사는 후보군에 끼워 넣었을 때의 순위로 잰다
+    p = {k: strategy._pct({r["code"]: r.get(k) for r in main}) for k in (*actual, *forward, "roa", "margin")}
+    fwd = [k for k in forward if len(p[k]) >= len(main) / 2]
+    if len(main) < len(recs):
+        for k, q in p.items():
+            q.update(strategy._pct({r["code"]: r.get(k) for r in recs if r.get("extra")}, ref={r["code"]: r.get(k) for r in main}))
     for r in recs:
         c = r["code"]
         parts = [sum(p[k].get(c, 30.0) for k in ks) / len(ks) for ks in (actual, fwd) if ks]
@@ -338,9 +346,15 @@ def fetch_fx(sess=None) -> dict:
     return {"usdkrw": to_num(js.get("closePrice")), "change_pct": to_num(js.get("fluctuationsRatio")), "at": js.get("localTradedAt")}
 
 
-def collect(cfg: dict, workers: int = 8) -> dict:
+def collect(cfg: dict, workers: int = 8, extra: list[str] = ()) -> dict:
+    """extra: 시총이 기준보다 작아도 자료를 받아 둘 종목(초고위험형 순위표). 선정 후보에는 넣지 않는다(extra=True)"""
     o = cfg["overseas"]
-    uni = pick_universe(fetch_listing(), o["min_mcap_busd"])
+    L = fetch_listing()
+    uni = pick_universe(L, o["min_mcap_busd"])
+    miss = set(extra) - {u["code"] for u in uni}
+    if miss:
+        found = {x["code"]: x for x in reversed(L if all(any(x["code"] == c for x in L) for c in miss) else fetch_listing(12)) if x["code"] in miss and x["type"] == "stock"}
+        uni += [{**x, "group": company_key(x["eng"]), "extra": True} for x in found.values()]
     fx = fetch_fx()
     if not fx["usdkrw"]:
         raise RuntimeError("환율을 받지 못함")
@@ -372,13 +386,14 @@ def collect(cfg: dict, workers: int = 8) -> dict:
 
 FIELDS = ("code", "rcode", "name", "eng", "exchange", "sector", "industry", "price", "change_pct", "price_time", "mcap_usd", "per", "pbr", "roe",
           "margin", "rev_g", "q_rev_g", "qoq_rev", "q_g", "loss", "new_listing", "ret_3m", "ret_12m", "vol_annual", "consensus", "target", "cons_date", "summary", "pick",
-          "pre_gate", "weight_pct", "weight_why", "plan", "thesis", "bucket", "fwd_rev_g", "fwd_eps_g", "rev90", "n_est", "est_at", "fwd_per", "fcfy", "debt_ratio",
+          "extra", "pre_gate", "weight_pct", "weight_why", "plan", "thesis", "bucket", "fwd_rev_g", "fwd_eps_g", "rev90", "n_est", "est_at", "fwd_per", "fcfy", "debt_ratio",
           "fin_src", "fin_year")
 
 
 def brief(r: dict) -> dict:
     d = {k: r.get(k) for k in FIELDS}
     d["upside_pct"] = r["score"]["upside_pct"]
+    d["grade"], d["grade_label"], d["why"] = (r["score"].get(k) for k in ("grade", "grade_label", "why"))
     cl = [x[4] for x in r.get("_daily") or []][-63:]
     d["spark"] = cl[::3]
     d["fscore"] = [r["fscore"]["score"], r["fscore"]["known"]] if r.get("fscore") else None
@@ -394,7 +409,11 @@ def detail(r: dict) -> dict:
 
 
 def live_quotes(min_busd: float = 50) -> dict:
-    """장중 시세용: {심볼: [가격, 등락률]} + 장 상태"""
-    lst = pick_universe(fetch_listing(), min_busd)
+    """장중 시세용: {심볼: [가격, 등락률]} + 장 상태. 시총 기준을 넘는 회사와, 작아도 초고위험형 후보에 든 적 있는 종목"""
+    from . import hot
+    L, busy = fetch_listing(), set(hot.load_codes())
+    big = pick_universe(L, min_busd)
+    got = {x["code"] for x in big}
+    lst = big + [x for x in L if x["code"] in busy and x["code"] not in got and x["type"] == "stock" and x["price"]]
     return {"q": {x["code"]: [x["price"], x["change_pct"]] for x in lst}, "status": lst[0]["status"] if lst else None,
             "traded_at": max((x["price_time"] or "" for x in lst), default=None)}

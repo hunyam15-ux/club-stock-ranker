@@ -63,11 +63,13 @@ def main(out: str):
     from .test_backtest_us import OneToOne, fake_fin
     from .test_us import rec
 
-    def fake_us(cfg, workers=8):
+    def fake_us(cfg, workers=8, extra=()):
         secs = ["반도체", "소프트웨어", "은행", "제약", "온라인 서비스", "소매", "보험", "방위"]
         rs = [us.derive({**rec(f"DM{i}", secs[i % 8], 1.1 + (i * 7 % 10) / 20, (1, 2, 3) if i % 6 else (1, -1, 2)), "name": f"데모해외{i}",
                          "exchange": "NASDAQ", "change_pct": (i % 5) - 2, "mcap_usd": (60 - i) * 5e10, "summary": "가짜 설명."}, 0.1)
               for i in range(60)]
+        rs += [us.derive({**rec(c, "소프트웨어", (0.7, 1.3, 1.6)[i % 3], (1, 2, 3)), "name": f"데모거래{c[2:]}", "exchange": "NASDAQ", "change_pct": (i % 5) - 2, "mcap_usd": 2e10, "summary": "가짜 설명.",
+                          "extra": True}, 0.1) for i, c in enumerate(extra)]
         for r in rs:
             r["mcap_eok"] = r["mcap_usd"] * 1300 / 1e8
         fin = fake_fin([(r, None) for r in rs])

@@ -141,9 +141,9 @@ def analyze(my: dict, holdings: list[dict], recs_by_code: dict, extra: dict, por
         if x["stop"] and x["price"] and x["price"] < x["stop"]:
             flag("high", "손절선 아래", f"{x['name']} 현재가 {x['price']:,.0f} < 손절가 {x['stop']:,.0f}", x["code"])
         if x["grade"] == "red":
-            flag("high", "🔴 비싸다 등급", f"{x['name']} — {x['reason'] or '보수적 목표가 대비 여력 없음'}", x["code"])
+            flag("high", "🔴 비쌈", f"{x['name']} — {x['reason'] or '목표가까지 남은 폭이 없음'}", x["code"])
         elif x["grade"] == "white" and x["in_universe"]:
-            flag("mid", "⚪ 관망 등급", f"{x['name']} (총점 {x['total'] or '-'}점) — 지금 더 살 근거는 약함", x["code"])
+            flag("mid", "⚪ 관망", f"{x['name']} — {x['reason'] or '지금 더 살 근거는 약함'}", x["code"])
         if x.get("gate"):
             flag("mid", "재무 관문 미통과", f"{x['name']} — {x['gate']}", x["code"])
         if x["falling_knife"]:

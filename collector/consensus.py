@@ -65,6 +65,14 @@ def fetch_naver_annual(sess, code: str) -> dict:
     return parse_naver_annual(js)
 
 
+def base_year(annual: dict, today_year: int) -> int:
+    """'올해'로 볼 회계연도 = 실적이 아직 확정되지 않은 첫 해.
+    달력의 해가 바뀌어도 지난해 실적이 발표되기 전(1~3월)에는 지난해 추정치가 기준이다(2027-01-01에 추정치가 통째로 비던 오류)."""
+    act = [int(y) for y, v in annual.items() if not v.get("estimate")]
+    est = [int(y) for y, v in annual.items() if v.get("estimate") and (not act or int(y) > max(act))]
+    return min(est) if est else max(act) + 1 if act else today_year
+
+
 def estimates_for(annual: dict, year: int) -> dict:
     """전년·올해·내년 값과 성장률."""
     def g(y):

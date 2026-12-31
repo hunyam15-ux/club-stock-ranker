@@ -46,7 +46,10 @@ def test_pipeline_end_to_end(tmp_path, monkeypatch):
     ag = data["meta"]["aggr"]
     assert set(ag["signal"]) == {"ndx", "kospi"} and isinstance(ag["signal"]["ndx"]["hold"], bool)
     h = data["meta"]["hot"]
-    assert len(h["hold"]) <= 3 and h["signal"] < h["last"] and all(x["gap200_pct"] >= 0 for x in h["now"])
+    buy = [x for x in h["rows"] if x["act"] == "buy"]
+    assert 0 < len(buy) <= 3 and sum(x["w"] for x in buy) + h["cash_pct"] == 100 and all(x["gap200"] >= 0 and x["why"] and x["stop"] < x["price"] for x in buy)
+    for s in st:                # 비쌈·관망 종목은 포트폴리오에 없다
+        assert not (s["weight_pct"] > 0 and s["score"]["grade"] in ("red", "white")), s["name"]
     my = data["meta"]["my"]
     assert my and len(my["holdings"]) == 2 and my["total"] > 1000000 and isinstance(my["flags"], list)
     _ = yaml

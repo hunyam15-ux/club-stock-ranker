@@ -22,7 +22,7 @@ import yaml
 from . import consensus, macro, market, scoring, strategy, thesis, universe
 from .dart import Dart
 from .groups import group_of, is_holdco, link_groups
-from . import backtest_lev, daytrade, gurus, hot, masters, myport, sec_us, us
+from . import backtest_lev, daytrade, gurus, hot, masters, myport, sec_us, us, yahoo_us
 from .fin_history import Budget, FinHistory, rows_of, run_updates
 from .sheet import club_target, fetch_csv, parse_sheet
 from .util import first, log, median, now_kst, pct, session
@@ -159,7 +159,8 @@ def collect_one(base: dict, st, today: datetime, cfg_set: dict) -> dict:
     rec["is_etf"] = base.get("end_type") == "etf" or (nv.get("stock_type") or "").lower() == "etf"
     rec["summary"] = summary
 
-    est = consensus.estimates_for(annual, today.year)
+    est = consensus.estimates_for(annual, consensus.base_year(annual, today.year))
+    fy = est["year"]
     rec["annual"] = {y: annual[y] for y in sorted(annual)[-5:]}
     rec["est"] = est
     rec["quarters"] = quarters
@@ -173,12 +174,12 @@ def collect_one(base: dict, st, today: datetime, cfg_set: dict) -> dict:
     eps_cur, eps_next = est["cur"].get("eps"), est["next"].get("eps")
     fwd_eps, fwd_basis, short = None, None, None
     if eps_cur is not None and eps_next is not None:
-        w = (12 - today.month) / 12
+        w = max(0.0, min(1.0, ((fy - today.year) * 12 + 12 - today.month) / 12))      # 그 회계연도가 끝날 때까지 남은 몫
         fwd_eps, fwd_basis, short = w * eps_cur + (1 - w) * eps_next, "12개월 선행", "12M 선행"
     elif eps_next is not None:
-        fwd_eps, fwd_basis, short = eps_next, f"{today.year + 1}E", f"{today.year + 1}E"
+        fwd_eps, fwd_basis, short = eps_next, f"{fy + 1}E", f"{fy + 1}E"
     elif eps_cur is not None and est["cur"].get("estimate"):
-        fwd_eps, fwd_basis, short = eps_cur, f"{today.year}E", f"{today.year}E"
+        fwd_eps, fwd_basis, short = eps_cur, f"{fy}E", f"{fy}E"
     fwd_per = price / fwd_eps if (price and fwd_eps) else None
     if fwd_per is None and nv.get("fwd_per_naver") is not None:
         fwd_per, fwd_basis = nv["fwd_per_naver"], "네이버 추정PER"
@@ -261,23 +262,6 @@ def score_input(r: dict) -> dict:
     }
 
 
-def apply_grade_caps(recs: list[dict], gcfg: dict) -> None:
-    """🟢·🟡 정원: 점수순으로 상위만 유지하고 넘치는 종목은 한 단계 내린다."""
-    caps = {"green": gcfg.get("max_green"), "yellow": gcfg.get("max_yellow")}
-    lower = {"green": "yellow", "yellow": "white"}
-    for g in ("green", "yellow"):
-        cap = caps[g]
-        if not cap:
-            continue
-        L = sorted([r for r in recs if r["score"]["grade"] == g], key=lambda r: -(r["score"]["total"] or 0))
-        for r in L[cap:]:
-            sc = r["score"]
-            sc["grade"] = lower[g]
-            sc["grade_emoji"] = scoring.GRADES[lower[g]]["emoji"]
-            sc["grade_label"] = scoring.GRADES[lower[g]]["label"]
-            sc["flags"] = list(sc.get("flags") or []) + [f"{scoring.GRADES[g]['emoji']} 정원({cap}) 초과"]
-
-
 def load_my_portfolio(out_dir: Path) -> dict:
     p = out_dir / "my_portfolio.json"
     try:
@@ -295,11 +279,14 @@ def prev_us_pct(out_dir: Path) -> float:
         return 0.0
 
 
-def load_prev_portfolio(out_dir: Path, bucket: str | None = None) -> set:
-    """어제 담고 있던 종목코드(bucket 을 주면 그 자리의 종목만)"""
+def load_prev_portfolio(out_dir: Path, bucket: str | None = None, version: str | None = None) -> set:
+    """어제 담고 있던 종목코드(bucket 을 주면 그 자리의 종목만). 고르는 규칙이 바뀐 날(version 이 다름)은 보유 가산 없이 새로 고른다"""
     p = out_dir / "portfolio.json"
     try:
-        return {s["code"] for s in json.loads(p.read_text(encoding="utf-8")).get("stocks", []) if bucket in (None, s.get("bucket"))} if p.exists() else set()
+        pf = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+        if (pf.get("rules") or {}).get("version") != version:
+            return set()
+        return {s["code"] for s in pf.get("stocks", []) if bucket in (None, s.get("bucket"))}
     except (ValueError, KeyError):
         return set()
 
@@ -423,9 +410,9 @@ def main(argv=None) -> int:
         r["surprise_pct"], r["surprise_q"] = surprise(r["code"], r["quarters"], history)
         r["orders"] = None
         est = r["est"]
-        r["eps_growth_label"] = f"{today.year + 1}E EPS" if est.get("eps_g_next") is not None else f"{today.year}E EPS"
+        r["eps_growth_label"] = f"{est['year'] + (est.get('eps_g_next') is not None)}E EPS"
         r["turnaround"] = bool(est.get("turnaround_next") or (est.get("eps_g_next") is None and est.get("turnaround_cur")))
-        r["revision_pct"], r["revision_basis"] = revision(r["code"], r["annual"], today.year, snap)
+        r["revision_pct"], r["revision_basis"] = revision(r["code"], r["annual"], est["year"], snap)
         r["dilution_pct"] = None
     score_all(recs)
 
@@ -477,7 +464,8 @@ def main(argv=None) -> int:
     qcfg = cfg_sc["strategy"].get("quality_gate", {})
     fh = FinHistory(sess, ROOT / "data" / "fin", budget=Budget(qcfg.get("fin_call_budget", 5000)))
     my_codes = {h.get("code") for h in (load_my_portfolio(out_dir).get("holdings") or [])}
-    prev_codes, prev_value = load_prev_portfolio(out_dir), load_prev_portfolio(out_dir, "가치주")
+    ver = (cfg_sc["strategy"].get("selection") or {}).get("version")
+    prev_codes, prev_value = load_prev_portfolio(out_dir, version=ver), load_prev_portfolio(out_dir, "가치주", ver)
     if fh.enabled and dart.enabled:
         ranked = sorted(recs, key=lambda r: -(r["score"]["total"] or 0))
         first_ = [r for r in ranked if r["code"] in my_codes or r["code"] in prev_codes]
@@ -505,8 +493,14 @@ def main(argv=None) -> int:
     score_all(recs)
 
     # 6) 순위·현금·비중·전략·투자논리 ----------------------------------------
-    apply_grade_caps(recs, cfg_sc["grades"])
-    recs.sort(key=lambda r: -(r["score"]["total"] if r["score"]["total"] is not None else -1))  # 순수 점수순
+    for r in recs:   # 추세: 최근 1개월을 뺀 12개월 수익률, 200일 평균
+        cl = [x[4] for x in (r.get("_daily") or [])][-251:]
+        r["gap200"] = (cl[-1] / (sum(cl[-200:]) / 200) - 1) * 100 if len(cl) >= 200 else None
+        r["trend_break"] = r["gap200"] is not None and r["gap200"] < 0
+        r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
+    # 화면 점수·등급·순위 = 포트폴리오 점수. 점수는 하나만 둔다
+    strategy.unify(recs, cfg_sc["strategy"]["selection"])
+    recs.sort(key=lambda r: -r["score"]["total"])
     for i, r in enumerate(recs, 1):
         r["rank"] = i
 
@@ -527,10 +521,6 @@ def main(argv=None) -> int:
     mac_adj = macro.macro_adjust(mac, cfg_sc["cash"]["macro"])
     n_green = sum(1 for r in recs if r["score"]["grade"] == "green")
     cash = strategy.cash_policy(idx, n_green, cfg_sc, mac_adj)
-    for r in recs:   # 추세: 최근 1개월을 뺀 12개월 수익률
-        cl = [x[4] for x in (r.get("_daily") or [])][-251:]
-        r["trend_break"] = len(cl) >= 200 and cl[-1] < sum(cl[-200:]) / 200
-        r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
     log.info("최대주주로 같은 그룹에 묶은 종목: %d", link_groups(recs))
     if len(hold) >= 30:       # 백테스트가 지주사를 가려내는 데 쓴다. 오늘 분석 대상이 아닌 회사는 전에 적어 둔 대로 둔다
         hf, seen = ROOT / "data" / "holdco.json", {r["code"] for r in recs}
@@ -539,10 +529,15 @@ def main(argv=None) -> int:
     port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes, prev_value=prev_value)
     ov = cfg_sc.get("overseas") or {}
     usd = None
+    hot_now = None              # 초고위험형: 지금 살 미국 3종목과 순위표
+    try:
+        hot_now = hot.current(us.fetch_listing(12))
+    except Exception as e:  # noqa: BLE001
+        log.warning("초고위험형 신호 실패: %s", e)
     if ov.get("enabled"):
         eq_total = 100 - cash["cash_pct"]
         try:
-            usd = us.collect(cfg_sc, cfg_set.get("workers", 8))
+            usd = us.collect(cfg_sc, cfg_set.get("workers", 8), extra=[x["code"] for x in (hot_now or {}).get("rows", [])])
             up = us.select(usd["recs"], cash["cash_pct"], cfg_sc, prev_codes, prev_value)
             strategy.merge_focus(port, recs, up, usd["recs"], eq_total, cfg_sc, prev_codes)
         except Exception as e:  # noqa: BLE001
@@ -643,11 +638,14 @@ def main(argv=None) -> int:
         log.info("고수익형 신호: %s", sigs)
     except Exception as e:  # noqa: BLE001
         log.warning("고수익형 신호 실패: %s", e)
-    hot_now = None              # 초고위험형: 거래가 많은 미국 주식 중 12개월 상승률 1~3위
-    try:
-        hot_now = hot.current(us.fetch_listing(12))
-    except Exception as e:  # noqa: BLE001
-        log.warning("초고위험형 신호 실패: %s", e)
+    if hot_now:
+        cal = {}
+        try:
+            cal = yahoo_us.earnings([x["code"] for x in hot_now["rows"] if x["act"] != "sell"])
+        except Exception as e:  # noqa: BLE001
+            log.warning("실적 발표일: %s", e)
+        hot.explain(hot_now, {r["code"]: r for r in (usd or {}).get("recs", [])}, cal, hot.load_notes(today.date()))
+        hot_now["fx"] = ((usd or {}).get("fx") or {}).get("usdkrw")
     try:
         daytrade.build(sess, listing, {r["code"]: r["_daily"] for r in recs if r.get("_daily")}, out_dir, today, ucfg.get("workers", 8))
     except Exception as e:  # noqa: BLE001
@@ -703,7 +701,7 @@ def main(argv=None) -> int:
             "plan": ({"entry1": ent[0]["price"] if ent else None, "entry3": ent[-1]["price"] if ent else None,
                       "stop": pl.get("stop"), "tp1": pl.get("tp1"), "tp2": pl.get("tp2")} if pl else None),
             "score": {k: sc[k] for k in ("total", "grade", "grade_emoji", "grade_label", "reason", "upside_pct",
-                                         "coverage", "flags")},
+                                         "coverage", "flags", "why")},
         }
 
     price_dates = sorted({str(r["price_time"])[:10] for r in recs if r.get("price_time")})
@@ -744,7 +742,7 @@ def main(argv=None) -> int:
         pf["us"] = {"fx": (usd or {}).get("fx"), "index_etf_pct": port["us"]["index_etf_pct"], "sectors": port["us"]["sectors"],
                     "log": port["us"]["log"], "rules": port["us"]["rules"], "error": port["us"].get("error")}
         pf["stocks"] += [{**{k: r.get(k) for k in ("code", "name", "sector", "bucket", "weight_pct", "weight_why", "price", "target",
-                                                   "pick", "plan")}, "market": "US", "currency": "USD"}
+                                                   "pick", "plan")}, "grade": r["score"]["grade"], "reason": r["score"]["reason"], "market": "US", "currency": "USD"}
                          for r in sorted((usd or {}).get("recs", []), key=lambda x: -x["weight_pct"]) if r["weight_pct"] > 0]
     (out_dir / "portfolio.json").write_text(json.dumps(clean(pf), ensure_ascii=False, indent=1, allow_nan=False),
                                             encoding="utf-8")

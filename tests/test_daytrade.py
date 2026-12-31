@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 
@@ -7,6 +7,9 @@ from collector import backtest_day as B
 from collector import backtest_lev as LV
 from collector import daytrade as D
 from collector import live
+
+
+KST = timezone(timedelta(hours=9))
 
 
 def fake_panel(n=200, T=420, seed=0):
@@ -92,10 +95,14 @@ def test_intraday_and_theme_filter(monkeypatch):
 
 
 def test_next_wait():
-    k = lambda h, m, d=30: datetime(2026, 12, d, h, m)  # noqa: E731
+    k = lambda h, m, d=30: datetime(2026, 12, d, h, m, tzinfo=KST)  # noqa: E731
     assert live.next_wait(k(8, 43)) == 18 * 60 and live.next_wait(k(10, 0), "OPEN") == 600
     assert live.next_wait(k(10, 0), "CLOSE") == 0 and live.next_wait(k(15, 30), "CLOSE") == 600        # 장 마감 직후 한 번 더
-    assert live.next_wait(k(15, 41), "OPEN") == 0 and live.next_wait(k(10, 0, 26), "OPEN") == 0 and live.next_wait(k(23, 0)) == 0
+    assert live.next_wait(k(15, 41), "OPEN") == 0 and live.next_wait(k(10, 0, 26), "OPEN") == 0 and live.next_wait(k(20, 0)) == 0
+    u = lambda *a: live.next_wait(datetime(*a, tzinfo=KST))  # noqa: E731
+    assert u(2026, 12, 30, 23, 0) == 31 * 60 and u(2026, 12, 31, 0, 30) == 600 and u(2027, 1, 1, 5, 59) == 600      # 미국 장중에도 10분마다
+    assert u(2027, 1, 1, 6, 10) == 0 and u(2027, 1, 1, 23, 40) == 0 and u(2027, 1, 2, 0, 30) == 0                    # 장이 끝난 뒤 · 새해 첫날 휴장
+    assert u(2026, 7, 1, 22, 40) == 600 and u(2026, 7, 2, 5, 10) == 0 and u(2026, 7, 4, 2, 0) == 0                   # 서머타임 · 독립기념일 대체 휴장(7/3)
 
 
 def test_leverage_math_and_rule():

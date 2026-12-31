@@ -144,7 +144,10 @@ def test_conservative_target():
     r["intrinsic"], _ = thesis.intrinsic_value(r, CFG)
     assert r["intrinsic"] == 1000 * 0.8 * 12
     t, src = thesis.conservative_target(r, CFG)
-    assert t == 9600 and src == "내재가치"          # min(20000×0.9, 9600)
+    assert t == 18000 and src == "보수적 목표가"    # 증권사 목표가에서 10% 깎은 값
+    assert thesis.conservative_target({**r, "is_holdco": True}, CFG)[0] == 18000 * 0.8                       # 지주사는 20% 더
+    assert thesis.conservative_target({**r, "target_cons": None}, CFG) == (9600, "내재가치")                 # 증권사 목표가가 없으면 내재가치
+    assert thesis.conservative_target(r, {**CFG, "target": {**CFG["target"], "mode": "conservative"}})[0] == 9600   # 예전 방식(둘 중 낮은 값)
     sens = thesis.sensitivity(r, CFG)
     assert sens["rows"][0]["values"][2] == 12000
 
@@ -229,7 +232,7 @@ def test_pool_selection():
     import copy
     C = copy.deepcopy(CFG)
     C["strategy"]["quality_gate"]["enabled"] = False
-    C["strategy"]["selection"].update(min_mcap_eok=5000, min_score=0)
+    C["strategy"]["selection"].update(min_mcap_eok=5000, min_score=0, min_value=None)
     C["strategy"]["core_satellite"]["core_min_mcap_eok"] = 20000
     C["strategy"]["core_satellite"].update(core_size=4, satellite_size=2)
 
@@ -246,3 +249,14 @@ def test_pool_selection():
     assert st[1]["pick"]["trend"] > st[4]["pick"]["trend"]
     C["strategy"]["selection"]["min_score"] = 101
     assert not strategy.portfolio_weights(st, 40, C)["core"]
+
+
+def test_base_year_does_not_jump_on_new_years_day():
+    """2027-01-01: 2026년 실적이 아직 안 나왔는데 달력만 보고 2027년을 '올해'로 보면 추정치가 통째로 빈다"""
+    from collector import consensus as C
+    a = {"2024": {"eps": 100}, "2025": {"eps": 120}, "2026": {"eps": 180, "estimate": True}}
+    assert C.base_year(a, 2026) == C.base_year(a, 2027) == 2026
+    assert abs(C.estimates_for(a, C.base_year(a, 2027))["eps_g_cur"] - 50) < 1e-9
+    b = {"2025": {"eps": 120}, "2026": {"eps": 170}, "2027": {"eps": 200, "estimate": True}}       # 실적이 나온 뒤
+    assert C.base_year(b, 2027) == 2027
+    assert C.base_year({"2025": {"eps": 1}}, 2026) == 2026 and C.base_year({}, 2027) == 2027

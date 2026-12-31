@@ -57,7 +57,7 @@ def test_value_slots_ignore_the_200_day_line():
 def test_portfolio_has_one_value_seat_per_market():
     import copy
     cfg = copy.deepcopy(CFG)
-    cfg["strategy"]["selection"].update(min_score=0, min_mcap_eok=0)
+    cfg["strategy"]["selection"].update(min_score=0, min_mcap_eok=0, min_value=None, value_exempt=None, value_slots={"n": 2, "min_value": 70, "exit_value": 50, "min_quality": 50})
 
     def market(tag):
         out = []
@@ -148,3 +148,10 @@ def test_fixed_cash():
     c = strategy.cash_policy(None, 0, {"cash": {**CFG["cash"], "fixed_pct": 20}})
     assert c["cash_pct"] == 20 and c["signal_pct"] == 40
     assert strategy.cash_policy(None, 0, {"cash": {**CFG["cash"], "fixed_pct": None}})["cash_pct"] == 40
+
+
+def test_plan_and_notes_when_price_is_above_the_target():
+    r = us.derive(rec("X", "반도체", 0.8), 0.1)                 # 목표가 = 주가의 72%
+    p, t = us.plan(r, [0.3, 0.3, 0.4]), us.notes(r)
+    assert p["tp1"] is None and p["tp2"] is None and p["stop"] < r["price"]
+    assert any("39% 높음" in x for x in t["risks"])              # 1/0.72 − 1

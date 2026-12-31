@@ -1,0 +1,29 @@
+# 초고위험형 후보 종목의 배경을 사람이(Claude 가) 기사·공시로 찾아 적은 메모. 숫자 자료가 못 알려 주는 '왜 올랐나'를 채운다.
+# 화면에는 조사한 날짜와 출처가 함께 나오고, 60일이 지나면 자동으로 사라진다(hot.explain). 새 종목은 메모 없이 숫자만 나온다.
+MRNA:
+  at: "2027-01-01"
+  why: "머크와 만든 맞춤형 암 백신이 흑색종 3상에 성공하면서 8월 19일 하루에 177% 올랐습니다. 키트루다만 쓸 때보다 재발·사망 위험을 42% 낮췄고, 12월 22일 미국 FDA가 우선심사에 들어갔습니다."
+  watch: "FDA 결정 기한이 2027년 6월 28일입니다. 늦어지거나 거절되면 크게 떨어질 수 있습니다. 회사는 아직 적자입니다."
+  src:
+    - {name: "Becker's", url: "https://www.beckershospitalreview.com/pharmacy/1st-personalized-mrna-cancer-vaccine-gets-fda-priority-review/"}
+    - {name: "EMJ", url: "https://www.emjreviews.com/emj-gold/news/merck-and-moderna-get-fda-priority-for-personalised-cancer-vaccine/"}
+PANW:
+  at: "2027-01-01"
+  why: "11월 18일 발표한 분기 매출이 39% 늘어 34억 달러를 넘었고, 올해 매출 전망도 145억 달러대로 올렸습니다. 회사는 AI 때문에 해킹이 정교해져 보안 수요가 커졌다고 설명합니다."
+  watch: "회사 전망대로라면 매출 증가율이 이번 분기 39%에서 올해 전체 26~27%로 낮아집니다. 2월 중순 실적에서 전망이 다시 올라가는지가 중요합니다."
+  src:
+    - {name: "회사 발표(SEC)", url: "https://www.sec.gov/Archives/edgar/data/0001327567/000132756726000030/ex991q127earningsrelease.htm"}
+AMD:
+  at: "2027-01-01"
+  why: "3분기 매출이 45%, 데이터센터 매출이 97% 늘었습니다. 회사는 2027년 매출이 80% 넘게 늘 것으로 봅니다."
+  watch: "12월 4일 큰 고객인 오픈AI의 매출이 목표에 못 미친다는 보도가 나온 뒤 10월 고점에서 35%까지 밀렸습니다. AI 투자 소식에 같이 흔들립니다."
+  src:
+    - {name: "3분기 실적 발표", url: "https://www.nasdaq.com/articles/amd-amd-q3-2026-earnings-call-transcript"}
+    - {name: "Motley Fool", url: "https://fool.com/investing/2026/12/12/why-amd-could-be-top-ai-stock-for-2027"}
+CRWD:
+  at: "2027-01-01"
+  why: "11월 23일 발표한 분기 매출이 28% 늘었고 올해 전망도 올렸습니다."
+  watch: "같은 날 보안회사 지스케일러를 439억 달러어치 주식을 새로 찍어 사겠다고 밝혔고, 발표 직후 주가가 크게 빠졌습니다."
+  src:
+    - {name: "회사 발표(SEC)", url: "https://www.sec.gov/Archives/edgar/data/0001535527/000153552726000035/crwd-20261123xex991.htm"}
+    - {name: "Zacks", url: "https://www.zacks.com/stock/news/3034269/"}
