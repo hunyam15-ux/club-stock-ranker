@@ -41,7 +41,7 @@ def build_us(name="us", pages=12, minb=3.0):
             if k % 200 == 0:
                 say("  받는 중", k, len(x[1] or []))
     spx = us.fetch_daily(".INX", DAYS, index=True)
-    save(f, got, spx, lambda u: (u["code"], u["name"], us.broad_sector(u.get("sector")), u["mcap_usd"] / u["price"]))
+    save(f, got, spx, lambda u: (u["code"], u["name"], us.broad_sector(u.get("sector")), (u["mcap_usd"] or 0) / u["price"]))
 
 
 def build_kr():
