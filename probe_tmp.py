@@ -607,6 +607,99 @@ def main_all():
             print("  ", fq, pn, "** 9방식 평균", " ".join(f"[{k}] {c[a].mean() * 100:5.1f}/{d[a].mean() * 100:4.0f} {c1[a].mean() * 100:4.0f}→{c2[a].mean() * 100:4.0f}" for k, a in zip(KS, A)))
 
 
+def load_yahoo():
+    """야후 일봉(주식 병합·분할이 가격과 거래량에 똑같이 반영됨)으로, 한 번이라도 거래대금이 컸던 상장사 전부"""
+    import yfinance as yf
+    f = CD / "us_y.npz"
+    z = np.load(CD / "us_all.npz"); dates = [str(d) for d in z["dates"]]; meta = z["meta"]; px = z["px"]
+    codes = [str(c) for c in meta[:, 0]]
+    for c, a, b in (("GE", "2021-07-28", "2021-08-04"), ("AMC", "2023-08-22", "2023-08-28"), ("SPCE", "2021-02-10", "2021-02-13"), ("PLUG", "2021-01-25", "2021-01-28"), ("JAGX", "2018-06-01", "2018-06-06"), ("WHLR", "2018-06-01", "2018-06-06")):
+        if c in codes:
+            i = codes.index(c)
+            print("  ", c, [(d, round(float(px[3, i, j]), 2), int(px[4, i, j])) for j, d in enumerate(dates) if a <= d <= b])
+    if f.exists():
+        return
+    C, V = px[3].astype(float), np.nan_to_num(px[4]).astype(float)
+    dv = np.nan_to_num(C * V)
+    cs = np.cumsum(dv, 1); d60 = np.zeros_like(cs); d60[:, 60:] = cs[:, 60:] - cs[:, :-60]
+    need = set()
+    for t in range(560, len(dates), 5):
+        need |= set(np.argsort(-d60[:, t])[:300].tolist())
+    big = {str(c) for c in np.load(CD / "us.npz")["meta"][:, 0]}
+    L = sorted(need | {i for i, c in enumerate(codes) if c in big})
+    say("야후에서 받을 종목", len(L), "그중 지금 작은 회사", sum(1 for i in L if codes[i] not in big))
+    miss = []
+
+    def one(i):
+        t = codes[i].replace(".", "-")
+        for k in range(4):
+            try:
+                h = yf.Ticker(t).history(start=dates[0], auto_adjust=False, actions=False, timeout=20)
+                if len(h) > 130:
+                    return i, h[["Open", "High", "Low", "Close", "Volume"]].copy()
+                return i, None
+            except Exception as e:  # noqa: BLE001
+                if "Rate" in type(e).__name__ or "429" in str(e):
+                    time.sleep(20 * (k + 1))
+                else:
+                    time.sleep(2)
+        return i, None
+    ix = {d: j for j, d in enumerate(dates)}
+    M, A = [], []
+    with ThreadPoolExecutor(6) as ex:
+        for k, (i, h) in enumerate(ex.map(one, L)):
+            if k % 200 == 0:
+                say("  야후", k, "못 받음", len(miss))
+            if h is None:
+                miss.append(codes[i]); continue
+            a = np.full((5, len(dates)), np.nan, np.float32)
+            for d, row in zip(h.index.strftime("%Y-%m-%d"), h.to_numpy()):
+                j = ix.get(d)
+                if j is not None:
+                    a[:, j] = row
+            M.append(meta[i]); A.append(a)
+    np.savez_compressed(f, dates=z["dates"], index=z["index"], meta=np.array(M), px=np.stack(A, 1))
+    say("받음", len(M), "못 받음", len(miss), miss[:40])
+
+
+def main_y():
+    m = Mkt("us_y", "2017-04"); months = months_of(m)
+    big = {str(c) for c in np.load(CD / "us.npz")["meta"][:, 0]}
+    say("야후 자료", len(m.codes), "뺀 종목", len(m.bad), m.bad[:30])
+    for y in ("2018-06", "2020-07", "2021-02", "2021-06", "2022-06", "2024-03", "2025-10", "2026-06"):
+        t = next(t for t in m.M if m.dates[t][:7] == y); p = m.pool(t, "dv", 100)
+        print("   ", y, "거래대금 100위 안에 있던, 지금은 작아진 회사", [m.codes[i] for i in p if m.codes[i] not in big])
+    F = all_feats(m)
+    N, R, T = grid(m, {"거래대금100": ("dv", 100), "거래대금200": ("dv", 200), "거래대금50": ("dv", 50)}, families_price(), F, .0015, .0015, RF, months, "야후")
+    save_res("us_y", N, R, months, T)
+    report("미국 전체 상장(야후, 진짜 거래대금)", N, R, months, index_monthly(m, months))
+    # 같은 자료에서 '지금도 큰 회사'만 남기면(생존편향이 있는 셈법)
+    keep = np.array([c in big for c in m.codes]); full = m.dcs.copy(); m.dcs = np.where(keep[:, None], m.dcs, 0)
+    N1, R1, _ = grid(m, {"거래대금100": ("dv", 100)}, families_price(), F, .0015, .0015, RF, months, "야후-큰회사만")
+    m.dcs = full
+    c, d = stat(R); c0, d0 = stat(R1); cut = np.array([k <= "2021-12" for k in months]); c1, _ = stat(R[:, cut]); c2, _ = stat(R[:, ~cut])
+    i0 = {n[1:]: i for i, n in enumerate(N1)}; ix = {n: i for i, n in enumerate(N)}
+    fams = ["추세(12·3개월)", "12개월 모멘텀", "6개월 모멘텀", "3개월 모멘텀", "위험조정 모멘텀", "위험조정 6개월", "추세 기울기×직선성", "시장 뺀 모멘텀", "급증+모멘텀"]
+    for st in (1, 0):
+        print(f"   == 지금도 큰 회사만 → 작아진 회사까지 (전체 연수익/최대손실 | 앞 → 뒤), 200일선 규칙 {st}")
+        for fq in ("M", "W"):
+            for pn in ("거래대금50", "거래대금100", "거래대금200"):
+                for f in fams:
+                    print("  ", fq, pn, f.ljust(12), " ".join(f"[{k}] {('%5.1f' % (c0[i0[(fq, pn, f, k, st, 0)]] * 100)) if (fq, pn, f, k, st, 0) in i0 else '  -  '}→{c[i] * 100:5.1f}/{d[i] * 100:4.0f} {c1[i] * 100:4.0f}→{c2[i] * 100:4.0f}" for k in KS for i in [ix[("야후", fq, pn, f, k, st, 0)]]))
+                A = [[ix[("야후", fq, pn, f, k, st, 0)] for f in fams] for k in KS]
+                B = [[i0[(fq, pn, f, k, st, 0)] for f in fams] for k in KS] if pn == "거래대금100" else [None] * len(KS)
+                print("  ", fq, pn, "** 9방식 평균", " ".join(f"[{k}] {('%5.1f' % (c0[b].mean() * 100)) if b else '  -  '}→{c[a].mean() * 100:5.1f}/{d[a].mean() * 100:4.0f} {c1[a].mean() * 100:4.0f}→{c2[a].mean() * 100:4.0f}" for k, a, b in zip(KS, A, B)))
+    rnd_dv(m, months)
+
+
+def rnd_dv(m, months, n=3000):
+    g = np.random.default_rng(7); pl = [m.pool(t, "dv", 100) for t in m.M]
+    for k in (3, 5):
+        I = np.stack([np.stack([p[g.choice(100, k, replace=False)] for p in pl]) for _ in range(n)])
+        c, d = stat(to_monthly(run_batch(m, m.M, I, np.full(I.shape, 1 / k), .0015, .0015, RF)[0], month_of(m, m.M), months))
+        print(f"   무작위 {k}종목 {n}번(거래대금100): 가운데 {np.median(c) * 100:.1f} 상위 5% {np.quantile(c, .95) * 100:.1f} 상위 1% {np.quantile(c, .99) * 100:.1f} 최고 {c.max() * 100:.1f}")
+
+
 def all_feats_m(m):
     return {t: price_feats(m, t) for t in m.M}
 
@@ -629,4 +722,4 @@ def load_long():
 if __name__ == "__main__":
     for a in sys.argv[1:]:
         say("########", a)
-        {"load": main_load, "load_us": lambda: (build_macro(), build_us()), "load_kr": build_kr, "us": main_us, "kr": main_kr, "lev": main_lev, "table": main_table, "detail": main_detail, "long": main_long, "load_long": load_long, "all": main_all}[a]()
+        {"load": main_load, "load_us": lambda: (build_macro(), build_us()), "load_kr": build_kr, "us": main_us, "kr": main_kr, "lev": main_lev, "table": main_table, "detail": main_detail, "long": main_long, "load_long": load_long, "all": main_all, "load_yahoo": load_yahoo, "y": main_y}[a]()

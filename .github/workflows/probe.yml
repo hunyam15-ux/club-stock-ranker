@@ -18,15 +18,12 @@ jobs:
           path: .cache/px
           key: px2-none
           restore-keys: px2-
-      - name: "load_long"
+      - name: "yahoo"
         continue-on-error: true
-        run: "python -W ignore probe_tmp.py load_long"
-      - name: "long"
+        run: "python -W ignore probe_tmp.py load_yahoo"
+      - name: "y"
         continue-on-error: true
-        run: "python -W ignore probe_tmp.py long"
-      - name: "all"
-        continue-on-error: true
-        run: "python -W ignore probe_tmp.py all"
+        run: "python -W ignore probe_tmp.py y"
       - uses: actions/cache/save@v4
         if: always()
         with:
