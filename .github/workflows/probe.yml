@@ -18,21 +18,9 @@ jobs:
           path: .cache/px
           key: px2-none
           restore-keys: px2-
-      - name: "tkr"
+      - name: "final"
         continue-on-error: true
-        run: "python -W ignore probe_tmp.py table_kr"
-      - name: "ly"
-        continue-on-error: true
-        run: "python -W ignore probe_tmp.py load_long_y"
-      - name: "eras"
-        continue-on-error: true
-        run: "python -W ignore probe_tmp.py eras"
-      - name: "lk"
-        continue-on-error: true
-        run: "python -W ignore probe_tmp.py load_kr_y"
-      - name: "kr2"
-        continue-on-error: true
-        run: "python -W ignore probe_tmp.py kr2"
+        run: "python -W ignore probe_tmp.py final"
       - uses: actions/cache/save@v4
         if: always()
         with:

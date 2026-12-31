@@ -11,6 +11,7 @@ import yaml
 CD = Path(".cache/px"); CD.mkdir(parents=True, exist_ok=True)
 logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
 T00 = time.time()
+DROP = {"KDP"}                  # 2018년 특별배당(주당 103.75달러) 때문에 가격만 보면 -85%로 보인다
 DAYS, ROWS = 4500, 3000          # 미국은 달력 날짜 수, 국내는 거래일 수
 
 
@@ -106,7 +107,7 @@ class Mkt:
         m = z["meta"]
         self.codes, self.names, self.sec, self.shares = [str(x) for x in m[:, 0]], [str(x) for x in m[:, 1]], [str(x) for x in m[:, 2]], m[:, 3].astype(float)
         O, H, L, C, V = z["px"].astype(np.float64)
-        bad, fixed = [], []
+        bad, fixed, jumps = [], [], []
         FIX = name == "us_all"
         for i in range(len(C)):       # 빈 날은 직전 값(시작 전은 그대로 비움)
             ok = np.where(~np.isnan(C[i]))[0]
@@ -120,8 +121,13 @@ class Mkt:
                 for q in j0:
                     C[i, j:j + q + 1] *= r[q]; O[i, j:j + q + 1] *= r[q]; H[i, j:j + q + 1] *= r[q]; L[i, j:j + q + 1] *= r[q]; V[i, j:j + q + 1] /= r[q]
                 fixed.append(i)
+            elif len(j0) and name in ("us_y", "us_ylong"):
+                jumps.append((i, [(self.dates[j + q + 1], round(float(r[q]), 2)) for q in j0]))
+                if self.codes[i] in DROP:
+                    bad.append(i)
             elif len(j0):
                 bad.append(i)
+        self.jumps = {self.codes[i]: x for i, x in jumps}
         self.bad = [self.codes[i] for i in bad]; self.fixed = [self.codes[i] for i in fixed]
         keep = np.array([i for i in range(len(C)) if i not in set(bad)])
         self.O, self.H, self.L, self.P, self.V = O[keep], H[keep], L[keep], C[keep], np.nan_to_num(V[keep])
@@ -818,6 +824,48 @@ def main_kr2():
     save_res("kr_y", N, R, months, T)
 
 
+ERAS = {"1999~2009": ("1999-07", "2009-12"), "2010~2017.4": ("2010-01", "2017-04"), "2017.5~": ("2017-05", "2026-12"), "전체": ("1999-07", "2026-12")}
+MAIN = {"12개월 모멘텀": lambda f: f["m12_1"], "위험조정 모멘텀": lambda f: f["sharpe12"], "시장 뺀 모멘텀": lambda f: f["resid"], "추세(12·3개월)": lambda f: pct(f["m12_1"]) + pct(f["m3"])}
+
+
+def main_final():
+    m = Mkt("us_ylong", "1999-06"); months = months_of(m); M_ = np.array(months)
+    pl = {t: set(m.pool(t, "dv", 100).tolist()) for t in m.M}
+    ever = set().union(*pl.values())
+    print("하루 3.5배·1/4 넘게 움직인 종목 중 거래대금 100위에 든 적 있는 것:")
+    for c, x in m.jumps.items():
+        if m.codes.index(c) in ever if c in m.codes else True:
+            print("   ", c, x[:6])
+    base, W0 = m.M, m.W
+    F = {}
+    res = {}
+    for o in (0, 5, 10, 15, "W"):
+        days = W0 if o == "W" else [min(d + o, len(m.dates) - 2) for d in base]
+        days = sorted(set(days))
+        for t in days:
+            if t not in F:
+                F[t] = price_feats(m, t)
+        m.M, m.W = days, days
+        N, R, T = grid(m, {"50": ("dv", 50), "100": ("dv", 100), "200": ("dv", 200)}, MAIN, F, .0015, .0015, RF, months, str(o), ks=(1, 2, 3, 4, 5, 8), freqs=("M",))
+        for n, r, t_ in zip(N, R, T):
+            res[(o, n[2], n[3], n[4], n[5], n[6])] = (r, t_)
+    m.M, m.W = base, W0
+    np.save(CD / "final.npy", {"months": months, "res": {k: v[0].astype(np.float32) for k, v in res.items()}}, allow_pickle=True)
+    b = index_monthly(m, months)
+    for e, (x, y) in ERAS.items():
+        a = (M_ >= x) & (M_ <= y); print("   S&P500", e, brief(b[a]))
+    for f in MAIN:
+        for st, mf in ((1, 0), (1, 1), (0, 0), (0, 1)):
+            print(f"== {f} · 종목 200일선 {st} · 시장(S&P500 200일선) {mf}   칸: 시대별 연수익/최대손실")
+            for pn in ("50", "100", "200"):
+                for o in (0, 5, 10, 15, "W"):
+                    out = []
+                    for k in (2, 3, 4, 5, 8):
+                        r = res[(o, pn, f, k, st, mf)][0]
+                        out.append(f"[{k}] " + " ".join("%4.0f/%4.0f" % tuple(100 * float(q[0]) for q in stat(r[None][:, (M_ >= x) & (M_ <= y)])) for x, y in ERAS.values()))
+                    print("  ", pn.rjust(3), ("매주" if o == "W" else f"월+{o}일").ljust(6), " ".join(out))
+
+
 def all_feats_m(m):
     return {t: price_feats(m, t) for t in m.M}
 
@@ -840,4 +888,4 @@ def load_long():
 if __name__ == "__main__":
     for a in sys.argv[1:]:
         say("########", a)
-        {"load": main_load, "load_us": lambda: (build_macro(), build_us()), "load_kr": build_kr, "us": main_us, "kr": main_kr, "lev": main_lev, "table": main_table, "detail": main_detail, "long": main_long, "load_long": load_long, "all": main_all, "load_yahoo": load_yahoo, "y": main_y, "table_kr": lambda: table("kr", "국내", ("시총100", "시총200", "시총400"), MOM), "load_long_y": load_long_y, "load_kr_y": load_kr_y, "eras": main_eras, "kr2": main_kr2}[a]()
+        {"load": main_load, "load_us": lambda: (build_macro(), build_us()), "load_kr": build_kr, "us": main_us, "kr": main_kr, "lev": main_lev, "table": main_table, "detail": main_detail, "long": main_long, "load_long": load_long, "all": main_all, "load_yahoo": load_yahoo, "y": main_y, "table_kr": lambda: table("kr", "국내", ("시총100", "시총200", "시총400"), MOM), "load_long_y": load_long_y, "load_kr_y": load_kr_y, "eras": main_eras, "kr2": main_kr2, "final": main_final}[a]()
