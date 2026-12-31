@@ -100,7 +100,8 @@ def sim(sig, t0=T0, t1=T, K=3, H=3, kind='12-1', pool=50, w='eq', entry=UP, stay
                     for i in new: h2[i] = each * (1 - cost); c0 -= each; tr += each
                 hold, cash = h2, c0
             else:
-                if w == 'rank': q = [0.5, 0.3, 0.2][:K]; W = {i: q[j] for j, i in enumerate(tgt)}
+                if w in ('rank', 'rchg'):
+                    q = {1: [1.0], 2: [0.6, 0.4], 3: [0.5, 0.3, 0.2], 4: [0.4, 0.3, 0.2, 0.1], 5: [.35, .25, .2, .12, .08]}[K]; W = {i: q[j] for j, i in enumerate(tgt)}
                 elif w == 'iv':
                     v = np.array([ret[i, t - 60:t].std() + 1e-9 for i in tgt]); x = (1 / v) / (1 / v).sum() * len(tgt) / K if len(tgt) else []
                     W = {i: x[j] for j, i in enumerate(tgt)}
@@ -129,7 +130,7 @@ def sim(sig, t0=T0, t1=T, K=3, H=3, kind='12-1', pool=50, w='eq', entry=UP, stay
             else:
                 keep = sorted(keep, key=lambda i: pos[i])[:K]
                 tgt = keep + [int(i) for i in o if entry[i, t] and int(i) not in keep and int(i) not in hit][:K - len(keep)]
-                if w == 'rank': tgt = sorted(tgt, key=lambda i: pos[i])
+                if w in ('rank', 'rchg'): tgt = sorted(tgt, key=lambda i: pos[i])
             if set(tgt) != set(hold) or w in ('eq', 'rank', 'iv'): pend = (t + lag, tgt, None)
         elif hit: pend = (t + lag, [i for i in hold if i not in hit], None)
     y = (t1 - t0 - 1) / 252
@@ -214,4 +215,37 @@ if __name__ == '__main__':
                 g = lambda lo, hi: np.concatenate([R.get(r, []) for r in range(lo, hi + 1)])
                 x = g(1, 3)
                 print(f"{nm} 산 뒤 {h}일 | 1위 {np.mean(R[1])*100:5.1f} 2위 {np.mean(R[2])*100:5.1f} 3위 {np.mean(R[3])*100:5.1f} 4~5위 {g(4,5).mean()*100:5.1f} 6~10위 {g(6,10).mean()*100:5.1f} 11~20위 {g(11,20).mean()*100:5.1f} | S&P500 {bench*100:4.1f} | 1~3위: 오른 비율 {np.mean(x>0)*100:4.1f}% 가운데 {np.median(x)*100:5.1f} 오른 경우 평균 {x[x>0].mean()*100:5.1f} 내린 경우 평균 {x[x<=0].mean()*100:5.1f} 하위10% {np.percentile(x,10)*100:5.1f} 상위10% {np.percentile(x,90)*100:5.1f} 최악 {x.min()*100:5.1f}", flush=True)
+        print(round(time.time() - t_), '초')
+    if step == 'e':
+        from multiprocessing import Pool
+        SC, PO = ('12-1', '위험조정', '9-1', '12-0'), (40, 50, 60)
+        for a in SC:
+            for b in PO: order(a, b)
+        print('순위 준비', round(time.time() - t_), '초', flush=True)
+        ONES = np.ones_like(UP); EX = {'안 봄': ONES, '200일': UP, '100일': UP100, '50일': UP50}
+        grid = [(sc, ex, w, K, H) for sc in SC for ex in EX for w in ('chg', 'rchg') for K in (2, 3, 4) for H in (5, 8, 10, 15)]
+        def one(g):
+            sc, ex, w, K, H = g; A, B, M = [], [], []
+            for po in PO:
+                for s_ in WS:
+                    k = dict(kind=sc, pool=po, stay=EX[ex], w=w, K=K, H=H)
+                    x = sim(s_, A17, T, **k)[0]; y = sim(s_, T0, A17, **k)[0]
+                    a, m = st(x); b, m2 = st(y); A.append((a, m, st(x[:A22 - A17 + 1])[0], st(x[A22 - A17:])[0])); B.append((b, m2))
+            A, B = np.array(A), np.array(B)
+            return (*np.median(A, axis=0), *np.median(B, axis=0), A[:, 0].min(), A[:, 0].max(), np.percentile(A[:, 0], 20), np.percentile(B[:, 0], 20))
+        globals()['one'] = one
+        with Pool(os.cpu_count()) as p: R = np.array(p.map(one, grid, chunksize=4))
+        print('조합', len(grid), round(time.time() - t_), '초')
+        print('항목별 평균 효과(다른 조건을 모두 바꿔 가며 평균) — 17~ 연수익·손실 / 앞·뒤 / 99~17 연수익·손실')
+        for j, nm in enumerate(('점수', '매도 평균선', '비중', '종목 수', '보유 순위')):
+            for v in dict.fromkeys(g[j] for g in grid):
+                q = np.array([g[j] == v for g in grid]); m = R[q].mean(axis=0)
+                print(f"  {nm} {str(v):<6} 17~ {m[0]:5.1f} 손실 {m[1]:6.1f} | 앞 {m[2]:5.1f} 뒤 {m[3]:5.1f} | 99~17 {m[4]:5.1f} 손실 {m[5]:6.1f}")
+        c = np.corrcoef(np.argsort(np.argsort(R[:, 4])), np.argsort(np.argsort(R[:, 0])))[0, 1]; c2 = np.corrcoef(np.argsort(np.argsort(R[:, 2])), np.argsort(np.argsort(R[:, 3])))[0, 1]
+        print('순위 상관: 99~17 성적 ↔ 17~ 성적', round(c, 2), '· 앞 절반 ↔ 뒤 절반', round(c2, 2))
+        show = lambda ix: [print('   ', grid[i], ' '.join(f'{v:6.1f}' for v in R[i])) for i in ix]
+        print('99~17 상위 12개(열: 17~ 연수익·손실·앞·뒤·99~17 연수익·손실·17~ 최소·최대·하위20%·99~17 하위20%)'); show(np.argsort(-R[:, 4])[:12])
+        print('17~ 상위 12개'); show(np.argsort(-R[:, 0])[:12])
+        z = lambda v: (v - v.mean()) / v.std(); both = z(R[:, 0]) + z(R[:, 4]); print('두 기간 합산 상위 15개'); show(np.argsort(-both)[:15])
+        i0 = grid.index(('12-1', '200일', 'chg', 3, 10)); print('기준'); show([i0])
         print(round(time.time() - t_), '초')
