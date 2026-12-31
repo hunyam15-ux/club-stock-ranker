@@ -1,0 +1,38 @@
+name: probe
+on:
+  push:
+    paths: [".github/workflows/probe.yml", "probe_tmp.py", "probe.patch"]
+permissions:
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q -r requirements.txt
+      - run: "[ -s probe.patch ] && git apply probe.patch || true"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/px
+          key: px2-none
+          restore-keys: px2-
+      - name: "보유 구간·확인 주기"
+        continue-on-error: true
+        run: "PYTHONPATH=. python probe_tmp.py a"
+      - name: "점수식"
+        continue-on-error: true
+        run: "PYTHONPATH=. python probe_tmp.py b"
+      - name: "비중·매도 기준"
+        continue-on-error: true
+        run: "PYTHONPATH=. python probe_tmp.py c"
+      - name: "늦게 사면"
+        continue-on-error: true
+        run: "PYTHONPATH=. python probe_tmp.py d"
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .cache/px
+          key: px2-${{ github.run_id }}
