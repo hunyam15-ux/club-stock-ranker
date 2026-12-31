@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-31 07:23 KST",
+ "generated_at": "2026-12-31 09:56 KST",
  "cash_pct": 20,
  "cash_steps": [
   {
@@ -48,7 +48,7 @@
    "label": "국채 ETF(중장기)",
    "pct": 6.0,
    "color": "#f59e0b",
-   "note": "금리 하락 시 차익 · 한국 10년물 3.66% ≥ 3.5%라 비중 확대"
+   "note": "금리 하락 시 차익 · 한국 10년물 3.64% ≥ 3.5%라 비중 확대"
   },
   {
    "key": "cash",
@@ -591,6 +591,115 @@
    }
   ]
  },
+ "hot": {
+  "signal": "2026-11-30",
+  "trade": "2026-12-01",
+  "last": "2026-12-30",
+  "k": 3,
+  "pool": 50,
+  "hold": [
+   {
+    "code": "MRNA",
+    "name": "모더나",
+    "sector": "헬스케어",
+    "price": 259.88,
+    "change_pct": 3.54,
+    "mom_pct": 753.4,
+    "since_pct": 5.2,
+    "gap200_pct": 100.5,
+    "weight_pct": 33.3
+   },
+   {
+    "code": "CRWD",
+    "name": "크라우드 스트라이크 홀딩스",
+    "sector": "소프트웨어·인터넷",
+    "price": 272.1,
+    "change_pct": 3.41,
+    "mom_pct": 96.7,
+    "since_pct": 12.9,
+    "gap200_pct": 35.3,
+    "weight_pct": 33.3
+   },
+   {
+    "code": "PANW",
+    "name": "팔로 알토 네트웍스",
+    "sector": "소프트웨어·인터넷",
+    "price": 522.92,
+    "change_pct": 3.0,
+    "mom_pct": 92.4,
+    "since_pct": 27.7,
+    "gap200_pct": 59.3,
+    "weight_pct": 33.3
+   }
+  ],
+  "cash_pct": 0.0,
+  "now": [
+   {
+    "code": "MRNA",
+    "name": "모더나",
+    "sector": "헬스케어",
+    "price": 259.88,
+    "change_pct": 3.54,
+    "mom_pct": 684.4,
+    "since_pct": null,
+    "gap200_pct": 100.5
+   },
+   {
+    "code": "AMD",
+    "name": "AMD(어드밴스드 마이크로 디바이시스)",
+    "sector": "반도체·하드웨어",
+    "price": 473.05,
+    "change_pct": -0.82,
+    "mom_pct": 115.3,
+    "since_pct": null,
+    "gap200_pct": 3.2
+   },
+   {
+    "code": "PANW",
+    "name": "팔로 알토 네트웍스",
+    "sector": "소프트웨어·인터넷",
+    "price": 522.92,
+    "change_pct": 3.0,
+    "mom_pct": 112.8,
+    "since_pct": null,
+    "gap200_pct": 59.3
+   }
+  ],
+  "skipped": [
+   {
+    "code": "SNDK",
+    "name": "샌디스크",
+    "sector": "반도체·하드웨어",
+    "price": 85.55,
+    "change_pct": -1.12,
+    "mom_pct": 415.4,
+    "since_pct": -7.8,
+    "gap200_pct": -46.7
+   },
+   {
+    "code": "MU",
+    "name": "마이크론 테크놀로지",
+    "sector": "반도체·하드웨어",
+    "price": 698.22,
+    "change_pct": -1.98,
+    "mom_pct": 274.1,
+    "since_pct": -2.6,
+    "gap200_pct": -12.5
+   },
+   {
+    "code": "DELL",
+    "name": "델테크놀로지",
+    "sector": "반도체·하드웨어",
+    "price": 359.36,
+    "change_pct": 0.61,
+    "mom_pct": 218.2,
+    "since_pct": 1.2,
+    "gap200_pct": -4.7
+   }
+  ],
+  "n_prices": 178,
+  "src": "야후 파이낸스"
+ },
  "stocks": [
   {
    "code": "294870",
@@ -1011,9 +1120,9 @@
  ],
  "us": {
   "fx": {
-   "usdkrw": 1336.5,
-   "change_pct": 0.26,
-   "at": "2026-12-31T06:35:24+09:00"
+   "usdkrw": 1333.1,
+   "change_pct": -0.25,
+   "at": "2026-12-31T10:01:26+09:00"
   },
   "index_etf_pct": 0.0,
   "sectors": [
@@ -1064,7 +1173,7 @@
     "masters_known": 20,
     "fscore": 5,
     "grade": "white",
-    "mcap_eok": 916395.7182,
+    "mcap_eok": 914064.4459,
     "bucket": "코어",
     "holdco": false,
     "status": "in",
@@ -1090,7 +1199,7 @@
     "masters_known": 13,
     "fscore": 7,
     "grade": "white",
-    "mcap_eok": 1339295.4807,
+    "mcap_eok": 1335888.3691,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1115,7 +1224,7 @@
     "masters_known": 18,
     "fscore": 8,
     "grade": "white",
-    "mcap_eok": 10550945.6185,
+    "mcap_eok": 10524104.4549,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1140,7 +1249,7 @@
     "masters_known": 20,
     "fscore": 4,
     "grade": "white",
-    "mcap_eok": 3938344.2136,
+    "mcap_eok": 3928325.231,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1165,7 +1274,7 @@
     "masters_known": 18,
     "fscore": 7,
     "grade": "white",
-    "mcap_eok": 1765098.6536,
+    "mcap_eok": 1760608.3165,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1190,7 +1299,7 @@
     "masters_known": 18,
     "fscore": 7,
     "grade": "white",
-    "mcap_eok": 1861038.5272,
+    "mcap_eok": 1856304.1232,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1215,7 +1324,7 @@
     "masters_known": 10,
     "fscore": 3,
     "grade": "white",
-    "mcap_eok": 1131020.4511,
+    "mcap_eok": 1128143.1824,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1240,7 +1349,7 @@
     "masters_known": 18,
     "fscore": 6,
     "grade": "white",
-    "mcap_eok": 3505976.0617,
+    "mcap_eok": 3497057.0055,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1265,7 +1374,7 @@
     "masters_known": 18,
     "fscore": 5,
     "grade": "white",
-    "mcap_eok": 836224.2982,
+    "mcap_eok": 834096.9786,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1290,7 +1399,7 @@
     "masters_known": 17,
     "fscore": 5,
     "grade": "white",
-    "mcap_eok": 1449220.739,
+    "mcap_eok": 1445533.9822,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1315,7 +1424,7 @@
     "masters_known": 20,
     "fscore": 8,
     "grade": "white",
-    "mcap_eok": 25171689.5247,
+    "mcap_eok": 25107653.8012,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1340,7 +1449,7 @@
     "masters_known": 16,
     "fscore": 6,
     "grade": "white",
-    "mcap_eok": 16838467.0417,
+    "mcap_eok": 16795630.6871,
     "bucket": "코어",
     "holdco": false,
     "status": "out",
@@ -1365,7 +1474,7 @@
     "masters_known": 19,
     "fscore": 6,
     "grade": "white",
-    "mcap_eok": 1627164.693,
+    "mcap_eok": 1623025.2542,
     "holdco": false,
     "status": "in",
     "bucket": "가치주",
@@ -1377,12 +1486,12 @@
     "name": "핀둬둬 ADR",
     "sector": "소프트웨어·인터넷",
     "group": "pddholdingsinc",
-    "total": 48.2,
+    "total": 48.1,
     "pick": {
-     "score": 48.2,
+     "score": 48.1,
      "quality": 67,
      "value": 87,
-     "growth": 40,
+     "growth": 39,
      "trend": 40,
      "low_vol": 36
     },
@@ -1391,7 +1500,7 @@
     "masters_known": 17,
     "fscore": 5,
     "grade": "white",
-    "mcap_eok": 1636418.1333,
+    "mcap_eok": 1632255.1542,
     "holdco": false,
     "status": "out",
     "bucket": "가치주",
