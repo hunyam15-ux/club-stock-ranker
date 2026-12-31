@@ -256,7 +256,7 @@
       ${B.grid.map((g) => `<tr class="${g.k === B.rule.k && g.pool === B.rule.pool ? "hl" : ""}"><td>${esc(g.label)}</td>${g.cells.map((c) => `<td class="num">${c.recent.toFixed(0)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
       <ul class="blist small" style="margin-top:12px"><li>2021년까지는 연 ${R.half[0].toFixed(1)}%, 2022년부터는 연 ${R.half[1].toFixed(1)}%였습니다. 2020년 한 해(${sgnPlain(y20)})를 빼면 연 ${R.without_2020.toFixed(1)}%입니다.</li>
         <li>해마다 번 돈에 해외주식 양도소득세 22%를 내면 연 ${R.after_tax.toFixed(1)}%입니다.</li>
-        <li>지금도 상장된 회사만 들어 있습니다. 망하거나 인수된 회사가 빠져 있어 실제로는 이보다 낮았을 것입니다.</li>
+        <li>지금도 상장된 회사만 들어 있습니다. 망하거나 인수된 회사가 빠져 있어 실제로는 이보다 낮았을 가능성이 큽니다.</li>
         <li>후보 50·3종목·매달이라는 선택은 결과를 본 뒤에 정했습니다. 앞으로의 수익은 이보다 낮게 보는 편이 맞습니다.</li></ul>
       <details class="smore"><summary>계산 방법</summary><ul class="blist small"><li>야후 파이낸스 일봉. 신호는 그날 종가, 매매는 다음 거래일 종가이고 비용은 살 때와 팔 때 각각 ${B.rule.cost}%를 뺐습니다. 한 해에 ${(B.turnover_ann / 100).toFixed(1)}번 통째로 바꾸는 셈입니다.</li>
         <li>달러 기준이고 배당과 환율은 뺐습니다. 담을 종목이 모자라면 그 몫은 연 2.5% 현금입니다.</li></ul></details>`;
