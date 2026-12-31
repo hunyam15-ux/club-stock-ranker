@@ -76,6 +76,7 @@ def fetch_listing(pages: int = 3) -> list[dict]:
                             "price": to_num(x.get("closePrice")), "change_pct": to_num(x.get("fluctuationsRatio")),
                             "mcap_usd": to_num(x.get("marketValueRaw")), "status": x.get("marketStatus"),
                             "price_time": x.get("localTradedAt"),
+                            "trade_usd": (to_num(x.get("accumulatedTradingVolume")) or 0) * (to_num(x.get("closePrice")) or 0),
                             "sector": (x.get("industryCodeType") or {}).get("industryGroupKor")})
     return out
 

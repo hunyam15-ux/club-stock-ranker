@@ -95,13 +95,16 @@
     };
     const mk = m.market || {}, steps = (c.steps || []).map((x) => x.label.split(":")[0]).slice(1);
     const nOut = (port.log || []).filter((e) => e.status === "out").length;
-    const modeSeg = m.aggr ? `<div class="chips seg mode"><button class="chip ${state.mode === "aggr" ? "" : "on"}" data-mode="base">기본형</button><button class="chip ${state.mode === "aggr" ? "on" : ""}" data-mode="aggr">고수익형</button></div>` : "";
+    const MODES = [["base", "기본형", true], ["aggr", "고수익형", !!m.aggr], ["hot", "초고위험형", "hot" in m]].filter((x) => x[2]);
+    const mode = MODES.some((x) => x[0] === state.mode) ? state.mode : "base";
+    const modeSeg = MODES.length > 1 ? `<div class="chips seg mode">${MODES.map(([k, n]) => `<button class="chip ${mode === k ? "on" : ""}" data-mode="${k}">${n}</button>`).join("")}</div>` : "";
     const bindMode = () => $app.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
       state.mode = b.dataset.mode;
       try { localStorage.setItem("mode", state.mode); } catch (e) { /* 저장이 막힌 브라우저 */ }
       renderHome();
     }));
-    if (m.aggr && state.mode === "aggr") { renderAggr(warn + modeSeg); return; }
+    if (mode === "aggr") { renderAggr(warn + modeSeg); return; }
+    if (mode === "hot") { renderHot(warn + modeSeg); return; }
     $app.innerHTML = `${warn}${modeSeg}${portfolioTop()}
       <div class="folds">
         ${fold("why", "어떻게 골랐나", `${port.us?.rules?.pool_n ? `국내 ${port.rules?.pool_n} · 해외 ${port.us.rules.pool_n}종목` : `후보 ${port.rules?.pool_n ?? (port.log || []).length}종목`} 중 선정 · 탈락 이유 보기`, (port.us ? `<div class="box-t">국내</div>` : "") + selectionHtml(port) + usSelection(port.us) + riskLine(port))}
@@ -200,6 +203,85 @@
       <tr class="hl"><td>연평균</td>${["aggr", "base", "ndx1"].map((k) => `<td class="num">${sgnPlain(mix[k].cagr)}</td>`).join("")}</tr>
       <tr><td>최대 손실(월말)</td>${["aggr", "base", "ndx1"].map((k) => `<td class="num">${p1(mix[k].mdd)}</td>`).join("")}</tr></tbody></table></div>
       <p class="tiny muted" style="margin:8px 2px 0">이 10년은 나스닥이 유난히 좋았던 때입니다. 위의 1986년부터 비교한 표를 함께 보세요. 배당·세금·환율은 뺐습니다.</p>`;
+  }
+
+  // ------------------------------------------------------------ 초고위험형
+  let HOT = null;
+  async function renderHot(top) {
+    if (HOT === null) HOT = await getJ("data/backtest_hot.json");
+    if ((location.hash || "#/") !== "#/" && location.hash !== "") return;
+    const m = DATA.meta, h = m.hot, B = HOT;
+    const left = (mdd) => Math.round(1000 * (1 + mdd / 100)).toLocaleString("ko-KR") + "만 원";
+    const ym = (x) => `${x.slice(0, 4)}년 ${+x.slice(5, 7)}월`, md = (x) => `${+x.slice(5, 7)}월 ${+x.slice(8, 10)}일`;
+    const stat = (k, v, s) => `<div><span>${k}</span><b>${v}</b><em>${s}</em></div>`;
+    const C = ["#ff8f6b", "#ffc342", "#8b7cf6"], hold = (h && h.hold) || [];
+    const parts = [...hold.map((x, i) => ({ key: "h" + x.code, label: x.name, value: x.weight_pct, color: C[i % 3], href: usStock(x.code) ? `#/us/${x.code}` : undefined })),
+      ...(h && h.cash_pct > 1 ? [{ key: "hc", label: "현금 대기", value: h.cash_pct, color: "#4a4f5b" }] : [])];
+    const ring = hold.length ? Viz.ring(parts, { size: 196, thick: 22, center: { value: hold.length + "종목", label: "3분의 1씩" } }) : "";
+    const rows = hold.map((x, i) => {
+      const q = usStock(x.code) || x;
+      const inner = `<i class="dot" style="background:${C[i % 3]}"></i><span class="hn"><b>${esc(x.name)}</b><em>${flag("US")}${usd(q.price)} ${sgn(q.change_pct, 2)} · ${esc(x.sector)}</em><em>12개월 ${sgn(x.mom_pct, 0)}${isNum(x.since_pct) ? ` · 담은 뒤 ${sgn(x.since_pct, 1)}` : ""}</em></span><span class="hpct">${x.weight_pct.toFixed(0)}%</span>`;
+      return usStock(x.code) ? `<a class="hold etf lk" data-k="h${esc(x.code)}" href="#/us/${esc(x.code)}">${inner}</a>` : `<div class="hold etf" data-k="h${esc(x.code)}">${inner}</div>`;
+    }).join("");
+    const now = (h && h.now) || [], same = now.length === hold.length && now.every((x) => hold.some((y) => y.code === x.code));
+    $app.innerHTML = `${top}<section class="home"><div class="home-h"><h1>초고위험형</h1><span class="tmuted">${esc(String(m.generated_at || "").replace(" KST", ""))} 기준</span></div>
+      ${B ? `<div class="conc"><b>원금 대부분을 잃을 수 있는 구성</b> 고점에 넣은 1,000만 원이 ${ym(B.recent.mdd_at)}에는 ${left(B.recent.mdd)}, ${ym(B.all.mdd_at)}에는 ${left(B.all.mdd)}까지 줄었습니다. 잃어도 되는 돈이 아니면 쓰지 마세요.</div>
+      <div class="stat3">${stat(`${B.recent.from.slice(0, 4)}년부터`, "연 " + sgn(B.recent.cagr, 1), `S&P500 ${sgnPlain(B.recent.spx.cagr)}`)}
+        ${stat(`${B.from.slice(0, 4)}년부터`, "연 " + sgn(B.all.cagr, 1), `S&P500 ${sgnPlain(B.all.spx.cagr)}`)}
+        ${stat("최대 손실", sgn(B.all.mdd, 0), `회복까지 ${B.all.under_years.toFixed(0)}년`)}</div>` : ""}
+      ${hold.length ? `<div class="home-g" data-ring><div class="home-l">${ring}</div><div class="home-r">${rows}
+          ${h.cash_pct > 1 ? `<div class="hold etf" data-k="hc"><i class="dot" style="background:#4a4f5b"></i><span class="hn"><b>현금 대기</b><em>200일 평균 위에 있는 종목이 모자랍니다</em></span><span class="hpct">${h.cash_pct.toFixed(0)}%</span></div>` : ""}
+          <p class="small muted" style="margin:12px 6px 0">${md(h.signal)} 종가로 고른 이번 달 종목입니다. ${h.trade ? "" : "다음 거래일에 바꿉니다. "}${same ? "지금 다시 골라도 같습니다." : `지금 다시 고르면 <b>${now.map((x) => esc(x.name)).join(" · ") || "없음"}</b>입니다.`}</p></div></div>`
+        : '<p class="muted small" style="margin:6px 4px 14px">이번 갱신에서 미국 시세를 받지 못했습니다. 다음 갱신 때 다시 표시합니다.</p>'}
+      <ul class="blist small" style="margin:16px 4px 12px"><li>미국에서 두 달 동안 가장 많이 거래된 50종목 중, 12개월 상승률(최근 한 달 제외) 1~3위를 3분의 1씩 삽니다. 200일 평균 아래인 종목은 건너뜁니다.</li>
+        <li>매달 마지막 거래일 종가로 다시 고르고 다음 거래일에 바꿉니다. 재무는 보지 않습니다.</li></ul></section>
+      ${B ? `<div class="folds">
+        ${fold("htrust", "이 숫자, 얼마나 믿을 수 있나", `매매 날짜만 바꿔도 연 ${B.recent.range[0].toFixed(0)}~${B.recent.range[1].toFixed(0)}%`, hotTrust(B))}
+        ${fold("hyr", "해마다 성적", `${B.from.slice(0, 4)}년부터 S&P500과 비교`, hotYears(B))}
+        ${fold("hfind", "연 40%는 어떻게 나왔나", `${B.search.n.toLocaleString("ko-KR")}가지 중 ${Math.round(B.search.over40 / B.search.n * 100)}%만 넘었습니다`, hotFind(B))}</div>` : ""}`;
+    $app.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { state.mode = b.dataset.mode; try { localStorage.setItem("mode", state.mode); } catch (e) { /* */ } renderHome(); }));
+    Viz.bindRing($app);
+    const draw = () => {
+      const b = $app.querySelector("#hotch");
+      if (b && state.open.has("hyr")) Viz.lines(b, [["S&P500", "#8b8f98", 1.4, B.spx_nav], ["초고위험형", "#ff8f6b", 2.2, B.nav]].map(([n, c, w, y]) => ({ name: n, color: c, x: B.months, y, width: w })), { height: window.innerWidth < 720 ? 220 : 280 });
+    };
+    $app.querySelectorAll("details[data-fold]").forEach((d) => d.addEventListener("toggle", () => { d.open ? state.open.add(d.dataset.fold) : state.open.delete(d.dataset.fold); draw(); }));
+    draw();
+  }
+  function hotTrust(B) {
+    const T = B.grid[0].cells.map((c) => c.t), R = B.recent;
+    const y20 = B.years["2020"];
+    return `<p class="small muted" style="margin:0 2px 10px">종목 수와 매매 날짜를 바꿔 본 2017년부터의 연수익(%)입니다. 표 안의 숫자가 고르지 않을수록 운이 많이 섞였다는 뜻입니다.</p>
+      <div class="tblwrap"><table class="mini bt fit"><thead><tr><th></th>${T.map((t) => `<th>${esc(t)}</th>`).join("")}</tr></thead><tbody>
+      ${B.grid.map((g) => `<tr class="${g.k === B.rule.k && g.pool === B.rule.pool ? "hl" : ""}"><td>${esc(g.label)}</td>${g.cells.map((c) => `<td class="num">${c.recent.toFixed(0)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <ul class="blist small" style="margin-top:12px"><li>2021년까지는 연 ${R.half[0].toFixed(1)}%, 2022년부터는 연 ${R.half[1].toFixed(1)}%였습니다. 2020년 한 해(${sgnPlain(y20)})를 빼면 연 ${R.without_2020.toFixed(1)}%입니다.</li>
+        <li>해마다 번 돈에 해외주식 양도소득세 22%를 내면 연 ${R.after_tax.toFixed(1)}%입니다.</li>
+        <li>지금도 상장된 회사만 들어 있습니다. 망하거나 인수된 회사가 빠져 있어 실제로는 이보다 낮았을 것입니다.</li>
+        <li>후보 50·3종목·매달이라는 선택은 결과를 본 뒤에 정했습니다. 앞으로의 수익은 이보다 낮게 보는 편이 맞습니다.</li></ul>
+      <details class="smore"><summary>계산 방법</summary><ul class="blist small"><li>야후 파이낸스 일봉. 신호는 그날 종가, 매매는 다음 거래일 종가이고 비용은 살 때와 팔 때 각각 ${B.rule.cost}%를 뺐습니다. 한 해에 ${(B.turnover_ann / 100).toFixed(1)}번 통째로 바꾸는 셈입니다.</li>
+        <li>달러 기준이고 배당과 환율은 뺐습니다. 담을 종목이 모자라면 그 몫은 연 2.5% 현금입니다.</li></ul></details>`;
+  }
+  function hotYears(B) {
+    const ys = Object.keys(B.years);
+    return `<div id="hotch"></div><div class="btleg"><span><i style="background:#ff8f6b"></i>초고위험형</span><span><i style="background:#8b8f98"></i>S&P500</span></div>
+      <div class="tblwrap"><table class="mini bt fit"><thead><tr><th>기간</th><th>연수익</th><th>최대 손실</th><th>S&P500</th></tr></thead><tbody>
+      ${B.eras.map((e) => `<tr><td>${esc(e.name)}</td><td class="num">${sgnPlain(e.cagr)}</td><td class="num">${p1(e.mdd)}</td><td class="num">${sgnPlain(e.spx)}</td></tr>`).join("")}
+      <tr class="hl"><td>전체</td><td class="num">${sgnPlain(B.all.cagr)}</td><td class="num">${p1(B.all.mdd)}</td><td class="num">${sgnPlain(B.all.spx.cagr)}</td></tr></tbody></table></div>
+      <details class="smore"><summary>해마다 보기</summary><div class="tblwrap"><table class="mini bt fit"><thead><tr><th>해</th><th>초고위험형</th><th>S&P500</th></tr></thead><tbody>
+      ${ys.map((y, i) => `<tr><td>${y}${i ? "" : " (하반기)"}</td><td class="num">${sgnPlain(B.years[y])}</td><td class="num">${sgnPlain(B.spx_years[y])}</td></tr>`).reverse().join("")}</tbody></table></div></details>
+      <details class="smore"><summary>최근 2년 동안 고른 종목</summary><div class="tblwrap"><table class="mini bt fit pk"><thead><tr><th>달</th><th>담은 종목</th><th>수익</th></tr></thead><tbody>
+      ${B.holds.slice().reverse().map((x) => `<tr><td>${x.m.slice(2).replace("-", ".")}</td><td>${x.c.map(esc).join(" · ") || "현금"}</td><td class="num">${sgnPlain(x.r)}</td></tr>`).join("")}</tbody></table></div></details>`;
+  }
+  function hotFind(B) {
+    const S = B.search, n = (v) => v.toLocaleString("ko-KR"), g1 = B.grid.find((g) => g.k === 1);
+    const one = g1 && [Math.min, Math.max].map((f) => f(...g1.cells.map((c) => c.recent)));
+    return `<ul class="blist"><li>미국·국내 종목 고르기와 나스닥 배수를 ${n(S.n)}가지로 바꿔 가며 2017년 5월부터 돌렸습니다. 연 40%를 넘은 것은 ${n(S.over40)}가지입니다.</li>
+        <li>앞 절반(2021년까지) 성적이 좋던 방식도 뒤 절반에는 수익이 3분의 1 아래로 줄었습니다.</li></ul>
+      <div class="tblwrap"><table class="mini bt fit"><thead><tr><th>앞 절반 성적순</th><th>앞 절반 연수익</th><th>뒤 절반 연수익</th></tr></thead><tbody>
+      ${S.split.map(([k, a, b]) => `<tr><td>${esc(k)}</td><td class="num">${sgn(a, 0)}</td><td class="num">${sgn(b, 0)}</td></tr>`).join("")}</tbody></table></div>
+      <ul class="blist" style="margin-top:12px"><li>같은 50종목에서 매달 아무거나 3종목씩 고른 ${n(S.random_n)}번은 가운데 값이 연 ${S.random_mid.toFixed(0)}%, 최고가 연 ${S.random_best.toFixed(0)}%였습니다.</li>
+        <li>그래서 1등을 고르지 않고 가장 널리 알려진 규칙(12개월 상승률 순)을 그대로 썼습니다.${one ? ` 한 종목에 몰아넣는 방식은 매매 날짜에 따라 연 ${one[0].toFixed(0)}~${one[1].toFixed(0)}%로 갈려서 뺐습니다.` : ""}</li></ul>
+      <p class="tiny muted" style="margin:10px 2px 0">${esc(S.at)}에 한 번 계산한 결과입니다. 고르기 → 고정 → 새 기간에서 확인하는 순서는 오픈소스 Vibe-Trading의 검증 방식을 참고했습니다.</p>`;
   }
 
   // ------------------------------------------------------------ 테마·단타

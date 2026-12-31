@@ -45,6 +45,8 @@ def test_pipeline_end_to_end(tmp_path, monkeypatch):
     assert len(base["s"]) > 30 and base["m"] and (tmp_path / "day_log.json").exists()
     ag = data["meta"]["aggr"]
     assert set(ag["signal"]) == {"ndx", "kospi"} and isinstance(ag["signal"]["ndx"]["hold"], bool)
+    h = data["meta"]["hot"]
+    assert len(h["hold"]) <= 3 and h["signal"] < h["last"] and all(x["gap200_pct"] >= 0 for x in h["now"])
     my = data["meta"]["my"]
     assert my and len(my["holdings"]) == 2 and my["total"] > 1000000 and isinstance(my["flags"], list)
     _ = yaml

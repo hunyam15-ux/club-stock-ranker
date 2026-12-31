@@ -22,7 +22,7 @@ import yaml
 from . import consensus, macro, market, scoring, strategy, thesis, universe
 from .dart import Dart
 from .groups import group_of, is_holdco, link_groups
-from . import backtest_lev, daytrade, gurus, masters, myport, sec_us, us
+from . import backtest_lev, daytrade, gurus, hot, masters, myport, sec_us, us
 from .fin_history import Budget, FinHistory, rows_of, run_updates
 from .sheet import club_target, fetch_csv, parse_sheet
 from .util import first, log, median, now_kst, pct, session
@@ -643,6 +643,11 @@ def main(argv=None) -> int:
         log.info("고수익형 신호: %s", sigs)
     except Exception as e:  # noqa: BLE001
         log.warning("고수익형 신호 실패: %s", e)
+    hot_now = None              # 초고위험형: 거래가 많은 미국 주식 중 12개월 상승률 1~3위
+    try:
+        hot_now = hot.current(us.fetch_listing(12))
+    except Exception as e:  # noqa: BLE001
+        log.warning("초고위험형 신호 실패: %s", e)
     try:
         daytrade.build(sess, listing, {r["code"]: r["_daily"] for r in recs if r.get("_daily")}, out_dir, today, ucfg.get("workers", 8))
     except Exception as e:  # noqa: BLE001
@@ -708,7 +713,7 @@ def main(argv=None) -> int:
         "universe": {"listed": len(listing), "analyzed": len(recs), "excluded": excluded, "filters": ucfg},
         "sheet": {"rows": sheet_stats["rows"], "club_stocks": len(club), "excluded": sheet_stats["foreign_or_no_ticker"]},
         "dart_enabled": dart.enabled, "market": idx, "cash": cash, "macro": mac, "index_series": index_series,
-        "portfolio": port, "my": my_res, "aggr": aggr,
+        "portfolio": port, "my": my_res, "aggr": aggr, "hot": hot_now,
         "grade_counts": {g: sum(1 for r in recs if r["score"]["grade"] == g) for g in scoring.GRADES},
         "revision_snapshot_age_days": snap["_age"] if snap else None,
         "config": cfg_sc,
@@ -729,7 +734,7 @@ def main(argv=None) -> int:
     picks = [r for r in recs if r["weight_pct"] > 0]
     pf = {"generated_at": meta["generated_at"], "cash_pct": cash["cash_pct"], "cash_steps": cash.get("steps"),
           "allocation": port["allocation"], "sectors": port["sectors"], "log": port["log"], "rules": port["rules"],
-          "concentration": port.get("concentration"), "risk": port.get("risk"), "aggr": aggr,
+          "concentration": port.get("concentration"), "risk": port.get("risk"), "aggr": aggr, "hot": hot_now,
           "stocks": [{"code": r["code"], "name": r["name"], "sector": r["sector"], "bucket": r["bucket"],
                       "weight_pct": r["weight_pct"], "weight_why": r.get("weight_why"), "price": r["price"],
                       "target": r["target"], "target_source": r["target_source"], "total": r["score"]["total"], "pick": r.get("pick"),

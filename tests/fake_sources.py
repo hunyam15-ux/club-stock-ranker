@@ -103,11 +103,33 @@ def fake_members(themes, workers=6):
     return {t["no"]: random.Random(t["no"]).sample(codes, 10) for t in themes}
 
 
+def fake_hot_listing(pages=3):
+    return [{"rcode": f"HT{i}.O", "code": f"HT{i}", "name": f"데모거래{i}", "eng": f"Demo Trade {i}", "type": "stock", "exchange": "NASDAQ", "price": 50.0 + i, "change_pct": (i % 5) - 2.0,
+             "mcap_usd": 1e10, "status": "CLOSE", "price_time": None, "sector": "반도체", "trade_usd": 1e9 - i * 1e6} for i in range(140)]
+
+
+def fake_hot_prices(codes, start, workers=6):
+    """난수로 만든 미국 일봉(지난 400거래일)"""
+    import numpy as np
+    from datetime import datetime, timedelta
+    days, d = [], datetime.now() - timedelta(days=1)
+    while len(days) < 400:
+        if d.weekday() < 5:
+            days.append(d.strftime("%Y-%m-%d"))
+        d -= timedelta(days=1)
+    days.reverse()
+    g = np.random.default_rng(3)
+    P = 50 * np.exp(np.cumsum(g.normal(0.0005, 0.02, (len(codes), 400)), axis=1))
+    return days, np.linspace(5000, 6000, 400), list(codes), P, g.lognormal(15, 1, P.shape)
+
+
 def patch(setter):
     """setter(module, name, value) 로 가짜 함수를 끼운다 (pytest monkeypatch.setattr 또는 setattr)."""
     from collector import consensus, gurus, macro, market, universe
-    from collector import daytrade, us
+    from collector import daytrade, hot, us
     setter(us, "fetch_daily", lambda rc, days=420, index=False: fake_daily(None, "KOSPI", 480))
+    setter(us, "fetch_listing", fake_hot_listing)
+    setter(hot, "fetch", fake_hot_prices)
     setter(daytrade, "fetch_themes", fake_themes)
     setter(daytrade, "fetch_members", fake_members)
 

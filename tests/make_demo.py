@@ -91,6 +91,9 @@ def main(out: str):
         return d
     M.load_yaml = cfg
     assert M.main(["--out", str(out / "data")]) == 0
+    from collector import hot
+    from .test_hot import world
+    hot.run(out / "data" / "backtest_hot.json", data=world(60, 7300, 5, "1998-01-02"))
     p = out / "data" / "latest.json"
     d = json.loads(p.read_text(encoding="utf-8"))
     d["meta"]["demo"] = True

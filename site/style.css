@@ -780,6 +780,7 @@ table.mini.bt td:first-child{white-space:nowrap}
   .tabbar{padding-left:2px;padding-right:2px}
 }
 table.bt.fit{min-width:0}
+table.mini.bt.pk td:nth-child(2),table.mini.bt.pk th:nth-child(2){white-space:normal;text-align:left;line-height:1.4}
 @media (max-width:760px){
   table.bt{min-width:460px}
   table.bt.fit td,table.bt.fit th{padding:9px 3px;font-size:12.5px}

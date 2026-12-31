@@ -176,6 +176,7 @@ cash: {base_pct: {above_both: 20, mixed: 35, below_both: 50}, ...}
 | **백테스트** — 2016~ 월말 리밸런싱, 비용 차감, 설계/검증 기간 분리, 규칙별 비교 | `collector/backtest.py`, `.github/workflows/backtest.yml` | 매주 토요일 + 수동. `KRX_API_KEY` 가 있으면 생존편향 없는 전 종목 |
 | **장중 시세(약 10분)** | `collector/live.py`, `.github/workflows/intraday.yml` | `live` 브랜치의 `live.json` 을 화면이 1분마다 읽음 |
 | **내 포트폴리오 탭** | `site/data/my_portfolio.json` → `collector/myport.py` | 평가액·손익·추천 대비 차이·리스크 점검 (공개 사이트에 그대로 보임) |
+| **초고위험형** — 거래가 많은 미국 50종목 중 12개월 상승률 1~3위, 매달 교체 | `collector/hot.py` → `site/data/backtest_hot.json` | 2017년부터 연 40%대, 1999년부터는 연 20%대·최대 손실 −80%대. 근거와 한계는 `docs/HANDOFF.md` |
 | **현인들의 포트폴리오** | `collector/gurus.py` | SEC EDGAR 13F (버핏·파브라이·리루·클라만·애크먼) |
 
 ### 연동한 오픈소스 (MCP·스킬)
@@ -185,6 +186,7 @@ cash: {base_pct: {above_both: 20, mixed: 35, below_both: 50}, ...}
 
 - 미국 주식: [sec-edgar-mcp](https://github.com/stefanoamorelli/sec-edgar-mcp) · [yahoo-finance-mcp](https://github.com/Alex2Yang97/yahoo-finance-mcp) 가 쓰는 원자료(SEC EDGAR · 야후 파이낸스)를
   `collector/sec_us.py` · `collector/yahoo_us.py` 가 직접 받습니다. 코드는 가져오지 않았습니다. 회사번호 표는 [edgartools](https://github.com/dgunning/edgartools)(MIT)에 든 SEC 목록에서 만들었습니다.
+- 고수익 방식 검증 순서: [Vibe-Trading](https://github.com/HKUDS/Vibe-Trading)(MIT)의 '고르기 → 고정 → 새 기간에서 확인'을 참고했습니다. 코드는 가져오지 않았습니다.
 - 키움증권: 공식 도구 [kwcli](https://pypi.org/project/kwcli/) 로 내 PC에서 주문하는 프로그램 → [trader/README.md](trader/README.md)
 
 ### GitHub Secrets
