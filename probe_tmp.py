@@ -58,6 +58,14 @@ def score(kind, idx, t):
         a, b, v = map(int, kind[2:].split(':')); return np.nan_to_num(m(a, b), nan=-9) / (ret[idx, t - v + 1:t + 1].std(axis=1) + 1e-9)
     if kind.startswith('L:'):      # 로그수익 ÷ 변동성
         a, b, v = map(int, kind[2:].split(':')); return np.log(P[idx, t - b] / P[idx, t - a]) / (ret[idx, t - v + 1:t + 1].std(axis=1) + 1e-9)
+    if kind.startswith('EX:'):     # 여러 기간 상승률 순위와 (상승률÷변동성) 순위의 평균
+        L, b = kind[3:].split('/'); b = int(b); sd = ret[idx, t - 250:t + 1].std(axis=1) + 1e-9; q = 0
+        for a in map(int, L.split(',')):
+            x = np.nan_to_num(P[idx, t - b] / P[idx, t - a] - 1, nan=-9); q = q - rk(x / sd) - rk(x)
+        return q
+    if kind.startswith('EA:'):     # 여러 기간 상승률의 평균(순위가 아니라 크기)
+        L, b = kind[3:].split('/'); b = int(b)
+        return np.mean([np.nan_to_num(P[idx, t - b] / P[idx, t - a] - 1, nan=-9) for a in map(int, L.split(','))], axis=0)
     if kind.startswith('ER:') or kind.startswith('EM:'):   # 여러 기간의 순위 평균. ER=상승률÷변동성, EM=상승률
         L, b = kind[3:].split('/'); b = int(b); sd = ret[idx, t - 250:t + 1].std(axis=1) + 1e-9; q = 0
         for a in map(int, L.split(',')):
@@ -366,3 +374,25 @@ if __name__ == '__main__':
             for a in (231, 251, 273):
                 for b in (10, 20): N.append((f'{nm} [{a}/{b}]', sg, {**kw, 'kind': f'R:{a}:{b}:251' if mk == 'R' else f'M:{a}:{b}'}))
         panel(N); print(round(time.time() - t_), '초')
+    if step == 'k':
+        import logging
+        from collector import us
+        nm = {x['code']: us.broad_sector(x['sector']) for x in us.fetch_listing(12)} if '--nosec' not in sys.argv else {}
+        sec = [nm.get(c, c) for c in codes]
+        A = '189,210,231,251,273'
+        B = dict(kind=f'EM:{A}/20', H=5, K=3, w='rchg', stay=ONES); GAP = np.nan_to_num(P / M200 - 1)
+        J = [('지금 규칙(12-1 월1회 3위)', MS, {}), ('9~13개월 순위 평균 · 매주 · 5위까지 · 50/30/20', WS, B)]
+        for l, S_ in (('200일선', UP), ('100일선', UP100), ('50일선', UP50)): J.append((f'  5위 안이어도 {l} 아래면 매도', WS, {**B, 'stay': S_}))
+        for H in (3, 4, 6, 8, 10): J.append((f'  {H}위까지 보유', WS, {**B, 'H': H}))
+        for K in (1, 2, 4, 5): J.append((f'  {K}종목', WS, {**B, 'K': K}))
+        for w in ('chg', 'eq', 'drift', 'iv'): J.append((f'  비중 {w}', WS, {**B, 'w': w}))
+        for x in (.2, .25, .3, .35): J.append((f'  고점 대비 -{x*100:.0f}% 매도', WS, {**B, 'trail': x}))
+        for x in (.15, .2, .25, .3): J.append((f'  산 값 -{x*100:.0f}% 손절', WS, {**B, 'stop': x}))
+        J += [('  50일선 위만 매수', WS, {**B, 'entry': UP & UP50}), ('  200일선 안 봄', WS, {**B, 'entry': ONES}), ('  200일선보다 100% 넘게 위면 안 삼', WS, {**B, 'entry': UP & (GAP <= 1)}), ('  200일선보다 60% 넘게 위면 안 삼', WS, {**B, 'entry': UP & (GAP <= .6)}),
+              ('  매일 확인', DAY, B), ('  2주마다', [sg_biweek(o) for o in range(10)], B), ('  매달', MS, B), ('  S&P500 200일선 아래면 현금', WS, {**B, 'mkt': True}),
+              ('  같은 업종 1종목', WS, {**B, 'sec': sec, 'cap': 1}), ('  같은 업종 2종목', WS, {**B, 'sec': sec, 'cap': 2})]
+        for k in (f'EM:{A}/10', f'EM:{A}/0', 'EM:210,231,251/20', 'EM:231,251,273/20', f'EM:126,{A}/20', 'EM:126,147,168,189,210,231,251,273/20', f'EX:{A}/20', f'EX:{A}/10', f'EA:{A}/20', f'EA:{A}/10', 'EA:189,251/20', 'EA:231,251,273/20', 'EA:210,231,251/20'): J.append((f'  점수 {k}', WS, {**B, 'kind': k}))
+        for po in (30, 40, 50, 60, 80, 100): J.append((f'  후보 {po}', WS, {**B, 'pools': (po,)}))
+        for k in (f'EA:{A}/20', f'EX:{A}/20'):
+            J += [(f'{k} 매일', DAY, {**B, 'kind': k}), (f'{k} 8위', WS, {**B, 'kind': k, 'H': 8}), (f'{k} 50일선', WS, {**B, 'kind': k, 'stay': UP50}), (f'{k} 같은 비중', WS, {**B, 'kind': k, 'w': 'chg'}), (f'{k} 후보30/80/100', WS, {**B, 'kind': k, 'pools': (30, 80, 100)})]
+        panel(J); print(round(time.time() - t_), '초')
