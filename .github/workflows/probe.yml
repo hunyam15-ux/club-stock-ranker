@@ -19,9 +19,12 @@ jobs:
           path: .cache/px
           key: px2-none
           restore-keys: px2-
-      - name: "조합 비교"
+      - name: "위험조정 주변"
         continue-on-error: true
-        run: "PYTHONPATH=. python probe_tmp.py e"
+        run: "PYTHONPATH=. python probe_tmp.py g"
+      - name: "업종·실적 조건"
+        continue-on-error: true
+        run: "PYTHONPATH=. python probe_tmp.py h"
       - uses: actions/cache/save@v4
         if: always()
         with:

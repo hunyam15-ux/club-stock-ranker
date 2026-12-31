@@ -52,6 +52,11 @@ def score(kind, idx, t):
     if kind == '12·6': return -(rk(m(251)) + rk(m(126)))
     if kind == '12·6·3': return -(rk(m(251)) + rk(m(126)) + rk(m(63, 0)))
     if kind == '위험조정': return m(251) / (ret[idx, t - 250:t + 1].std(axis=1) + 1e-9)
+    if kind.startswith('R:'):
+        a, b, v = map(int, kind[2:].split(':')); return m(a, b) / (ret[idx, t - v + 1:t + 1].std(axis=1) + 1e-9)
+    if kind.startswith('S:'):      # 추세의 매끄러움: 로그가격 회귀 기울기 × 결정계수
+        w = int(kind[2:]); y = np.log(P[idx, t - w:t + 1]); x = np.arange(w + 1) - w / 2; yc = y - y.mean(axis=1, keepdims=True); b = yc @ x / (x @ x)
+        return b * (b ** 2 * (x @ x) / (yc ** 2).sum(axis=1))
     raise KeyError(kind)
 
 ORD = {}
@@ -76,7 +81,7 @@ UP50 = np.nan_to_num(P) >= np.nan_to_num(M50, nan=np.inf)
 UP100 = np.nan_to_num(P) >= np.nan_to_num(M100, nan=np.inf)
 SM = np.array([I[max(0, t - 199):t + 1].mean() for t in range(T)]); MKT = I >= SM
 
-def sim(sig, t0=T0, t1=T, K=3, H=3, kind='12-1', pool=50, w='eq', entry=UP, stay=UP, stop=None, trail=None, mkt=False, cost=COST, lag=1, detail=False):
+def sim(sig, t0=T0, t1=T, K=3, H=3, kind='12-1', pool=50, w='eq', entry=UP, stay=UP, stop=None, trail=None, mkt=False, cost=COST, lag=1, detail=False, sec=None, cap=9):
     """sig: 확인하는 날(불리언). H: 순위가 H 안에 있는 동안 보유. w: eq=확인날마다 같은 비중, chg=종목이 바뀔 때만 같은 비중, drift=바뀐 자리만, rank=50·30·20, iv=변동성 반비례"""
     O = order(kind, pool)
     nav = np.ones(t1 - t0); hold = {}; cash = 1.0; turn = 0.0; ntr = 0
@@ -129,7 +134,16 @@ def sim(sig, t0=T0, t1=T, K=3, H=3, kind='12-1', pool=50, w='eq', entry=UP, stay
             if mkt and not MKT[t]: tgt = []
             else:
                 keep = sorted(keep, key=lambda i: pos[i])[:K]
-                tgt = keep + [int(i) for i in o if entry[i, t] and int(i) not in keep and int(i) not in hit][:K - len(keep)]
+                tgt = list(keep); cnt = {}
+                if sec is not None:
+                    for i in tgt: cnt[sec[i]] = cnt.get(sec[i], 0) + 1
+                for i in o:
+                    if len(tgt) >= K: break
+                    i = int(i)
+                    if not entry[i, t] or i in tgt or i in hit: continue
+                    if sec is not None and cnt.get(sec[i], 0) >= cap: continue
+                    tgt.append(i)
+                    if sec is not None: cnt[sec[i]] = cnt.get(sec[i], 0) + 1
                 if w in ('rank', 'rchg'): tgt = sorted(tgt, key=lambda i: pos[i])
             if set(tgt) != set(hold) or w in ('eq', 'rank', 'iv'): pend = (t + lag, tgt, None)
         elif hit: pend = (t + lag, [i for i in hold if i not in hit], None)
@@ -170,6 +184,29 @@ def table(name, sigs, starts=(0,), show=True, **k):
     R = np.array(R); m = np.median(R, axis=0)
     if show: print(f"{name:<34}| 17~ {m[0]:5.1f} ({R[:,0].min():5.1f}~{R[:,0].max():5.1f}) 손실 {m[1]:6.1f} (최악 {R[:,1].min():6.1f}) | 99~17 {m[2]:5.1f} ({R[:,2].min():5.1f}~{R[:,2].max():5.1f}) 손실 {m[3]:6.1f} | 앞 {m[4]:5.1f} 뒤 {m[5]:5.1f} | 회전 {m[6]:4.1f} 매수 {m[7]:4.1f}/년 n={len(R)}", flush=True)
     return R
+
+JOBS, POOLS = [], (40, 50, 60)
+def one2(q):
+    """후보 수 3가지 × 확인 날짜를 모두 돌린 분포"""
+    nm, sg, k = JOBS[q]; k = dict(k); pools = k.pop('pools', None) or POOLS; A = []
+    for po in pools:
+        for s_ in sg:
+            x = sim(s_, A17, T, pool=po, **k); y = sim(s_, T0, A17, pool=po, **k); c = x[0]
+            yr = {}; pv = c[0]
+            for i in range(len(c)):
+                d = D[A17 + i]
+                if i + 1 == len(c) or D[A17 + i + 1][:4] != d[:4]: yr[d[:4]] = c[i] / pv; pv = c[i]
+            n20 = np.prod([v for q_, v in yr.items() if q_ != '2020']) ** (1 / ((len(c) - 1) / 252 - 1)) * 100 - 100
+            A.append((*st(c), *st(y[0]), st(c[:A22 - A17 + 1])[0], st(c[A22 - A17:])[0], n20, x[1], x[2]))
+    A = np.array(A); m = np.median(A, axis=0)
+    return f"{nm:<44}| 17~ {m[0]:5.1f} ({A[:,0].min():5.1f}~{A[:,0].max():5.1f}) 손실 {m[1]:6.1f} | 99~17 {m[2]:5.1f} ({A[:,2].min():5.1f}~{A[:,2].max():5.1f}) 손실 {m[3]:6.1f} | 앞 {m[4]:5.1f} 뒤 {m[5]:5.1f} | 2020 뺌 {m[6]:5.1f} | 회전 {m[7]:4.1f} 매수 {m[8]:4.1f}/년 n={len(A)}"
+def panel(jobs):
+    from multiprocessing import Pool
+    for _, _, k in jobs:
+        for po in (k.get('pools') or POOLS): order(k.get('kind', '12-1'), po)
+    JOBS[:] = jobs
+    with Pool(os.cpu_count()) as p:
+        for l in p.imap(one2, range(len(jobs))): print(l, flush=True)
 
 if __name__ == '__main__':
     t_ = time.time(); step = sys.argv[1] if len(sys.argv) > 1 else 'a'
@@ -249,3 +286,51 @@ if __name__ == '__main__':
         z = lambda v: (v - v.mean()) / v.std(); both = z(R[:, 0]) + z(R[:, 4]); print('두 기간 합산 상위 15개'); show(np.argsort(-both)[:15])
         i0 = grid.index(('12-1', '200일', 'chg', 3, 10)); print('기준'); show([i0])
         print(round(time.time() - t_), '초')
+    ONES = np.ones_like(UP)
+    F = dict(kind='위험조정', H=5, K=3, w='rchg', stay=ONES)
+    def sg_biweek(o): 
+        ix = np.where(WS[o % 5])[0][o // 5::2]; s = np.zeros(T, bool); s[ix] = True; return s
+    DAY = [daily(0)]
+    if step == 'g':
+        J = [('지금 규칙: 12-1 월1회 3위', MS, {}), ('위험조정 · 3위 안 · 5위까지 보유 · 50/30/20', WS, F)]
+        for ex, S_ in (('200일선', UP), ('100일선', UP100), ('50일선', UP50)): J.append((f'  매도 평균선 {ex}', WS, {**F, 'stay': S_}))
+        for H in (3, 4, 6, 8, 10): J.append((f'  {H}위까지 보유', WS, {**F, 'H': H}))
+        for K in (1, 2, 4, 5): J.append((f'  {K}종목', WS, {**F, 'K': K}))
+        for w in ('chg', 'eq', 'drift', 'iv'): J.append((f'  비중 {w}', WS, {**F, 'w': w}))
+        for k in ('R:251:20:126', 'R:251:20:63', 'R:251:0:251', 'R:251:10:251', 'R:231:20:251', 'R:273:20:251', 'R:189:20:189', 'R:189:20:251', 'R:126:20:126', 'S:251', 'S:126', 'S:90'):
+            J.append((f'  점수 {k}', WS, {**F, 'kind': k}))
+        for po in (30, 40, 50, 60, 80, 100): J.append((f'  후보 {po}', WS, {**F, 'pools': (po,)}))
+        J += [('  매일 확인', DAY, F), ('  2주마다', [sg_biweek(o) for o in range(10)], F), ('  매달', MS, F), ('  200일선 아래도 매수', WS, {**F, 'entry': ONES}), ('  50일선 위만 매수', WS, {**F, 'entry': UP & UP50}),
+              ('  S&P500 200일선 아래면 현금', WS, {**F, 'mkt': True})]
+        panel(J); print(round(time.time() - t_), '초')
+    if step == 'h':
+        import logging; logging.basicConfig(level=logging.INFO, format='%(message)s')
+        from collector import us, sec_us
+        from collector.util import now_kst
+        nm = {x['code']: us.broad_sector(x['sector']) for x in us.fetch_listing(12)}
+        sec = [nm.get(c, c) for c in codes]; print('업종을 아는 종목', sum(1 for c in codes if c in nm), '/', n)
+        J = [('기준(위험조정)', WS, F)]
+        for c_ in (1, 2): J.append((f'  같은 업종 최대 {c_}', WS, {**F, 'sec': sec, 'cap': c_}))
+        for c_ in (1, 2): J.append((f'  12-1 월1회 · 같은 업종 최대 {c_}', MS, {'sec': sec, 'cap': c_}))
+        GAP = np.nan_to_num(P / M200 - 1)
+        for g in (.5, .75, 1.0, 1.5): J.append((f'  200일선보다 {g*100:.0f}% 넘게 위면 새로 안 삼', WS, {**F, 'entry': UP & (GAP <= g)}))
+        R21 = np.zeros_like(P); R21[:, 21:] = np.nan_to_num(P[:, 21:] / P[:, :-21] - 1)
+        J.append(('  최근 한 달 오른 종목만 매수', WS, {**F, 'entry': UP & (R21 > 0)})); J.append(('  최근 한 달 내린 종목만 매수', WS, {**F, 'entry': UP & (R21 <= 0)}))
+        panel(J)
+        sec_us.refresh(codes, now_kst(), max_age=400)
+        G = np.full((n, T), np.nan); Q = np.full((n, T), np.nan)
+        for i, c in enumerate(codes):
+            d = sec_us.load(c)
+            if not d or not d.get('q') and not d.get('rows'): continue
+            fil = sorted({q[1] for q in d.get('q') or []} | {r['filed'] for r in d.get('rows') or []})
+            for a_, b_ in zip(fil, fil[1:] + ['9999']):
+                g = sec_us.growth_asof(d, a_)['q_rev_g']
+                lo = next((t for t in range(T) if D[t] >= a_), T); hi = next((t for t in range(lo, T) if D[t] >= b_), T)
+                if g is not None: G[i, lo:hi] = g
+        O = order('위험조정', 50); cov = [np.mean(~np.isnan(G[O[t], t])) for t in range(A17, T, 21)]; print('2017~ 후보 가운데 분기 매출을 아는 비율', round(float(np.mean(cov)), 2))
+        G2 = np.nan_to_num(G, nan=-9)
+        J = [('기준(위험조정)', WS, F)]
+        for x in (0, .05, .1, .2, .3): J.append((f'  분기 매출 {x*100:.0f}%↑ 늘어난 종목만', WS, {**F, 'entry': UP & (G2 >= x)}))
+        J.append(('  매출이 줄었거나 모르는 종목만', WS, {**F, 'entry': UP & (G2 < 0)}))
+        for x in (0, .1, .2): J.append((f'  12-1 월1회 · 분기 매출 {x*100:.0f}%↑', MS, {'entry': UP & (G2 >= x)}))
+        panel(J); print('(99~17 열은 매출 자료가 2013년부터라 뜻이 없음)', round(time.time() - t_), '초')
