@@ -1,23 +1,38 @@
-"""기본형: 200일 평균 아래의 싸고 튼튼한 종목을 어떻게 다룰지(감점·예외·제외) 비교(임시)"""
-import sys, logging, yaml
+"""새 규칙의 백테스트 결과 파일 만들기 · 전체 수집 확인(임시, 배포하지 않음)"""
+import base64, gzip, json, subprocess, sys, time
 from pathlib import Path
-logging.basicConfig(level=logging.INFO, format='%(message)s')
-cfg = yaml.safe_load(open('config/scoring.yaml', encoding='utf-8')); st = yaml.safe_load(open('config/settings.yaml', encoding='utf-8'))
-S = 'strategy.selection.'; us = sys.argv[1] == 'us'
-VX, P, CY, V, T_, K, HB = S + 'value_exempt', S + 'trend_penalty', S + 'cycle_exit', S + 'min_value', S + 'focus.temperature', 'strategy.core_satellite.core_size', 'strategy.hold_bonus'
-new = [('now', '예외(감점 없음)', {})] + [(f'ex{p}', f'예외 + {p}점 감점', {P: p}) for p in (3, 5, 8, 10, 15)] + [('cy', '꺾이면 무조건 제외', {VX: None})] + [
-    (f'no{p}', f'제외하지 않고 {p}점 감점', {CY: False, P: p}) for p in (0, 3, 5, 10)] + [
-    (f'ex{p}t{t}', f'예외 + {p}점 감점 + 온도 {t}', {P: p, T_: t}) for p in (3, 5) for t in (4, 7, 10)] + [('cyt7', '무조건 제외 + 온도 7', {VX: None, T_: 7})] + [
-    (f'ex5k{k}', f'예외 + 5점 감점 + {k}종목', {P: 5, K: k}) for k in (6, 10)] + [('ex5h0', '예외 + 5점 감점 + 보유 가산 없음', {P: 5, HB: 0})]
-if not us: new += [(f'ex5g{v}', f'예외 + 5점 감점 + 가치 {v}점 미만 제외', {P: 5, V: v}) for v in (30, 35, 45, 50)] + [('cyg35', '무조건 제외 + 35점', {VX: None, V: 35}), ('cyg45', '무조건 제외 + 45점', {VX: None, V: 45})]
-cfg['backtest']['variants'] = [{'id': a, 'name': b, 'desc': '', 'set': c} for a, b, c in new]
-if not us:
-    from collector import backtest
-    r = backtest.run(cfg, st, Path('/tmp/kr.json'), 0)
+
+
+def sh(*a):
+    t = time.time(); r = subprocess.run([sys.executable, '-m', *a], capture_output=True, text=True); L = r.stderr.split('\n')
+    print('종료', a, r.returncode, round(time.time() - t), '초')
+    if r.returncode: print(r.stderr[-3000:]); sys.exit(1)
+    return L
+
+
+def give(p):
+    b = base64.b64encode(gzip.compress(Path(p).read_bytes(), 9)).decode()
+    for i in range(0, len(b), 3000): print('B64', p, i // 3000, b[i:i + 3000])
+
+
+mode = sys.argv[1]
+if mode == 'bt':
+    for m, f in (('collector.backtest', 'backtest'), ('collector.backtest_us', 'backtest_us'), ('collector.backtest_lev', 'backtest_lev')):
+        L = sh(m, *(['--fin-budget', '0'] if f == 'backtest' else [])); print('\n'.join(L[-30:])); give(f'site/data/{f}.json')
+elif mode == 'hot':
+    L = sh('collector.hot'); print('\n'.join(L[-25:])); give('site/data/backtest_hot.json'); give('data/hot_codes.json')
 else:
-    from collector import backtest_us as U
-    U.SHARED = tuple(a for a, _, _ in new)
-    r = U.run(cfg, Path('/tmp/us.json'))
-print('W 기준', r['benchmark']['stats'], {a: c.get('cagr') for a, c in r['benchmark']['split'].items()})
-for a, b, _ in new:
-    v = r['variants'][a]; print(f"W {sys.argv[1]} {b:<34} 연 {v['stats']['cagr']:6.2f} 손실 {v['stats']['mdd']:7.2f} 샤프 {v['stats']['sharpe']:5.2f} | 앞 {v['split']['설계 기간'].get('cagr')} 뒤 {v['split']['검증 기간'].get('cagr')} | 회전 {v['turnover_ann']} | 끝 {[x['name'] for x in v.get('last') or []][:8]}")
+    L = sh('collector.main')
+    for x in [x for x in L if any(k in x for k in ('초고위험형', 'WARNING', 'ERROR', '해외', '유니버스', '대가 점검표'))][:60]: print('로그', x[:600])
+    D = json.load(open('site/data/latest.json')); m = D['meta']; po = m['portfolio']; U = json.load(open('site/data/us.json'))
+    from collections import Counter
+    S = D['stocks']; big = [s for s in S if (s['mcap_eok'] or 0) >= 10000]
+    print('1조↑', len(big), Counter(s['score']['grade'] for s in big), 'US', Counter(s['grade'] for s in U['stocks']), len(U['stocks']))
+    print('배분', [(a['label'], a['pct']) for a in po['allocation']], po.get('concentration'), po.get('risk'))
+    for s in big[:30]: print('KR', s['rank'], s['name'], s['score']['total'], s['score']['grade'], s['pick'], 'up', s['score']['upside_pct'] and round(s['score']['upside_pct'], 1), 'w', s['weight_pct'], '|', s['score']['reason'])
+    for e in po['log'][:25]: print('KR로그', e['status'], e['name'], e['total'], e.get('weight_pct'), e['why'])
+    for e in po['us']['log'][:25]: print('US로그', e['status'], e['name'], e['total'], e.get('weight_pct'), e['why'])
+    bad = [s['name'] for s in S if s['weight_pct'] > 0 and s['score']['grade'] in ('red', 'white')] + [s['name'] for s in U['stocks'] if s['weight_pct'] > 0 and s['grade'] in ('red', 'white')]; print('모순', bad)
+    for p in ('site/data/portfolio.json', 'site/data/us.json'): give(p)
+    d = {**D, 'stocks': [s for s in S if s['weight_pct'] > 0 or (s['mcap_eok'] or 0) >= 10000]}; Path('/tmp/l.json').write_text(json.dumps(d, ensure_ascii=False)); give('/tmp/l.json')
+    for s in [s for s in S if s['weight_pct'] > 0][:2]: give(f"site/data/stock/{s['code']}.json")
