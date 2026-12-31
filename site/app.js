@@ -226,8 +226,8 @@
     const now = (h && h.now) || [], same = now.length === hold.length && now.every((x) => hold.some((y) => y.code === x.code));
     $app.innerHTML = `${top}<section class="home"><div class="home-h"><h1>초고위험형</h1><span class="tmuted">${esc(String(m.generated_at || "").replace(" KST", ""))} 기준</span></div>
       ${B ? `<div class="conc"><b>원금 대부분을 잃을 수 있는 구성</b> 고점에 넣은 1,000만 원이 ${ym(B.recent.mdd_at)}에는 ${left(B.recent.mdd)}, ${ym(B.all.mdd_at)}에는 ${left(B.all.mdd)}까지 줄었습니다. 잃어도 되는 돈이 아니면 쓰지 마세요.</div>
-      <div class="stat3">${stat(`${B.recent.from.slice(0, 4)}년부터`, "연 " + sgn(B.recent.cagr, 1), `S&P500 ${sgnPlain(B.recent.spx.cagr)}`)}
-        ${stat(`${B.from.slice(0, 4)}년부터`, "연 " + sgn(B.all.cagr, 1), `S&P500 ${sgnPlain(B.all.spx.cagr)}`)}
+      <div class="stat3">${stat(`${B.recent.from.slice(0, 4)}년부터`, "연 " + sgn(B.recent.cagr, 1), `S&P500 ${sgn(B.recent.spx.cagr, 0)}`)}
+        ${stat(`${B.from.slice(0, 4)}년부터`, "연 " + sgn(B.all.cagr, 1), `S&P500 ${sgn(B.all.spx.cagr, 0)}`)}
         ${stat("최대 손실", sgn(B.all.mdd, 0), `회복까지 ${B.all.under_years.toFixed(0)}년`)}</div>` : ""}
       ${hold.length ? `<div class="home-g" data-ring><div class="home-l">${ring}</div><div class="home-r">${rows}
           ${h.cash_pct > 1 ? `<div class="hold etf" data-k="hc"><i class="dot" style="background:#4a4f5b"></i><span class="hn"><b>현금 대기</b><em>200일 평균 위에 있는 종목이 모자랍니다</em></span><span class="hpct">${h.cash_pct.toFixed(0)}%</span></div>` : ""}
@@ -274,14 +274,14 @@
   }
   function hotFind(B) {
     const S = B.search, n = (v) => v.toLocaleString("ko-KR"), g1 = B.grid.find((g) => g.k === 1);
-    const one = g1 && [Math.min, Math.max].map((f) => f(...g1.cells.map((c) => c.recent)));
+    const one = g1 && [Math.max, Math.min].map((f) => f(...g1.cells.map((c) => c.mdd)));
     return `<ul class="blist"><li>미국·국내 종목 고르기와 나스닥 배수를 ${n(S.n)}가지로 바꿔 가며 2017년 5월부터 돌렸습니다. 연 40%를 넘은 것은 ${n(S.over40)}가지입니다.</li>
         <li>앞 절반(2021년까지) 성적이 좋던 방식도 뒤 절반에는 수익이 3분의 1 아래로 줄었습니다.</li></ul>
       <div class="tblwrap"><table class="mini bt fit"><thead><tr><th>앞 절반 성적순</th><th>앞 절반 연수익</th><th>뒤 절반 연수익</th></tr></thead><tbody>
       ${S.split.map(([k, a, b]) => `<tr><td>${esc(k)}</td><td class="num">${sgn(a, 0)}</td><td class="num">${sgn(b, 0)}</td></tr>`).join("")}</tbody></table></div>
       <ul class="blist" style="margin-top:12px"><li>같은 50종목에서 매달 아무거나 3종목씩 고른 ${n(S.random_n)}번은 가운데 값이 연 ${S.random_mid.toFixed(0)}%, 최고가 연 ${S.random_best.toFixed(0)}%였습니다.</li>
-        <li>그래서 1등을 고르지 않고 가장 널리 알려진 규칙(12개월 상승률 순)을 그대로 썼습니다.${one ? ` 한 종목에 몰아넣는 방식은 매매 날짜에 따라 연 ${one[0].toFixed(0)}~${one[1].toFixed(0)}%로 갈려서 뺐습니다.` : ""}</li></ul>
-      <p class="tiny muted" style="margin:10px 2px 0">${esc(S.at)}에 한 번 계산한 결과입니다. 고르기 → 고정 → 새 기간에서 확인하는 순서는 오픈소스 Vibe-Trading의 검증 방식을 참고했습니다.</p>`;
+        <li>그래서 1등을 고르지 않고 가장 널리 알려진 규칙(12개월 상승률 순)을 그대로 썼습니다.${one ? ` 한 종목에 몰아넣으면 최대 손실이 ${one[0].toFixed(0)}~${one[1].toFixed(0)}%까지 커져서 뺐습니다.` : ""}</li></ul>
+      <p class="tiny muted" style="margin:10px 2px 0">${esc(S.at)}에 한 번 계산한 결과입니다. 고르기 → 고정 → 새 기간에서 확인하는 순서는 오픈소스 <a href="https://github.com/HKUDS/Vibe-Trading" target="_blank" rel="noopener">Vibe-Trading</a>의 검증 방식을 참고했습니다.</p>`;
   }
 
   // ------------------------------------------------------------ 테마·단타

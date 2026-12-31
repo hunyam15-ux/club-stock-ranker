@@ -52,13 +52,14 @@ def _hist(code: str, start: str):
     return None
 
 
-def fetch(codes: list[str], start: str, workers: int = 6) -> tuple[list[str], np.ndarray, list[str], np.ndarray, np.ndarray]:
-    """(날짜, S&P500, 받은 종목, 종가[종목, 날], 거래량). 거래일은 S&P500 기준, 빈 날의 종가는 직전 값"""
+def fetch(codes: list[str], start: str, workers: int = 6, before: str = "9999") -> tuple[list[str], np.ndarray, list[str], np.ndarray, np.ndarray]:
+    """(날짜, S&P500, 받은 종목, 종가[종목, 날], 거래량). 거래일은 S&P500 기준, 빈 날의 종가는 직전 값. before: 이 날짜 전까지만"""
     import logging
     logging.getLogger("yfinance").setLevel(logging.CRITICAL)
     spx = _hist("^GSPC", start)
     if not spx:
         raise RuntimeError("야후에서 S&P500을 받지 못함")
+    spx = [r for r in spx if r[0] < before]
     with ThreadPoolExecutor(max_workers=workers) as ex:
         got = list(zip(codes, ex.map(lambda c: _hist(c.replace(".", "-").replace(" ", "-"), start), codes)))
     return matrix([r[0] for r in spx], np.array([r[1] for r in spx]), got)
@@ -259,8 +260,8 @@ def monthly(nav: np.ndarray, D: list[str]) -> tuple[list[str], list[float]]:
 
 def run(out: Path | None, data=None, names: dict[str, str] | None = None) -> dict:
     if data is None:
-        want = load_codes()
-        data = fetch(want, START)
+        want = load_codes()         # 미국 장이 끝난 날 저녁에는 야후의 그날 종가가 가끔 어긋나서 하루 전까지만 쓴다
+        data = fetch(want, START, before=datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d"))
         log.info("야후 일봉 %d/%d종목 · 못 받음 %s", len(data[2]), len(want), sorted(set(want) - set(data[2]))[:30])
         if len(data[2]) < 0.93 * len(want):
             raise RuntimeError(f"야후 일봉이 모자람({len(data[2])}/{len(want)}) — 지난 결과를 그대로 둔다")

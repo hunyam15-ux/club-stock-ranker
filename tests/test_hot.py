@@ -109,6 +109,14 @@ def test_current_and_fallback(monkeypatch):
     assert hot.current(L)["src"] == "네이버 증권"
 
 
+def test_fetch_stops_before_the_given_day(monkeypatch):
+    D, idx, codes, P, V = world(3, 60)
+    rows = {**{c: list(zip(D, P[i], V[i])) for i, c in enumerate(codes)}, "^GSPC": list(zip(D, idx, idx))}
+    monkeypatch.setattr(hot, "_hist", lambda c, start: rows[c])
+    d, i, c, p, v = hot.fetch(codes, "", before=D[-1])
+    assert d == D[:-1] and p.shape == (3, 59) and abs(p[1, -1] - P[1, -2]) < 1e-12
+
+
 def test_run_is_consistent():
     D, idx, codes, P, V = world(60, 7300, 5, "1998-01-02")
     r = hot.run(None, data=(D, idx, codes, P, V))
