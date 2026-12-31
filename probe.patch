@@ -18,7 +18,7 @@ index 999800e..68d27f6 100644
      """전년·올해·내년 값과 성장률."""
      def g(y):
 diff --git a/collector/hot.py b/collector/hot.py
-index f5629b5..0ddc4df 100644
+index f5629b5..f9a28fd 100644
 --- a/collector/hot.py
 +++ b/collector/hot.py
 @@ -1,11 +1,16 @@
@@ -54,12 +54,13 @@ index f5629b5..0ddc4df 100644
  from pathlib import Path
  from zoneinfo import ZoneInfo
  
-@@ -25,14 +30,14 @@ from .util import log, now_kst
+@@ -25,14 +30,15 @@ from .util import log, now_kst
  
  ROOT = Path(__file__).resolve().parents[1]
  CODES = ROOT / "data" / "hot_codes.json"          # 한 번이라도 거래대금 100위 안에 든 적 있는 종목(해마다 늘어난다)
 -POOL, K, LOOK, SKIP, MA, DVN = 50, 3, 251, 20, 200, 60
 +POOL, KEEP, WEIGHTS, STOP = 50, 5, (0.5, 0.3, 0.2), 0.20
++VCAP, VN = 1.0, 250                               # 250일 변동성이 연 100%를 넘는 종목은 넘는 만큼 덜 사고, 남는 돈은 현금
 +LOOKS, SKIP, LISTED = (189, 210, 231, 251, 273), 20, 251      # 9~13개월, 최근 한 달 제외, 1년은 상장돼 있어야 후보
 +MA, DVN = 200, 60
  COST, RF, TAX = 0.0015, 0.025, 0.22
@@ -73,14 +74,15 @@ index f5629b5..0ddc4df 100644
  
  
  # ------------------------------------------------------------------ 자료
-@@ -104,34 +109,47 @@ def matrix(dates: list[str], index: np.ndarray, got: list) -> tuple:
+@@ -104,34 +110,58 @@ def matrix(dates: list[str], index: np.ndarray, got: list) -> tuple:
  
  # ------------------------------------------------------------------ 규칙
  class Ranker:
 +    """t일 종가까지만 보고 후보와 순위를 매긴다"""
 +
      def __init__(self, P: np.ndarray, V: np.ndarray):
-         self.P, self.memo = P, {}
+-        self.P, self.memo = P, {}
++        self.P, self.memo, self.vols = P, {}, {}
          self.dv = np.cumsum(np.nan_to_num(P * V), axis=1)
  
 -    def rank(self, t: int, pool: int = POOL) -> list[tuple[int, float, bool]]:
@@ -92,6 +94,17 @@ index f5629b5..0ddc4df 100644
 -            top = np.argsort(-x)[:pool]
 -            top = top[x[top] > 0]
 -            mom = P[top, t - SKIP] / P[top, t - LOOK] - 1
++    def vol(self, i: int, t: int, n: int = VN) -> float:
++        """t일까지 n일 동안의 연 변동성(1.0 = 100%)"""
++        if (i, t, n) not in self.vols:
++            p = self.P[i, max(0, t - n):t + 1]
++            self.vols[i, t, n] = float(np.nanstd(p[1:] / p[:-1] - 1)) * 252 ** 0.5
++        return self.vols[i, t, n]
++
++    def weights(self, L: list[int], t: int, w: tuple = WEIGHTS, vcap: float | None = VCAP, vn: int = VN) -> list[float]:
++        """순위대로 50·30·20, 다만 변동성이 vcap 을 넘는 종목은 그만큼 줄인다(합이 1보다 작으면 나머지는 현금)"""
++        return [w[j] * (min(1.0, vcap / max(self.vol(i, t, vn), 0.01)) if vcap else 1.0) for j, i in enumerate(L)]
++
 +    def pool(self, t: int, n: int = POOL) -> np.ndarray:
 +        """60일 거래대금 상위 n종목(많은 순)"""
 +        ok = ~np.isnan(self.P[:, t - LISTED]) & ~np.isnan(self.P[:, t])
@@ -140,7 +153,7 @@ index f5629b5..0ddc4df 100644
  
  
  def busiest(listing: list[dict], prefer=()) -> list[dict]:
-@@ -145,74 +163,59 @@ def busiest(listing: list[dict], prefer=()) -> list[dict]:
+@@ -145,74 +175,59 @@ def busiest(listing: list[dict], prefer=()) -> list[dict]:
              seen.add(k)
              out.append(x)
      return sorted(out, key=lambda x: -(x.get("trade_usd") or 0))
@@ -209,7 +222,7 @@ index f5629b5..0ddc4df 100644
 -            new = {i: tot / k for i, _ in R.pick(sig[t], k, pool)}
 -            tr = sum(abs(new.get(i, 0) - w.get(i, 0)) for i in set(new) | set(w))
 +def simulate(R: Ranker, checks: list[int], t0: int, t1: int | None = None, *, pool: int = POOL, keep: int = KEEP, w: tuple = WEIGHTS,
-+             stop: float | None = STOP, looks: tuple = LOOKS, skip: int = SKIP, cost: float = COST) -> tuple:
++             stop: float | None = STOP, looks: tuple = LOOKS, skip: int = SKIP, vcap: float | None = VCAP, vn: int = VN, cost: float = COST) -> tuple:
 +    """매일 순자산(1에서 시작), 연 회전율, 끝난 거래 [(산 날, 판 날, 종목, 수익률, 손절인가)], 지금 보유 {종목: (산 날, 산 값, 몫)}. 빈자리는 현금(연 2.5%)"""
 +    P, T = R.P, t1 or R.P.shape[1]
 +    rf, chk = (1 + RF) ** (1 / 252) - 1, set(checks)
@@ -230,8 +243,8 @@ index f5629b5..0ddc4df 100644
 +                for i in val:
 +                    cash += hold.pop(i)
 +                    leave(i, t, True)
-+            else:                                   # 종목이 바뀌었으니 순위대로 50·30·20
-+                new = {i: tot * w[j] for j, i in enumerate(val)}
++            else:                                   # 종목이 바뀌었으니 순위대로 50·30·20(크게 흔들리는 종목은 덜)
++                new = {i: tot * x for i, x in zip(val, R.weights(val, t - 1, w, vcap, vn))}
 +                tr = sum(abs(new.get(i, 0) - hold.get(i, 0)) for i in set(new) | set(hold))
 +                for i in [i for i in hold if i not in new]:
 +                    leave(i, t, i in stopped)
@@ -263,7 +276,7 @@ index f5629b5..0ddc4df 100644
  
  
  def summary(nav: np.ndarray, dates: list[str]) -> dict:
-@@ -251,6 +254,109 @@ def cut(nav: np.ndarray, D: list[str], a: str, b: str):
+@@ -251,6 +266,109 @@ def cut(nav: np.ndarray, D: list[str], a: str, b: str):
      return nav[lo:ix[-1] + 1] / nav[lo], D[lo:ix[-1] + 1]
  
  
@@ -373,7 +386,7 @@ index f5629b5..0ddc4df 100644
  def monthly(nav: np.ndarray, D: list[str]) -> tuple[list[str], list[float]]:
      last = {}
      for d, v in zip(D, nav):
-@@ -258,6 +364,28 @@ def monthly(nav: np.ndarray, D: list[str]) -> tuple[list[str], list[float]]:
+@@ -258,6 +376,28 @@ def monthly(nav: np.ndarray, D: list[str]) -> tuple[list[str], list[float]]:
      return list(last), list(last.values())
  
  
@@ -402,7 +415,7 @@ index f5629b5..0ddc4df 100644
  def run(out: Path | None, data=None, names: dict[str, str] | None = None) -> dict:
      if data is None:
          want = load_codes()         # 미국 장이 끝난 날 저녁에는 야후의 그날 종가가 가끔 어긋나서 하루 전까지만 쓴다
-@@ -267,48 +395,64 @@ def run(out: Path | None, data=None, names: dict[str, str] | None = None) -> dic
+@@ -267,48 +407,64 @@ def run(out: Path | None, data=None, names: dict[str, str] | None = None) -> dic
              raise RuntimeError(f"야후 일봉이 모자람({len(data[2])}/{len(want)}) — 지난 결과를 그대로 둔다")
      dates, idx, codes, P, V = data
      R = Ranker(P, V)
