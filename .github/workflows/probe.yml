@@ -20,10 +20,8 @@ jobs:
           restore-keys: px2-
       - name: "us"
         run: "python -W ignore probe_tmp.py us"
-      - name: "table"
-        run: "python -W ignore probe_tmp.py table"
-      - name: "detail"
-        run: "python -W ignore probe_tmp.py detail"
+      - name: "all"
+        run: "python -W ignore probe_tmp.py all"
       - name: "load_long"
         run: "python -W ignore probe_tmp.py load_long"
       - name: "long"

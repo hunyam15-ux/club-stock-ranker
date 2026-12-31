@@ -19,12 +19,12 @@ def say(*a):
 
 
 # ------------------------------------------------------------------ 자료
-def build_us():
+def build_us(name="us", pages=12, minb=3.0):
     from collector import us
-    f = CD / "us.npz"
+    f = CD / f"{name}.npz"
     if f.exists():
         return
-    uni = us.pick_universe(us.fetch_listing(12), 3.0)
+    uni = us.pick_universe(us.fetch_listing(pages), minb)
     say("미국 상장", len(uni))
 
     def one(u):
@@ -106,7 +106,8 @@ class Mkt:
         m = z["meta"]
         self.codes, self.names, self.sec, self.shares = [str(x) for x in m[:, 0]], [str(x) for x in m[:, 1]], [str(x) for x in m[:, 2]], m[:, 3].astype(float)
         O, H, L, C, V = z["px"].astype(np.float64)
-        bad = []
+        bad, fixed = [], []
+        FIX = name == "us_all"
         for i in range(len(C)):       # 빈 날은 직전 값(시작 전은 그대로 비움)
             ok = np.where(~np.isnan(C[i]))[0]
             a = C[i]
@@ -114,9 +115,14 @@ class Mkt:
             s = pd.Series(a[j:]).ffill().to_numpy()
             C[i, j:] = s
             r = s[1:] / s[:-1]
-            if np.nanmax(r) > 3.5 or np.nanmin(r) < 0.25:
+            j0 = np.where((r > 3.5) | (r < 0.25))[0]
+            if len(j0) and FIX and len(j0) <= 12:      # 주식 병합·분할이 반영되지 않은 자료로 보고 그날 앞의 값을 이어 붙인다(그날 수익률은 0으로 — 진짜 급등이었다면 손해 보는 쪽)
+                for q in j0:
+                    C[i, j:j + q + 1] *= r[q]; O[i, j:j + q + 1] *= r[q]; H[i, j:j + q + 1] *= r[q]; L[i, j:j + q + 1] *= r[q]; V[i, j:j + q + 1] /= r[q]
+                fixed.append(i)
+            elif len(j0):
                 bad.append(i)
-        self.bad = [self.codes[i] for i in bad]
+        self.bad = [self.codes[i] for i in bad]; self.fixed = [self.codes[i] for i in fixed]
         keep = np.array([i for i in range(len(C)) if i not in set(bad)])
         self.O, self.H, self.L, self.P, self.V = O[keep], H[keep], L[keep], C[keep], np.nan_to_num(V[keep])
         self.codes, self.names, self.sec, self.shares = [self.codes[i] for i in keep], [self.names[i] for i in keep], [self.sec[i] for i in keep], self.shares[keep]
@@ -561,7 +567,9 @@ def main_detail():
 
 def main_long():
     """같은 방식을 2006~2017 봄에도(2008년 금융위기 포함). 지금 상장된 종목만이라 실제보다 좋게 나온다"""
-    m = Mkt("us_long", "2006-01"); months = months_of(m)
+    z = [str(x) for x in np.load(CD / "us_long.npz")["dates"]]
+    m = Mkt("us_long", z[275][:7]); months = months_of(m)
+    print("   시작", z[0], months[0])
     F = all_feats_m(m)
     keep = {k: v for k, v in families_price().items() if k in ("추세(12·3개월)", "12개월 모멘텀", "6개월 모멘텀", "3개월 모멘텀", "추세 기울기×직선성", "시장 뺀 모멘텀", "저변동성", "52주 신고가 근접")}
     N, R, T = grid(m, {"시총100": ("mc", 100), "거래대금100": ("dv", 100), "시총200": ("mc", 200)}, keep, F, .0015, .0015, RF, months, "가격", freqs=("M",))
@@ -571,6 +579,32 @@ def main_long():
     for i, n in enumerate(N):
         if n[5] == 0 and n[6] == 0:
             print("  ", n[2], n[3], n[4], f"2006~2017.4: {c[i] * 100:.1f}/{d[i] * 100:.0f} | 2017.5~: {e[i] * 100:.1f}/{h[i] * 100:.0f} | 20년: {al[i] * 100:.1f}/{dl[i] * 100:.0f}")
+
+
+def main_all():
+    """지금 시총 30억 달러 이상만 → 상장 종목 전부로 넓히면 같은 방식의 성적이 얼마나 달라지나"""
+    build_us("us_all", 45, 0.0)
+    m = Mkt("us_all", "2017-04"); months = months_of(m)
+    say("전체 상장", len(m.codes), "이어 붙인 종목", len(m.fixed), m.fixed[:25], "뺀 종목", len(m.bad))
+    small = {c for c in m.codes} - {str(x) for x in np.load(CD / "us.npz")["meta"][:, 0]}
+    for y in ("2018-06", "2021-01", "2021-06", "2024-03", "2026-06"):
+        t = next(t for t in m.M if m.dates[t][:7] == y); p = m.pool(t, "dv", 100)
+        print("   ", y, "거래대금 100위 안에 있던, 지금은 작아진 회사", [m.codes[i] for i in p if m.codes[i] in small][:25])
+    F = all_feats(m)
+    N, R, T = grid(m, {"시총100": ("mc", 100), "거래대금100": ("dv", 100), "거래대금200": ("dv", 200), "시총200": ("mc", 200)}, families_price(), F, .0015, .0015, RF, months, "전체")
+    save_res("us_all", N, R, months, T)
+    report("미국 전체 상장", N, R, months, index_monthly(m, months))
+    N0, R0, _, _ = load_res("us"); i0 = {n[1:]: i for i, n in enumerate(N0) if n[0] == "가격"}
+    c, d = stat(R); c0, d0 = stat(R0); cut = np.array([k <= "2021-12" for k in months]); c1, _ = stat(R[:, cut]); c2, _ = stat(R[:, ~cut])
+    fams = ["추세(12·3개월)", "12개월 모멘텀", "6개월 모멘텀", "3개월 모멘텀", "위험조정 모멘텀", "위험조정 6개월", "추세 기울기×직선성", "시장 뺀 모멘텀", "급증+모멘텀"]
+    ix = {n: i for i, n in enumerate(N)}
+    print("   == 살아남은 종목만 → 전체 상장 (전체 기간 연수익/최대손실 | 앞 → 뒤), 200일선 규칙 켬")
+    for fq in ("M", "W"):
+        for pn in ("시총100", "시총200", "거래대금100", "거래대금200"):
+            for f in fams:
+                print("  ", fq, pn, f.ljust(12), " ".join(f"[{k}] {('%5.1f' % (c0[i0[(fq, pn, f, k, 1, 0)]] * 100)) if (fq, pn, f, k, 1, 0) in i0 else '  -  '}→{c[i] * 100:5.1f}/{d[i] * 100:4.0f} {c1[i] * 100:4.0f}→{c2[i] * 100:4.0f}" for k in KS for i in [ix[("전체", fq, pn, f, k, 1, 0)]]))
+            A = [[ix[("전체", fq, pn, f, k, 1, 0)] for f in fams] for k in KS]
+            print("  ", fq, pn, "** 9방식 평균", " ".join(f"[{k}] {c[a].mean() * 100:5.1f}/{d[a].mean() * 100:4.0f} {c1[a].mean() * 100:4.0f}→{c2[a].mean() * 100:4.0f}" for k, a in zip(KS, A)))
 
 
 def all_feats_m(m):
@@ -595,4 +629,4 @@ def load_long():
 if __name__ == "__main__":
     for a in sys.argv[1:]:
         say("########", a)
-        {"load": main_load, "load_us": lambda: (build_macro(), build_us()), "load_kr": build_kr, "us": main_us, "kr": main_kr, "lev": main_lev, "table": main_table, "detail": main_detail, "long": main_long, "load_long": load_long}[a]()
+        {"load": main_load, "load_us": lambda: (build_macro(), build_us()), "load_kr": build_kr, "us": main_us, "kr": main_kr, "lev": main_lev, "table": main_table, "detail": main_detail, "long": main_long, "load_long": load_long, "all": main_all}[a]()
