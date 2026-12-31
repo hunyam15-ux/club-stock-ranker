@@ -501,9 +501,18 @@ index f5629b5..0ddc4df 100644
          out.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
      return res
 diff --git a/collector/main.py b/collector/main.py
-index 320fae2..1c04d5c 100644
+index 320fae2..7599058 100644
 --- a/collector/main.py
 +++ b/collector/main.py
+@@ -22,7 +22,7 @@ import yaml
+ from . import consensus, macro, market, scoring, strategy, thesis, universe
+ from .dart import Dart
+ from .groups import group_of, is_holdco, link_groups
+-from . import backtest_lev, daytrade, gurus, hot, masters, myport, sec_us, us
++from . import backtest_lev, daytrade, gurus, hot, masters, myport, sec_us, us, yahoo_us
+ from .fin_history import Budget, FinHistory, rows_of, run_updates
+ from .sheet import club_target, fetch_csv, parse_sheet
+ from .util import first, log, median, now_kst, pct, session
 @@ -159,7 +159,8 @@ def collect_one(base: dict, st, today: datetime, cfg_set: dict) -> dict:
      rec["is_etf"] = base.get("end_type") == "etf" or (nv.get("stock_type") or "").lower() == "etf"
      rec["summary"] = summary
@@ -530,7 +539,31 @@ index 320fae2..1c04d5c 100644
      fwd_per = price / fwd_eps if (price and fwd_eps) else None
      if fwd_per is None and nv.get("fwd_per_naver") is not None:
          fwd_per, fwd_basis = nv["fwd_per_naver"], "네이버 추정PER"
-@@ -423,9 +424,9 @@ def main(argv=None) -> int:
+@@ -261,23 +262,6 @@ def score_input(r: dict) -> dict:
+     }
+ 
+ 
+-def apply_grade_caps(recs: list[dict], gcfg: dict) -> None:
+-    """🟢·🟡 정원: 점수순으로 상위만 유지하고 넘치는 종목은 한 단계 내린다."""
+-    caps = {"green": gcfg.get("max_green"), "yellow": gcfg.get("max_yellow")}
+-    lower = {"green": "yellow", "yellow": "white"}
+-    for g in ("green", "yellow"):
+-        cap = caps[g]
+-        if not cap:
+-            continue
+-        L = sorted([r for r in recs if r["score"]["grade"] == g], key=lambda r: -(r["score"]["total"] or 0))
+-        for r in L[cap:]:
+-            sc = r["score"]
+-            sc["grade"] = lower[g]
+-            sc["grade_emoji"] = scoring.GRADES[lower[g]]["emoji"]
+-            sc["grade_label"] = scoring.GRADES[lower[g]]["label"]
+-            sc["flags"] = list(sc.get("flags") or []) + [f"{scoring.GRADES[g]['emoji']} 정원({cap}) 초과"]
+-
+-
+ def load_my_portfolio(out_dir: Path) -> dict:
+     p = out_dir / "my_portfolio.json"
+     try:
+@@ -423,9 +407,9 @@ def main(argv=None) -> int:
          r["surprise_pct"], r["surprise_q"] = surprise(r["code"], r["quarters"], history)
          r["orders"] = None
          est = r["est"]
@@ -542,16 +575,455 @@ index 320fae2..1c04d5c 100644
          r["dilution_pct"] = None
      score_all(recs)
  
+@@ -505,8 +489,13 @@ def main(argv=None) -> int:
+     score_all(recs)
+ 
+     # 6) 순위·현금·비중·전략·투자논리 ----------------------------------------
+-    apply_grade_caps(recs, cfg_sc["grades"])
+-    recs.sort(key=lambda r: -(r["score"]["total"] if r["score"]["total"] is not None else -1))  # 순수 점수순
++    for r in recs:   # 추세: 최근 1개월을 뺀 12개월 수익률, 200일 평균
++        cl = [x[4] for x in (r.get("_daily") or [])][-251:]
++        r["trend_break"] = len(cl) >= 200 and cl[-1] < sum(cl[-200:]) / 200
++        r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
++    # 화면 점수·등급·순위 = 포트폴리오 점수. 점수는 하나만 둔다
++    strategy.unify(recs, cfg_sc["strategy"]["selection"], prev_codes)
++    recs.sort(key=lambda r: -r["score"]["total"])
+     for i, r in enumerate(recs, 1):
+         r["rank"] = i
+ 
+@@ -527,10 +516,6 @@ def main(argv=None) -> int:
+     mac_adj = macro.macro_adjust(mac, cfg_sc["cash"]["macro"])
+     n_green = sum(1 for r in recs if r["score"]["grade"] == "green")
+     cash = strategy.cash_policy(idx, n_green, cfg_sc, mac_adj)
+-    for r in recs:   # 추세: 최근 1개월을 뺀 12개월 수익률
+-        cl = [x[4] for x in (r.get("_daily") or [])][-251:]
+-        r["trend_break"] = len(cl) >= 200 and cl[-1] < sum(cl[-200:]) / 200
+-        r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
+     log.info("최대주주로 같은 그룹에 묶은 종목: %d", link_groups(recs))
+     if len(hold) >= 30:       # 백테스트가 지주사를 가려내는 데 쓴다. 오늘 분석 대상이 아닌 회사는 전에 적어 둔 대로 둔다
+         hf, seen = ROOT / "data" / "holdco.json", {r["code"] for r in recs}
+@@ -539,11 +524,16 @@ def main(argv=None) -> int:
+     port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes, prev_value=prev_value)
+     ov = cfg_sc.get("overseas") or {}
+     usd = None
++    hot_now = None              # 초고위험형: 지금 살 미국 3종목과 순위표
++    try:
++        hot_now = hot.current(us.fetch_listing(12))
++    except Exception as e:  # noqa: BLE001
++        log.warning("초고위험형 신호 실패: %s", e)
+     if ov.get("enabled"):
+         eq_total = 100 - cash["cash_pct"]
+         try:
+-            usd = us.collect(cfg_sc, cfg_set.get("workers", 8))
+-            up = us.select(usd["recs"], cash["cash_pct"], cfg_sc, prev_codes, prev_value)
++            usd = us.collect(cfg_sc, cfg_set.get("workers", 8), extra=[x["code"] for x in (hot_now or {}).get("rows", [])])
++            up = us.select([r for r in usd["recs"] if not r.get("extra")], cash["cash_pct"], cfg_sc, prev_codes, prev_value)
+             strategy.merge_focus(port, recs, up, usd["recs"], eq_total, cfg_sc, prev_codes)
+         except Exception as e:  # noqa: BLE001
+             log.warning("해외 수집 실패 → 어제 해외 몫만큼 S&P500 ETF: %s", e)
+@@ -643,11 +633,16 @@ def main(argv=None) -> int:
+         log.info("고수익형 신호: %s", sigs)
+     except Exception as e:  # noqa: BLE001
+         log.warning("고수익형 신호 실패: %s", e)
+-    hot_now = None              # 초고위험형: 거래가 많은 미국 주식 중 12개월 상승률 1~3위
+-    try:
+-        hot_now = hot.current(us.fetch_listing(12))
+-    except Exception as e:  # noqa: BLE001
+-        log.warning("초고위험형 신호 실패: %s", e)
++    if hot_now:
++        top = [x for x in hot_now["rows"] if x["act"] != "sell"] + [x for x in hot_now["rows"] if x["act"] == "sell"][:3]
++        cal, news = {}, {}
++        try:
++            cal = yahoo_us.earnings([x["code"] for x in top])
++            news = {x["code"]: yahoo_us.headlines(x["code"], x.get("eng")) for x in top if x["act"] == "buy"}
++        except Exception as e:  # noqa: BLE001
++            log.warning("실적 발표일·뉴스: %s", e)
++        hot.explain(hot_now, {r["code"]: r for r in (usd or {}).get("recs", [])}, cal, news, today.date())
++        hot_now["fx"] = ((usd or {}).get("fx") or {}).get("usdkrw")
+     try:
+         daytrade.build(sess, listing, {r["code"]: r["_daily"] for r in recs if r.get("_daily")}, out_dir, today, ucfg.get("workers", 8))
+     except Exception as e:  # noqa: BLE001
 diff --git a/collector/strategy.py b/collector/strategy.py
-index b275689..6d0e22b 100644
+index b275689..f8d6937 100644
 --- a/collector/strategy.py
 +++ b/collector/strategy.py
-@@ -232,6 +232,8 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set
-             up = s["score"]["upside_pct"]
-             why = ("목표가를 계산할 실적·추정치가 없음" if up is None else
-                    f"보수적 목표가까지 {up:+.0f}% — 최소 {sel.get('min_upside_pct', 0)}% 필요")
-+        elif pool_mode and s["pick"]["value"] < (sel.get("min_value") or 0):
-+            why = f"비쌈 — 이익·자산·현금흐름에 비해 비싼 쪽(가치 점수 {s['pick']['value']})"
+@@ -81,59 +81,119 @@ def quality_gate(s: dict, qc: dict) -> str | None:
+     return None
+ 
+ 
+-def _pct(vals: dict, higher=True) -> dict:
+-    """백분위(0~100). 값이 없는 종목은 결과에서 빠진다."""
+-    xs = sorted((v, k) for k, v in vals.items() if v is not None and v == v)
+-    n = len(xs)
+-    return {k: ((i + 0.5) / n * 100 if higher else 100 - (i + 0.5) / n * 100) for i, (_, k) in enumerate(xs)}
++def _pct(vals: dict, higher=True, ref: dict | None = None) -> dict:
++    """백분위(0~100). 값이 없는 종목은 결과에서 빠진다. ref 를 주면 그 후보군 안에서 몇 번째에 해당하는지로 잰다."""
++    import bisect
++    good = lambda d: {k: v for k, v in d.items() if v is not None and v == v}  # noqa: E731
++    if ref is None:
++        xs = sorted((v, k) for k, v in good(vals).items())
++        n = len(xs)
++        return {k: ((i + 0.5) / n * 100 if higher else 100 - (i + 0.5) / n * 100) for i, (_, k) in enumerate(xs)}
++    xs = sorted(good(ref).values())
++    if not xs:
++        return {}
++    q = {k: (bisect.bisect_left(xs, v) + bisect.bisect_right(xs, v)) / 2 / len(xs) * 100 for k, v in good(vals).items()}
++    return {k: v if higher else 100 - v for k, v in q.items()}
+ 
+ 
+ PICK_PARTS = [("quality", "퀄리티"), ("value", "가치"), ("growth", "성장"), ("trend", "추세"), ("low_vol", "안정성")]
+ 
+ 
+-def pick_scores(pool: list[dict], sel: dict) -> None:
+-    """포트폴리오 선정 점수: 후보군(시총 기준 이상) 안에서의 상대평가. 각 종목에 s["pick"] 을 단다.
++def pick_scores(pool: list[dict], sel: dict, others: list[dict] = ()) -> None:
++    """종목 점수(화면·순위·포트폴리오가 모두 이 하나를 쓴다): 후보군(시총 기준 이상) 안에서의 상대평가. 각 종목에 s["pick"] 을 단다.
+     퀄리티 = 대가 기준 충족률·F-스코어·ROE / 가치 = 이익·자산·FCF 수익률(+목표가 여력) /
+     성장 = 이익 성장(+최근 실적·수주) / 추세 = 최근 1개월을 뺀 12개월 수익률과 최근 3개월 수익률의 평균 / 안정성 = 낮은 변동성.
+-    자료가 없는 항목은 30점(보수적)."""
++    자료가 없는 항목은 30점(보수적). others(후보군 밖 중소형주)는 후보군에 끼워 넣었을 때의 순위로 잰다."""
+     def inv(x):
+         return 1 / x if x and x > 0 else None
+ 
+-    ep, bp, fy, roe, up, gr = {}, {}, {}, {}, {}, {}
+-    for s in pool:
+-        c = s["code"]
+-        ep[c] = s["ep"] if "ep" in s else inv(s.get("per"))
+-        bp[c] = s["bp"] if "bp" in s else inv(s.get("pbr"))
+-        f = s["fcfy"] if "fcfy" in s else (s.get("masters") or {}).get("fcf_yield")
+-        fy[c] = None if s.get("is_financial") else f
+-        roe[c] = ep[c] / bp[c] if ep[c] is not None and bp[c] else None
+-        up[c] = s["score"].get("upside_pct")
+-        comps = s["score"].get("components") or {}
+-        g = [(comps.get(k) or {}).get("score") for k in ("growth", "alpha")]
+-        g = [x for x in g if x is not None]
+-        gr[c] = sum(g) / len(g) if g else s.get("growth")
+-    P = {k: _pct(v) for k, v in (("ep", ep), ("bp", bp), ("fy", fy), ("roe", roe), ("up", up), ("gr", gr))}
+-    P["mom"] = _pct({s["code"]: s.get("mom") for s in pool})
+-    P["m3"] = _pct({s["code"]: s.get("ret_3m") for s in pool})
+-    P["vol"] = _pct({s["code"]: s.get("vol_annual") for s in pool}, higher=False)
++    def raw(stocks):
++        R = {k: {} for k in ("ep", "bp", "fy", "roe", "up", "gr", "mom", "m3", "vol")}
++        for s in stocks:
++            c = s["code"]
++            ep = s["ep"] if "ep" in s else inv(s.get("per"))
++            bp = s["bp"] if "bp" in s else inv(s.get("pbr"))
++            f = s["fcfy"] if "fcfy" in s else (s.get("masters") or {}).get("fcf_yield")
++            comps = s["score"].get("components") or {}
++            g = [(comps.get(k) or {}).get("score") for k in ("growth", "alpha")]
++            g = [x for x in g if x is not None]
++            R["ep"][c], R["bp"][c], R["fy"][c] = ep, bp, None if s.get("is_financial") else f
++            R["roe"][c] = ep / bp if ep is not None and bp else None
++            R["up"][c], R["gr"][c] = s["score"].get("upside_pct"), sum(g) / len(g) if g else s.get("growth")
++            R["mom"][c], R["m3"][c], R["vol"][c] = s.get("mom"), s.get("ret_3m"), s.get("vol_annual")
++        return R
++    base = raw(pool)
+     W = sel["weights"]
+ 
+     def mean(xs):
+         xs = [x for x in xs if x is not None]
+         return sum(xs) / len(xs) if xs else 30.0
+ 
+-    for s in pool:
+-        c = s["code"]
+-        m, f = s.get("masters") or {}, s.get("fscore") or {}
+-        part = {
+-            "quality": mean([m["ratio"] * 100 if m.get("ratio") is not None else None,
+-                             f["score"] / f["known"] * 100 if f.get("known") else None, P["roe"].get(c),
+-                             *(s.get("quality_extra") or [])]),
+-            "value": mean([P["ep"].get(c), P["bp"].get(c), P["fy"].get(c), P["up"].get(c)]),
+-            "growth": P["gr"].get(c, 30.0), "trend": mean([P["mom"].get(c), P["m3"].get(c)]), "low_vol": P["vol"].get(c, 30.0),
+-        }
+-        tot = sum(W[k] * part[k] for k in part) / sum(W.values())
+-        s["pick"] = {"score": round(tot, 1), **{k: round(v) for k, v in part.items()}}
++    for stocks in (pool, others):
++        if not stocks:
++            continue
++        own = stocks is pool
++        P = {k: _pct(v, higher=k != "vol", ref=None if own else base[k]) for k, v in (base if own else raw(stocks)).items()}
++        for s in stocks:
++            c = s["code"]
++            m, f = s.get("masters") or {}, s.get("fscore") or {}
++            part = {
++                "quality": mean([m["ratio"] * 100 if m.get("ratio") is not None else None,
++                                 f["score"] / f["known"] * 100 if f.get("known") else None, P["roe"].get(c),
++                                 *(s.get("quality_extra") or [])]),
++                "value": mean([P["ep"].get(c), P["bp"].get(c), P["fy"].get(c), P["up"].get(c)]),
++                "growth": P["gr"].get(c, 30.0), "trend": mean([P["mom"].get(c), P["m3"].get(c)]), "low_vol": P["vol"].get(c, 30.0),
++            }
++            tot = sum(W[k] * part[k] for k in part) / sum(W.values())
++            s["pick"] = {"score": round(tot, 1), **{k: round(v) for k, v in part.items()}}
++
++
++GRADES = {"green": ("🟢", "매수 후보"), "yellow": ("🟡", "관심"), "white": ("⚪", "관망"), "red": ("🔴", "비쌈")}
++GREEN = 65        # 이 점수 이상이고 막히는 조건이 없으면 🟢
++
++
++def blocked(s: dict, sel: dict, held: bool = False) -> tuple[str, str] | None:
++    """담지 않는 이유 (등급, 설명). 화면의 등급과 포트폴리오 선정이 이 함수 하나를 같이 쓴다 → '비쌈'으로 표시한 종목이 담기는 일이 없다.
++    held: 이미 담은 종목은 목표가에 닿을 때까지 들고 간다(새로 살 때만 여력 기준을 본다)."""
++    p, sc = s["pick"], s["score"]
++    up, need = sc.get("upside_pct"), sel.get("min_upside_pct")
++    goal = "지금 이익으로 계산한 적정가" if str(s.get("target_source") or "").startswith("내재가치") else "10% 깎은 목표가"
++    if up is not None and need is not None and up < 0:
++        return "red", f"비쌈 — {goal}보다 {(1 / (1 + up / 100) - 1) * 100:.0f}% 높음"
++    if p["value"] < (sel.get("min_value") or 0):
++        return "red", f"비쌈 — 이익·자산·현금흐름에 비해 비싼 쪽(가치 {p['value']}점, {sel['min_value']}점 필요)"
++    if need is not None and "upside_pct" in sc and (up is None or up < need) and not (held and up is not None):
++        return "white", "목표가를 계산할 실적·추정치가 없음" if up is None else f"{goal}까지 {up:.0f}% — {need}% 넘게 남아야 담음"
++    if sel.get("cycle_exit") and s.get("trend_break") and not value_exempt(s, sel):
++        return "white", "주가가 200일 평균 아래로 꺾임 — 다시 올라설 때까지 담지 않음"
++    if p["score"] < sel.get("min_score", 0):
++        return "white", f"점수 {p['score']:.0f}점 — {sel['min_score']}점 필요"
++    return None
++
++
++def unify(stocks: list[dict], sel: dict, prev: set | None = None, all_big: bool = False) -> None:
++    """화면 점수·등급을 포트폴리오 점수로 맞춘다(2027-01-01: 점수가 둘이라 '비싸다'고 표시한 종목이 큰 비중으로 담기던 모순을 없앰).
++    s["score"]: total(점수) · grade · why(등급 이유) · reason(한 줄 근거). 예전 저평가 점수는 screen 에 남긴다."""
++    big = [s for s in stocks if all_big or (s.get("mcap_eok") or 0) >= sel["min_mcap_eok"]]
++    ids, prev = {id(s) for s in big}, prev or set()
++    pick_scores(big, sel, [s for s in stocks if id(s) not in ids])
++    names = dict(PICK_PARTS)
++    for s in stocks:
++        sc, p = s["score"], s["pick"]
++        b = blocked(s, sel)
++        if b and s["code"] in prev and not blocked(s, sel, held=True):
++            grade, why = "yellow", f"목표가까지 {sc['upside_pct']:.0f}% — 담은 종목은 계속 보유, 새로 사기엔 늦음"
++        elif b:
++            grade, why = b
++        elif id(s) not in ids:
++            grade, why = "yellow", f"시총 {sel['min_mcap_eok'] / 10000:g}조 원 미만이라 포트폴리오에는 담지 않음"
++        else:
++            grade, why = ("green" if p["score"] >= GREEN else "yellow"), "200일 평균 아래지만 싸고 튼튼해서 후보" if s.get("trend_break") else ""
++        best = sorted((k for k in names if p[k] >= 70), key=lambda k: -p[k])[:2]
++        bad = [k for k in names if p[k] <= 30][:1]
++        txt = " · ".join([f"{names[k]} {p[k]}점" for k in best] + [f"{names[k]} {p[k]}점(약함)" for k in bad])
++        sc.update(screen=sc.get("total"), total=p["score"], grade=grade, grade_emoji=GRADES[grade][0], grade_label=GRADES[grade][1], why=why, flags=[],
++                  reason=" / ".join(x for x in (why, txt) if x) or "두드러진 항목 없음")
+ 
+ 
+ def value_exempt(s: dict, sel: dict) -> bool:
+@@ -186,8 +246,6 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set
+     prev = prev or set()
+     sel = sc.get("selection") or {}
+     pool_mode = sel.get("mode") == "pool"
+-    for s in stocks:
+-        s["pick"] = None
+     if pool_mode:   # 대형주·중형주 후보군 안에서 상대평가
+         elig = [s for s in stocks if (s.get("mcap_eok") or 0) >= sel["min_mcap_eok"] and s["score"]["total"] is not None]
+         pick_scores(elig, sel)
+@@ -223,15 +281,10 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set
+             why = "퀄리티 미달(" + ", ".join(s["score"]["quality_fails"]) + ") — 코어는 퀄리티 통과 대형주만"
+         elif gate:
+             why = gate
+-        elif sel.get("cycle_exit") and s.get("trend_break") and not value_exempt(s, sel):
+-            why = "주가가 200일 평균 아래로 꺾임 — 다시 올라설 때까지 담지 않음"
++        elif pool_mode and blocked(s, sel, s["code"] in prev):
++            why = blocked(s, sel, s["code"] in prev)[1]
+         elif pool_mode and T(s) < sel.get("min_score", 0):
+-            why = f"선정 점수 {T(s):.0f}점 — 최소 {sel['min_score']}점 필요"
+-        elif pool_mode and sel.get("min_upside_pct") is not None and "upside_pct" in s["score"] and (s["score"]["upside_pct"] is None
+-                                                            or s["score"]["upside_pct"] < sel.get("min_upside_pct", 0)):
+-            up = s["score"]["upside_pct"]
+-            why = ("목표가를 계산할 실적·추정치가 없음" if up is None else
+-                   f"보수적 목표가까지 {up:+.0f}% — 최소 {sel.get('min_upside_pct', 0)}% 필요")
++            why = f"점수 {T(s):.0f}점 — {sel['min_score']}점 필요"
          elif dv.get("one_per_group", True) and g in groups:
              why = f"같은 {g} 그룹({groups[g]})이 이미 들어감 — 그룹 중복 방지"
          elif sec_n.get(sec, 0) >= max_sec:
+diff --git a/collector/thesis.py b/collector/thesis.py
+index 90b1297..a41e586 100644
+--- a/collector/thesis.py
++++ b/collector/thesis.py
+@@ -49,7 +49,7 @@ def conservative_target(r: dict, cfg: dict) -> tuple[float | None, str | None]:
+     cons_h = cons * tc["consensus_haircut"] if cons else None
+     if cons_h and r.get("is_holdco"):
+         cons_h *= 1 - tc.get("holdco_haircut", 0)  # 지주사 목표가(NAV 기반)도 할인이 현실화되지 않는 경우가 많다
+-    if cons_h and iv:
++    if cons_h and iv and tc.get("mode") == "conservative":
+         return (cons_h, "보수적 목표가") if cons_h <= iv else (iv, "내재가치")
+     if cons_h:
+         return cons_h, "보수적 목표가"
+diff --git a/collector/us.py b/collector/us.py
+index acb5745..7cbb19b 100644
+--- a/collector/us.py
++++ b/collector/us.py
+@@ -266,13 +266,14 @@ def config_for(cfg: dict) -> dict:
+     s = c["strategy"]
+     s["quality_gate"] = {"enabled": False}
+     s["diversification"]["max_per_sector"] = o.get("max_per_sector", 99)
+-    s["selection"].update(mode="pool", min_mcap_eok=0)
++    s["selection"].update(mode="pool", min_mcap_eok=0, min_value=o.get("min_value"))
+     s["core_satellite"].update(satellite_size=0, core_min_mcap_eok=0)
+     return c
+ 
+ 
+ def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set, prev_value: set | None = None) -> dict:
+-    """점수·비중. recs 에 pick·weight_pct 가 달린다."""
++    """점수·등급·비중. recs 에 pick·weight_pct 가 달린다."""
++    strategy.unify(recs, config_for(cfg)["strategy"]["selection"], prev, all_big=True)
+     port = strategy.portfolio_weights(recs, cash_pct, config_for(cfg), prev=prev, prev_value=prev_value)
+     for e in port["log"]:
+         e["why"] = e["why"].replace("후보 중", "해외 후보 중").replace("정원", "해외 정원") if e.get("why") else e.get("why")
+@@ -338,9 +339,15 @@ def fetch_fx(sess=None) -> dict:
+     return {"usdkrw": to_num(js.get("closePrice")), "change_pct": to_num(js.get("fluctuationsRatio")), "at": js.get("localTradedAt")}
+ 
+ 
+-def collect(cfg: dict, workers: int = 8) -> dict:
++def collect(cfg: dict, workers: int = 8, extra: list[str] = ()) -> dict:
++    """extra: 시총이 기준보다 작아도 자료를 받아 둘 종목(초고위험형 순위표). 선정 후보에는 넣지 않는다(extra=True)"""
+     o = cfg["overseas"]
+-    uni = pick_universe(fetch_listing(), o["min_mcap_busd"])
++    L = fetch_listing()
++    uni = pick_universe(L, o["min_mcap_busd"])
++    miss = set(extra) - {u["code"] for u in uni}
++    if miss:
++        found = {x["code"]: x for x in reversed(L if all(any(x["code"] == c for x in L) for c in miss) else fetch_listing(12)) if x["code"] in miss and x["type"] == "stock"}
++        uni += [{**x, "group": company_key(x["eng"]), "extra": True} for x in found.values()]
+     fx = fetch_fx()
+     if not fx["usdkrw"]:
+         raise RuntimeError("환율을 받지 못함")
+@@ -365,20 +372,21 @@ def collect(cfg: dict, workers: int = 8) -> dict:
+         log.warning("야후 추정치 실패: %s", e)
+         est = {}
+     enrich(recs, today.strftime("%Y-%m-%d"), sec_us.FX(session()), est)
+-    add_growth_and_quality(recs)
++    add_growth_and_quality([r for r in recs if not r.get("extra")])
+     spx = fetch_daily(".INX", 420, index=True)
+     return {"recs": recs, "fx": fx, "spx": spx}
+ 
+ 
+ FIELDS = ("code", "rcode", "name", "eng", "exchange", "sector", "industry", "price", "change_pct", "price_time", "mcap_usd", "per", "pbr", "roe",
+           "margin", "rev_g", "q_rev_g", "qoq_rev", "q_g", "loss", "new_listing", "ret_3m", "ret_12m", "vol_annual", "consensus", "target", "cons_date", "summary", "pick",
+-          "pre_gate", "weight_pct", "weight_why", "plan", "thesis", "bucket", "fwd_rev_g", "fwd_eps_g", "rev90", "n_est", "est_at", "fwd_per", "fcfy", "debt_ratio",
++          "extra", "pre_gate", "weight_pct", "weight_why", "plan", "thesis", "bucket", "fwd_rev_g", "fwd_eps_g", "rev90", "n_est", "est_at", "fwd_per", "fcfy", "debt_ratio",
+           "fin_src", "fin_year")
+ 
+ 
+ def brief(r: dict) -> dict:
+     d = {k: r.get(k) for k in FIELDS}
+     d["upside_pct"] = r["score"]["upside_pct"]
++    d["grade"], d["grade_label"], d["why"] = (r["score"].get(k) for k in ("grade", "grade_label", "why"))
+     cl = [x[4] for x in r.get("_daily") or []][-63:]
+     d["spark"] = cl[::3]
+     d["fscore"] = [r["fscore"]["score"], r["fscore"]["known"]] if r.get("fscore") else None
+diff --git a/collector/yahoo_us.py b/collector/yahoo_us.py
+index 2096d25..ef4d47b 100644
+--- a/collector/yahoo_us.py
++++ b/collector/yahoo_us.py
+@@ -108,3 +108,37 @@ def fetch_all(codes: list[str], today: datetime, workers: int = 4) -> dict[str,
+     STORE.write_text(json.dumps(keep, ensure_ascii=False, separators=(",", ":")).replace("},", "},\n"), encoding="utf-8")
+     log.info("야후 추정치: %d/%d 받음%s · 보관 %d", ok, len(codes), " (호출 제한에 걸려 멈춤)" if stop else "", len(keep))
+     return keep
++
++
++def earnings(codes: list[str]) -> dict[str, dict]:
++    """다음 실적 발표일 {코드: {date, est(예상일인가)}}. 못 받은 종목은 빠진다"""
++    import yfinance as yf
++    out = {}
++    for c in codes:
++        try:
++            q = yf.Ticker(symbol(c)).calendar or {}
++            d = q.get("Earnings Date") or []
++            if d:
++                out[c] = {"date": str(min(d))[:10], "est": bool(q.get("Is Earnings Date Estimate"))}
++        except Exception as e:  # noqa: BLE001
++            log.debug("실적 발표일 %s: %s", c, e)
++    return out
++
++
++def headlines(code: str, eng: str | None, n: int = 2) -> list[dict]:
++    """야후에 실린 그 회사 기사 제목(제목에 회사 이름이나 심볼이 든 것만). 본문은 가져오지 않는다"""
++    import re
++
++    import yfinance as yf
++    key = re.sub(r"[^A-Za-z0-9& ].*", "", eng or "").split()
++    pat = re.compile(r"\b(%s)\b" % "|".join(re.escape(x) for x in {code, " ".join(key[:2]), *([key[0]] if key and len(key[0]) > 4 else [])} if x))
++    out = []
++    try:
++        for x in yf.Ticker(symbol(code)).news or []:
++            q = x.get("content") or x
++            t, u = q.get("title") or "", (q.get("canonicalUrl") or {}).get("url")
++            if u and pat.search(t):
++                out.append({"title": t[:160], "url": u, "by": (q.get("provider") or {}).get("displayName"), "date": str(q.get("pubDate") or "")[:10]})
++    except Exception as e:  # noqa: BLE001
++        log.debug("뉴스 %s: %s", code, e)
++    return out[:n]
+diff --git a/config/scoring.yaml b/config/scoring.yaml
+index cb97f0d..77e4556 100644
+--- a/config/scoring.yaml
++++ b/config/scoring.yaml
+@@ -39,7 +39,8 @@ grades:
+ 
+ # ---- 목표가 (보수적) ----
+ target:
+-  mode: conservative         # conservative = min(컨센서스×할인, 내재가치) | consensus_first
++  mode: consensus            # consensus = 증권사 목표가×할인(없으면 내재가치) | conservative = 둘 중 낮은 값 | consensus_first
++                             # (2027-01-01: '지금 이익 × 업종 PER'인 내재가치를 목표가로 쓰면 성장주가 모두 '비쌈'이 돼 성장 중심 선정과 어긋났다)
+   consensus_haircut: 0.9     # 증권사 목표가는 낙관 편향 → 10% 할인해서 사용
+   intrinsic_eps_haircut: 0.2 # 내재가치 = 예상 EPS × (1−20%) × 업종 중앙 PER (모임 자료의 'EPS 감익 × PER' 방식)
+   intrinsic_per_cap: 25      # 업종 PER 상한
+@@ -144,15 +145,15 @@ strategy:
+   selection:                        # 포트폴리오 종목 선정 (2026-12-29 개편)
+     mode: pool                      # pool = 후보군 안 상대평가 | grade = 이전 방식(전 종목 저평가 점수 🟢·🟡)
+     min_mcap_eok: 10000             # 시총 1조 미만은 포트폴리오에 담지 않음
+-    min_upside_pct: null            # 목표가 기준 없음(숫자를 넣으면 그만큼 여력이 있는 종목만)
+-    cycle_exit: true                # 주가가 200일 평균 아래로 꺾인 종목은 팔고 담지 않음(가치주 자리는 예외)
+-    # 가치주 자리(2026-12-30): 8자리 중 n자리는 200일 평균을 보지 않고 '싸고 튼튼한' 종목으로 — 국내 1·해외 1, 자리마다 같은 비중
+-    #   새로 담기: 가치 min_value 이상 · 퀄리티 min_quality 이상 · 흑자 / 팔기: 가치가 exit_value 아래로 내려가면(= 비싸지면). 끄려면 null
+-    #   skip_holdco: 지주사 제외(늘 할인돼 거래되므로 '싸다'가 신호가 되지 못함)
+-    value_slots: {n: 2, min_value: 70, exit_value: 50, min_quality: 50, skip_holdco: true}
++    # 비싼 종목은 담지 않는다(2027-01-01, 사용자 지적 '비싸다고 사지 말라면서 왜 비중이 크냐')
++    min_value: 40                   # 국내: 가치 점수(이익·자산·현금흐름 수익률·목표가 여력의 상대 순위) 40점 미만은 '비쌈' → 과거 성적 연 4.5% → 10%대. 해외는 overseas.min_value
++    min_upside_pct: 10              # 10% 깎은 목표가까지 10% 넘게 남은 종목만 새로 담고, 담은 종목은 목표가에 닿으면 판다(과거 목표가 기록이 없어 검증은 못 함)
++    cycle_exit: true                # 주가가 200일 평균 아래로 꺾인 종목은 팔고 담지 않음
++    value_exempt: {min_value: 70, min_quality: 50}   # 다만 싸고(가치) 튼튼하면(퀄리티) 200일 평균 아래여도 후보. 점수로 똑같이 겨룬다
++    value_slots: null               # (2026-12-30~31에 쓰던 가치주 자리. 점수가 낮은 종목이 10%씩 담겨 없앰)
+     require_quality: false          # ROE 등 퀄리티 필수 조건 끔
+     focus: {temperature: 5, min_pct: 2}   # 비중 = 점수 집중형: 5점 앞설 때마다 약 2.7배, 상한 없음 · 2% 미만은 버림
+-    min_score: 55                   # 선정 점수 55점 미만은 자리가 남아도 담지 않음(남는 몫은 지수 ETF)
++    min_score: 55                   # 55점 미만은 자리가 남아도 담지 않음(남는 몫은 지수 ETF)
+     weights: {quality: 15, value: 10, growth: 45, trend: 25, low_vol: 5}   # 성장 중심(2026-12-29, 사용자 요청)
+   diversification:
+     one_per_group: true             # 같은 그룹은 1종목만 (예: HD현대·HD건설기계, SK스퀘어·SK하이닉스)
+@@ -213,6 +214,7 @@ cash:
+ overseas:
+   enabled: true
+   min_mcap_busd: 50            # 시총 500억 달러 이상만
++  min_value: null              # 해외는 '지금 이익'으로 본 가격 기준을 쓰지 않음(과거 자료에서 40점 기준은 연 17% → 9%로 나빠짐). 목표가 기준은 국내와 같음
+ 
+ # ---- 백테스트 (collector/backtest.py, 매주 토요일 + 수동 실행) ----
+ backtest:
+@@ -222,20 +224,20 @@ backtest:
+   cost: {commission: 0.00015, slippage: 0.001}
+   weights: {value: 35, quality: 30, growth: 15, price_risk: 20}
+   variants:
+-    - {id: now, name: "지금 방식", desc: "매달 말 점수 상위 6종목 + 가치주 2종목으로 교체. 6종목은 200일(10개월) 평균 아래로 내려가면 팔고, 가치주는 비싸질 때까지 보유"}
+-    - {id: cycle, name: "가치주 자리 없이", desc: "2026-12-30 전까지의 방식. 8자리 모두 200일 평균 아래면 팔고 담지 않음", set: {strategy.selection.value_slots: null}}
+-    - {id: ours, name: "200일선도 안 봄", desc: "매달 말 점수 상위 8종목으로 교체만", set: {strategy.selection.cycle_exit: false, strategy.selection.value_slots: null}}
++    - {id: now, name: "지금 방식", desc: "매달 말 점수 상위 8종목. 비싼 종목(가치 40점 미만)과 200일 평균 아래로 꺾인 종목은 빼되, 싸고 튼튼하면 꺾여도 후보"}
++    - {id: before, name: "비싼 종목도 담던 방식", desc: "2026-12-31까지의 방식: 가격을 보지 않고 6종목 + 가치주 자리 2종목", set: {strategy.selection.min_value: null, strategy.selection.value_exempt: null, strategy.selection.value_slots: {n: 2, min_value: 70, exit_value: 50, min_quality: 50, skip_holdco: true}}}
++    - {id: cycle, name: "꺾이면 무조건 제외", desc: "싸고 튼튼한 종목도 200일 평균 아래면 팔고 담지 않음", set: {strategy.selection.value_exempt: null}}
++    - {id: ours, name: "200일선은 안 봄", desc: "비싼 종목만 빼고 매달 말 점수 상위 8종목", set: {strategy.selection.cycle_exit: false}}
++    - {id: g0, name: "비싼 종목도 담음", desc: "지금 방식에서 가격 기준만 뺌", set: {strategy.selection.min_value: null}}
++    - {id: g30, name: "가격 기준 30점", desc: "기준 숫자를 바꿔도 비슷한지 보려는 것", set: {strategy.selection.min_value: 30}}
++    - {id: g35, name: "가격 기준 35점", desc: "위와 같음", set: {strategy.selection.min_value: 35}}
++    - {id: g45, name: "가격 기준 45점", desc: "위와 같음", set: {strategy.selection.min_value: 45}}
++    - {id: g50, name: "가격 기준 50점", desc: "위와 같음", set: {strategy.selection.min_value: 50}}
+     - {id: quarterly, name: "분기마다 교체", desc: "지금 방식을 3개월마다만(시작 달 3가지의 가운데 값)", rebalance_months: 3}
+     - {id: yearly, name: "1년마다 교체", desc: "지금 방식을 12개월마다만(시작 달 12가지의 가운데 값)", rebalance_months: 12}
+     - {id: hold, name: "안 바꾸고 보유", desc: "처음 고른 종목을 끝까지 보유", rebalance_months: 9999}
+-    # 200일선 규칙이 가치주를 막는 문제의 대안들 — 결과를 보기 전에 정해 두고 모두 공개한다(2026-12-30). 여기서 '가치주 자리 2개'를 골라 지금 방식이 됐다
+-    - {id: vexempt, name: "가치주는 예외", desc: "가치 70점·퀄리티 50점 이상이면 200일선 아래여도 담음", set: {strategy.selection.value_slots: null, strategy.selection.value_exempt: {min_value: 70, min_quality: 50}}}
+-    - {id: vturn, name: "가치주 예외, 60일선 회복 뒤", desc: "위와 같되 60일 평균 위로 돌아선 종목만", set: {strategy.selection.value_slots: null, strategy.selection.value_exempt: {min_value: 70, min_quality: 50, turn: true}}}
+-    - {id: vslot_turn, name: "가치주 자리 2개, 60일선 회복 뒤", desc: "가치주 자리에 60일 평균 위로 돌아선 종목만 새로 담음", set: {strategy.selection.value_slots.turn: true}}
+-    - {id: vslot_hold, name: "가치주 자리에 지주사도", desc: "가치주 자리에 지주사를 허용", set: {strategy.selection.value_slots.skip_holdco: false}}
+-    - {id: pen5, name: "제외 대신 5점 감점", desc: "200일선 아래 종목을 빼지 않고 5점만 깎음", set: {strategy.selection.value_slots: null, strategy.selection.cycle_exit: false, strategy.selection.trend_penalty: 5}}
+-    - {id: pen10, name: "제외 대신 10점 감점", desc: "200일선 아래 종목을 빼지 않고 10점만 깎음", set: {strategy.selection.value_slots: null, strategy.selection.cycle_exit: false, strategy.selection.trend_penalty: 10}}
+-    - {id: balanced, name: "직전 방식", desc: "다섯 항목 균형 + 재무·목표가·섹터 제한, 한 종목 15% 상한", set: {
++    - {id: balanced, name: "2026년 12월 중순 방식", desc: "다섯 항목 균형 + 재무·목표가·섹터 제한, 한 종목 15% 상한", set: {
++        strategy.selection.min_value: null, strategy.selection.value_exempt: null,
+         strategy.selection.weights: {quality: 30, value: 25, growth: 15, trend: 20, low_vol: 10},
+         strategy.selection.value_slots: null, strategy.selection.focus: null, strategy.selection.cycle_exit: false, strategy.selection.min_upside_pct: 10, strategy.selection.require_quality: true,
+         strategy.max_weight_pct: 15, strategy.quality_gate.enabled: true, strategy.diversification.max_per_sector: 2,
