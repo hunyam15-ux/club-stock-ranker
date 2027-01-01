@@ -1,7 +1,7 @@
 """AI 리서치 진행. 코드는 Claude 를 부르지 않는다: 할 일을 파일로 적어 주고, 사용자가 쓰는 Claude 가 적은 답을 검사해서 저장한다.
 
   python -m research.run start --codes 000660,MU --ask "가격이 꺾였나?"   종목 조사 시작(최대 3개. 이름으로 적어도 된다)
-  python -m research.run start --ask "배당을 많이 주는 국내 종목"            주제를 정해 새 추천 시작. --ask 도 없으면 첫 화면의 추천
+  python -m research.run start --ask "배당을 많이 주는 국내 종목"            주제를 정해 새 추천 시작. --ask 도 없으면 기본형에 담을 추천
   python -m research.run next 작업폴더        적은 답을 검사하고 다음 할 일을 알려 준다. 할 일이 없을 때까지 되풀이한다
   python -m research.run save 작업폴더        다 끝난 조사를 site/data/research/ 에 저장한다(커밋하고 올리는 것은 따로)
   python -m research.run dry                숫자 선별 결과만 보기
@@ -69,6 +69,12 @@ def few(rows: list[dict], most: int) -> list[str]:
     return [f"최대 {most}개인데 {len(rows)}개를 골랐습니다"] if len(rows) > most else []
 
 
+def kept(previous: list[dict], picks: list[dict]) -> list[str]:
+    """keep·drop 이 이번 추천과 맞는가. 기본형은 이번 추천만 담으므로, 어긋나면 '유지'라고 적힌 종목이 말없이 빠진다"""
+    now = {p["code"] for p in picks}
+    return [f"{x['code']}: 이번 picks 에 {'있으니 keep' if x['code'] in now else '없으니 drop'} 이어야 합니다" for x in previous if (x["verdict"] == "keep") != (x["code"] in now)]
+
+
 # ------------------------------------------------------------------ 단계
 def universe(src, cfg) -> tuple[dict, dict]:
     """추천할 수 있는 종목 전체. Claude 가 자기를 만든 회사를 추천하는 일이 없게 그 회사는 뺀다."""
@@ -127,11 +133,14 @@ def picks(desk, src, cfg, out: Path, ask: str) -> dict:
     stocks, ctx = universe(src, cfg)
     lim = cfg["limits"]
     rows, n = shortlist.build(stocks, cfg["shortlist"])
-    if ask:   # 주제가 있으면 숫자로 미리 거르지 않고 대상 전체를 짧게 보여 준다
+    if ask:   # 주제가 있으면 숫자로 미리 거르지 않고 대상 전체를 짧게 보여 준다. 기본형에 쓰지 않는 추천이라 지난 추천은 따지지 않는다
         rows = [s for s in stocks.values() if shortlist.eligible(s, cfg["shortlist"])]
-        n["shortlist"] = len(rows)
+        old, old_text = [], "지난 추천: 없음(주제를 정한 추천은 따로 봅니다)"
+    else:     # 지난 추천은 숫자에서 밀려도 후보에 넣는다. 이번에 다시 고르지 않으면 기본형에서 빠지기 때문이다
+        old, old_text = last_picks(out, stocks)
+        rows += [stocks[p["code"]] for p in old if p["code"] in stocks and all(s["code"] != p["code"] for s in rows)]
+    n["shortlist"] = len(rows)
     by = {s["code"]: s for s in rows}
-    old, old_text = last_picks(out, stocks)
 
     d, _ = desk.ask("screen", head(ctx, ask) + f"\n{old_text}\n\n깊게 조사할 종목을 {lim['deep_dive']}개 고르세요.\n\n후보 {len(rows)}개\n"
                     + "\n".join(candidate(s, SHORT_KEYS if ask else SCREEN_KEYS) for s in rows),
@@ -144,7 +153,7 @@ def picks(desk, src, cfg, out: Path, ask: str) -> dict:
     reviews, overlap = review(desk, ctx, done, ask)
     d2, _ = desk.ask("decide", head(ctx, ask) + f"\n{old_text}\n\n추천은 최대 {lim['final_picks']}개입니다.\n\n" + packet(done)
                      + "\n\n독립 검토\n" + json.dumps({"reviews": list(reviews.values()), "overlap": overlap}, ensure_ascii=False),
-                     also=lambda a: few(a["picks"], lim["final_picks"]) + once(a["picks"] + a["dropped"], done) + once(a["previous"], [p["code"] for p in old]),
+                     also=lambda a: few(a["picks"], lim["final_picks"]) + once(a["picks"] + a["dropped"], done) + once(a["previous"], [p["code"] for p in old]) + kept(a["previous"], a["picks"]),
                      after=["review", *(f"dossier-{c}" for c in done)])
     final = []
     for p in d2["picks"]:

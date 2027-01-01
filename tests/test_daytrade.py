@@ -63,7 +63,7 @@ def test_slot_sim_and_cost():
     out = Path(tempfile.mkdtemp()) / "d.json"
     res = B.run(out, panel=(dates, [str(i) for i in range(150)], A, kq, kq), start="2015-03", cut="2015-12")
     assert set(res["setups"]) == {*D.SETUPS, "random"} and res["setups"]["breakout"]["all"]["n"] > 20
-    assert json.loads(out.read_text())["rules"]["cost"] == 0.68      # 2016년 거래세 0.25%
+    assert json.loads(out.read_text(encoding="utf-8"))["rules"]["cost"] == 0.68      # 2016년 거래세 0.25%
 
 
 def test_log_is_append_only(tmp_path):

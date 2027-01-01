@@ -23,7 +23,7 @@ import yaml
 from . import consensus, macro, market, scoring, strategy, thesis, universe
 from .dart import Dart
 from .groups import group_of, is_holdco, link_groups
-from . import backtest_lev, daytrade, gurus, hot, masters, myport, sec_us, us, yahoo_us
+from . import aipicks, backtest_lev, daytrade, gurus, hot, masters, myport, sec_us, us, yahoo_us
 from .fin_history import Budget, FinHistory, rows_of, run_updates
 from .sheet import club_target, fetch_csv, parse_sheet
 from .util import first, log, median, now_kst, pct, session
@@ -528,7 +528,8 @@ def main(argv=None) -> int:
         hf, seen = ROOT / "data" / "holdco.json", {r["code"] for r in recs}
         keep = {c: n for c, n in (json.loads(hf.read_text(encoding="utf-8")) if hf.exists() else {}).items() if c not in seen}
         hf.write_text(json.dumps(dict(sorted({**keep, **{r["code"]: r["name"] for r in hold}}.items())), ensure_ascii=False, indent=0), encoding="utf-8")
-    port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes, prev_value=prev_value)
+    ai = aipicks.load(out_dir / "research", cfg_sc["strategy"], 100 - cash["cash_pct"], today)
+    port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes, prev_value=prev_value, ai=ai)
     ov = cfg_sc.get("overseas") or {}
     usd = None
     hot_now = None              # 초고위험형: 지금 살 미국 3종목과 순위표
@@ -539,8 +540,8 @@ def main(argv=None) -> int:
     if ov.get("enabled"):
         eq_total = 100 - cash["cash_pct"]
         try:
-            usd = us.collect(cfg_sc, cfg_set.get("workers", 8), extra=[x["code"] for x in (hot_now or {}).get("rows", [])])
-            up = us.select(usd["recs"], cash["cash_pct"], cfg_sc, prev_codes, prev_value)
+            usd = us.collect(cfg_sc, cfg_set.get("workers", 8), extra=[x["code"] for x in (hot_now or {}).get("rows", []) + (ai or {}).get("picks", []) if x.get("market") != "KR"])
+            up = us.select(usd["recs"], cash["cash_pct"], cfg_sc, prev_codes, prev_value, ai)
             strategy.merge_focus(port, recs, up, usd["recs"], eq_total, cfg_sc, prev_codes)
         except Exception as e:  # noqa: BLE001
             log.warning("해외 수집 실패 → 어제 해외 몫만큼 S&P500 ETF: %s", e)
@@ -552,7 +553,7 @@ def main(argv=None) -> int:
         port["us"] = up
         picks = [r for r in recs if r["weight_pct"] > 0] + [r for r in (usd or {}).get("recs", []) if r["weight_pct"] > 0]
         cov, codes_ = strategy.risk_model(picks, cfg_sc["strategy"].get("risk_model", {}))
-        port["risk"] = {**strategy.portfolio_risk(picks, cov, codes_), "method": "점수 집중형(상한 없음)"}
+        port["risk"] = {**strategy.portfolio_risk(picks, cov, codes_), "method": ("AI 추천은 확신에 따라, 나머지는 " if aipicks.seats(ai) else "") + "점수 집중형(상한 없음)"}
         th: dict[str, float] = {}
         for r in picks:
             k = us.broad_sector(r["sector"])
@@ -565,6 +566,7 @@ def main(argv=None) -> int:
                                      "top_pct": max(r["weight_pct"] for r in picks)}
     cash["effective_cash_pct"] = round(100 - sum(r["weight_pct"] for r in recs), 1)
     cash["portfolio_size"] = len(port["core"]) + len(port["satellite"])
+    port["ai"] = aipicks.settle(ai, recs + ((usd or {}).get("recs") or []))
     port["allocation"] = strategy.asset_allocation(recs, port, cash["cash_pct"], mac, cfg_sc)
     if port.get("us"):
         al = port["allocation"]
@@ -734,7 +736,7 @@ def main(argv=None) -> int:
     picks = [r for r in recs if r["weight_pct"] > 0]
     pf = {"generated_at": meta["generated_at"], "cash_pct": cash["cash_pct"], "cash_steps": cash.get("steps"),
           "allocation": port["allocation"], "sectors": port["sectors"], "log": port["log"], "rules": port["rules"],
-          "concentration": port.get("concentration"), "risk": port.get("risk"), "aggr": aggr, "hot": hot_now,
+          "concentration": port.get("concentration"), "risk": port.get("risk"), "ai": port["ai"], "aggr": aggr, "hot": hot_now,
           "stocks": [{"code": r["code"], "name": r["name"], "sector": r["sector"], "bucket": r["bucket"],
                       "weight_pct": r["weight_pct"], "weight_why": r.get("weight_why"), "price": r["price"],
                       "target": r["target"], "target_source": r["target_source"], "total": r["score"]["total"], "pick": r.get("pick"),

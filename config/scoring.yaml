@@ -141,7 +141,7 @@ strategy:
     boost_max_weight_pct: 15        #   한 종목 15%까지 허용
     # 비중 상한 때문에 못 쓴 주식 몫은 지수 ETF(코스피200)로 채움
   selection:                        # 종목 점수·등급·포트폴리오 선정 (화면과 포트폴리오가 이것 하나를 쓴다)
-    version: "2027-01-01"           # 고르는 규칙을 바꾸면 이 값도 바꾼다 → 그날은 어제 담은 종목에 주는 가산점 없이 새로 고른다
+    version: "2027-01-01-ai"        # 고르는 규칙을 바꾸면 이 값도 바꾼다 → 그날은 어제 담은 종목에 주는 가산점 없이 새로 고른다
     mode: pool                      # pool = 후보군 안 상대평가 | grade = 이전 방식(전 종목 저평가 점수 🟢·🟡)
     min_mcap_eok: 10000             # 시총 1조 미만은 포트폴리오에 담지 않음
     # 비싼 종목은 담지 않는다(2027-01-01, 사용자 지적 '비싸다고 사지 말라면서 왜 비중이 크냐')
@@ -156,6 +156,10 @@ strategy:
     min_score: 55                   # 55점 미만은 ⚪관망. 자리가 남아도 담지 않음(남는 몫은 지수 ETF)
     green_score: 65                 # 65점 이상이고 막히는 조건이 없으면 🟢매수 후보, 그 아래는 🟡관심
     weights: {quality: 15, value: 10, growth: 45, trend: 25, low_vol: 5}   # 성장 중심(2026-12-29, 사용자 요청)
+  ai_picks:                         # AI 추천(site/data/research/)을 기본형에 먼저 담는 규칙(2027-01-01, 사용자 요청). 자세한 설명은 collector/aipicks.py
+    enabled: true                   # false 면 모든 자리를 점수로 채운다
+    seats: {high: 1.5, mid: 1, low: 0.5}   # 확신(높음·보통·낮음)에 따라 차지하는 자리 수. 한 자리 = 주식 몫 ÷ core_size(지금 10%)
+    max_age_days: 90                # 조사한 지 이보다 오래된 추천은 담지 않음(그 사이 분기 실적이 새로 나온다)
   diversification:
     one_per_group: true             # 같은 그룹은 1종목만 (예: HD현대·HD건설기계, SK스퀘어·SK하이닉스)
     max_per_sector: 99              # 섹터 제한 없음

@@ -56,7 +56,7 @@ def test_runs(tmp_path):
     v = res["variants"]
     assert v["yearly"]["range"][0] <= v["yearly"]["stats"]["cagr"] <= v["yearly"]["range"][1]
     assert v["hold"]["turnover_ann"] < v["ours"]["turnover_ann"] < v["weekly"]["turnover_ann"]
-    assert json.loads((tmp_path / "u.json").read_text())["benchmark"]["nav"]
+    assert json.loads((tmp_path / "u.json").read_text(encoding="utf-8"))["benchmark"]["nav"]
 
 
 def test_no_lookahead():

@@ -8,7 +8,8 @@ description: 종목을 웹에서 조사하거나 추천 종목을 새로 뽑아,
 저장소 주인은 Claude에게 물어보고, Claude가 조사한 결과를 GitHub에 올려 사이트에서 보는 방식을 쓴다. Claude API는 쓰지 않는다.
 `python -m research.run`은 Claude를 부르지 않는다. 할 일을 파일로 적어 주고, 적어 온 답의 근거를 검사해서 저장만 한다. 조사와 판단은 이 글을 읽는 당신이 한다.
 
-- 올리는 곳: `main` 브랜치의 `site/data/research/`. 사이트가 여기서 바로 읽으므로 다시 배포하지 않아도 몇 분 뒤 보인다.
+- 올리는 곳: `main` 브랜치의 `site/data/research/`. 보고서는 사이트가 여기서 바로 읽어 몇 분 뒤 보인다.
+- 올리면 자료 갱신과 배포도 돌아, 20~30분 뒤 첫 화면의 기본형이 이 결과로 바뀐다. 추천에서 `split`으로 고른 종목은 확신에 따라 15·10·5%를 먼저 담고, `wait`로 고른 종목과 고르지 않은 종목, 종목 조사의 `stance`가 `wait`나 `avoid`인 종목은 담지 않는다. 지난 추천도 새로 뽑을 때 다시 고르지 않으면 빠진다(`docs/RESEARCH.md` 3번).
 - 사용자가 올리지 말라고 하면 조사하고 답만 한다. 이미 올라간 보고서의 내용을 묻는 말이면 `site/data/research/`의 파일을 읽고 답한다.
 
 ## 1. 준비
@@ -69,9 +70,10 @@ git push origin HEAD:main
 
 ## 6. 확인하고 답하기
 
-`https://raw.githubusercontent.com/hunyam15-ux/club-stock-ranker/main/site/data/research/index.json`에 새 회차가 보이면 끝이다. 최대 5분쯤 걸린다.
+1. 보고서: `https://raw.githubusercontent.com/hunyam15-ux/club-stock-ranker/main/site/data/research/index.json`에 새 회차가 보이면 올라간 것이다. 최대 5분쯤 걸린다.
+2. 기본형: https://github.com/hunyam15-ux/club-stock-ranker/actions 에서 '데이터 갱신 및 배포'가 성공했는지 끝까지 본다(20분쯤, 백그라운드로). 그다음 `https://hunyam15-ux.github.io/club-stock-ranker/data/portfolio.json`에서 `ai.id`가 가장 최근 추천인지, 종목과 비중(`stocks`)이 어떻게 바뀌었는지 본다. 주제를 정해 뽑은 추천이면 기본형은 바뀌지 않는다.
 
-사용자에게는 결론, 살 이유와 걱정 한두 가지씩, 확인하지 못한 것, `save`가 알려 준 보고서 주소를 짧게 답한다. 투자 용어와 개발 용어는 쉬운 말로 풀고, 파일 이름이나 명령은 말하지 않는다.
+사용자에게는 결론, 살 이유와 걱정 한두 가지씩, 확인하지 못한 것, 기본형에서 들어오고 빠진 종목, `save`가 알려 준 보고서 주소를 짧게 답한다. 투자 용어와 개발 용어는 쉬운 말로 풀고, 파일 이름이나 명령은 말하지 않는다.
 
 ## 지킬 것
 

@@ -1,9 +1,9 @@
-/* AI 리서치 화면: 첫 화면(이번 추천) · 종목 보고서 · 리서치 탭(Claude 에게 보낼 문장과 지난 조사)
+/* AI 리서치 화면: 추천 회차 · 종목 보고서 · 리서치 탭(Claude 에게 보낼 문장과 지난 조사). 첫 화면 포트폴리오에 붙는 안내와 추천 성적도 여기서 만든다
    데이터: data/research/index.json(회차 목록) · data/research/{회차}.json. 만드는 쪽은 research/run.py
    이 사이트는 Claude 를 부르지 않는다. 주인이 Claude 앱에서 물어보면 .claude/skills/stock-research 대로 조사해 저장소에 올린다.
    글은 모두 AI 가 쓴 것이라 반드시 esc() 로 넣고, 링크는 http(s) 주소만 건다. */
 "use strict";
-const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf, search, indexNow }) => {
+const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf, search, indexNow, inUse }) => {
   const seg = location.pathname.split("/").filter(Boolean)[0], deployed = location.hostname.endsWith("github.io") && seg;
   const repo = deployed ? `${location.hostname.split(".")[0]}/${seg}` : "hunyam15-ux/club-stock-ranker";
   const EDS = {}, PICK = {};
@@ -62,11 +62,11 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
 
   // ------------------------------------------------------------ 추천 회차
   function pickCard(e, p, i) {
-    const k = mark(e, p), act = ACT[p.action] || ACT.wait, c = (e.stocks[p.code] || {}).conflict;
+    const k = mark(e, p), act = ACT[p.action] || ACT.wait, c = (e.stocks[p.code] || {}).conflict, used = inUse(), x = used && used.id === e.id && used.picks.find((q) => q.code === p.code);
     return `<article class="pick ai">
       <div class="pick-h"><div class="pick-title"><span class="rkb">${i + 1}</span><div><h3>${esc(p.name)}</h3><span class="tiny muted">${flag(p.market)}${esc(p.sector)}</span></div></div>
         <div class="pick-price"><b data-now="${k}">${nowPrice(p)}</b><span class="tiny muted" data-since="${k}" data-word="추천">${sinceText(p)}</span></div></div>
-      <div class="ai-tags">${badge(act)}<span class="tag">${CONV[p.conviction] || ""}</span><span class="tag">${esc(p.horizon)}</span></div>
+      <div class="ai-tags">${badge(act)}<span class="tag">${CONV[p.conviction] || ""}</span><span class="tag">${esc(p.horizon)}</span>${x && x.weight ? `<span class="tag">기본형 ${x.weight.toFixed(1)}%</span>` : ""}</div>
       <p class="ai-one">${esc(p.one_line)}</p>
       <dl class="ai-dl"><dt>고른 이유</dt><dd>${esc(p.why)}</dd><dt>걱정</dt><dd>${esc(p.worry)}</dd><dt>${p.action === "split" ? "사는 방법" : "살 조건"}</dt><dd>${esc(p.entry)}</dd></dl>${loose(p.unchecked)}
       ${c ? '<p class="tiny muted ai-con">앤트로픽(Claude를 만든 회사) 지분이 있거나 사기로 한 회사입니다.</p>' : ""}
@@ -76,10 +76,19 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
   const stockHref = (x) => `#/${x.market === "US" ? "us" : "stock"}/${x.code}`;
 
   const when = (e) => Date.parse(e.at.replace(" KST", "+09:00").replace(" ", "T"));
-  function editionHtml(e, home) {
-    const F = e.funnel, M = e.market, age = Math.floor((Date.now() - when(e)) / 864e5);
+  const newest = () => INDEX.find((e) => e.kind === "picks" && !e.ask);
+  // 기본형에 쓰는 추천이 아직 안 들어갔거나 오래됐을 때의 안내. used: 포트폴리오를 계산할 때 쓴 추천
+  function notice(used) {
+    const e = newest(), age = e && Math.floor((Date.now() - when(e)) / 864e5), again = '<a href="#/ai?new">새로 뽑기</a>';
+    const text = !e ? "" : !used || used.id !== e.id ? `${day(e.at)}에 새로 뽑은 추천은 다음 갱신 때 기본형에 들어갑니다. <a href="#/ai/${esc(e.id)}">먼저 보기</a>`
+      : used.old ? `AI 추천은 조사한 지 ${age}일이 지나 기본형에서 뺐습니다. 지금은 모든 종목을 점수로 골랐습니다. ${again}`
+      : age >= 10 ? `AI 추천은 조사한 지 ${age}일이 지났습니다. 그 사이 나온 실적과 뉴스는 들어 있지 않습니다. ${again}` : "";
+    return text && `<div class="banner" style="margin:0 0 14px">${text}</div>`;
+  }
+  function editionHtml(e) {
+    const F = e.funnel, M = e.market, top = (newest() || {}).id === e.id;
     const how = `<ol class="steps4 six">
-        <li><b>1. 숫자로 추리기</b><span>국내 ${n0(F.kr)}종목과 미국 ${n0(F.us)}종목 가운데 크기·적자 같은 기본 조건을 통과한 ${n0(F.eligible)}종목${e.ask ? "을 모두 후보로 둡니다. 주제가 있으면 여섯 기준으로 거르지 않습니다." : `에서, 아래 여섯 기준의 상위 ${F.shortlist}종목을 남깁니다. 여기까지는 계산만 합니다.`}</span></li>
+        <li><b>1. 숫자로 추리기</b><span>국내 ${n0(F.kr)}종목과 미국 ${n0(F.us)}종목 가운데 크기·적자 같은 기본 조건을 통과한 ${n0(F.eligible)}종목${e.ask ? "을 모두 후보로 둡니다. 주제가 있으면 여섯 기준으로 거르지 않습니다." : `에서, 아래 여섯 기준의 상위 ${(e.previous || []).length ? "종목과 지난 추천을 합쳐 " : ""}${F.shortlist}종목을 남깁니다. 여기까지는 계산만 합니다.`}</span></li>
         <li><b>2. 조사할 종목 정하기</b><span>Claude가 ${F.shortlist}종목의 숫자를 견줘 ${F.deep}종목과 꼭 확인할 질문을 정합니다.</span></li>
         <li><b>3. 찾아 읽기</b><span>종목마다 실적 발표·공시·뉴스를 검색해 사야 할 이유와 사면 안 될 이유를 모두 씁니다.</span></li>
         <li><b>4. 따로 검토하기</b><span>검토자 역할을 맡은 Claude가 가장 약한 근거와 빠뜨린 위험을 지적합니다.</span></li>
@@ -92,13 +101,13 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     return `<section class="ai-top"><div class="kick">${esc(models(e))}이 고른 종목 · ${day(e.at)} 조사</div>
         ${e.ask ? `<p class="ai-ask">요청한 주제: ${esc(e.ask)}</p>` : ""}<h1>${esc(e.headline)}</h1>
         <p>국내 ${n0(F.kr)}종목과 미국 ${n0(F.us)}종목의 숫자를 견줘 ${n0(F.shortlist)}개를 추리고, 그중 ${F.deep}개는 실적 발표와 뉴스를 찾아 읽었습니다. 숫자가 든 근거 ${num(e)}건은 코드가 출처와 다시 대조했습니다.</p></section>
-      ${home && age >= 10 ? `<div class="banner" style="margin:0 0 14px">조사한 지 ${age}일이 지났습니다. 그 사이 나온 실적과 뉴스는 들어 있지 않습니다. <a href="#/ai?new">새로 뽑기</a></div>` : ""}
+      ${top ? notice(inUse()) : ""}
       <div class="picks">${e.picks.map((p, i) => pickCard(e, p, i)).join("")}</div>
       ${e.picks.length ? "" : '<div class="card sec"><p class="muted">이번에는 살 만하다고 볼 종목을 찾지 못했습니다.</p></div>'}
       ${old.length ? `<div class="sec-h"><h2>지난 추천은 어떻게 됐나</h2></div><div class="ai-rows">${old.map((x) => row(e.stocks[x.code] ? `#/ai/${e.id}/${x.code}` : stockHref(x), x.name, x.why, badge(x.verdict === "keep" ? ["ok", "유지"] : ["no", "뺌"]))).join("")}</div>` : ""}
       ${e.dropped.length ? `<div class="sec-h"><h2>조사했지만 고르지 않은 종목</h2></div><div class="ai-rows">${e.dropped.map((x) => row(e.stocks[x.code] ? `#/ai/${e.id}/${x.code}` : stockHref(x), x.name, x.why)).join("")}</div>` : ""}
       <div class="folds" style="margin-top:20px">
-        ${home ? recordFold() : ""}
+        ${top ? recordFold() : ""}
         ${fold("ai-how", "어떻게 골랐나", `${n0(F.kr + F.us)}종목 → ${n0(F.shortlist)} → ${F.deep} → ${F.picks}`, how)}
         ${fold("ai-mkt", "시장은 이렇게 봤습니다", M.kospi ? esc(M.kospi.text.split(", ").slice(2, 3).map((t) => "코스피 " + t).join("")) : "", `<p class="ai-p">${esc(e.market_read)}</p><p class="ai-p"><b>함께 흔들리는 종목</b> ${esc(e.overlap)}</p>
           <dl class="ai-dl wide">${Object.values(M).map((x) => `<dt>${esc(x.label)}</dt><dd>${esc(x.text)}</dd>`).join("")}</dl>`)}
@@ -118,6 +127,7 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
   // ------------------------------------------------------------ 성적: 추천한 날부터 지금까지를 같은 기간 지수와 비교
   function recordFold() {
     const E = INDEX.filter((e) => e.kind === "picks" && !e.ask);
+    if (!E.length) return "";
     const R = E.flatMap((e, i) => e.picks.map((p) => {
       const gone = (x) => (x.previous || []).find((q) => q.code === p.code && q.verdict === "drop" && isNum(q.price));
       const cut = E.slice(0, i).reverse().find(gone), b = e.bench[p.market], last = cut ? (cut.bench[p.market] || {}).value : indexNow(p.market);
@@ -126,20 +136,11 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     const B = R.filter((r) => r.p.action === "split" && r.x && isNum(r.x.pct) && isNum(r.b)), avg = (f) => B.reduce((a, r) => a + f(r), 0) / B.length;
     const fresh = E.length === 1 && Date.now() - when(E[0]) < 7 * 864e5;
     const sub = fresh ? "첫 회차라 아직 이릅니다" : B.length ? `나눠서 사기 ${B.length}건 평균 ${sgn(avg((r) => r.x.pct), 1)} · 같은 기간 지수 ${sgn(avg((r) => r.b), 1)}` : "아직 없습니다";
-    return fold("ai-rec", "지금까지 성적", sub, `<div class="tblwrap"><table class="mini bt fit"><thead><tr><th>종목</th><th class="mh">추천한 날</th><th>추천가</th><th>지금·뺀 날</th><th>수익</th><th>지수</th></tr></thead><tbody>
+    return fold("ai-rec", "AI 추천 성적", sub, `<div class="tblwrap"><table class="mini bt fit"><thead><tr><th>종목</th><th class="mh">추천한 날</th><th>추천가</th><th>지금·뺀 날</th><th>수익</th><th>지수</th></tr></thead><tbody>
       ${R.map(({ e, p, x, b, cut }) => `<tr><td><a href="#/ai/${esc(e.id)}/${esc(p.code)}">${esc(p.name)}</a>${p.action === "split" ? "" : ' <span class="tiny muted">기다리기</span>'}${cut ? ` <span class="tiny muted">${day(cut.at)}에 뺌</span>` : ""}</td><td class="num mh">${day(e.at)}</td><td class="num">${esc(p.price_text)}</td>
         <td class="num">${x ? price(p.market, x.now) : "-"}</td><td class="num">${x && isNum(x.pct) ? sgn(x.pct, 1) : "-"}</td><td class="num">${isNum(b) ? sgn(b, 1) : "-"}</td></tr>`).join("")}</tbody></table></div>
       <ul class="blist small" style="margin-top:10px"><li>추천가는 조사한 날 받은 마지막 가격입니다. 지수는 국내 종목이면 코스피, 미국 종목이면 S&P500입니다.</li><li>'기다리기'는 사라고 한 것이 아니라 평균에서 뺐습니다. 뺀 종목은 뺀 날 가격까지만 계산합니다. 환율·배당·수수료·세금은 계산하지 않았습니다.</li>
         <li>한 번 올린 추천은 고치거나 지우지 않습니다. <a href="https://github.com/${esc(repo)}/commits/main/site/data/research" target="_blank" rel="noopener">GitHub 기록</a>에서 확인할 수 있습니다.</li></ul>`);
-  }
-
-  async function home() {
-    const top = INDEX.find((e) => e.kind === "picks" && !e.ask), e = top && await edition(top.id);
-    if (!["", "#", "#/"].includes(location.hash)) return;
-    $app.innerHTML = `${e ? editionHtml(e, true) : `<div class="card sec" style="margin-top:16px"><h2>아직 AI 추천이 없습니다</h2><p class="muted">첫 조사가 끝나면 여기에 나타납니다.</p></div>`}
-      <div class="ai-two"><a class="card sec" href="#/ai"><b>궁금한 종목 물어보기</b><span>Claude에게 보낼 문장을 만들어 줍니다. 조사가 끝나면 보고서가 이 사이트에 올라옵니다.</span></a>
-        <a class="card sec" href="#/formula"><b>점수 포트폴리오</b><span>뉴스는 보지 않고 숫자로만 계산한 기본형·고수익형·초고위험형입니다.</span></a></div>`;
-    bindFolds();
   }
 
   // ------------------------------------------------------------ 종목 보고서
@@ -156,9 +157,8 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     const d = s.dossier, r = s.review, pick = e.picks.find((p) => p.code === code), no = (e.dropped || []).find((x) => x.code === code), k = mark(e, s), word = pick ? "추천" : "조사";
     const claims = (L, none) => (L.length ? `<div class="ai-claims">${L.map((c) => `<div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${refs(c, s.facts)}</div>`).join("")}</div>` : `<p class="muted small">${none}</p>`);
     const verdict = pick ? `${badge(ACT[pick.action] || ACT.wait)}<span class="tag">${CONV[pick.conviction] || ""}</span><span class="tag">${esc(pick.horizon)}</span>` : badge(no ? ["no", "고르지 않음"] : STANCE[d.stance] || STANCE.wait);
-    const home = (INDEX.find((x) => x.kind === "picks" && !x.ask) || {}).id === id;
     const more = e.kind === "stock" ? Object.entries(e.stocks).filter(([c]) => c !== code) : [], miss = e.kind === "stock" ? e.dropped || [] : [];
-    $app.innerHTML = `<a class="back" href="${home ? "#/" : e.kind === "picks" ? `#/ai/${esc(id)}` : "#/ai"}">← ${e.kind === "picks" ? `${day(e.at)} 조사` : "리서치"}</a>
+    $app.innerHTML = `<a class="back" href="${e.kind === "picks" ? `#/ai/${esc(id)}` : "#/ai"}">← ${e.kind === "picks" ? `${day(e.at)} 조사` : "리서치"}</a>
       ${more.length ? `<div class="ai-names"><small>함께 조사한 종목</small>${more.map(([c, x]) => `<a href="#/ai/${esc(id)}/${esc(c)}">${esc(x.name)}</a>`).join("")}</div>` : ""}
       ${miss.length ? `<div class="banner" style="margin:0 0 14px">${miss.map((x) => `${esc(x.name)}: ${esc(x.why)}`).join("<br>")}</div>` : ""}
       <div class="card"><div class="dhead"><div><h1>${esc(s.name)}</h1><div class="meta">${esc(code)} · ${s.market === "US" ? "미국" : "국내"} ${esc(s.exchange)} · ${esc(s.sector)}</div></div>
@@ -200,13 +200,13 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     const box = document.getElementById("aif");
     const draw = () => {
       $app.querySelectorAll("[data-t]").forEach((b) => b.classList.toggle("on", !!+b.dataset.t === theme));
-      box.innerHTML = (theme ? `<label>주제 <span class="muted">적지 않으면 첫 화면의 추천을 새로 뽑습니다</span><input id="aiw" maxlength="200" placeholder="예: 배당을 많이 주는 국내 종목"></label>`
+      box.innerHTML = (theme ? `<label>주제 <span class="muted">적지 않으면 기본형에 담을 추천을 새로 뽑습니다</span><input id="aiw" maxlength="200" placeholder="예: 배당을 많이 주는 국내 종목"></label>`
         : `<label>종목 이름이나 코드 <span class="muted">최대 3개</span><input id="aiq" type="search" autocomplete="off" placeholder="예: SK하이닉스, MU"></label><div id="ais"></div><div class="ai-names" id="aic"></div>
            <label>궁금한 점 <span class="muted">적지 않아도 됩니다</span><input id="aiw" maxlength="300" placeholder="예: 메모리 가격이 꺾였나?"></label>`)
         + `<div class="ai-say"><small>Claude에게 보낼 문장</small><p id="aisay"></p></div><button class="chip on" id="aigo"></button>
           <ol class="steps4 six"><li><b>1. 문장 복사</b><span>문장을 고치거나 직접 말로 물어봐도 됩니다.</span></li>
             <li><b>2. Claude에 붙여 넣기</b><span>PC의 Claude 앱에서 Code 탭을 누르고, club-stock-ranker 폴더를 골라 보냅니다.</span></li>
-            <li><b>3. 결과 보기</b><span>Claude가 조사해서 GitHub에 올리면, 몇 분 뒤 아래 목록에 나타납니다.</span></li></ol>
+            <li><b>3. 결과 보기</b><span>Claude가 조사해서 GitHub에 올리면, 몇 분 뒤 아래 목록에 나타납니다. ${theme ? "주제 없이 뽑은 추천은 30분쯤 뒤 첫 화면의 기본형에도 들어갑니다." : "기다리거나 피하는 게 낫다는 결론이 나오면, 30분쯤 뒤 기본형에서도 빠집니다."}</span></li></ol>
           <p class="small muted">${theme ? "새로 뽑기는 여러 종목을 조사하므로 오래 걸리고 Claude 사용량도 많이 씁니다. " : ""}API 요금은 없고, 쓰고 있는 Claude 요금제의 사용량을 씁니다. 결과는 사이트 주인의 Claude에서만 올라가고, ${theme ? "주제" : "궁금한 점"}에 쓴 글도 함께 공개됩니다.</p>`;
       const go = document.getElementById("aigo"), say = document.getElementById("aisay"), w = document.getElementById("aiw"), q = document.getElementById("aiq"), hits = document.getElementById("ais");
       const update = () => {
@@ -242,7 +242,7 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     const e = await edition(id);
     if (location.hash !== at) return;
     if (e && e.kind === "stock") { location.replace(`#/ai/${id}/${Object.keys(e.stocks)[0]}`); return; }
-    $app.innerHTML = `<a class="back" href="#/ai">← 지난 조사</a>${e ? editionHtml(e, false) : '<div class="card sec"><p class="muted">이 회차를 찾지 못했습니다.</p></div>'}`;
+    $app.innerHTML = `<a class="back" href="#/ai">← 지난 조사</a>${e ? editionHtml(e) : '<div class="card sec"><p class="muted">이 회차를 찾지 못했습니다.</p></div>'}`;
     bindFolds();
   }
   // 종목 화면에 붙는 안내: 조사한 적이 있으면 AI 의 결론과 보고서로, 없으면 물어볼 문장을 만드는 화면으로
@@ -253,12 +253,11 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     return `<a class="ai-link" href="#/ai/${esc(e.id)}/${esc(code)}"><b>AI 조사 보고서</b> ${v ? badge(v) : ""} ${day(e.at)}</a>
       <p class="tiny muted" style="margin:6px 0 0">이 화면의 점수와 판단은 숫자로만 계산한 것이라, 뉴스와 실적 발표까지 읽은 AI의 결론과 다를 수 있습니다.</p>`;
   }
-  function route(hash) {        // 이 파일이 맡는 주소면 그리고 메뉴 이름을 돌려준다
-    if (["", "#", "#/"].includes(hash)) { home(); return "home"; }
+  function route(hash) {        // 이 파일이 맡는 주소면 그리고 true
     const m = /^#\/ai(?:\/([0-9A-Za-z.-]+))?(?:\/([0-9A-Za-z.-]+))?(?:\?([0-9A-Za-z.-]+))?$/.exec(hash);
-    if (!m) return null;
+    if (!m) return false;
     if (m[2]) report(m[1], m[2]); else if (m[1]) old(m[1]); else page(m[3]);
-    return "ai";
+    return true;
   }
-  return { init, route, refresh, badgeFor };
+  return { init, route, refresh, badgeFor, notice, recordFold, CONV };
 };

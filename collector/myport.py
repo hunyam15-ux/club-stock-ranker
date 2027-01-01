@@ -1,4 +1,4 @@
-"""내 포트폴리오(site/data/my_portfolio.json) 분석: 평가액·손익, 점수 포트폴리오(#/formula)와의 차이, 리스크 점검.
+"""내 포트폴리오(site/data/my_portfolio.json) 분석: 평가액·손익, 첫 화면의 기본형과의 차이, 리스크 점검.
 
 입력 형식
 {
@@ -137,7 +137,7 @@ def analyze(my: dict, holdings: list[dict], recs_by_code: dict, extra: dict, por
     cap1 = (port.get("caps") or {}).get("코어", 20)
     for x in sorted(eq, key=lambda x: -x["weight"]):
         if x["weight"] > cap1:
-            flag("high", "한 종목 쏠림", f"{x['name']} {x['weight']:.1f}% — 점수 포트폴리오의 한 종목 상한 {cap1:.0f}% 초과", x["code"])
+            flag("high", "한 종목 쏠림", f"{x['name']} {x['weight']:.1f}% — 기본형의 한 종목 상한 {cap1:.0f}% 초과", x["code"])
         if x["stop"] and x["price"] and x["price"] < x["stop"]:
             flag("high", "손절선 아래", f"{x['name']} 현재가 {x['price']:,.0f} < 손절가 {x['stop']:,.0f}", x["code"])
         if x["grade"] == "red":
@@ -157,7 +157,7 @@ def analyze(my: dict, holdings: list[dict], recs_by_code: dict, extra: dict, por
     eq_pct = 100 - cash_pct
     for k, v in sec.items():
         if eq_pct > 0 and v / eq_pct * 100 > 40 and k != "기타":
-            flag("high", "섹터 쏠림", f"{k} {v:.1f}% (주식의 {v / eq_pct * 100:.0f}%) — 점수 포트폴리오 기준 40% 초과")
+            flag("high", "섹터 쏠림", f"{k} {v:.1f}% (주식의 {v / eq_pct * 100:.0f}%) — 기본형 기준 40% 초과")
     for k, v in grp.items():
         n = sum(1 for x in eq if x["group"] == k)
         if n >= 2:
@@ -173,7 +173,7 @@ def analyze(my: dict, holdings: list[dict], recs_by_code: dict, extra: dict, por
             flag("low", "현금 과다", f"현금 {cash_pct:.0f}% vs 권장 {rec_cash:.0f}%")
     rv = (port.get("risk") or {}).get("vol_pct_total")
     if risk.get("vol_pct") and rv and risk["vol_pct"] > rv * 1.3:
-        flag("mid", "변동성 높음", f"내 포트폴리오 연 변동성 {risk['vol_pct']}% vs 점수 포트폴리오 {rv}%")
+        flag("mid", "변동성 높음", f"내 포트폴리오 연 변동성 {risk['vol_pct']}% vs 기본형 {rv}%")
     if risk.get("beta") and risk["beta"] > 1.3:
         flag("mid", "시장보다 크게 출렁임", f"코스피 대비 베타 {risk['beta']}")
     order = {"high": 0, "mid": 1, "low": 2}

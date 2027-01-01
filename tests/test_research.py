@@ -337,6 +337,25 @@ def test_wrong_codes_are_sent_back_before_anything_is_published(work):
     assert code == 1 and "고치기" in said and not w.out.exists()
 
 
+def test_last_picks_stay_only_when_picked_again(site, work):
+    assert work().code == 0
+    d = json.loads((site / "us.json").read_text(encoding="utf-8"))
+    d["stocks"][0] = us("USA", sector="섹터A", pick=dict.fromkeys(("quality", "value", "growth", "trend", "low_vol"), 10))      # 이제 어느 관점도 뽑지 않는다
+    (site / "us.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    w = work()
+    ed = editions(w.out)[1]
+    assert w.code == 0 and ed["funnel"]["shortlist"] == 8 and ed["picks"][0]["code"] == ed["previous"][0]["code"] == "USA"      # 그래도 후보에 남아 다시 골랐다
+
+    def tweak(name, d):
+        if name == "decide":
+            a = d["answer"]
+            a["dropped"].append({"code": a["picks"].pop(0)["code"], "why": "비쌈"})      # USA 를 빼 놓고 '유지'라고 적었다
+            a["previous"][1]["verdict"] = "drop"                                        # 000000 은 다시 고르고 '뺌'이라고 적었다
+        return d
+    w = work(tweak=tweak, save=False)
+    assert "USA: 이번 picks 에 없으니 drop" in w.said[-1] and "000000: 이번 picks 에 있으니 keep" in w.said[-1]
+
+
 def test_review_must_be_newer_than_the_dossiers(work):
     w = work(save=False)
     file, later = w.folder / "dossier-USA.json", (w.folder / "decide.json").stat().st_mtime + 60
@@ -367,9 +386,11 @@ def test_same_research_is_saved_once_and_with_fresh_numbers(work):
 
 
 def test_theme_run_shows_every_eligible_stock(work):
+    work()
     w = work("--ask", "배당 위주")
     screen = (w.folder / "screen.md").read_text(encoding="utf-8")
     assert w.code == 0 and "이번 요청: 배당 위주" in screen and "후보 8개" in screen and editions(w.out)[0][0]["ask"] == "배당 위주"
+    assert editions(w.out)[1]["previous"] == []          # 기본형에 쓰지 않는 추천이라, 지난 추천을 유지한다거나 뺀다고 말하지 않는다
 
 
 def test_claude_never_picks_its_own_maker(site, work):

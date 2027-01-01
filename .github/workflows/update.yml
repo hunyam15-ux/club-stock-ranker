@@ -7,7 +7,7 @@ on:
   workflow_dispatch:          # Actions 탭에서 수동 실행
   push:
     branches: [main]
-    paths: ["site/*.html", "site/*.js", "site/*.css", "site/data/my_portfolio.json", "config/**", "collector/**",
+    paths: ["site/*.html", "site/*.js", "site/*.css", "site/data/my_portfolio.json", "site/data/research/**", "config/**", "collector/**",
             ".github/workflows/update.yml"]
 
 permissions:

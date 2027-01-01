@@ -271,17 +271,16 @@ def config_for(cfg: dict) -> dict:
     return c
 
 
-def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set, prev_value: set | None = None) -> dict:
+def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set, prev_value: set | None = None, ai: dict | None = None) -> dict:
     """점수·등급·비중. recs 에 pick·weight_pct 가 달린다."""
     c = config_for(cfg)
     strategy.unify(recs, c["strategy"]["selection"], small=lambda r: r.get("extra"), small_why=f"시총 {cfg['overseas']['min_mcap_busd'] * 10}억 달러 미만이라 포트폴리오에는 담지 않음")
-    port = strategy.portfolio_weights([r for r in recs if not r.get("extra")], cash_pct, c, prev=prev, prev_value=prev_value)
+    port = strategy.portfolio_weights(recs, cash_pct, c, prev=prev, prev_value=prev_value, ai=ai)
     for e in port["log"]:
-        e["why"] = e["why"].replace("후보 중", "해외 후보 중").replace("점수가 더 높은", "해외에서 점수가 더 높은") if e.get("why") else e.get("why")
+        if e.get("why") and not e.get("ai"):
+            e["why"] = e["why"].replace("후보 중", "해외 후보 중").replace("점수가 더 높은", "해외에서 점수가 더 높은")
     port["rules"]["min_mcap_busd"] = cfg["overseas"]["min_mcap_busd"]
     for r in recs:
-        if r.get("extra"):
-            r.update(weight_pct=0.0, bucket=None, weight_why=None)
         r["plan"] = plan(r, cfg["strategy"]["entry_split"])
         r["thesis"] = notes(r)
         if r.get("weight_why"):
@@ -347,7 +346,7 @@ def fetch_fx(sess=None) -> dict:
 
 
 def collect(cfg: dict, workers: int = 8, extra: list[str] = ()) -> dict:
-    """extra: 시총이 기준보다 작아도 자료를 받아 둘 종목(초고위험형 순위표). 선정 후보에는 넣지 않는다(extra=True)"""
+    """extra: 시총이 기준보다 작아도 자료를 받아 둘 종목(초고위험형 순위표, AI 추천). 점수로 고르는 후보에는 넣지 않는다(extra=True)"""
     o = cfg["overseas"]
     L = fetch_listing()
     uni = pick_universe(L, o["min_mcap_busd"])

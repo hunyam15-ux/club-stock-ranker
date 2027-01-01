@@ -167,3 +167,14 @@ def pct(a: float | None, b: float | None) -> float | None:
     if a is None or b is None or b == 0:
         return None
     return (a / b - 1.0) * 100.0
+
+
+def round_sum(w: dict[str, float], nd: int = 1) -> dict[str, float]:
+    """소수 첫째 자리로 맞추되 합계가 틀어지지 않게, 반올림에서 가장 많이 깎인 것부터 올린다."""
+    import math
+    k = 10 ** nd
+    lo = {c: math.floor(v * k + 1e-6) for c, v in w.items()}
+    left = round(sum(w.values()) * k) - sum(lo.values())
+    for c in sorted(w, key=lambda c: lo[c] - w[c] * k)[:max(0, left)]:
+        lo[c] += 1
+    return {c: v / k for c, v in lo.items()}
