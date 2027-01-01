@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-01 18:53 KST",
+ "generated_at": "2027-01-01 20:13 KST",
  "cash_pct": 20,
  "cash_steps": [
   {
@@ -2919,31 +2919,6 @@
     "why": "국내·해외를 합친 상위 8종목에 들지 못함"
    },
    {
-    "code": "HUM",
-    "name": "휴마나",
-    "sector": "헬스케어",
-    "group": "humanainc",
-    "total": 66.8,
-    "pick": {
-     "score": 66.8,
-     "quality": 29,
-     "value": 51,
-     "growth": 78,
-     "trend": 85,
-     "low_vol": 20
-    },
-    "held": false,
-    "masters": 8,
-    "masters_known": 17,
-    "fscore": 4,
-    "grade": "white",
-    "mcap_eok": 704317.1653,
-    "bucket": "코어",
-    "holdco": false,
-    "status": "out",
-    "why": "10% 깎은 목표가까지 6% — 10% 넘게 남아야 담음"
-   },
-   {
     "code": "APP",
     "name": "앱러빈",
     "sector": "기타",
@@ -2967,6 +2942,31 @@
     "holdco": false,
     "status": "out",
     "why": "비쌈 — 10% 깎은 목표가보다 12% 높음"
+   },
+   {
+    "code": "HUM",
+    "name": "휴마나",
+    "sector": "헬스케어",
+    "group": "humanainc",
+    "total": 66.6,
+    "pick": {
+     "score": 66.6,
+     "quality": 29,
+     "value": 51,
+     "growth": 77,
+     "trend": 85,
+     "low_vol": 20
+    },
+    "held": false,
+    "masters": 8,
+    "masters_known": 17,
+    "fscore": 4,
+    "grade": "white",
+    "mcap_eok": 704317.1653,
+    "bucket": "코어",
+    "holdco": false,
+    "status": "out",
+    "why": "10% 깎은 목표가까지 6% — 10% 넘게 남아야 담음"
    },
    {
     "code": "AMD",
