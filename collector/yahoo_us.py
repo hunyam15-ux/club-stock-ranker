@@ -79,7 +79,8 @@ def statements(code: str) -> dict | None:
         return None
 
 
-def fetch_all(codes: list[str], today: datetime, workers: int = 4) -> dict[str, dict]:
+def fetch_all(codes: list[str], today: datetime, workers: int = 4, rest: list[str] = (), budget: int = 200) -> dict[str, dict]:
+    """codes 는 날마다, rest(작은 회사)는 받은 지 오래된 것부터 budget 종목씩 돌아가며 받는다"""
     import yfinance as yf
     from yfinance.exceptions import YFRateLimitError
     keep = json.loads(STORE.read_text(encoding="utf-8")) if STORE.exists() else {}
@@ -98,15 +99,17 @@ def fetch_all(codes: list[str], today: datetime, workers: int = 4) -> dict[str, 
             log.debug("야후 %s: %s", c, e)
         return c, None
     ok = 0
+    todo = [*codes, *sorted(rest, key=lambda c: (keep.get(c) or {}).get("at", ""))[:budget]]
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        for c, d in ex.map(one, codes):
+        for c, d in ex.map(one, todo):
             if d:
                 keep[c] = {k: round(v, 4) if isinstance(v, float) else v for k, v in d.items()} | {"at": today.strftime("%Y-%m-%d")}
                 ok += 1
     lim = today.date().toordinal() - KEEP_DAYS
-    keep = {c: d for c, d in sorted(keep.items()) if c in set(codes) and date.fromisoformat(d["at"]).toordinal() >= lim}
+    live = {*codes, *rest}
+    keep = {c: d for c, d in sorted(keep.items()) if c in live and date.fromisoformat(d["at"]).toordinal() >= lim}
     STORE.write_text(json.dumps(keep, ensure_ascii=False, separators=(",", ":")).replace("},", "},\n"), encoding="utf-8")
-    log.info("야후 추정치: %d/%d 받음%s · 보관 %d", ok, len(codes), " (호출 제한에 걸려 멈춤)" if stop else "", len(keep))
+    log.info("야후 추정치: %d/%d 받음%s · 보관 %d", ok, len(todo), " (호출 제한에 걸려 멈춤)" if stop else "", len(keep))
     return keep
 
 

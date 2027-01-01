@@ -2,17 +2,11 @@
 source: https://hunyam15-ux.github.io/club-stock-ranker/data   # 숫자 자료를 읽는 곳(배포된 사이트). 폴더 경로도 됩니다
 
 limits:                     # 줄이면 시간과 Claude 사용량이 줄어듭니다
-  deep_dive: 10             # 새로 뽑을 때 깊게 조사할 종목 수
+  deep_dive: 8              # 새로 뽑을 때 점수 순서로 위에서부터 깊게 조사할 종목 수. 여기에 들지 못한 지난 추천은 따로 더 조사합니다
+  theme_list: 600           # 주제를 정해 뽑을 때 점수 순서로 Claude 에게 보여 주는 종목 수. 이 가운데 주제에 맞는 종목을 위에서부터 고릅니다
   min_dossiers: 4           # 조사를 마친 종목이 이보다 적으면 발표하지 않습니다
   final_picks: 6            # 추천은 최대 이만큼. 근거가 약하면 더 적게 고릅니다
   searches: 6               # 종목 하나에 쓸 수 있는 웹 검색 횟수
-
-shortlist:                  # 숫자 선별: 관점(lens)마다 위에서부터 뽑아 합칩니다. 관점의 정의는 research/shortlist.py
-  min_mcap_eok: 10000       # 국내는 시총 1조 원 이상(미국은 자료 자체가 500억 달러 이상)
-  per_lens: 5               # 관점 하나가 시장(국내·미국)마다 뽑는 수
-  per_sector_lens: 2        # 관점 하나에서 같은 업종은 이만큼까지
-  per_sector: 3             # 전체에서 같은 업종은 시장마다 이만큼까지
-  per_market: 20            # 시장마다 Claude 에게 넘기는 수
 
 conflict:                   # 이해관계. 이 조사를 하는 Claude 를 만든 회사가 앤트로픽입니다 (2027-01-01 확인)
   maker: [ANT]              # 앤트로픽 자신은 추천·조사 대상에서 뺍니다

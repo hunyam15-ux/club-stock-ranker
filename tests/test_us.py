@@ -57,7 +57,7 @@ def test_value_slots_ignore_the_200_day_line():
 def test_portfolio_has_one_value_seat_per_market():
     import copy
     cfg = copy.deepcopy(CFG)
-    cfg["strategy"]["selection"].update(min_score=0, min_mcap_eok=0, min_value=None, value_exempt=None, value_slots={"n": 2, "min_value": 70, "exit_value": 50, "min_quality": 50})
+    cfg["strategy"]["selection"].update(min_score=0, minus=None, value_slots={"n": 2, "min_value": 70, "exit_value": 50, "min_quality": 50})
 
     def market(tag):
         out = []
@@ -132,6 +132,42 @@ def test_universe_dedup():
     L = [x("GOOGL", "알파벳 A", "Alphabet Inc Class A", 900), x("GOOG", "알파벳 C", "Alphabet Inc Class C", 890),
          x("SKHY", "SK하이닉스 ADR", "SK Hynix ADR", 800), x("S", "작은회사", "Small", 10), x("P", "페트로 우선주 ADR", "Petro Pref ADR", 90)]
     assert [u["code"] for u in us.pick_universe(L, 50)] == ["GOOGL"]
+
+
+def test_listing_stops_at_the_floor(monkeypatch):
+    """시총 순서로 받으므로, 기준보다 작은 회사가 나오면 그 거래소는 그만 받는다"""
+    asked = []
+
+    def page(path, params):
+        asked.append((path.split("/")[3], params["page"]))
+        return {"stocks": [{"symbolCode": f"{asked[-1][0]}{params['page']}", "marketValueRaw": str(40e9 - params["page"] * 10e9)}]}      # 300억, 200억, 100억, 0
+    monkeypatch.setattr(us, "_js", page)
+    assert len(us.fetch_listing(min_busd=15)) == 6 and asked == [(ex, p) for ex in ("NASDAQ", "NYSE") for p in (1, 2, 3)]
+    asked.clear()
+    assert len(us.fetch_listing(pages=2)) == 4
+
+
+def test_small_companies_take_turns_for_estimates(tmp_path, monkeypatch):
+    """큰 회사의 추정치는 날마다, 작은 회사는 받은 지 오래된 것부터 정한 수만큼 받는다"""
+    import json
+    from datetime import datetime
+
+    import yfinance as yf
+
+    from collector import yahoo_us as Y
+    monkeypatch.setattr(Y, "STORE", tmp_path / "est.json")
+    Y.STORE.write_text(json.dumps({"S1": {"n": 1, "at": "2026-12-31"}, "S2": {"n": 1, "at": "2026-12-20"}, "OLD": {"n": 1, "at": "2026-12-31"}}), encoding="utf-8")
+    got = []
+
+    class T:
+        def __init__(self, code):
+            got.append(code)
+            self.revenue_estimate = self.earnings_estimate = self.eps_trend = None
+    monkeypatch.setattr(yf, "Ticker", T)
+    monkeypatch.setattr(Y, "parse", lambda *a: {"fwd_rev_g": 0.1, "fwd_eps": None})
+    keep = Y.fetch_all(["B1", "B2"], datetime(2027, 1, 2), rest=["S1", "S2", "S3"], budget=2)
+    assert sorted(got) == ["B1", "B2", "S2", "S3"]                                # 처음 보는 S3 와 더 오래된 S2
+    assert {c: d["at"] for c, d in keep.items()} == {"B1": "2027-01-02", "B2": "2027-01-02", "S1": "2026-12-31", "S2": "2027-01-02", "S3": "2027-01-02"}      # 목록에서 사라진 OLD 는 지운다
 
 
 

@@ -1,10 +1,10 @@
 """AI 리서치 진행. 코드는 Claude 를 부르지 않는다: 할 일을 파일로 적어 주고, 사용자가 쓰는 Claude 가 적은 답을 검사해서 저장한다.
 
   python -m research.run start --codes 000660,MU --ask "가격이 꺾였나?"   종목 조사 시작(최대 3개. 이름으로 적어도 된다)
-  python -m research.run start --ask "배당을 많이 주는 국내 종목"            주제를 정해 새 추천 시작. --ask 도 없으면 기본형에 담을 추천
+  python -m research.run start --ask "배당을 많이 주는 국내 종목"            주제를 정해 새 추천 시작. --ask 도 없으면 점수 순서로 조사해 기본형에 담을 추천
   python -m research.run next 작업폴더        적은 답을 검사하고 다음 할 일을 알려 준다. 할 일이 없을 때까지 되풀이한다
   python -m research.run save 작업폴더        다 끝난 조사를 site/data/research/ 에 저장한다(커밋하고 올리는 것은 따로)
-  python -m research.run dry                숫자 선별 결과만 보기
+  python -m research.run dry                지금 새로 뽑으면 조사할 종목만 보기
 
 하는 순서는 .claude/skills/stock-research/SKILL.md. 지난 회차 파일은 고치지 않는다(추천 성적을 나중에 바꿀 수 없게).
 """
@@ -21,9 +21,10 @@ from pathlib import Path
 
 import yaml
 
+from collector.strategy import PICK_PARTS
 from collector.util import now_kst
 
-from . import check, facts, shortlist
+from . import check, facts
 from .desk import Desk, Skip, Stop, Wait
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,15 +41,21 @@ def head(ctx: dict, ask: str) -> str:
             + (f"\n이번 요청: {ask}\n" if ask else "") + f"\n시장 상황\n{ctx['market'].lines()}\n")
 
 
+def score(s: dict, full: bool = True) -> str:
+    """사이트의 점수표에 있는 그대로: 순위, 점수, 항목별 점수, 깎은 점수"""
+    p = s["pick"]
+    return f"{s['rank']}위 {p['score']:g}점" + (f" ({' · '.join(f'{name} {p[k]}' for k, name in PICK_PARTS)}"
+                                               + "".join(f" · {x['note']} −{x['pts']:g}점" for x in p.get("minus") or []) + ")" if full else "")
+
+
 def candidate(s: dict, keys) -> str:
-    lens = " · ".join(shortlist.LENSES[k][0] for k in s.get("lenses") or [])
-    return (f"{s['code']} {s['name']} ({MARKET[s['market']]}, {s['sector']})" + (f" — {lens}" if lens else "") + "\n  "
+    return (f"{s['code']} {s['name']} ({MARKET[s['market']]}, {s['sector']}) — {score(s, keys is SCREEN_KEYS)}\n  "
             + " | ".join(f"{s['facts'][k]['label']} {s['facts'][k]['text']}" for k in keys if k in s["facts"]))
 
 
 def sheet(s: dict) -> str:
     return (f"{s['name']} ({s['code']}{', ' + s['eng'] if s.get('eng') else ''}) — {MARKET[s['market']]} {s['exchange']}, {s['sector']}\n"
-            f"회사 소개: {s['about']}\n\n자료 줄\n{s['facts'].lines()}\n"
+            f"회사 소개: {s['about']}\n사이트 점수: {score(s)}. 숫자로만 매긴 점수라 근거로 쓰지 않습니다.\n\n자료 줄\n{s['facts'].lines()}\n"
             + ("\n규칙으로 찾은 주의점: " + " / ".join(s["warnings"]) + "\n" if s["warnings"] else ""))
 
 
@@ -80,6 +87,16 @@ def universe(src, cfg) -> tuple[dict, dict]:
     """추천할 수 있는 종목 전체. Claude 가 자기를 만든 회사를 추천하는 일이 없게 그 회사는 뺀다."""
     stocks, ctx = facts.load(src)
     return {c: s for c, s in stocks.items() if c not in cfg["conflict"]["maker"]}, ctx
+
+
+def in_order(stocks: dict, one_per_group: bool = True) -> list[dict]:
+    """점수가 높은 순서. 기본형은 같은 그룹에서 한 종목만 담으므로 조사도 점수가 가장 높은 하나만 한다"""
+    out, seen = [], set()
+    for s in sorted(stocks.values(), key=lambda s: s["rank"]):
+        if not one_per_group or not s["group"] or s["group"] not in seen:
+            out.append(s)
+            seen.add(s["group"])
+    return out
 
 
 def investigate(desk, src, cfg, ctx, todo: list[tuple[dict, list[str]]], ask: str) -> tuple[dict, list[dict]]:
@@ -123,30 +140,38 @@ def last_picks(out: Path, stocks: dict) -> tuple[list[dict], str]:
     rows = []
     for p in ed["picks"]:
         s = stocks.get(p["code"])
-        now = f"지금 {s['facts']['price']['text']}" if s else "지금 자료 없음"
+        now = f"지금 {s['facts']['price']['text']}, {score(s, False)}" if s else "지금 자료 없음"
         br = " / ".join(old["stocks"][p["code"]]["dossier"]["breakers"])
         rows.append(f"- {p['code']} {p['name']}: {ed['at'][:10]} 추천, 그때 {p['price_text']}, {now}. 이유: {p['one_line']} 생각을 바꿀 조건: {br}")
     return ed["picks"], "지난 추천\n" + "\n".join(rows)
 
 
+def up_next(stocks: dict, old: list[dict], n: int) -> tuple[list[dict], list[dict]]:
+    """(점수 순서로 위에서부터 n종목, 그 안에 없는 지난 추천). 지난 추천은 다시 고르지 않으면 기본형에서 빠지므로 점수가 내려갔어도 다시 조사한다"""
+    top = in_order(stocks)[:n]
+    return top, [stocks[p["code"]] for p in old if p["code"] in stocks and all(s["code"] != p["code"] for s in top)]
+
+
 def picks(desk, src, cfg, out: Path, ask: str) -> dict:
     stocks, ctx = universe(src, cfg)
     lim = cfg["limits"]
-    rows, n = shortlist.build(stocks, cfg["shortlist"])
-    if ask:   # 주제가 있으면 숫자로 미리 거르지 않고 대상 전체를 짧게 보여 준다. 기본형에 쓰지 않는 추천이라 지난 추천은 따지지 않는다
-        rows = [s for s in stocks.values() if shortlist.eligible(s, cfg["shortlist"])]
+    n = {k.lower(): sum(s["market"] == k for s in stocks.values()) for k in MARKET}
+    if ask:   # 주제가 있으면 점수 순서로 적은 목록에서 Claude 가 주제에 맞는 종목을 위에서부터 고른다. 기본형에 쓰지 않는 추천이라 지난 추천은 따지지 않는다
         old, old_text = [], "지난 추천: 없음(주제를 정한 추천은 따로 봅니다)"
-    else:     # 지난 추천은 숫자에서 밀려도 후보에 넣는다. 이번에 다시 고르지 않으면 기본형에서 빠지기 때문이다
+        rows = in_order(stocks, one_per_group=False)[:lim["theme_list"]]
+        by = {s["code"]: s for s in rows}
+        d, _ = desk.ask("screen", head(ctx, ask) + f"\n깊게 조사할 종목을 {lim['deep_dive']}개까지 고르세요.\n\n점수 순서로 {len(rows)}종목\n" + "\n".join(candidate(s, SHORT_KEYS) for s in rows),
+                        also=lambda a: few(a["selected"], lim["deep_dive"]) + once(a["selected"] + a["passed"], by, whole=False))
+        chosen, n["listed"] = sorted(d["selected"], key=lambda x: by[x["code"]]["rank"]), len(rows)
+    else:     # 조사할 종목은 점수가 정한다. Claude 는 무엇을 확인할지만 정한다
         old, old_text = last_picks(out, stocks)
-        rows += [stocks[p["code"]] for p in old if p["code"] in stocks and all(s["code"] != p["code"] for s in rows)]
-    n["shortlist"] = len(rows)
-    by = {s["code"]: s for s in rows}
-
-    d, _ = desk.ask("screen", head(ctx, ask) + f"\n{old_text}\n\n깊게 조사할 종목을 {lim['deep_dive']}개 고르세요.\n\n후보 {len(rows)}개\n"
-                    + "\n".join(candidate(s, SHORT_KEYS if ask else SCREEN_KEYS) for s in rows),
-                    also=lambda a: few(a["selected"], lim["deep_dive"]) + once(a["selected"] + a["passed"], by, whole=len(by) <= 60))
-    chosen = {x["code"]: x for x in d["selected"]}
-    done, skipped = investigate(desk, src, cfg, ctx, [(by[c], x["questions"]) for c, x in chosen.items()], ask)
+        top, again = up_next(stocks, old, lim["deep_dive"])
+        by = {s["code"]: s for s in top + again}
+        d, _ = desk.ask("questions", head(ctx, ask) + f"\n{old_text}\n\n조사할 {len(by)}종목: 점수 순서로 위에서부터 {len(top)}종목"
+                        + (f"과 지난 추천 {len(again)}종목" if again else "") + "\n" + "\n".join(candidate(s, SCREEN_KEYS) for s in by.values()), also=lambda a: once(a["stocks"], by))
+        chosen, n["top"], n["again"] = sorted(d["stocks"], key=lambda x: list(by).index(x["code"])), len(top), len(again)
+    why = {x["code"]: x["why"] for x in chosen}
+    done, skipped = investigate(desk, src, cfg, ctx, [(by[x["code"]], x["questions"]) for x in chosen], ask)
     if len(done) < min(lim["min_dossiers"], len(chosen)) or not done:
         raise Stop(f"조사를 마친 종목이 {len(done)}개뿐이라 발표하지 않습니다")
 
@@ -165,16 +190,15 @@ def picks(desk, src, cfg, out: Path, ask: str) -> dict:
         if final[-1]["unchecked"]:
             ck.notes.append(f"추천 글에만 있고 근거가 없는 숫자 — {', '.join(final[-1]['unchecked'])}")
         desk.said += [f"추천 {s['name']}: {n}" for n in ck.notes]
-    why = {x["code"]: x["why"] for x in d2["dropped"] + skipped}
+    gone = {x["code"]: x["why"] for x in d2["dropped"] + skipped}
     return {
         "kind": "picks", "headline": d2["headline"], "market_read": d2["market_read"], "overlap": overlap, "picks": final,
-        "dropped": [{**card(by[c]), "why": why[c]} for c in chosen if c in why],
-        "passed": [{**card(by[x["code"]]), "lenses": by[x["code"]].get("lenses") or [], "why": x["why"]} for x in d["passed"]],
+        "dropped": [{**card(by[c]), "why": gone[c]} for c in why if c in gone],
+        "passed": [{**card(by[x["code"]]), "why": x["why"]} for x in d.get("passed") or []],
         "previous": [{"name": p["name"], "market": p["market"], **(card(stocks[p["code"]]) if p["code"] in stocks else {}), **x}   # 가격은 뺀 날까지의 성적에 쓴다
                      for p in old for x in d2["previous"] if x["code"] == p["code"]], "gaps": d2["gaps"],
         "funnel": {**n, "deep": len(done), "picks": len(final)},
-        "lenses": {k: {"name": v[0], "desc": v[1]} for k, v in shortlist.LENSES.items()},
-        **book(cfg, ctx, done, reviews, {c: x["why"] for c, x in chosen.items()}),
+        **book(cfg, ctx, done, reviews, why),
     }
 
 
@@ -187,7 +211,7 @@ def find(stocks: dict, text: str) -> str:
         return hit[0]
     near = hit or [c for c, v in names.items() if any(q in x for x in v)][:8]
     raise Stop(f"'{text}' 종목을 정할 수 없습니다. " + (f"코드로 적어 주세요: {', '.join(stocks[c]['name'] + ' ' + c for c in near)}" if near else
-                                          "자료에 없습니다. 국내는 시총 1,000억 원, 미국은 500억 달러 이상만 자료가 있습니다"))
+                                          "자료에 없습니다. 국내는 시총 1,000억 원, 미국은 100억 달러 이상만 자료가 있습니다"))
 
 
 def study(desk, src, cfg, want: list[str], ask: str) -> dict:
@@ -206,15 +230,14 @@ def study(desk, src, cfg, want: list[str], ask: str) -> dict:
 
 # ------------------------------------------------------------------ 저장
 def card(s: dict) -> dict:
-    return {k: s[k] for k in ("code", "name", "market", "sector", "price")} | {"shares": s["shares"], "price_text": s["facts"]["price"]["text"]}
+    return {k: s[k] for k in ("code", "name", "market", "sector", "price", "shares", "rank")} | {"score": s["pick"]["score"], "price_text": s["facts"]["price"]["text"]}
 
 
 def book(cfg, ctx, done, reviews, why) -> dict:
     total = {k: sum(d["checker"].count[k] for d in done.values()) for k in ("data", "page", "link", "nofind")}
     gone = [{"code": c, **x} for c, d in done.items() for x in d["checker"].dropped]
     return {"data_at": ctx["data_at"], "bench": ctx["bench"], "market": ctx["market"],
-            "stocks": {c: {**card(d["stock"]), "exchange": d["stock"]["exchange"], "lenses": d["stock"].get("lenses") or [],
-                           "why_study": why.get(c, ""), "conflict": c in cfg["conflict"]["holders"],   # 화면이 이해관계 안내를 붙인다
+            "stocks": {c: {**card(d["stock"]), "exchange": d["stock"]["exchange"], "why_study": why.get(c, ""), "conflict": c in cfg["conflict"]["holders"],   # 화면이 이해관계 안내를 붙인다
                            "facts": d["stock"]["facts"], "dossier": d["dossier"], "review": reviews.get(c)}
                        for c, d in done.items()},
             "checks": {**total, "dropped": gone}}
@@ -274,8 +297,9 @@ def main(argv=None) -> int:
     cfg = yaml.safe_load((ROOT / "config" / "research.yaml").read_text(encoding="utf-8"))
     where, out = args.src or cfg["source"], Path(args.out)
     if args.step == "dry":
-        rows, n = shortlist.build(universe(facts.Source(where), cfg)[0], cfg["shortlist"])
-        print(n, *[candidate(s, SCREEN_KEYS) for s in rows], sep="\n")
+        stocks = universe(facts.Source(where), cfg)[0]
+        for name, rows in zip(("점수 순서", "지난 추천"), up_next(stocks, last_picks(out, stocks)[0], cfg["limits"]["deep_dive"])):
+            print(f"{name} {len(rows)}종목", *[candidate(s, SCREEN_KEYS) for s in rows], sep="\n")
         return 0
     folder = None
     try:

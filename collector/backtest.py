@@ -353,6 +353,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
     holdcos = set(json.loads(hf.read_text(encoding="utf-8"))) if hf.exists() else set()
     # 월별 후보·점수는 변형끼리 같다 → 한 번만 계산
     daily_ix: dict[str, tuple] = {}
+    sel = cfg_sc["strategy"]["selection"]
     months_data = []
     for i, m in enumerate(mes):
         key = mkeys[i]
@@ -396,7 +397,8 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
                 "mcap_eok": mc / 1e8, "price": px, "ep": ni / mc if ni is not None else None,
                 "bp": eqp / mc if eqp else None, "fcfy": (sum(f3) / len(f3)) / mc if f3 else None, "growth": g,
                 "range_pos": (px - lo) / (hi - lo) if hi > lo else 0.5, "vol": sd * math.sqrt(12) * 100 if sd else None,
-                "trend_break": px < ma10,     # 10개월 평균 ≈ 200일 평균
+                "trend_break": px < ma10, "gap200": (px / ma10 - 1) * 100,     # 10개월 평균 ≈ 200일 평균
+                "small": mc < sel["min_mcap_eok"] * 1e8,
                 "turned": bool(d60) and px > sum(d60) / len(d60),
                 "knife": bool(r3 is not None and r3 <= -0.3 and px < ma10),
                 "masters": masters.check(rows, mc, px), "fscore": masters.fscore(rows), "_fin_rows": rows,
@@ -426,12 +428,10 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
         if i % 12 == 0:
             log.info("  %s: 후보 %d (재무 있음 %d)", key, len(cands), len(have))
 
-    sel = cfg_sc["strategy"]["selection"]
-
     def fwd(i, c, h):
         a, b = P[c].get(mkeys[i]), P[c].get(mkeys[i + h]) if i + h < len(mkeys) else None
         return b / a - 1 if a and b else None
-    study = value_study([[x for x in md["have"] if x["mcap_eok"] >= sel["min_mcap_eok"]] if md else None for md in months_data], sel, fwd)
+    study = value_study([[x for x in md["have"] if not x["small"]] if md else None for md in months_data], sel, fwd)
     for g in study["groups"]:
         log.info("  묶음 %s n=%d %s", g["name"], g["n"], {h: (x["ex"], x["t"], x["win"]) for h, x in g["h"].items()})
     results = {}
@@ -534,7 +534,7 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
     if coverage < 80:
         warnings.append(f"재무 이력이 있는 후보가 {coverage}% 뿐 — DART 수집이 끝나면(매일 조금씩) 결과가 바뀝니다.")
     res = {
-        "generated_at": today.strftime("%Y-%m-%d %H:%M KST"), "mode": mode, "coverage_pct": coverage,
+        "generated_at": today.strftime("%Y-%m-%d %H:%M KST"), "version": sel.get("version"), "mode": mode, "coverage_pct": coverage,
         "warnings": warnings, "variants": results, "study": study,
         "benchmark": {"name": "코스피(가격지수)", "months": first["months"], "nav": bnav, "stats": stats(bnav, brets, rf_m),
                       "split": split_stats(first["months"], brets, brets, rf_m, cut)},
@@ -543,10 +543,10 @@ def run(cfg_sc: dict, cfg_set: dict, out: Path, fin_budget: int, months_back: in
                                             "+ 매도 시 거래세(연도별 0.15~0.25%)",
             "cash_yield": f"현금 연 {rf_y * 100:.1f}%", "etf": "지수 ETF 몫 = 코스피 수익률 − 보수 연 0.05%",
             "fundamentals": "그날까지 접수된 DART 사업보고서만 사용(정정 후 숫자일 수 있음)",
-            "score": "후보군 안 상대평가: 퀄리티(대가 기준·F-스코어·ROE) + 가치(이익·자산·FCF 수익률) + 순이익 3년 성장 + 추세(12개월, 최근 1개월 제외) + 저변동성. "
+            "score": "시총 1조 원 이상 회사끼리 줄을 세운 순위: 퀄리티(대가 기준·F-스코어·ROE) + 가치(이익·자산·FCF 수익률) + 순이익 3년 성장 + 추세(12개월, 최근 1개월 제외) + 저변동성. "
                      "과거 시점 기록이 없는 목표가·예상EPS·수주는 빠짐",
             "split": f"설계 기간 ~{cut}, 검증 기간 그 이후", "dividends": "제외(가격 수익률)",
-            "universe": f"그 달 시총 {cfg_sc['strategy'].get('selection', {}).get('min_mcap_eok', 1000):,}억↑" + (" · 그 달 상장 전 종목(KRX)" if mode == "krx" else " · 지금 상장 종목만(네이버)"),
+            "universe": f"그 달 시총 {ucfg['min_mcap_eok']:,}억↑" + (" · 그 달 상장 전 종목(KRX)" if mode == "krx" else " · 지금 상장 종목만(네이버)"),
         },
     }
     out.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

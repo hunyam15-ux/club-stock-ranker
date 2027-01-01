@@ -9,7 +9,7 @@ description: 종목을 웹에서 조사하거나 추천 종목을 새로 뽑아,
 `python -m research.run`은 Claude를 부르지 않는다. 할 일을 파일로 적어 주고, 적어 온 답의 근거를 검사해서 저장만 한다. 조사와 판단은 이 글을 읽는 당신이 한다.
 
 - 올리는 곳: `main` 브랜치의 `site/data/research/`. 보고서는 사이트가 여기서 바로 읽어 몇 분 뒤 보인다.
-- 올리면 자료 갱신과 배포도 돌아, 20~30분 뒤 첫 화면의 기본형이 이 결과로 바뀐다. 추천에서 `split`으로 고른 종목은 확신에 따라 15·10·5%를 먼저 담고, `wait`로 고른 종목과 고르지 않은 종목, 종목 조사의 `stance`가 `wait`나 `avoid`인 종목은 담지 않는다. 지난 추천도 새로 뽑을 때 다시 고르지 않으면 빠진다(`docs/RESEARCH.md` 3번).
+- 올리면 자료 갱신과 배포도 돌아, 30분쯤 뒤 첫 화면의 기본형이 이 결과로 바뀐다. 추천에서 `split`으로 고른 종목은 확신에 따라 15·10·5%를 먼저 담고, `wait`로 고른 종목과 고르지 않은 종목, 종목 조사의 `stance`가 `wait`나 `avoid`인 종목은 담지 않는다. 지난 추천도 새로 뽑을 때 다시 고르지 않으면 빠진다(`docs/RESEARCH.md` 3번).
 - 사용자가 올리지 말라고 하면 조사하고 답만 한다. 이미 올라간 보고서의 내용을 묻는 말이면 `site/data/research/`의 파일을 읽고 답한다.
 
 ## 1. 준비
@@ -33,7 +33,10 @@ description: 종목을 웹에서 조사하거나 추천 종목을 새로 뽑아,
 화면에 작업 폴더와 할 일이 나온다. 할 일마다 `이름.md`를 읽고 적힌 대로 한 다음 `이름.json`에 답을 적고, `python -m research.run next 작업폴더`를 돌린다. 할 일이 없어질 때까지 되풀이한다.
 
 - 종목 조사: 종목별 조사 → 독립 검토
-- 새로 뽑기: 조사할 종목 고르기 → 종목별 조사 → 독립 검토 → 최종 결정
+- 새로 뽑기: 확인할 질문 정하기(`questions.md`) → 종목별 조사 → 독립 검토 → 최종 결정
+- 주제를 정해 뽑기: 점수 순서로 적힌 목록에서 주제에 맞는 종목 고르기(`screen.md`) → 종목별 조사 → 독립 검토 → 최종 결정
+
+새로 뽑을 때 조사할 종목은 점수표 위에서부터 8종목과 지난 추천으로 정해져 있다(2027-01-01 사용자 결정). 마음에 드는 종목으로 바꾸거나 더하지 않는다. 시작하기 전에 어떤 종목인지 보려면 `python -m research.run dry`.
 
 ## 3. 종목별 조사 (`dossier-코드.md`)
 
@@ -71,7 +74,7 @@ git push origin HEAD:main
 ## 6. 확인하고 답하기
 
 1. 보고서: `https://raw.githubusercontent.com/hunyam15-ux/club-stock-ranker/main/site/data/research/index.json`에 새 회차가 보이면 올라간 것이다. 최대 5분쯤 걸린다.
-2. 기본형: https://github.com/hunyam15-ux/club-stock-ranker/actions 에서 '데이터 갱신 및 배포'가 성공했는지 끝까지 본다(20분쯤, 백그라운드로). 그다음 `https://hunyam15-ux.github.io/club-stock-ranker/data/portfolio.json`에서 `ai.id`가 가장 최근 추천인지, 종목과 비중(`stocks`)이 어떻게 바뀌었는지 본다. 주제를 정해 뽑은 추천이면 기본형은 바뀌지 않는다.
+2. 기본형: https://github.com/hunyam15-ux/club-stock-ranker/actions 에서 '데이터 갱신 및 배포'가 성공했는지 끝까지 본다(30분쯤, 백그라운드로). 그다음 `https://hunyam15-ux.github.io/club-stock-ranker/data/portfolio.json`에서 `ai.id`가 가장 최근 추천인지, 종목과 비중(`stocks`)이 어떻게 바뀌었는지 본다. 주제를 정해 뽑은 추천이면 기본형은 바뀌지 않는다.
 
 사용자에게는 결론, 살 이유와 걱정 한두 가지씩, 확인하지 못한 것, 기본형에서 들어오고 빠진 종목, `save`가 알려 준 보고서 주소를 짧게 답한다. 투자 용어와 개발 용어는 쉬운 말로 풀고, 파일 이름이나 명령은 말하지 않는다.
 

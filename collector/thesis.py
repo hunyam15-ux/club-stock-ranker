@@ -75,26 +75,13 @@ def sensitivity(r: dict, cfg: dict) -> dict | None:
     return {"eps": eps, "pers": pers, "rows": rows, "price": price, "basis": r.get("fwd_basis_short")}
 
 
-# ------------------------------------------------------------------ 포트폴리오에 담기는 조건
-def process(r: dict, cfg: dict) -> list[dict]:
-    """포트폴리오 선정(strategy.blocked)과 똑같은 조건을 하나씩 보여 준다. ok=None 은 판단할 자료가 없음"""
-    from .strategy import value_exempt
-    sel, p, up = cfg["strategy"]["selection"], r["pick"], r["score"].get("upside_pct")
-    big = (r.get("mcap_eok") or 0) >= sel["min_mcap_eok"]
-    ex = value_exempt(r, sel)
-    need, mv = sel.get("min_upside_pct"), sel.get("min_value")
-    steps = [{"name": f"시총 {sel['min_mcap_eok'] / 10000:g}조 원 이상", "ok": big, "note": f"{(r.get('mcap_eok') or 0) / 10000:.1f}조 원"}]
-    if mv is not None:
-        steps.append({"name": "비싸지 않은가", "ok": p["value"] >= mv, "note": f"가치 {p['value']}점 ({mv}점 이상이어야 함)"})
-    if need is not None:
-        steps.append({"name": "목표가까지 남은 폭", "ok": up is not None and up >= need,
-                      "note": "목표가를 계산할 자료가 없음" if up is None else f"{_p(up)} ({need}% 넘게 남아야 새로 담음)"})
-    if sel.get("cycle_exit"):
-        g200 = r.get("gap200")
-        steps.append({"name": "200일 평균 위", "ok": not r.get("trend_break") or ex,
-                      "note": (f"200일 평균보다 {_p(g200)}" if g200 is not None else "상장한 지 200일이 안 됨") + (" · 싸고 튼튼해서 예외" if ex and r.get("trend_break") else "")})
-    steps.append({"name": f"점수 {sel.get('min_score', 0)}점 이상", "ok": p["score"] >= sel.get("min_score", 0), "note": f"{p['score']:.0f}점"})
-    return steps
+# ------------------------------------------------------------------ 점수를 깎는 조건
+def process(r: dict, sel: dict) -> list[dict]:
+    """점수를 깎을 때와 똑같은 조건(strategy.checks)을 하나씩 보여 준다. pts = 깎은 점수, 0 이면 통과. 마지막 줄은 담는 기준 점수"""
+    from .strategy import checks
+    p, need = r["pick"], sel.get("min_score", 0)
+    return [{k: x[k] for k in ("name", "pts", "note")} | {"ok": not x["pts"]} for x in checks(r, sel)] + [
+        {"name": f"점수 {need}점 이상", "pts": 0, "ok": p["score"] >= need, "note": f"{p['score']:g}점"}]
 
 
 # ------------------------------------------------------------------ 박스 문장

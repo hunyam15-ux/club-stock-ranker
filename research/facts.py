@@ -103,9 +103,7 @@ def kr_stock(s: dict, price_date: str) -> dict:
     f.put("range", "1년 최저~최고 사이 위치", s.get("range_pos"), lambda v: f"아래에서 {v * 100:.0f}% 지점")
     return {"code": s["code"], "name": s["name"], "market": "KR", "exchange": s["market"], "sector": s["sector"],
             "price": s["price"], "shares": (s["mcap_eok"] or 0) * 1e8 / s["price"] if s["price"] else None,
-            "mcap_eok": s["mcap_eok"], "pick": s["pick"], "rev": al.get("revision"), "ret_3m": s.get("ret_3m"),
-            "profit": bool(fp and fp > 0 and per and per > 0), "gate": s.get("gate"), "group": s.get("group"),
-            "about": " ".join(s.get("summary") or []), "warnings": th.get("risks") or [], "facts": f}
+            "pick": s["pick"], "group": s.get("group"), "about": " ".join(s.get("summary") or []), "warnings": th.get("risks") or [], "facts": f}
 
 
 def kr_detail(st: dict, d: dict) -> None:
@@ -154,9 +152,7 @@ def us_stock(s: dict) -> dict:
           lambda v: f"{usd(v)}, 현재가 대비 {sg((v / s['price'] - 1) * 100)}")
     common(f, s)
     return {"code": s["code"], "name": s["name"], "market": "US", "exchange": s["exchange"], "sector": s["sector"],
-            "price": s["price"], "shares": s["mcap_usd"] / s["price"] if s["price"] else None,
-            "mcap_usd": s["mcap_usd"], "pick": s["pick"], "rev": s.get("rev90"), "ret_3m": s.get("ret_3m"),
-            "profit": bool(fp and fp > 0 and per and per > 0 and not s.get("loss")), "gate": s.get("pre_gate"), "group": None,
+            "price": s["price"], "shares": s["mcap_usd"] / s["price"] if s["price"] else None, "pick": s["pick"], "group": None,
             "about": f"{s.get('industry') or ''} — {s.get('summary') or ''}", "eng": s.get("eng"),
             "warnings": (s.get("thesis") or {}).get("risks") or [], "facts": f}
 
@@ -196,11 +192,13 @@ def market(latest: dict, us: dict) -> Facts:
 
 
 def load(src: Source) -> tuple[dict[str, dict], dict]:
-    """종목코드 → 종목, 그리고 이번 자료의 기준(시각·지수·시장 상황)"""
+    """종목코드 → 종목(rank = 국내와 미국을 합친 점수 순위), 그리고 이번 자료의 기준(시각·지수·시장 상황)"""
     latest, us = src.read("latest.json"), src.read("us.json")
     m = latest["meta"]
     stocks = {s["code"]: kr_stock(s, m["price_as_of"]) for s in latest["stocks"] if s["price"]}
     stocks.update({s["code"]: us_stock(s) for s in us["stocks"] if s["price"] and not s.get("extra")})   # extra = 초고위험형 표 때문에 받아 둔 작은 회사
+    for i, s in enumerate(sorted(stocks.values(), key=lambda s: (-s["pick"]["score"], s["code"])), 1):
+        s["rank"] = i
     bench = {}
     for mk, key, name in (("KR", "KOSPI", "코스피"), ("US", "SPX", "S&P500")):
         rows = ((m.get("index_series") or {}).get(key) or {}).get("rows") or []

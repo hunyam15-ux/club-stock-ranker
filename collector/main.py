@@ -301,6 +301,7 @@ def main(argv=None) -> int:
 
     cfg_set = load_yaml(ROOT / "config" / "settings.yaml")
     cfg_sc = load_yaml(ROOT / "config" / "scoring.yaml")
+    cfg_rs = load_yaml(ROOT / "config" / "research.yaml")
     ucfg = cfg_set["universe"]
     out_dir = Path(args.out)
     sess = session()
@@ -500,6 +501,7 @@ def main(argv=None) -> int:
         r["gap200"] = (cl[-1] / (sum(cl[-200:]) / 200) - 1) * 100 if len(cl) >= 200 else None
         r["trend_break"] = r["gap200"] is not None and r["gap200"] < 0
         r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
+        r["small"] = (r.get("mcap_eok") or 0) < cfg_sc["strategy"]["selection"]["min_mcap_eok"]
     # 화면 점수·등급·순위 = 포트폴리오 점수. 점수는 하나만 둔다
     strategy.unify(recs, cfg_sc["strategy"]["selection"])
     recs.sort(key=lambda r: -r["score"]["total"])
@@ -566,13 +568,15 @@ def main(argv=None) -> int:
                                      "top_pct": max(r["weight_pct"] for r in picks)}
     cash["effective_cash_pct"] = round(100 - sum(r["weight_pct"] for r in recs), 1)
     cash["portfolio_size"] = len(port["core"]) + len(port["satellite"])
-    port["ai"] = aipicks.settle(ai, recs + ((usd or {}).get("recs") or []))
+    both = recs + ((usd or {}).get("recs") or [])
+    port["ai"] = aipicks.settle(ai, both)
+    aipicks.mark(ai, both)
     port["allocation"] = strategy.asset_allocation(recs, port, cash["cash_pct"], mac, cfg_sc)
     if port.get("us"):
         al = port["allocation"]
         al[0]["label"], al[1]["label"] = "국내 주식", "코스피200 ETF"
         us_st = round(sum(d["pct"] for d in port["us"]["sectors"]), 1)
-        al.insert(2, {"key": "us_stocks", "label": "해외 주식", "pct": us_st, "color": "#8b7cf6", "note": "미국 상장 대형주(달러)"})
+        al.insert(2, {"key": "us_stocks", "label": "해외 주식", "pct": us_st, "color": "#8b7cf6", "note": "미국 상장 주식(달러)"})
         al.insert(3, {"key": "us_etf", "label": "S&P500 ETF", "pct": port["us"]["index_etf_pct"], "color": "#b197fc",
                       "note": "해외 자료를 못 받은 날의 대체"})
         if port["us"]["index_etf_pct"] > 0:
@@ -594,7 +598,7 @@ def main(argv=None) -> int:
         else:
             r["plan"] = None
         r["thesis"] = thesis.build(r, mac_adj[1])
-        r["process"] = thesis.process(r, cfg_sc)
+        r["process"] = thesis.process(r, cfg_sc["strategy"]["selection"])
         r["sensitivity"] = thesis.sensitivity(r, cfg_sc)
 
     # 6-2) 내 포트폴리오 · 현인들의 포트폴리오 ---------------------------------
@@ -718,7 +722,7 @@ def main(argv=None) -> int:
         "portfolio": port, "my": my_res, "aggr": aggr, "hot": hot_now,
         "grade_counts": {g: sum(1 for r in recs if r["score"]["grade"] == g) for g in scoring.GRADES},
         "revision_snapshot_age_days": snap["_age"] if snap else None,
-        "config": cfg_sc,
+        "config": cfg_sc, "research": {"top": cfg_rs["limits"]["deep_dive"], "skip": cfg_rs["conflict"]["maker"]},      # 다음에 AI 가 조사할 종목을 화면에서 셀 때 쓴다
     }
     sec_out = {k: {kk: vv for kk, vv in v.items() if kk != "codes"} for k, v in secstats.items()}
     if usd:
@@ -740,13 +744,13 @@ def main(argv=None) -> int:
           "stocks": [{"code": r["code"], "name": r["name"], "sector": r["sector"], "bucket": r["bucket"],
                       "weight_pct": r["weight_pct"], "weight_why": r.get("weight_why"), "price": r["price"],
                       "target": r["target"], "target_source": r["target_source"], "total": r["score"]["total"], "pick": r.get("pick"),
-                      "grade": r["score"]["grade"], "reason": r["score"]["reason"], "is_holdco": r.get("is_holdco"),
+                      "grade": r["score"]["grade"], "grade_label": r["score"]["grade_label"], "reason": r["score"]["reason"], "is_holdco": r.get("is_holdco"),
                       "plan": r.get("plan")} for r in sorted(picks, key=lambda x: -x["weight_pct"])]}
     if port.get("us"):
         pf["us"] = {"fx": (usd or {}).get("fx"), "index_etf_pct": port["us"]["index_etf_pct"], "sectors": port["us"]["sectors"],
                     "log": port["us"]["log"], "rules": port["us"]["rules"], "error": port["us"].get("error")}
         pf["stocks"] += [{**{k: r.get(k) for k in ("code", "name", "sector", "bucket", "weight_pct", "weight_why", "price", "target",
-                                                   "pick", "plan")}, "grade": r["score"]["grade"], "reason": r["score"]["reason"], "market": "US", "currency": "USD"}
+                                                   "pick", "plan")}, "total": r["score"]["total"], "grade": r["score"]["grade"], "grade_label": r["score"]["grade_label"], "reason": r["score"]["reason"], "market": "US", "currency": "USD"}
                          for r in sorted((usd or {}).get("recs", []), key=lambda x: -x["weight_pct"]) if r["weight_pct"] > 0]
     (out_dir / "portfolio.json").write_text(json.dumps(clean(pf), ensure_ascii=False, indent=1, allow_nan=False),
                                             encoding="utf-8")

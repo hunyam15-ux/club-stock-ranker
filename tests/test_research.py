@@ -1,17 +1,17 @@
-"""AI 리서치: 숫자 선별, 근거 검사, 할 일과 답 주고받기, 전체 진행. 네트워크는 쓰지 않는다."""
+"""AI 리서치: 조사할 순서, 근거 검사, 할 일과 답 주고받기, 전체 진행. 네트워크는 쓰지 않는다."""
 import json
 import os
+import re
 from types import SimpleNamespace as NS
 
 import pytest
 import yaml
 
-from research import check, desk, facts, run, shortlist
+from research import check, desk, facts, run
 
 # 시험에 쓰는 설정은 여기서 정한다. config/research.yaml 의 종목 수 등을 바꿔도 시험은 그대로여야 한다(시험이 깨지면 사이트 갱신이 멈춘다)
 CFG = {"source": "https://site.test/data",
-       "limits": {"deep_dive": 10, "min_dossiers": 4, "final_picks": 6, "searches": 6},
-       "shortlist": {"min_mcap_eok": 10000, "per_lens": 5, "per_sector_lens": 2, "per_sector": 3, "per_market": 20},
+       "limits": {"deep_dive": 5, "theme_list": 7, "min_dossiers": 4, "final_picks": 6, "searches": 6},
        "conflict": {"maker": ["ANT"], "holders": ["GOOGL"]}}
 
 
@@ -22,11 +22,14 @@ def test_settings_file_has_every_value():
 
 
 # ------------------------------------------------------------------ 가짜 사이트 자료
+SCORE = {"USA": 80, "USB": 79, "000000": 78, "000001": 77, "USD": 76, "000002": 70, "USC": 69, "000003": 68, "TINY": 99}      # 위의 다섯 종목을 조사한다
+
+
 def kr(code, name="한국회사", sector="기계", *, pick=None, **kw):
     return {"code": code, "name": name, "market": "코스피", "sector": sector, "price": 10000.0, "mcap_eok": 50000.0, "per": 10.0, "pbr": 1.0,
             "fwd_per": 8.0, "roe": 12.0, "div_yield": 2.0, "fscore": [6, 8], "gate": None, "group": None, "summary": ["기계를 만든다."],
             "alpha": {"q_op_yoy": 30.0, "last_q": "2026.09", "revision": 1.5, "orders": 0, "orders_pct": 0, "surprise": None, "surprise_q": None},
-            "pick": {"score": 60, "quality": 60, "value": 60, "growth": 75, "trend": 60, "low_vol": 50, **(pick or {})},
+            "pick": {"score": SCORE.get(code, 60), "quality": 60, "value": 60, "growth": 75, "trend": 60, "low_vol": 50, **(pick or {})},
             "thesis": {"ideas": [], "risks": ["변동성 높음"], "target_basis": ["현재 Forward PER 8.0배 (2026E)"]},
             "ret_1m": 1.0, "ret_3m": 5.0, "ret_6m": 9.0, "ret_12m": 20.0, "vol_annual": 40.0, "range_pos": 0.5, **kw}
 
@@ -36,7 +39,7 @@ def us(code, name="미국회사", sector="산업재", *, pick=None, **kw):
             "price_time": "2026-12-31T16:00:00", "mcap_usd": 1e11, "per": 20.0, "pbr": 5.0, "fwd_per": 15.0, "roe": 20.0, "margin": 25.0,
             "q_rev_g": 0.39, "q_g": 0.5, "fwd_rev_g": 0.2, "fwd_eps_g": 0.25, "rev90": 0.03, "n_est": 20, "fcfy": 0.04, "debt_ratio": 50.0,
             "consensus": 120.0, "cons_date": "2026-12-24", "loss": False, "pre_gate": None, "fscore": [6, 8],
-            "pick": {"score": 60, "quality": 60, "value": 60, "growth": 75, "trend": 60, "low_vol": 50, **(pick or {})}, "thesis": {"risks": []},
+            "pick": {"score": SCORE.get(code, 60), "quality": 60, "value": 60, "growth": 75, "trend": 60, "low_vol": 50, **(pick or {})}, "thesis": {"risks": []},
             "ret_1m": 1.0, "ret_3m": 5.0, "ret_6m": 9.0, "ret_12m": 20.0, "vol_annual": 30.0, **kw}
 
 
@@ -60,7 +63,7 @@ def site(tmp_path):
     return d
 
 
-# ------------------------------------------------------------------ 사실표·선별
+# ------------------------------------------------------------------ 사실표·조사할 순서
 def test_facts_have_names_units_and_no_blanks(site):
     src = facts.Source(site)
     stocks, ctx = facts.load(src)
@@ -88,16 +91,23 @@ def test_forecast_profit_on_another_basis_is_left_out():
     assert line(32460.0, 41090.0) == "매출 85.9조원, 순이익 3.2조원"
 
 
-def test_shortlist_spreads_sectors_and_skips_losers():
-    raw = [kr(f"1{i:05d}", sector="반도체", pick={"growth": 99 - i}) for i in range(10)]
-    raw += [kr("200000", sector="은행", pick={"growth": 71}), kr("300000", sector="조선", fwd_per=-3.0, pick={"growth": 100}),
-            kr("400000", sector="화학", gate="순손실", pick={"growth": 100}), kr("500000", sector="식품", mcap_eok=900.0, pick={"growth": 100})]
-    rows, n = shortlist.build({s["code"]: facts.kr_stock(s, "2026-12-30") for s in raw}, CFG["shortlist"])
-    codes = [s["code"] for s in rows]
-    assert "200000" in codes                                            # 점수가 낮아도 다른 업종이면 자리가 있다
-    assert sum(s["sector"] == "반도체" for s in rows) <= 3
-    assert not {"300000", "400000", "500000"} & set(codes)              # 적자 예상, 재무 관문 탈락, 작은 회사
-    assert n == {"kr": 14, "us": 0, "eligible": 11, "shortlist": len(rows)}
+def test_research_follows_the_score_order(site):
+    """2027-01-01 사용자 결정: 아무거나 골라 조사하지 않고 점수 순서대로 조사한다. 업종이 몰리거나 작은 회사이거나 적자여도 건너뛰지 않는다"""
+    d = json.loads((site / "latest.json").read_text(encoding="utf-8"))
+    d["stocks"] += [kr("100000", mcap_eok=3000.0, fwd_per=-3.0, sector="업종1", pick={"score": 90}), kr("200000", group="한그룹", pick={"score": 88}), kr("300000", group="한그룹", pick={"score": 87})]
+    (site / "latest.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    stocks = facts.load(facts.Source(site))[0]
+    assert [s["code"] for s in run.in_order(stocks)][:5] == ["100000", "200000", "USA", "USB", "000000"]           # 같은 그룹은 점수가 높은 하나만
+    assert [stocks[c]["rank"] for c in ("100000", "200000", "300000", "USA")] == [1, 2, 3, 4] and "TINY" not in stocks      # 순위는 화면의 점수표와 같다
+    assert [s["code"] for s in run.in_order(stocks, one_per_group=False)][2] == "300000"
+    top, again = run.up_next(stocks, [{"code": "USA"}, {"code": "USC"}, {"code": "GONE"}], 3)
+    assert [s["code"] for s in top] == ["100000", "200000", "USA"] and [s["code"] for s in again] == ["USC"]        # 점수가 내려간 지난 추천은 더 조사한다
+
+
+def test_score_line_matches_the_table(site):
+    s = facts.load(facts.Source(site))[0]["USA"]
+    s["pick"]["minus"] = [{"k": "trend", "pts": 4.5, "note": "200일 평균보다 4.5% 낮음"}]
+    assert run.score(s) == "1위 80점 (퀄리티 60 · 가치 60 · 성장 75 · 추세 60 · 안정성 50 · 200일 평균보다 4.5% 낮음 −4.5점)" and run.score(s, False) == "1위 80점"
 
 
 # ------------------------------------------------------------------ 근거 검사
@@ -253,9 +263,12 @@ def answer(folder, name, picks):
     stage, _, key = name.partition("-")
     done = sorted(p.stem[8:] for p in folder.glob("dossier-*.json") if "skip" not in json.loads(p.read_text(encoding="utf-8")))   # 리눅스는 파일 순서가 제멋대로다
     out = {"model": "claude-opus-5-6"}
-    if stage == "screen":
+    if stage == "questions":
+        given = re.findall(r"^(\S+) .+ — \d+위 ", (folder / "questions.md").read_text(encoding="utf-8"), re.M)
+        out["answer"] = {"stocks": [{"code": c, "why": "의심", "questions": ["왜?"]} for c in reversed(given)]}
+    elif stage == "screen":
         sel = ("USA", "USB", "000000", "000001", "USD")
-        out["answer"] = {"selected": [{"code": c, "why": "이유", "questions": ["왜?"]} for c in sel], "passed": [{"code": c, "why": "비쌈"} for c in ("USC", "000002", "000003")]}
+        out["answer"] = {"selected": [{"code": c, "why": "이유", "questions": ["왜?"]} for c in sel], "passed": [{"code": "000002", "why": "배당이 적음"}]}
     elif stage == "dossier":
         url = "https://news.com/a"
         out |= {"searches": 6, "pages": {} if key.startswith("US") else {url: {"title": "기사", "age": None}}, "answer": dossier(["sales_q"] if key.startswith("US") else [url])}
@@ -308,11 +321,12 @@ def test_full_run_writes_edition_and_keeps_old_ones(work):
     idx, ed = editions(w.out)
     assert [p["code"] for p in ed["picks"]] == ["USA", "000000"] and ed["made_by"] == {"models": ["claude-opus-5-6"], "searches": 30, "separate_review": True}
     assert ed["picks"][0]["unchecked"] == ["77%"] and ed["picks"][0]["web"] == [] and "77%" in w.said[-2]      # 저장하기 전에 알려 준다
-    assert (ed["funnel"]["kr"], ed["funnel"]["us"], ed["funnel"]["deep"]) == (4, 4, 5)   # 초고위험형 때문에 받아 둔 작은 회사(TINY)는 세지 않는다
+    assert ed["funnel"] == {"kr": 4, "us": 4, "top": 5, "again": 0, "deep": 5, "picks": 2}   # 초고위험형 때문에 받아 둔 작은 회사(TINY)는 세지 않는다
+    assert [(c, s["rank"], s["score"]) for c, s in ed["stocks"].items()] == [("USA", 1, 80), ("USB", 2, 79), ("000000", 3, 78), ("000001", 4, 77), ("USD", 5, 76)]
     d = ed["stocks"]["USA"]["dossier"]
     assert len(d["bull"]) == 1 and d["bull"][0]["check"] == "data" and ed["checks"]["dropped"][0]["code"] == "USA"
     assert ed["stocks"]["000000"]["dossier"]["bull"][0]["check"] == "link"
-    assert [x["code"] for x in ed["dropped"]] == ["USB", "000001", "USD"] and [x["code"] for x in ed["passed"]] == ["USC", "000002", "000003"]
+    assert [x["code"] for x in ed["dropped"]] == ["USB", "000001", "USD"] and ed["passed"] == []      # 점수 순서로 정해져 있어 미리 넘기는 종목이 없다
     assert idx[0]["picks"][0]["price"] == 100.0 and idx[0]["bench"]["US"]["value"] == 5199
 
     first = w.out / f"{ed['id']}.json"
@@ -337,14 +351,26 @@ def test_wrong_codes_are_sent_back_before_anything_is_published(work):
     assert code == 1 and "고치기" in said and not w.out.exists()
 
 
+def test_every_given_stock_needs_questions(work):
+    """조사할 종목은 점수가 정한다: Claude 가 마음대로 빼거나 바꾸지 못한다"""
+    def tweak(name, d):
+        if name == "questions":
+            d["answer"]["stocks"][0]["code"] = "000003"
+        return d
+    w = work(tweak=tweak, save=False)
+    assert "questions.json 고치기" in w.said[-1] and "빠진 종목: USD" in w.said[-1] and "여기에 올 수 없는 종목: 000003" in w.said[-1]
+
+
 def test_last_picks_stay_only_when_picked_again(site, work):
     assert work().code == 0
     d = json.loads((site / "us.json").read_text(encoding="utf-8"))
-    d["stocks"][0] = us("USA", sector="섹터A", pick=dict.fromkeys(("quality", "value", "growth", "trend", "low_vol"), 10))      # 이제 어느 관점도 뽑지 않는다
+    d["stocks"][0] = us("USA", sector="섹터A", pick={"score": 10})                          # 이제 점수로는 조사할 차례가 오지 않는다
     (site / "us.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
     w = work()
     ed = editions(w.out)[1]
-    assert w.code == 0 and ed["funnel"]["shortlist"] == 8 and ed["picks"][0]["code"] == ed["previous"][0]["code"] == "USA"      # 그래도 후보에 남아 다시 골랐다
+    assert w.code == 0 and (ed["funnel"]["top"], ed["funnel"]["again"]) == (5, 1) and ed["stocks"]["USA"]["rank"] == 8
+    assert ed["picks"][0]["code"] == ed["previous"][0]["code"] == "USA"                      # 그래도 다시 조사해서 다시 골랐다
+    assert "지난 추천 1종목" in (w.folder / "questions.md").read_text(encoding="utf-8")
 
     def tweak(name, d):
         if name == "decide":
@@ -385,21 +411,24 @@ def test_same_research_is_saved_once_and_with_fresh_numbers(work):
     assert code == 1 and "하루가 지났습니다" in said and len(editions(w.out)[0]) == 1
 
 
-def test_theme_run_shows_every_eligible_stock(work):
+def test_theme_run_lists_stocks_in_score_order(work):
     work()
     w = work("--ask", "배당 위주")
-    screen = (w.folder / "screen.md").read_text(encoding="utf-8")
-    assert w.code == 0 and "이번 요청: 배당 위주" in screen and "후보 8개" in screen and editions(w.out)[0][0]["ask"] == "배당 위주"
-    assert editions(w.out)[1]["previous"] == []          # 기본형에 쓰지 않는 추천이라, 지난 추천을 유지한다거나 뺀다고 말하지 않는다
+    screen, ed = (w.folder / "screen.md").read_text(encoding="utf-8"), editions(w.out)[1]
+    assert w.code == 0 and "이번 요청: 배당 위주" in screen and "점수 순서로 7종목" in screen and editions(w.out)[0][0]["ask"] == "배당 위주"
+    at = [screen.index(f"\n{c} ") for c in sorted(SCORE, key=SCORE.get, reverse=True) if c not in ("TINY", "000003")]
+    assert at == sorted(at) and "\n000003 " not in screen                # 점수 순서로 적고, 정한 수까지만 보여 준다
+    assert ed["funnel"]["listed"] == 7 and [x["code"] for x in ed["passed"]] == ["000002"]
+    assert ed["previous"] == []          # 기본형에 쓰지 않는 추천이라, 지난 추천을 유지한다거나 뺀다고 말하지 않는다
 
 
 def test_claude_never_picks_its_own_maker(site, work):
     d = json.loads((site / "us.json").read_text(encoding="utf-8"))
-    d["stocks"] += [us("ANT", "앤트로픽", "소프트웨어"), us("GOOGL", "알파벳", "인터넷")]
+    d["stocks"] += [us("ANT", "앤트로픽", "소프트웨어", pick={"score": 99}), us("GOOGL", "알파벳", "인터넷", pick={"score": 98})]
     (site / "us.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
-    w = work("--ask", "AI 회사 위주", save=False)                                # 주제 조사는 대상 전체를 보여 준다
-    screen = (w.folder / "screen.md").read_text(encoding="utf-8")
-    assert "GOOGL" in screen and "ANT " not in screen and "빠진 종목: GOOGL" in w.said[-1]
+    for args, name in ((("--ask", "AI 회사 위주"), "screen"), ((), "questions")):      # 점수가 가장 높아도 조사할 차례에 넣지 않는다
+        text = (work(*args, save=False).folder / f"{name}.md").read_text(encoding="utf-8")
+        assert "\nGOOGL " in text and "ANT " not in text and "앤트로픽" not in text
     for name in ("ANT", "앤트로픽"):
         w = work("--codes", name)
         assert w.code == 1 and "조사하지 않습니다" in w.said[0] and w.folder is None     # 시작하지 못하면 작업 폴더도 남기지 않는다

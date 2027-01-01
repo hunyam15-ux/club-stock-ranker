@@ -57,7 +57,7 @@ def analyze(my: dict, holdings: list[dict], recs_by_code: dict, extra: dict, por
                "pnl_pct": (val / cost - 1) * 100 if (val is not None and cost) else None,
                "sector": (r or {}).get("sector") or ex.get("sector") or "기타",
                "group": (r or {}).get("group"), "in_universe": bool(r), "is_etf": ex.get("is_etf", False),
-               "grade": sc.get("grade"), "total": sc.get("total"), "rank": (r or {}).get("rank"),
+               "grade": sc.get("grade"), "grade_emoji": sc.get("grade_emoji"), "grade_label": sc.get("grade_label"), "total": sc.get("total"), "rank": (r or {}).get("rank"),
                "reason": sc.get("reason"), "rec_weight": (r or {}).get("weight_pct") or 0.0,
                "stop": pl.get("stop"), "tp1": pl.get("tp1"), "target": (r or {}).get("target"),
                "falling_knife": sc.get("falling_knife"), "is_holdco": (r or {}).get("is_holdco"),
@@ -143,7 +143,7 @@ def analyze(my: dict, holdings: list[dict], recs_by_code: dict, extra: dict, por
         if x["grade"] == "red":
             flag("high", "🔴 비쌈", f"{x['name']} — {x['reason'] or '목표가까지 남은 폭이 없음'}", x["code"])
         elif x["grade"] == "white" and x["in_universe"]:
-            flag("mid", "⚪ 관망", f"{x['name']} — {x['reason'] or '지금 더 살 근거는 약함'}", x["code"])
+            flag("mid", f"⚪ {x['grade_label']}", f"{x['name']} — {x['reason'] or '지금 더 살 근거는 약함'}", x["code"])
         if x.get("gate"):
             flag("mid", "재무 관문 미통과", f"{x['name']} — {x['gate']}", x["code"])
         if x["falling_knife"]:

@@ -1,6 +1,7 @@
 """해외(미국 상장) 주식: 네이버 증권 worldstock API 로 수집 → 국내와 같은 선정 틀(strategy.portfolio_weights)에 넣는다.
 
-- 후보군: 나스닥·뉴욕거래소 시총 상위에서 기준(달러) 이상. TSMC·ASML 같은 ADR 포함, 한국 기업 ADR·우선주·중복 클래스 제외.
+- 후보군: 나스닥·뉴욕거래소에서 시총이 기준(달러) 이상인 회사. TSMC·ASML 같은 ADR 포함, 한국 기업 ADR·우선주·중복 클래스 제외.
+  점수는 큰 회사(big_mcap_busd 이상)끼리 줄을 세운 순위이고, 그보다 작은 회사(small)는 그 줄에 끼워 넣었을 때의 자리다.
 - 네이버: 시세·시총, PER·PBR·EPS·BPS, 연간 3년·분기 5개 실적, 애널리스트 평균 목표가, 1년 일봉.
 - SEC 공시(sec_us.py): 10여 년치 매출·이익·현금흐름·부채 → F-스코어, 대가 점검표, 잉여현금 수익률, 부채비율. 비었거나 묵은 회사는 야후 재무제표.
 - 야후 파이낸스(yahoo_us.py): 다음 회계연도 매출·이익 추정치와 추정치가 3개월 새 오르내린 정도.
@@ -15,7 +16,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
-from . import sec_us, strategy, yahoo_us
+from . import sec_us, strategy, thesis, yahoo_us
 from .util import get, log, now_kst, session, to_num
 
 A = "https://api.stock.naver.com"
@@ -65,12 +66,13 @@ def company_key(eng: str) -> str:
     return re.sub(r"[^a-z0-9]", "", e.lower())
 
 
-def fetch_listing(pages: int = 3) -> list[dict]:
+def fetch_listing(pages: int = 12, min_busd: float = 0) -> list[dict]:
+    """거래소마다 시총이 큰 순서로 100종목씩 pages 쪽. min_busd 를 주면 그보다 작은 회사가 나오는 쪽에서 멈춘다"""
     out = []
     for ex in ("NASDAQ", "NYSE"):
         for p in range(1, pages + 1):
-            js = _js(f"/stock/exchange/{ex}/marketValue", params={"page": p, "pageSize": 100})
-            for x in js.get("stocks") or []:
+            got = _js(f"/stock/exchange/{ex}/marketValue", params={"page": p, "pageSize": 100}).get("stocks") or []
+            for x in got:
                 out.append({"rcode": x.get("reutersCode"), "code": x.get("symbolCode"), "name": x.get("stockName") or x.get("stockNameEng"),
                             "eng": x.get("stockNameEng") or "", "type": x.get("stockEndType"), "exchange": ex,
                             "price": to_num(x.get("closePrice")), "change_pct": to_num(x.get("fluctuationsRatio")),
@@ -78,6 +80,8 @@ def fetch_listing(pages: int = 3) -> list[dict]:
                             "price_time": x.get("localTradedAt"),
                             "trade_usd": (to_num(x.get("accumulatedTradingVolume")) or 0) * (to_num(x.get("closePrice")) or 0),
                             "sector": (x.get("industryCodeType") or {}).get("industryGroupKor")})
+            if not got or (to_num(got[-1].get("marketValueRaw")) or 0) < min_busd * 1e9:
+                break
     return out
 
 
@@ -175,6 +179,7 @@ def derive(r: dict, haircut: float) -> dict:
     r["ret_12m"] = (cl[-1] / w[0] - 1) * 100 if len(cl) >= 200 else None
     r["ret_3m"] = (cl[-1] / cl[-63] - 1) * 100 if len(cl) >= 63 else None
     r["ma200"] = sum(cl[-200:]) / 200 if len(cl) >= 200 else None
+    r["gap200"] = (cl[-1] / r["ma200"] - 1) * 100 if r["ma200"] else None
     r["trend_break"] = bool(r["ma200"] and cl[-1] < r["ma200"])
     r["low_60"] = min(cl[-60:]) if len(cl) >= 60 else None
     if len(w) >= 60:
@@ -266,7 +271,9 @@ def config_for(cfg: dict) -> dict:
     s = c["strategy"]
     s["quality_gate"] = {"enabled": False}
     s["diversification"]["max_per_sector"] = o.get("max_per_sector", 99)
-    s["selection"].update(mode="pool", min_mcap_eok=0, min_value=o.get("min_value"))
+    s["selection"]["mode"] = "pool"
+    if s["selection"].get("minus"):
+        s["selection"]["minus"].update(o.get("minus") or {})
     s["core_satellite"].update(satellite_size=0, core_min_mcap_eok=0)
     return c
 
@@ -274,7 +281,7 @@ def config_for(cfg: dict) -> dict:
 def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set, prev_value: set | None = None, ai: dict | None = None) -> dict:
     """점수·등급·비중. recs 에 pick·weight_pct 가 달린다."""
     c = config_for(cfg)
-    strategy.unify(recs, c["strategy"]["selection"], small=lambda r: r.get("extra"), small_why=f"시총 {cfg['overseas']['min_mcap_busd'] * 10}억 달러 미만이라 포트폴리오에는 담지 않음")
+    strategy.unify(recs, c["strategy"]["selection"])
     port = strategy.portfolio_weights(recs, cash_pct, c, prev=prev, prev_value=prev_value, ai=ai)
     for e in port["log"]:
         if e.get("why") and not e.get("ai"):
@@ -283,6 +290,7 @@ def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set, prev_value: 
     for r in recs:
         r["plan"] = plan(r, cfg["strategy"]["entry_split"])
         r["thesis"] = notes(r)
+        r["process"] = thesis.process(r, c["strategy"]["selection"])
         if r.get("weight_why"):
             r["weight_why"] = r["weight_why"].replace("안전마진", "목표가까지")
     return port
@@ -296,12 +304,12 @@ def add_growth_and_quality(recs: list[dict], forward=FORWARD, actual=ACTUAL) -> 
     """성장 = 이미 나온 분기 실적(절반) + 애널리스트가 보는 앞날(절반).
     지난 회계연도 이익 증가율은 경기 반등(기저효과)에 휘둘려 쓰지 않는다. 과거 추정치 기록이 없는 백테스트에서는 forward=() 로 실적만 쓴다.
     없는 자료는 30점(다른 항목과 같은 원칙). 절반 넘는 종목에서 비어 있는 항목은 그날 자료를 못 받은 것으로 보고 모두에게서 뺀다."""
-    main = [r for r in recs if not r.get("extra")]               # 초고위험형 때문에 받아 둔 작은 회사는 후보군에 끼워 넣었을 때의 순위로 잰다
+    main = [r for r in recs if not r.get("small")] or recs       # 작은 회사는 큰 회사 줄에 끼워 넣었을 때의 순위로 잰다
     p = {k: strategy._pct({r["code"]: r.get(k) for r in main}) for k in (*actual, *forward, "roa", "margin")}
     fwd = [k for k in forward if len(p[k]) >= len(main) / 2]
     if len(main) < len(recs):
         for k, q in p.items():
-            q.update(strategy._pct({r["code"]: r.get(k) for r in recs if r.get("extra")}, ref={r["code"]: r.get(k) for r in main}))
+            q.update(strategy._pct({r["code"]: r.get(k) for r in recs if r.get("small")}, ref={r["code"]: r.get(k) for r in main}))
     for r in recs:
         c = r["code"]
         parts = [sum(p[k].get(c, 30.0) for k in ks) / len(ks) for ks in (actual, fwd) if ks]
@@ -346,13 +354,13 @@ def fetch_fx(sess=None) -> dict:
 
 
 def collect(cfg: dict, workers: int = 8, extra: list[str] = ()) -> dict:
-    """extra: 시총이 기준보다 작아도 자료를 받아 둘 종목(초고위험형 순위표, AI 추천). 점수로 고르는 후보에는 넣지 않는다(extra=True)"""
+    """extra: 시총이 기준보다 작아도 자료를 받아 둘 종목(초고위험형 순위표, AI 추천). 점수는 매기지만 점수로 담지는 않는다(extra=True)"""
     o = cfg["overseas"]
-    L = fetch_listing()
+    L = fetch_listing(min_busd=o["min_mcap_busd"])
     uni = pick_universe(L, o["min_mcap_busd"])
     miss = set(extra) - {u["code"] for u in uni}
     if miss:
-        found = {x["code"]: x for x in reversed(L if all(any(x["code"] == c for x in L) for c in miss) else fetch_listing(12)) if x["code"] in miss and x["type"] == "stock"}
+        found = {x["code"]: x for x in reversed(L if all(any(x["code"] == c for x in L) for c in miss) else fetch_listing()) if x["code"] in miss and x["type"] == "stock"}
         uni += [{**x, "group": company_key(x["eng"]), "extra": True} for x in found.values()]
     fx = fetch_fx()
     if not fx["usdkrw"]:
@@ -365,15 +373,15 @@ def collect(cfg: dict, workers: int = 8, extra: list[str] = ()) -> dict:
     if len(recs) < 50:
         raise RuntimeError(f"해외 종목이 {len(recs)}개뿐")
     for r in recs:
-        r["mcap_eok"] = r["mcap_usd"] * fx["usdkrw"] / 1e8
+        r["mcap_eok"], r["small"] = r["mcap_usd"] * fx["usdkrw"] / 1e8, r["mcap_usd"] < o["big_mcap_busd"] * 1e9
     today, codes = now_kst(), [r["code"] for r in recs]
-    try:      # 하루에 90종목씩 돌아가며 새 공시 확인(나흘이면 한 바퀴). 실패해도 저장해 둔 공시를 쓴다
-        sec_us.refresh(codes, today, max_age=4, budget=90)
+    try:      # 하루에 220종목씩 돌아가며 새 공시 확인(나흘이면 한 바퀴). 실패해도 저장해 둔 공시를 쓴다
+        sec_us.refresh(codes, today, max_age=4, budget=220)
         sec_us.fill_yahoo(codes, today)
     except Exception as e:  # noqa: BLE001
         log.warning("SEC 갱신 실패(저장해 둔 공시 사용): %s", e)
     try:
-        est = yahoo_us.fetch_all(codes, today)
+        est = yahoo_us.fetch_all([r["code"] for r in recs if not r["small"]], today, rest=[r["code"] for r in recs if r["small"]])
     except Exception as e:  # noqa: BLE001
         log.warning("야후 추정치 실패: %s", e)
         est = {}
@@ -385,14 +393,14 @@ def collect(cfg: dict, workers: int = 8, extra: list[str] = ()) -> dict:
 
 FIELDS = ("code", "rcode", "name", "eng", "exchange", "sector", "industry", "price", "change_pct", "price_time", "mcap_usd", "per", "pbr", "roe",
           "margin", "rev_g", "q_rev_g", "qoq_rev", "q_g", "loss", "new_listing", "ret_3m", "ret_12m", "vol_annual", "consensus", "target", "cons_date", "summary", "pick",
-          "extra", "pre_gate", "weight_pct", "weight_why", "plan", "thesis", "bucket", "fwd_rev_g", "fwd_eps_g", "rev90", "n_est", "est_at", "fwd_per", "fcfy", "debt_ratio",
+          "extra", "small", "gap200", "pre_gate", "weight_pct", "weight_why", "plan", "thesis", "bucket", "fwd_rev_g", "fwd_eps_g", "rev90", "n_est", "est_at", "fwd_per", "fcfy", "debt_ratio",
           "fin_src", "fin_year")
 
 
 def brief(r: dict) -> dict:
     d = {k: r.get(k) for k in FIELDS}
     d["upside_pct"] = r["score"]["upside_pct"]
-    d["grade"], d["grade_label"], d["why"] = (r["score"].get(k) for k in ("grade", "grade_label", "why"))
+    d.update({k: r["score"].get(k) for k in ("grade", "grade_emoji", "grade_label", "why")})
     cl = [x[4] for x in r.get("_daily") or []][-63:]
     d["spark"] = cl[::3]
     d["fscore"] = [r["fscore"]["score"], r["fscore"]["known"]] if r.get("fscore") else None
@@ -403,14 +411,14 @@ def brief(r: dict) -> dict:
 def detail(r: dict) -> dict:
     """종목 화면을 열 때만 받는 자료: 점검표 항목별 결과 · 연도별 재무 · 1년 일봉"""
     keep = ("year", "end", "revenue", "op", "ni_parent", "ocf", "capex", "dps", "equity_parent", "liabilities")
-    return {"code": r["code"], "masters": r.get("masters"), "fscore": r.get("fscore"), "fin_cur": r.get("fin_cur"), "fin_src": r.get("fin_src"),
+    return {"code": r["code"], "process": r.get("process"), "masters": r.get("masters"), "fscore": r.get("fscore"), "fin_cur": r.get("fin_cur"), "fin_src": r.get("fin_src"),
             "fin": [{k: x.get(k) for k in keep} for x in r.get("_fin") or []], "chart": (r.get("_daily") or [])[-252:]}
 
 
-def live_quotes(min_busd: float = 50) -> dict:
-    """장중 시세용: {심볼: [가격, 등락률]} + 장 상태. 시총 기준을 넘는 회사와, 작아도 초고위험형 후보에 든 적 있는 종목"""
+def live_quotes(min_busd: float = 10) -> dict:
+    """장중 시세용: {심볼: [가격, 등락률]} + 장 상태. 시총 기준(설정의 overseas.min_mcap_busd 와 같게)을 넘는 회사와, 작아도 초고위험형 후보에 든 적 있는 종목"""
     from . import hot
-    L, busy = fetch_listing(), set(hot.load_codes())
+    L, busy = fetch_listing(min_busd=min_busd), set(hot.load_codes())
     big = pick_universe(L, min_busd)
     got = {x["code"] for x in big}
     lst = big + [x for x in L if x["code"] in busy and x["code"] not in got and x["type"] == "stock" and x["price"]]

@@ -1,11 +1,12 @@
-"""미국 대형주 '계속 갈아타기' 백테스트 → site/data/backtest_us.json
+"""미국 주식 '계속 갈아타기' 백테스트 → site/data/backtest_us.json
 
-- 매달(또는 매주) 그 시점 시총 상위 100종목에서 사이트와 같은 함수(strategy.portfolio_weights)로 상위 8종목을 다시 고른다.
+- 매달(또는 매주) 그 시점 시총 상위 600종목에서 사이트와 같은 함수(strategy.portfolio_weights)로 상위 8종목을 다시 고른다.
+  사이트는 시총 100억 달러 이상(약 870종목)에서 고르지만, 과거 시총은 근사이고 사라진 회사가 많아 600종목까지만 본다.
+  그중 상위 300종목(지금의 500억 달러 이상과 비슷한 수)이 점수의 기준이 되는 큰 회사, 나머지가 작은 회사(small)다.
 - 재무(가치·퀄리티·성장)는 SEC 공시에서 '그날까지 접수된' 숫자만 쓴다(sec_us.py). 과거 시점 기록이 없는 애널리스트 추정치·목표가는 빠진다
   → 성장은 최근 분기 매출 전년비·두 분기 증가 속도 두 가지로만 잰다.
-- 그 시점 시총 ≈ 수정주가 × 지금 주식 수(근사). 지금 시총이 작아진 회사도 넣으려고 상장사 목록을 넓게 받지만,
+- 그 시점 시총 ≈ 수정주가 × 지금 주식 수(근사). 시장이 커진 만큼 기준도 움직이게, 300위 회사를 지금의 500억 달러로 놓고 크기를 잰다. 지금 시총이 작아진 회사도 넣으려고 상장사 목록을 넓게 받지만,
   인수·상장폐지된 회사는 빠져 있어 생존편향이 조금 남는다 → 같은 후보를 똑같이 나눠 산 '후보 평균'과 비교해야 공정하다.
-- 변곡점 규칙: 종가가 200일 평균 아래면 팔고 다시 올라설 때까지 담지 않는다(가장 흔한 값, 결과를 보고 고르지 않음).
 - 신호는 그날 종가, 매매는 다음 거래일 종가. 달러 기준·배당 제외·세금 제외.
 """
 from __future__ import annotations
@@ -25,8 +26,8 @@ from .util import log, now_kst, session
 
 ROOT = Path(__file__).resolve().parents[1]
 BIG = ["NVDA", "AAPL", "GOOGL", "META", "TSLA", "AMZN", "MSFT"]
-POOL, MA, WIDE = 100, 200, 300       # WIDE: 묶음별 비교(value_study)는 더 넓은 300종목으로
-SHARED = ("before", "cycle", "pen0")                         # config 의 국내 변형 중 미국에도 똑같이 돌려 보는 것
+POOL, LARGE, MA = 600, 300, 200                              # LARGE: 큰 회사로 보는 순위
+SHARED = ("before", "big", "nosize", "noma", "nocut")        # config 의 국내 변형 중 미국에도 똑같이 돌려 보는 것
 
 
 def load(start: str, min_busd: float = 3.0, pages: int = 12, workers: int = 10):
@@ -83,13 +84,15 @@ def signal_days(dates: list[str], freq: str) -> list[int]:
 class Pool:
     """t일 종가 기준 시총 상위 n종목과 점수 재료(그날까지 알 수 있던 것만)."""
 
-    def __init__(self, P, shares, codes, names, sectors, fin, fx, dates, ma, ma60, actual=us.ACTUAL, fmemo=None):
-        self.__dict__.update(P=P, shares=shares, codes=codes, names=names, sectors=sectors, fin=fin, fx=fx, dates=dates, ma=ma, ma60=ma60, actual=actual)
-        self.memo, self.fmemo = {}, {} if fmemo is None else fmemo
+    def __init__(self, P, shares, codes, names, sectors, fin, fx, dates, ma, ma60, big_usd):
+        self.__dict__.update(P=P, shares=shares, codes=codes, names=names, sectors=sectors, fin=fin, fx=fx, dates=dates, ma=ma, ma60=ma60, big_usd=big_usd)
+        self.memo, self.fmemo, self.actual = {}, {}, us.ACTUAL
 
     def other(self, actual):
         """같은 자료로 성장 계산식만 바꾼 후보(계산식에 얼마나 민감한지 보려고)"""
-        return Pool(self.P, self.shares, self.codes, self.names, self.sectors, self.fin, self.fx, self.dates, self.ma, self.ma60, actual, self.fmemo)
+        p = copy.copy(self)
+        p.memo, p.actual = {}, actual
+        return p
 
     def top(self, t: int, n: int) -> list[int]:
         old = ~np.isnan(self.P[:, t - 251]) & ~np.isnan(self.P[:, t])
@@ -109,14 +112,16 @@ class Pool:
 
     def at(self, t: int, n: int = POOL) -> list[dict]:
         if (t, n) not in self.memo:
-            P, out = self.P, []
-            for i in self.top(t, n):
+            P, out, top = self.P, [], self.top(t, n)
+            cap = [float(P[i, t] * self.shares[i]) for i in top]
+            for k, i in enumerate(top):
                 f, c = self.fund(i, t), self.codes[i]
                 roe = f["ep"] / f["bp"] * 100 if f["ep"] is not None and (f["bp"] or 0) > 0 else None
-                out.append({"code": c, "name": self.names[c], "group": c, "sector": self.sectors[c], "mcap_eok": 1e9, **f, "roe": roe,
+                out.append({"code": c, "name": self.names[c], "group": c, "sector": self.sectors[c], "mcap_eok": 1e9, "small": k >= LARGE, **f, "roe": roe,
+                            "mcap_usd": cap[k] / cap[min(LARGE, len(cap)) - 1] * self.big_usd,
                             "is_financial": self.sectors[c] == "금융", "mom": P[i, t - 20] / P[i, t - 251] - 1, "ret_3m": (P[i, t] / P[i, t - 62] - 1) * 100,
                             "vol_annual": float(np.std(np.diff(np.log(P[i, t - 250:t + 1])))) * 252 ** 0.5 * 100,
-                            "trend_break": bool(P[i, t] < self.ma[i, t]), "turned": bool(P[i, t] > self.ma60[i, t]),
+                            "trend_break": bool(P[i, t] < self.ma[i, t]), "gap200": float(P[i, t] / self.ma[i, t] - 1) * 100, "turned": bool(P[i, t] > self.ma60[i, t]),
                             "score": {"grade": "white", "total": 0, "quality_fails": []}})
             us.add_growth_and_quality(out, forward=(), actual=self.actual)
             self.memo[t, n] = out
@@ -221,14 +226,14 @@ def run(cfg: dict, out: Path, data=None, fin=None, fx=None) -> dict:
     eq = 1 - (cfg["cash"].get("fixed_pct") or 20) / 100
     after = [d for d in mdays if d >= t0]
 
-    pool = Pool(P, shares, codes, names, sectors, fin, fx, dates, ma, mean_of(60))
-    if fin is None:      # 한 번이라도 상위 300위에 든 회사의 공시를 받는다(일주일 안에 받은 것은 그대로)
-        need = sorted({codes[i] for d in after for i in pool.top(d, WIDE)} | {codes[i] for d in wdays if d >= t0 for i in pool.top(d, POOL)})
+    pool = Pool(P, shares, codes, names, sectors, fin, fx, dates, ma, mean_of(60), cfg["overseas"]["big_mcap_busd"] * 1e9)
+    if fin is None:      # 한 번이라도 상위 600위에 든 회사의 공시를 받는다(일주일 안에 받은 것은 그대로)
+        need = sorted({codes[i] for d in {*after, *(d for d in wdays if d >= t0)} for i in pool.top(d, POOL)})
         sec_us.refresh(need, now_kst(), max_age=6)
         pool.fin = {c: sec_us.load(c) for c in need}
     if fx is None:
         pool.fx = sec_us.FX(session(), days=(date.today() - date.fromisoformat(bt["start"])).days + 30)
-    cover = [sum(1 for x in pool.at(d) if x["ep"] is not None) / POOL for d in after]
+    cover = [sum(x["ep"] is not None for x in L) / len(L) for L in (pool.at(d) for d in after)]
     log.info("  재무가 있는 후보: 평균 %.0f%% (처음 %.0f%% · 끝 %.0f%%)", sum(cover) / len(cover) * 100, cover[0] * 100, cover[-1] * 100)
 
     base_cfg = us.config_for(cfg)
@@ -247,21 +252,21 @@ def run(cfg: dict, out: Path, data=None, fin=None, fx=None) -> dict:
         return f
 
     def even(t, prev):
-        return {codes[i]: 1 / POOL for i in pool.top(t, POOL)}
+        L = pool.top(t, POOL)
+        return {codes[i]: 1 / len(L) for i in L}
     S = "strategy.selection."
-    kr_gate = cfg["strategy"]["selection"].get("min_value") or 40
-    spec = [("now", "지금 방식", "매달 말 점수 상위 8종목. 200일 평균 아래로 꺾인 종목은 팔되, 싸고 튼튼하면 5점만 깎고 후보로 둠", mdays, lambda: chooser(), eq),
-            ("ours", "200일선은 안 봄", "매달 말 점수 상위 8종목으로 교체만", mdays, lambda: chooser({S + "cycle_exit": False, S + "trend_penalty": 0}), eq),
-            ("gate40", "국내처럼 비싼 종목 빼기", f"가치 {kr_gate}점 미만은 담지 않음(국내에 쓰는 기준). 미국에서는 크게 오른 종목 대부분이 늘 비싸 보여 오히려 나빴다", mdays,
-             lambda: chooser({S + "min_value": kr_gate}), eq),
+    spec = [("now", "지금 방식", "매달 말 점수 상위 8종목. 200일 평균 아래로 꺾였거나 작은 회사면 빼지 않고 벗어난 만큼 점수를 깎음", mdays, lambda: chooser(), eq),
+            ("gate40", "국내처럼 비싸면 깎기", "가치가 40점에서 모자란 만큼 점수를 깎음(국내에 쓰는 기준). 미국에서는 크게 오른 종목 대부분이 늘 비싸 보인다", mdays,
+             lambda: chooser({S + "minus.value": cfg["strategy"]["selection"]["minus"]["value"]}), eq),
             ("weekly", "매주 교체", "지금 방식을 매주 적용", wdays, lambda: chooser(), eq),
             ("trend", "추세만(재무 없이)", "성장·가치·퀄리티를 빼고 추세 25 : 안정성 5 로만 고름", mdays,
-             lambda: chooser({S + "value_exempt": None, S + "weights": {"quality": 0, "value": 0, "growth": 0, "trend": 25, "low_vol": 5}}), eq),
+             lambda: chooser({S + "weights": {"quality": 0, "value": 0, "growth": 0, "trend": 25, "low_vol": 5}}), eq),
             ("hold", "안 바꾸고 보유", "2017년 봄에 고른 8종목을 끝까지 보유", mdays, lambda: chooser(once=True), eq),
-            ("pool", "후보 100종목 똑같이", "고르지 않고 그 시점 시총 상위 100종목을 같은 비중으로(비교 기준)", mdays, lambda: even, 1.0)]
+            ("pool", f"후보 {POOL}종목 똑같이", f"고르지 않고 그 시점 시총 상위 {POOL}종목을 같은 비중으로(비교 기준)", mdays, lambda: even, 1.0)]
     for v in bt.get("variants") or []:
-        if v["id"] in SHARED:
-            spec.append((v["id"], v["name"], v.get("desc", ""), mdays, lambda v=v: chooser({k: x for k, x in v["set"].items() if not k.endswith(".min_value")}), eq))
+        if v["id"] in SHARED:      # 가치 기준은 국내에만 쓴다
+            sets = {k: {**x, "value": None} if k == S + "cut" else x for k, x in v["set"].items()}
+            spec.append((v["id"], v["name"], v.get("desc", "").replace("비싼 종목(가치 40점 미만), ", ""), mdays, lambda sets=sets: chooser(sets), eq))
     for vid, nm, keys in (("g_accel", "성장 계산: 계절 영향 뺌", ("q_rev_g", "accel")), ("g_yoy", "성장 계산: 1년 전 비교만", ("q_rev_g",))):
         spec.append((vid, nm, "지금 방식에서 분기 매출로 성장을 재는 식만 바꿈 — 결과가 계산식에 얼마나 민감한지 보려는 것", mdays, lambda keys=keys: chooser(pl=pool.other(keys)), eq))
     for vid, nm, n in (("quarterly", "분기마다 교체", 3), ("yearly", "1년마다 교체", 12)):
@@ -293,7 +298,7 @@ def run(cfg: dict, out: Path, data=None, fin=None, fx=None) -> dict:
     V["hold"].update(range=[round(hs[0] * 100, 1), round(hs[-1] * 100, 1)], median=round(hs[len(hs) // 2] * 100, 1),
                      beat=[int(sum(a > b for a, b in sweep)), len(sweep)])
     log.info("  보유 시작 달 24가지: %s", V["hold"]["range"] + [V["hold"]["median"]] + V["hold"]["beat"])
-    # 200일선 아래 가치주 묶음 비교: 매달 상위 300종목
+    # 200일선 아래 가치주 묶음 비교: 매달 큰 회사(상위 300종목)
     ix = {d: k for k, d in enumerate(after)}
 
     def fwd(k, c, h):
@@ -303,16 +308,16 @@ def run(cfg: dict, out: Path, data=None, fin=None, fx=None) -> dict:
         a_, b_ = P[i, after[k]], P[i, after[k + h]]
         return float(b_ / a_ - 1) if a_ == a_ and b_ == b_ else None
     pos = {c: k for k, c in enumerate(codes)}
-    study = value_study([pool.at(d, WIDE) for d in ix], sel_, fwd)
+    study = value_study([pool.at(d)[:LARGE] for d in ix], sel_, fwd)
     for g in study["groups"]:
         log.info("  묶음 %s n=%d %s", g["name"], g["n"], {h: (x["ex"], x["t"], x["win"]) for h, x in g["h"].items()})
-    res = {"generated_at": now_kst().strftime("%Y-%m-%d %H:%M KST"), "n_stocks": len(codes), "excluded": bad, "variants": V, "study": study,
+    res = {"generated_at": now_kst().strftime("%Y-%m-%d %H:%M KST"), "version": sel_.get("version"), "n_stocks": len(codes), "excluded": bad, "variants": V, "study": study,
            "coverage_pct": round(sum(cover) / len(cover) * 100, 1),
            "benchmark": {"name": "S&P500(가격지수)", "months": bm, "nav": [round(x, 4) for x in bnav], "stats": stats(bnav, br, rf_m),
                          "split": split_stats(bm, br, br, rf_m, cut)},
            "big": big_names(P, codes, names, ma, dates, t0, mdays, cost, rf_d),
            "warnings": ["재무는 SEC 공시에서 그날까지 접수된 숫자만 썼고, 과거 기록이 없는 애널리스트 추정치는 빠졌습니다. 인수되거나 상장폐지된 회사가 없어 실제보다 좋게 나올 수 있으니, "
-                        "S&P500보다 '후보 100종목 똑같이'와 비교하는 쪽이 공정합니다."],
+                        f"S&P500보다 '후보 {POOL}종목 똑같이'와 비교하는 쪽이 공정합니다."],
            "assumptions": {"split": f"설계 기간 ~{cut}, 검증 기간 그 이후", "rule": "신호는 그날 종가, 매매는 다음 거래일 종가",
                            "cost": "매수·매도 각각 0.15%", "ccy": "달러 기준 · 배당·환율·양도세 제외", "cash": f"채권·현금 {100 - eq * 100:.0f}%, 연 {rf * 100:.1f}%",
                            "cap": "그 시점 시총은 수정주가 × 지금 주식 수로 근사"}}

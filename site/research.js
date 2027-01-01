@@ -3,7 +3,7 @@
    이 사이트는 Claude 를 부르지 않는다. 주인이 Claude 앱에서 물어보면 .claude/skills/stock-research 대로 조사해 저장소에 올린다.
    글은 모두 AI 가 쓴 것이라 반드시 esc() 로 넣고, 링크는 http(s) 주소만 건다. */
 "use strict";
-const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf, search, indexNow, inUse }) => {
+const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf, search, indexNow, upNext, inUse }) => {
   const seg = location.pathname.split("/").filter(Boolean)[0], deployed = location.hostname.endsWith("github.io") && seg;
   const repo = deployed ? `${location.hostname.split(".")[0]}/${seg}` : "hunyam15-ux/club-stock-ranker";
   const EDS = {}, PICK = {};
@@ -66,7 +66,7 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     return `<article class="pick ai">
       <div class="pick-h"><div class="pick-title"><span class="rkb">${i + 1}</span><div><h3>${esc(p.name)}</h3><span class="tiny muted">${flag(p.market)}${esc(p.sector)}</span></div></div>
         <div class="pick-price"><b data-now="${k}">${nowPrice(p)}</b><span class="tiny muted" data-since="${k}" data-word="추천">${sinceText(p)}</span></div></div>
-      <div class="ai-tags">${badge(act)}<span class="tag">${CONV[p.conviction] || ""}</span><span class="tag">${esc(p.horizon)}</span>${x && x.weight ? `<span class="tag">기본형 ${x.weight.toFixed(1)}%</span>` : ""}</div>
+      <div class="ai-tags">${badge(act)}<span class="tag">${CONV[p.conviction] || ""}</span><span class="tag">${esc(p.horizon)}</span>${isNum(p.rank) ? `<span class="tag">점수표 ${n0(p.rank)}위 · ${p.score.toFixed(0)}점</span>` : ""}${x && x.weight ? `<span class="tag">기본형 ${x.weight.toFixed(1)}%</span>` : ""}</div>
       <p class="ai-one">${esc(p.one_line)}</p>
       <dl class="ai-dl"><dt>고른 이유</dt><dd>${esc(p.why)}</dd><dt>걱정</dt><dd>${esc(p.worry)}</dd><dt>${p.action === "split" ? "사는 방법" : "살 조건"}</dt><dd>${esc(p.entry)}</dd></dl>${loose(p.unchecked)}
       ${c ? '<p class="tiny muted ai-con">앤트로픽(Claude를 만든 회사) 지분이 있거나 사기로 한 회사입니다.</p>' : ""}
@@ -85,22 +85,35 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
       : age >= 10 ? `AI 추천은 조사한 지 ${age}일이 지났습니다. 그 사이 나온 실적과 뉴스는 들어 있지 않습니다. ${again}` : "";
     return text && `<div class="banner" style="margin:0 0 14px">${text}</div>`;
   }
+  // 조사할 종목을 정한 방법. 2027-01-01 회차까지는 여섯 기준으로 추린 뒤 Claude 가 골랐고(shortlist), 그 뒤로는 점수표 위에서부터 차례로 들어간다
+  function chosen(e) {
+    const F = e.funnel, all = `국내 ${n0(F.kr)}종목과 미국 ${n0(F.us)}종목`;
+    if (isNum(F.shortlist)) return {
+      lead: `${all}의 숫자를 견줘 ${n0(F.shortlist)}개를 추리고, 그중 ${F.deep}개는 실적 발표와 뉴스를 찾아 읽었습니다.`,
+      path: `${n0(F.kr + F.us)}종목 → ${n0(F.shortlist)} → ${F.deep} → ${F.picks}`, out: "처음에 뺀 종목",
+      steps: [["숫자로 추리기", `${all} 가운데 크기·적자 같은 기본 조건을 통과한 ${n0(F.eligible)}종목${e.ask ? "을 모두 후보로 둡니다. 주제가 있으면 여섯 기준으로 거르지 않습니다." : `에서, 아래 여섯 기준의 상위 ${(e.previous || []).length ? "종목과 지난 추천을 합쳐 " : ""}${F.shortlist}종목을 남깁니다. 여기까지는 계산만 합니다.`}`],
+        ["조사할 종목 정하기", `Claude가 ${F.shortlist}종목의 숫자를 견줘 ${F.deep}종목과 꼭 확인할 질문을 정합니다.`]] };
+    const line = ["점수로 줄 세우기", `${all}을 같은 기준의 점수로 한 줄로 세웁니다. 작은 회사도 함께 들어 있습니다.`], path = `${n0(F.kr + F.us)}종목 → 점수 순서로 ${F.deep} → ${F.picks}`, out = "주제에 맞지만 넘긴 종목";
+    if (e.ask) return { lead: `${all}을 점수 순서로 세우고, 위에서부터 주제에 맞는 ${F.deep}종목의 실적 발표와 뉴스를 찾아 읽었습니다.`, path, out,
+      steps: [line, ["조사할 종목 정하기", `Claude가 위에서부터 ${n0(F.listed)}종목을 보며 주제에 맞는 종목을 차례로 고르고, 꼭 확인할 질문을 정합니다.`]] };
+    return { lead: `${all}을 점수 순서로 세우고, 위에서부터 ${F.top}종목${F.again ? `과 지난 추천 ${F.again}종목` : ""}${F.deep < F.top + (F.again || 0) ? ` 가운데 ${F.deep}종목` : ""}의 실적 발표와 뉴스를 찾아 읽었습니다.`, path, out,
+      steps: [line, ["조사할 종목 정하기", `위에서부터 ${F.top}종목${F.again ? `에, 그 안에 없는 지난 추천 ${F.again}종목을 더합니다` : "을 차례로 정합니다"}. 같은 그룹은 점수가 가장 높은 하나만 봅니다. Claude는 종목을 고르지 않고 확인할 질문만 정합니다.`]] };
+  }
   function editionHtml(e) {
-    const F = e.funnel, M = e.market, top = (newest() || {}).id === e.id;
+    const F = e.funnel, M = e.market, top = (newest() || {}).id === e.id, C = chosen(e);
     const how = `<ol class="steps4 six">
-        <li><b>1. 숫자로 추리기</b><span>국내 ${n0(F.kr)}종목과 미국 ${n0(F.us)}종목 가운데 크기·적자 같은 기본 조건을 통과한 ${n0(F.eligible)}종목${e.ask ? "을 모두 후보로 둡니다. 주제가 있으면 여섯 기준으로 거르지 않습니다." : `에서, 아래 여섯 기준의 상위 ${(e.previous || []).length ? "종목과 지난 추천을 합쳐 " : ""}${F.shortlist}종목을 남깁니다. 여기까지는 계산만 합니다.`}</span></li>
-        <li><b>2. 조사할 종목 정하기</b><span>Claude가 ${F.shortlist}종목의 숫자를 견줘 ${F.deep}종목과 꼭 확인할 질문을 정합니다.</span></li>
+        ${C.steps.map(([t, d], i) => `<li><b>${i + 1}. ${t}</b><span>${d}</span></li>`).join("")}
         <li><b>3. 찾아 읽기</b><span>종목마다 실적 발표·공시·뉴스를 검색해 사야 할 이유와 사면 안 될 이유를 모두 씁니다.</span></li>
         <li><b>4. 따로 검토하기</b><span>검토자 역할을 맡은 Claude가 가장 약한 근거와 빠뜨린 위험을 지적합니다.</span></li>
         <li><b>5. 최종 결정</b><span>조사와 검토를 모두 읽고 고릅니다. 살 만한 종목이 적으면 적게 고릅니다.</span></li>
         <li><b>6. 숫자 대조</b><span>코드가 출처를 다시 열어 숫자가 정말 있는지 확인합니다. 근거가 없는 주장은 지웁니다.</span></li></ol>
-      ${e.ask ? "" : `<div class="memo-t" style="margin-top:20px">숫자로 추릴 때 본 여섯 기준</div>
-      <dl class="ai-dl wide">${Object.values(e.lenses || {}).map((l) => `<dt>${esc(l.name)}</dt><dd>${esc(l.desc)}</dd>`).join("")}</dl>`}
+      ${e.ask || !e.lenses ? "" : `<div class="memo-t" style="margin-top:20px">숫자로 추릴 때 본 여섯 기준</div>
+      <dl class="ai-dl wide">${Object.values(e.lenses).map((l) => `<dt>${esc(l.name)}</dt><dd>${esc(l.desc)}</dd>`).join("")}</dl>`}
       <div class="memo-t" style="margin-top:20px">이번 회차의 기록</div>${madeBy(e)}`;
     const old = e.previous || [], out = (e.passed || []).filter((x) => x.why);
     return `<section class="ai-top"><div class="kick">${esc(models(e))}이 고른 종목 · ${day(e.at)} 조사</div>
         ${e.ask ? `<p class="ai-ask">요청한 주제: ${esc(e.ask)}</p>` : ""}<h1>${esc(e.headline)}</h1>
-        <p>국내 ${n0(F.kr)}종목과 미국 ${n0(F.us)}종목의 숫자를 견줘 ${n0(F.shortlist)}개를 추리고, 그중 ${F.deep}개는 실적 발표와 뉴스를 찾아 읽었습니다. 숫자가 든 근거 ${num(e)}건은 코드가 출처와 다시 대조했습니다.</p></section>
+        <p>${C.lead} 숫자가 든 근거 ${num(e)}건은 코드가 출처와 다시 대조했습니다.</p></section>
       ${top ? notice(inUse()) : ""}
       <div class="picks">${e.picks.map((p, i) => pickCard(e, p, i)).join("")}</div>
       ${e.picks.length ? "" : '<div class="card sec"><p class="muted">이번에는 살 만하다고 볼 종목을 찾지 못했습니다.</p></div>'}
@@ -108,11 +121,11 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
       ${e.dropped.length ? `<div class="sec-h"><h2>조사했지만 고르지 않은 종목</h2></div><div class="ai-rows">${e.dropped.map((x) => row(e.stocks[x.code] ? `#/ai/${e.id}/${x.code}` : stockHref(x), x.name, x.why)).join("")}</div>` : ""}
       <div class="folds" style="margin-top:20px">
         ${top ? recordFold() : ""}
-        ${fold("ai-how", "어떻게 골랐나", `${n0(F.kr + F.us)}종목 → ${n0(F.shortlist)} → ${F.deep} → ${F.picks}`, how)}
+        ${fold("ai-how", "어떻게 골랐나", C.path, how)}
         ${fold("ai-mkt", "시장은 이렇게 봤습니다", M.kospi ? esc(M.kospi.text.split(", ").slice(2, 3).map((t) => "코스피 " + t).join("")) : "", `<p class="ai-p">${esc(e.market_read)}</p><p class="ai-p"><b>함께 흔들리는 종목</b> ${esc(e.overlap)}</p>
           <dl class="ai-dl wide">${Object.values(M).map((x) => `<dt>${esc(x.label)}</dt><dd>${esc(x.text)}</dd>`).join("")}</dl>`)}
         ${(e.gaps || []).length ? fold("ai-gap", "확인하지 못한 것", `${e.gaps.length}가지`, list(e.gaps)) : ""}
-        ${out.length ? fold("ai-out", "처음에 뺀 종목", `${out.length}종목과 이유`, `<div class="ai-rows in">${out.map((x) => row(stockHref(x), x.name, x.why)).join("")}</div>`) : ""}
+        ${out.length ? fold("ai-out", C.out, `${out.length}종목과 이유`, `<div class="ai-rows in">${out.map((x) => row(stockHref(x), x.name, x.why)).join("")}</div>`) : ""}
       </div>`;
   }
   function madeBy(e) {
@@ -161,7 +174,7 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     $app.innerHTML = `<a class="back" href="${e.kind === "picks" ? `#/ai/${esc(id)}` : "#/ai"}">← ${e.kind === "picks" ? `${day(e.at)} 조사` : "리서치"}</a>
       ${more.length ? `<div class="ai-names"><small>함께 조사한 종목</small>${more.map(([c, x]) => `<a href="#/ai/${esc(id)}/${esc(c)}">${esc(x.name)}</a>`).join("")}</div>` : ""}
       ${miss.length ? `<div class="banner" style="margin:0 0 14px">${miss.map((x) => `${esc(x.name)}: ${esc(x.why)}`).join("<br>")}</div>` : ""}
-      <div class="card"><div class="dhead"><div><h1>${esc(s.name)}</h1><div class="meta">${esc(code)} · ${s.market === "US" ? "미국" : "국내"} ${esc(s.exchange)} · ${esc(s.sector)}</div></div>
+      <div class="card"><div class="dhead"><div><h1>${esc(s.name)}</h1><div class="meta">${esc(code)} · ${s.market === "US" ? "미국" : "국내"} ${esc(s.exchange)} · ${esc(s.sector)}${isNum(s.rank) ? ` · 조사할 때 점수표 ${n0(s.rank)}위(${s.score.toFixed(0)}점)` : ""}</div></div>
           <div class="dprice"><div class="p" data-now="${k}">${nowPrice(s)}</div><div class="small muted" data-since="${k}" data-word="${word}">${sinceText(s, word)}</div></div></div>
         <div class="ai-verdict"><div class="ai-tags">${verdict}</div><p class="ai-one">${esc(d.conclusion)}</p>
           ${pick ? `<dl class="ai-dl"><dt>고른 이유</dt><dd>${esc(pick.why)}</dd><dt>걱정</dt><dd>${esc(pick.worry)}</dd><dt>${pick.action === "split" ? "사는 방법" : "살 조건"}</dt><dd>${esc(pick.entry)}</dd></dl>` : no ? `<dl class="ai-dl"><dt>뺀 이유</dt><dd>${esc(no.why)}</dd></dl>` : ""}${loose([...new Set([...(d.unchecked || []), ...((pick || {}).unchecked || [])])])}</div></div>
@@ -187,6 +200,12 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     const L = e.studied.filter((s) => e.picks.some((p) => p.code === s.code) === picked);
     return L.length ? `<div class="ai-names">${label ? `<small>${label}</small>` : ""}${L.map((s) => `<a href="#/ai/${esc(e.id)}/${esc(s.code)}">${esc(s.name)}</a>`).join("")}</div>` : "";
   }
+  // 주제 없이 새로 뽑으면 조사할 종목을 미리 보여 준다
+  function nextHtml() {
+    const N = upNext((newest() || {}).picks || []), name = (x) => `<a href="${esc(stockHref(x))}">${esc(x.name)}${isNum(x.score) ? ` <span class="muted">${x.score.toFixed(0)}점</span>` : ""}</a>`;
+    return !N || !N.top.length ? "" : `<div class="ai-names next"><small>지금 새로 뽑으면 조사할 종목: 점수표 위에서부터 ${N.top.length}종목</small>${N.top.map(name).join("")}</div>
+      ${N.again.length ? `<div class="ai-names next"><small>그리고 지난 추천을 다시 봅니다</small>${N.again.map(name).join("")}</div>` : ""}`;
+  }
   async function page(pre) {       // pre: 미리 골라 둘 종목코드, 또는 new(새로 뽑기)
     const first = pre && (stockOf("KR", pre) || stockOf("US", pre)), sel = first ? [{ code: first.code, name: first.name }] : [];
     let theme = pre === "new";
@@ -200,7 +219,7 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     const box = document.getElementById("aif");
     const draw = () => {
       $app.querySelectorAll("[data-t]").forEach((b) => b.classList.toggle("on", !!+b.dataset.t === theme));
-      box.innerHTML = (theme ? `<label>주제 <span class="muted">적지 않으면 기본형에 담을 추천을 새로 뽑습니다</span><input id="aiw" maxlength="200" placeholder="예: 배당을 많이 주는 국내 종목"></label>`
+      box.innerHTML = (theme ? `<label>주제 <span class="muted">적지 않으면 기본형에 담을 추천을 새로 뽑습니다</span><input id="aiw" maxlength="200" placeholder="예: 배당을 많이 주는 국내 종목"></label>${nextHtml()}<p class="small muted">주제를 적으면 점수표 위에서부터 주제에 맞는 종목을 골라 조사합니다.</p>`
         : `<label>종목 이름이나 코드 <span class="muted">최대 3개</span><input id="aiq" type="search" autocomplete="off" placeholder="예: SK하이닉스, MU"></label><div id="ais"></div><div class="ai-names" id="aic"></div>
            <label>궁금한 점 <span class="muted">적지 않아도 됩니다</span><input id="aiw" maxlength="300" placeholder="예: 메모리 가격이 꺾였나?"></label>`)
         + `<div class="ai-say"><small>Claude에게 보낼 문장</small><p id="aisay"></p></div><button class="chip on" id="aigo"></button>

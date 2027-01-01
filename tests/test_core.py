@@ -8,12 +8,12 @@ from collector.util import parse_korean_amount, round_tick, to_num
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load((ROOT / "config" / "scoring.yaml").read_text(encoding="utf-8"))
-for _k, _v in next(v for v in CFG["backtest"]["variants"] if v["id"] == "balanced")["set"].items():   # 균형형 규칙 단위 테스트
-    _n = CFG
-    for _p in _k.split(".")[:-1]:
-        _n = _n[_p]
-    _n[_k.split(".")[-1]] = _v
-
+# 균형형 규칙(다섯 항목 균형, 재무·섹터 제한, 비중 상한)의 단위 테스트. config 의 숫자가 바뀌어도 시험은 그대로여야 한다
+CFG["strategy"]["selection"].update(weights={"quality": 30, "value": 25, "growth": 15, "trend": 20, "low_vol": 10}, minus=None, value_slots=None, focus=None, require_quality=True)
+CFG["strategy"]["max_weight_pct"] = 15
+CFG["strategy"]["quality_gate"]["enabled"] = True
+CFG["strategy"]["diversification"].update(max_per_sector=2, max_sector_pct=40)
+CFG["strategy"]["core_satellite"].update(core_min_mcap_eok=100000, core_size=4, satellite_size=2)
 
 
 # ------------------------------------------------------------- 시트
@@ -228,11 +228,11 @@ def test_quality_gate_masters_and_erc():
 
 
 def test_pool_selection():
-    """후보군 방식: 소형주 제외, 목표가 여력 없는 종목 제외, 등급 정원과 무관하게 대형주로 코어를 채운다."""
+    """후보군 방식: 크기와 목표가는 점수를 깎을 뿐 빼지 않고, 등급 정원과 무관하게 대형주로 코어를 채운다."""
     import copy
     C = copy.deepcopy(CFG)
     C["strategy"]["quality_gate"]["enabled"] = False
-    C["strategy"]["selection"].update(min_mcap_eok=5000, min_score=0, min_value=None)
+    C["strategy"]["selection"].update(min_score=0, minus={"size": {"big": 5000, "per": 10, "max": 20}, "target": {"need": 10, "per": 4, "max": 40}})
     C["strategy"]["core_satellite"]["core_min_mcap_eok"] = 20000
     C["strategy"]["core_satellite"].update(core_size=4, satellite_size=2)
 
@@ -243,9 +243,10 @@ def test_pool_selection():
     st = [mk("small", 1500, 2, 0.9), mk("a", 90000, 8, 0.3), mk("b", 50000, 9, 0.2), mk("c", 40000, 10, 0.1),
           mk("d", 30000, 11, 0.0), mk("exp", 80000, 5, 0.5, up=2), mk("m", 8000, 7, 0.2)]
     port = strategy.portfolio_weights(st, 40, C)
-    assert port["core"] == ["a", "b", "c", "d"] and port["satellite"] == ["m"]
-    assert "small" not in {e["code"] for e in port["log"]}
-    assert "목표가" in next(e for e in port["log"] if e["code"] == "exp")["why"]
+    assert port["core"] == ["a", "b", "c", "d"] and port["satellite"] == ["m", "small"]      # 작은 회사도 점수가 높으면 들어온다
+    by = {x["code"]: x["pick"] for x in st}
+    assert by["small"]["minus"] == [{"k": "size", "pts": 17.4, "note": "시총 1,500억 원(5,000억 원 미만)"}] and "minus" not in by["a"]
+    assert by["exp"]["minus"] == [{"k": "target", "pts": 32, "note": "목표가까지 2.0% 남음"}] and "이미 참" in next(e for e in port["log"] if e["code"] == "exp")["why"]
     assert st[1]["pick"]["trend"] > st[4]["pick"]["trend"]
     C["strategy"]["selection"]["min_score"] = 101
     assert not strategy.portfolio_weights(st, 40, C)["core"]

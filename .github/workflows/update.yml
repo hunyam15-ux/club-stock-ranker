@@ -22,7 +22,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 45   # 보통 15~20분. 바깥 서버가 멈춰도 다음 실행을 오래 막지 않게
+    timeout-minutes: 60   # 보통 25~30분. 바깥 서버가 멈춰도 다음 실행을 오래 막지 않게
     steps:
       - uses: actions/checkout@v4
 
@@ -37,7 +37,7 @@ jobs:
       - name: 테스트
         run: python -m pytest -q
 
-      # 코스피·코스닥 전 종목 분석 (약 10~20분). 결과(latest.json, stock/*.json)는 커밋하지 않고 바로 배포한다.
+      # 코스피·코스닥 전 종목 분석 (국내와 미국 합쳐 20~30분). 결과(latest.json, stock/*.json)는 커밋하지 않고 바로 배포한다.
       - name: 데이터 수집 (전 종목 → 점수·투자논리)
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}

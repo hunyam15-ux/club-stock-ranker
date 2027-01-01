@@ -66,12 +66,12 @@ def main(out: str):
     def fake_us(cfg, workers=8, extra=()):
         secs = ["반도체", "소프트웨어", "은행", "제약", "온라인 서비스", "소매", "보험", "방위"]
         rs = [us.derive({**rec(f"DM{i}", secs[i % 8], 1.1 + (i * 7 % 10) / 20, (1, 2, 3) if i % 6 else (1, -1, 2)), "name": f"데모해외{i}",
-                         "exchange": "NASDAQ", "change_pct": (i % 5) - 2, "mcap_usd": (60 - i) * 5e10, "summary": "가짜 설명."}, 0.1)
+                         "exchange": "NASDAQ", "change_pct": (i % 5) - 2, "mcap_usd": 1.2e13 / (i + 1) ** 1.7, "summary": "가짜 설명."}, 0.1)
               for i in range(60)]
         rs += [us.derive({**rec(c, "소프트웨어", (0.7, 1.3, 1.6)[i % 3], (1, 2, 3)), "name": f"데모거래{c[2:]}", "exchange": "NASDAQ", "change_pct": (i % 5) - 2, "mcap_usd": 2e10, "summary": "가짜 설명.",
                           "extra": True}, 0.1) for i, c in enumerate(extra)]
         for r in rs:
-            r["mcap_eok"] = r["mcap_usd"] * 1300 / 1e8
+            r["mcap_eok"], r["small"] = r["mcap_usd"] * 1300 / 1e8, r["mcap_usd"] < cfg["overseas"]["big_mcap_busd"] * 1e9
         fin = fake_fin([(r, None) for r in rs])
         sec_us.live = lambda code, day: (fin[code], "SEC")
         us.enrich(rs, "2026-06-30", OneToOne(), {r["code"]: {"fwd_rev_g": (i % 9 - 2) / 20, "fwd_eps_g": (i % 7 - 1) / 10, "rev90": (i % 5 - 2) / 20, "n": 20 + i,
@@ -87,8 +87,7 @@ def main(out: str):
             d["universe"]["min_listing"] = 10
         else:
             st = d["strategy"]
-            st["selection"].update(min_mcap_eok=0, min_score=0)
-            st["core_satellite"]["core_min_mcap_eok"] = 5000
+            st["selection"]["min_score"] = 40
             st["quality_gate"]["enabled"] = False
         return d
     M.load_yaml = cfg

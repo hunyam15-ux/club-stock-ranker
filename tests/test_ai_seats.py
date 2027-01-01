@@ -13,7 +13,7 @@ from .test_pipeline import install
 
 CFG = yaml.safe_load((M.ROOT / "config" / "scoring.yaml").read_text(encoding="utf-8"))
 CFG["strategy"]["core_satellite"].update(core_size=8)
-CFG["strategy"]["selection"].update(min_score=0, min_mcap_eok=0, min_value=None, value_exempt=None, value_slots=None, min_upside_pct=None, focus={"temperature": 5, "min_pct": 2})
+CFG["strategy"]["selection"].update(min_score=0, value_slots=None, cut=None, focus={"temperature": 5, "min_pct": 2})
 CFG["strategy"]["ai_picks"] = {"enabled": True, "seats": {"high": 1.5, "mid": 1, "low": 0.5}, "max_age_days": 90}
 TODAY = datetime(2027, 1, 20)
 
@@ -75,13 +75,27 @@ def test_picks_come_first_and_scores_fill_the_rest(tmp_path):
     kr[11]["score"]["grade"], us[11]["trend_break"] = "red", True            # 점수로는 못 들어오는 종목이어도 추천이면 담는다
     w, log, port, kr, us = run(aipicks.load(f, CFG["strategy"], 80, TODAY), kr, us)
     assert (w["K11"], w["U11"], w["U10"]) == (15, 10, 5)                       # 확신이 높을수록 자리가 크다
-    assert sorted(w) == ["K11", "K2", "K3", "K4", "U10", "U11", "U2", "U3"]   # 나머지 다섯 자리는 점수 순서
-    assert w["K2"] == w["U2"] > w["K3"]
-    for c, text in (("K0", "기다리기로 함 — 실적을 보고"), ("U0", "조사하고 뺌 — U0 이유"), ("K1", "처음에 뺌 — K1 이유"), ("U1", "지난 추천에서 뺌 — U1 이유")):
+    assert sorted(w) == ["K1", "K11", "K2", "K3", "U10", "U11", "U2", "U3"]   # 나머지 다섯 자리는 점수 순서. 조사하지 않고 넘긴 종목(K1)은 막지 않는다
+    assert w["K1"] > w["K2"] == w["U2"] > w["K3"]
+    for c, text in (("K0", "기다리기로 함 — 실적을 보고"), ("U0", "조사하고 뺌 — U0 이유"), ("U1", "지난 추천에서 뺌 — U1 이유")):
         assert log[c]["status"] == "out" and text in log[c]["why"]
     assert log["K11"]["bucket"] == log["U11"]["bucket"] == aipicks.SEAT and "K11" in port["core"]
     al = strategy.asset_allocation(kr, port, 20, None, CFG)
     assert al[0]["pct"] == pytest.approx(sum(s["weight_pct"] for s in kr))
+
+
+def test_ai_opinion_is_written_into_the_score_table(tmp_path):
+    """AI 가 고른 종목도 점수표 안에 점수 그대로 있다. 담은 종목이 '비쌈'으로, 빼기로 한 종목이 '매수 후보'로 보이지 않게 등급 자리에 AI 의 의견을 적는다"""
+    ai = aipicks.load(write(tmp_path / "r", picks("2027-01-10", [pick("K11"), pick("K1", "wait")], dropped=why("U0"))), CFG["strategy"], 80, TODAY)
+    kr, us = market("K"), market("U")
+    kr[11]["score"].update(grade="red", why="비싼 편(가치 20점) −20점", reason="비싼 편(가치 20점) −20점 / 성장 90점")
+    _, _, _, kr, us = run(ai, kr, us)
+    aipicks.mark(ai, kr + us)
+    by = {s["code"]: s["score"] for s in kr + us}
+    assert {c: (by[c]["grade"], by[c].get("grade_label")) for c in ("K11", "K1", "U0", "K2")} == {"K11": ("green", "AI 추천"), "K1": ("white", "AI 기다리기"), "U0": ("white", "AI가 뺌"), "K2": ("green", None)}
+    assert by["K11"]["total"] == 69 and by["U0"]["total"] == 80                                     # 점수는 바꾸지 않는다
+    assert by["K11"]["why"] == "AI가 조사해서 고름" and by["K11"]["reason"] == "AI가 조사해서 고름 / 비싼 편(가치 20점) −20점 / 성장 90점"
+    aipicks.mark(None, kr)                                                                          # 추천이 없으면 아무것도 적지 않는다
 
 
 def test_same_group_as_a_pick_is_left_out(tmp_path):
@@ -99,7 +113,7 @@ def test_pick_without_data_gives_its_seat_back(tmp_path):
     assert seen["K11"] == (10, None) and seen["U99"][0] == 0 and "받지 못해" in seen["U99"][1] and seen["K5"] == (0, None)
 
 
-def test_small_company_gets_in_only_as_a_pick(tmp_path):
+def test_company_below_the_floor_gets_in_only_as_a_pick(tmp_path):
     us = [*market("U"), rec("U50", 99, extra=True), rec("U51", 98, extra=True)]
     w, *_ = run(aipicks.load(write(tmp_path / "r", picks("2027-01-10", [pick("U51")])), CFG["strategy"], 80, TODAY), us=us)
     assert w["U51"] == 10 and "U50" not in w
@@ -147,6 +161,8 @@ def test_pipeline_seats_the_pick(tmp_path, monkeypatch):
     L, P = (json.loads((tmp_path / f).read_text(encoding="utf-8")) for f in ("latest.json", "portfolio.json"))
     s = next(s for s in L["stocks"] if s["code"] == "005930")
     assert s["bucket"] == aipicks.SEAT and s["weight_pct"] > 0 and next(x for x in P["stocks"] if x["code"] == "005930")["weight_pct"] == s["weight_pct"]
+    steps = json.loads((tmp_path / "stock" / "005930.json").read_text(encoding="utf-8"))["process"]
+    assert (s["score"]["grade_label"], s["score"]["total"]) == ("AI 추천", s["pick"]["score"]) and steps[-1]["name"].startswith("점수 ")
     ai = L["meta"]["portfolio"]["ai"]
     assert P["ai"] == ai and ai["id"] == day and [(p["code"], p["weight"]) for p in ai["picks"]] == [("005930", s["weight_pct"]), ("ZZZZ", 0)] and "out" not in ai
     assert sum(a["pct"] for a in P["allocation"]) == pytest.approx(100, abs=0.3)

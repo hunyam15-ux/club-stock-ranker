@@ -32,12 +32,12 @@ def test_backtest_runs_on_fake_data(tmp_path, monkeypatch):
     cfg_sc = yaml.safe_load((root / "config" / "scoring.yaml").read_text(encoding="utf-8"))
     cfg_set = yaml.safe_load((root / "config" / "settings.yaml").read_text(encoding="utf-8"))
     cfg_set["universe"]["min_mcap_eok"] = 0
-    cfg_sc["strategy"]["selection"]["min_mcap_eok"] = 0
     out = tmp_path / "bt.json"
     res = B.run(cfg_sc, cfg_set, out, fin_budget=0, months_back=30)
     assert res["mode"] == "naver" and res["warnings"]
-    v = res["variants"]["ours"]
+    v = res["variants"]["now"]
     assert v["months"] and len(v["nav"]) == len(v["months"]) and "cagr" in v["stats"]
-    assert set(res["variants"]) >= {"ours", "cycle", "yearly", "hold", "balanced", "no_cash"}
+    assert set(res["variants"]) == {v["id"] for v in cfg_sc["backtest"]["variants"]} >= {"now", "before", "yearly", "hold", "no_cash"}
+    assert res["version"] == cfg_sc["strategy"]["selection"]["version"]                 # 화면이 지금 규칙으로 잰 성적인지 알아보는 표시
     assert res["benchmark"]["nav"] and json.loads(out.read_text(encoding="utf-8"))["variants"]
     _ = fin_dir
