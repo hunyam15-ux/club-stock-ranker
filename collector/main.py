@@ -1,7 +1,8 @@
 """데이터 갱신 진입점:  python -m collector.main
 
-1) 모임 시트 읽기(실패 시 중단)  2) 코스피·코스닥 전체 목록 + 업종 분류
-3) 필터 통과 종목 + 모임 발표 종목 상세 수집(병렬)  4) 업종 벤치마크·목표가·점수
+1) 모임 시트 읽기(settings.yaml 의 sheet.enabled 가 true 일 때만. 켰는데 못 읽으면 중단)
+2) 코스피·코스닥 전체 목록 + 업종 분류
+3) 필터 통과 종목(시트를 켰으면 모임 발표 종목도) 상세 수집(병렬)  4) 업종 벤치마크·목표가·점수
 5) 상위 N종목 DART(희석·부채·대주주) 반영 후 재채점  6) 투자아이디어·Risk·목표가 근거 자동 작성
 7) site/data/latest.json, site/data/stock/{code}.json, history 스냅샷 저장
 """
@@ -305,14 +306,15 @@ def main(argv=None) -> int:
     sess = session()
     today = now_kst()
 
-    # 1) 시트 --------------------------------------------------------------
-    try:
-        text = fetch_csv(sess, cfg_set["sheet"]["id"], cfg_set["sheet"]["gid"])
-        club_stocks, sheet_stats = parse_sheet(text)
-    except Exception as e:  # noqa: BLE001
-        log.error("시트 읽기 실패 → 갱신 중단(기존 데이터 유지): %s", e)
-        return 2
-    club = {s.code: s for s in club_stocks}
+    # 1) 모임 시트(켰을 때만) ------------------------------------------------
+    club, sheet_stats = {}, None
+    if cfg_set["sheet"].get("enabled"):
+        try:
+            club_stocks, sheet_stats = parse_sheet(fetch_csv(sess, cfg_set["sheet"]["id"], cfg_set["sheet"]["gid"]))
+        except Exception as e:  # noqa: BLE001
+            log.error("시트 읽기 실패 → 갱신 중단(기존 데이터 유지): %s", e)
+            return 2
+        club = {s.code: s for s in club_stocks}
 
     # 2) 전체 목록 + 업종 ---------------------------------------------------
     try:
@@ -709,7 +711,7 @@ def main(argv=None) -> int:
         "generated_at": today.strftime("%Y-%m-%d %H:%M KST"),
         "price_as_of": price_dates[-1] if price_dates else None,
         "universe": {"listed": len(listing), "analyzed": len(recs), "excluded": excluded, "filters": ucfg},
-        "sheet": {"rows": sheet_stats["rows"], "club_stocks": len(club), "excluded": sheet_stats["foreign_or_no_ticker"]},
+        "sheet": {"rows": sheet_stats["rows"], "club_stocks": len(club), "excluded": sheet_stats["foreign_or_no_ticker"]} if sheet_stats else None,
         "dart_enabled": dart.enabled, "market": idx, "cash": cash, "macro": mac, "index_series": index_series,
         "portfolio": port, "my": my_res, "aggr": aggr, "hot": hot_now,
         "grade_counts": {g: sum(1 for r in recs if r["score"]["grade"] == g) for g in scoring.GRADES},

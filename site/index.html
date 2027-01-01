@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101013">
   <meta name="color-scheme" content="dark">
-  <title>매수 레이더 · 코스피·코스닥</title>
-  <meta name="description" content="투자모임 발표 종목의 매수 순위와 매매 전략 (투자 참고용)">
+  <title>매수 레이더 · AI 종목 리서치</title>
+  <meta name="description" content="Claude Opus가 실적 발표와 뉴스를 찾아 읽고 고른 국내·미국 종목과 그 근거 (투자 참고용)">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 2l6 11H2z%22 fill=%22%23e5322d%22/%3E%3C/svg%3E">
@@ -17,7 +17,8 @@
     <div class="wrap top-in">
       <a class="brand" href="#/"><span class="brand-mark">▲</span> 매수 레이더</a>
       <nav class="nav">
-        <a href="#/" data-nav="home">오늘</a>
+        <a href="#/" data-nav="home">AI 추천</a>
+        <a href="#/ai" data-nav="ai">리서치</a>
         <a href="#/day" data-nav="day">단타</a>
         <a href="#/rank" data-nav="rank">순위</a>
         <a href="#/map" data-nav="map">마켓맵</a>
@@ -28,19 +29,20 @@
     </div>
   </header>
   <nav class="tabbar">
-    <a href="#/" data-nav="home"><span class="ic">🏠</span>오늘</a>
+    <a href="#/" data-nav="home"><span class="ic">🏠</span>AI 추천</a>
+    <a href="#/ai" data-nav="ai"><span class="ic">🔎</span>리서치</a>
     <a href="#/day" data-nav="day"><span class="ic">⚡️</span>단타</a>
     <a href="#/rank" data-nav="rank"><span class="ic">📈</span>순위</a>
     <a href="#/map" data-nav="map"><span class="ic">🗺️</span>마켓맵</a>
-    <a href="#/sectors" data-nav="sectors"><span class="ic">🗂️</span>업종</a>
     <a href="#/my" data-nav="my"><span class="ic">💼</span>내 자산</a>
   </nav>
   <div id="status" class="wrap"></div>
   <main id="app" class="wrap"><p class="loading">데이터를 불러오는 중…</p></main>
   <footer class="foot">
     <div class="wrap">
-      <p class="disclaimer">⚠️ 본 사이트의 모든 내용은 <b>투자 참고용이며 투자 권유가 아닙니다.</b> 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.</p>
-      <p class="src" id="foot-src">데이터: 모임 구글 시트 · 네이버 증권(장중 약 10분) · DART OpenAPI · KRX Open API · 한국은행 ECOS · FRED · SEC EDGAR(공시·13F) · 야후 파이낸스(애널리스트 추정치)<br>
+      <p class="disclaimer">⚠️ 본 사이트의 모든 내용은 <b>투자 참고용이며 투자 권유가 아닙니다.</b> 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다. AI가 쓴 글에는 틀린 내용이 있을 수 있으니 출처를 함께 확인하세요.</p>
+      <p class="src" id="foot-src">AI 리서치: Anthropic Claude (토론·검토·결정으로 나눈 구조는 <a href="https://github.com/HKUDS/Vibe-Trading" target="_blank" rel="noopener">Vibe-Trading</a>을 참고)<br>
+        데이터: 네이버 증권(장중 약 10분) · DART OpenAPI · KRX Open API · 한국은행 ECOS · FRED · SEC EDGAR(공시·13F) · 야후 파이낸스(애널리스트 추정치)<br>
         연동: <a href="https://github.com/jjlabsio/korea-stock-mcp" target="_blank" rel="noopener">korea-stock-mcp</a>(KRX·DART 호출 방식) ·
         <a href="https://github.com/NomaDamas/k-skill" target="_blank" rel="noopener">k-skill</a>(ECOS 금리) ·
         <a href="https://github.com/sinkytiger/day-trader-skill-kr" target="_blank" rel="noopener">day-trader-skill-kr</a>(대가 점검표·재무 이력·백테스트 방법)<br>
@@ -49,6 +51,7 @@
     </div>
   </footer>
   <script src="viz.js"></script>
+  <script src="research.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

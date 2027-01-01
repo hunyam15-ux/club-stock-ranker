@@ -38,7 +38,7 @@ jobs:
         run: python -m pytest -q
 
       # 코스피·코스닥 전 종목 분석 (약 10~20분). 결과(latest.json, stock/*.json)는 커밋하지 않고 바로 배포한다.
-      - name: 데이터 수집 (시트 → 전 종목 → 점수·투자논리)
+      - name: 데이터 수집 (전 종목 → 점수·투자논리)
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           KRX_API_KEY: ${{ secrets.KRX_API_KEY }}

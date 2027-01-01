@@ -1,0 +1,84 @@
+name: AI 리서치
+
+# Claude 가 종목을 조사해 site/data/research 에 결과를 커밋한다. 사이트가 거기서 바로 읽으므로 다시 배포하지 않아도 보인다.
+# 실행 방법 세 가지: 사이트 '리서치' 탭의 요청 글(Issue) · Actions 탭에서 수동 실행 · 매주 토요일 07:47 KST(config/research.yaml 의 weekly 를 켰을 때)
+# 비밀값 ANTHROPIC_API_KEY 가 필요하고 실행할 때마다 Claude API 비용이 든다. 설명은 docs/RESEARCH.md
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      codes:
+        description: "조사할 종목코드(최대 3개, 예: 000660 MU). 비우면 새로 뽑기"
+        default: ""
+      ask:
+        description: "궁금한 점이나 주제(비워도 됨)"
+        default: ""
+  schedule:
+    - cron: "47 22 * * 5"   # 토요일 06:23 KST 데이터 갱신이 끝난 뒤
+
+permissions:
+  contents: write
+  issues: write
+
+# 한 번에 하나씩 돌고 하나만 기다린다. 실행할 글이 아니면(다른 사람의 글 등) 줄을 따로 세워, 기다리던 요청을 밀어내지 않게 한다
+concurrency:
+  group: >-
+    research${{ github.event_name == 'issues' && !(github.event.issue.author_association == 'OWNER' &&
+    (startsWith(github.event.issue.title, '[조사]') || startsWith(github.event.issue.title, '[추천]'))) && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: false
+
+jobs:
+  research:
+    # 공개 저장소라 글은 누구나 쓸 수 있다. 비용이 드는 일이므로 저장소 주인이 쓴 요청 글만 실행한다
+    if: >-
+      github.event_name != 'issues' || (github.event.issue.author_association == 'OWNER' &&
+      (startsWith(github.event.issue.title, '[조사]') || startsWith(github.event.issue.title, '[추천]')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 앞 조사를 기다렸다 시작하면 그 결과까지 들어 있는 최신 상태에서 이어야 한다
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # 요청 글의 내용은 명령에 끼워 넣지 않고 환경변수로만 넘긴다
+      - name: 조사
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TITLE: ${{ github.event.issue.title }}
+          ASK: ${{ github.event.issue.body || inputs.ask }}
+          CODES: ${{ inputs.codes }}
+          WEEKLY: ${{ github.event_name == 'schedule' && '--weekly' || '' }}
+        run: python -m research.run $WEEKLY --title="$TITLE" --codes="$CODES" --ask="$ASK" --result=result.md
+      - name: 결과 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/research
+          git diff --cached --quiet && exit 0
+          git commit -q -m "research: $(TZ=Asia/Seoul date +%F) AI 리서치"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q && exit 0; sleep 10; done
+          echo "조사는 마쳤지만 저장소에 올리지 못했습니다. 결과는 실행 기록의 Artifacts 에 있습니다." > result.md
+          exit 1
+      - name: 올리지 못한 결과 보관
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research
+          path: site/data/research
+          if-no-files-found: ignore
+      - name: 요청 글에 답하기
+        if: always() && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          OK: ${{ job.status == 'success' }}
+          LOG: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ "$OK" = true ] || printf '\n끝까지 마치지 못했습니다. 실행 기록: %s\n' "$LOG" >> result.md
+          gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" -F result.md
+          gh issue close "$ISSUE" -R "$GITHUB_REPOSITORY"

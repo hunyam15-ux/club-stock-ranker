@@ -102,7 +102,7 @@ price_risk:
 # ---- 리스크 감점 (점수에서 빼는 점, 최대 max_total) ----
 risk:
   max_total: 30
-  dart_top_n: 100            # DART(희석·부채·대주주·수주)는 1차 점수 상위 N + 모임 종목만
+  dart_top_n: 100            # DART(희석·부채·대주주·수주)는 1차 점수 상위 N(모임 시트를 켜면 모임 종목도)만
   dilution_full_pct: 10
   dilution_points: 15
   cb_lookback_years: 3

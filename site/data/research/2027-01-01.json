@@ -1,0 +1,3867 @@
+{
+ "id": "2027-01-01",
+ "at": "2027-01-01 17:36 KST",
+ "ask": "",
+ "made_by": {
+  "via": "Claude Code",
+  "models": [
+   "claude-opus-5-6"
+  ],
+  "searches": 60,
+  "cost_usd": null,
+  "minutes": null
+ },
+ "kind": "picks",
+ "headline": "이익은 느는데 주가가 내린 산탄데르와 버티브, 새 약을 확인한 아겐스를 고르고 SK하이닉스는 기다립니다.",
+ "market_read": "코스피는 3개월 동안 25% 내렸지만 1년 전보다는 26% 높습니다. 미국 S&P500은 3개월 동안 5.2% 내리는 데 그쳤습니다. 메모리와 인공지능 관련주가 크게 내린 때라, 싸 보인다는 이유만으로 고르지 않고 서로 다른 이유로 움직이는 종목을 섞었습니다. 국내에서는 지금 바로 살 만하다고 볼 종목을 찾지 못했습니다.",
+ "overlap": "버티브, SK하이닉스, 알파벳, 삼성E&A는 모두 대형 기술 회사의 인공지능 투자에 기대고 있고, 비에이치아이도 데이터센터가 쓰는 전기 수요에 일부 기댑니다. 이 투자가 줄면 다섯 종목이 함께 내릴 수 있습니다. 산탄데르, 아겐스, 파마리서치, HD현대는 다른 이유로 움직입니다.",
+ "picks": [
+  {
+   "code": "SAN",
+   "one_line": "이익 전망은 올랐는데 브라질 걱정으로 주가가 내려, 한 해 이익의 8배 값이 된 은행입니다.",
+   "why": "조사한 종목 가운데 인공지능 투자와 상관없이 움직이면서 값까지 싼 종목입니다. 3분기에 일회성 비용을 뺀 이익이 19% 늘었고 미국·영국·멕시코·스페인 이익이 모두 늘었습니다. 2027년 이익부터는 현금 배당 몫도 커집니다.",
+   "worry": "브라질에서 떼이는 돈이 더 늘면 이익 목표가 흔들립니다. 11~12월에 더 내린 이유도 찾지 못했습니다.",
+   "action": "split",
+   "entry": "지금 일부를 사고, 2월 초 4분기 실적에서 브라질의 손실 비율이 4.25%보다 오르지 않으면 나머지를 더합니다.",
+   "horizon": "6~12개월",
+   "conviction": "mid",
+   "name": "방코 산탄데르 ADR",
+   "market": "US",
+   "sector": "금융",
+   "price": 11.2,
+   "shares": 14321000000.0,
+   "price_text": "$11.20",
+   "data": [
+    "fper",
+    "rev",
+    "ret_3m"
+   ],
+   "web": [
+    {
+     "url": "https://www.santander.com/en/press-room/press-releases/2026/10/q3-2026-santander-bank-results",
+     "title": "3Q 2026 financial results - Santander added 17 million customers year-on-year, leading to an increase in underlying profit of 16% to €11.2 billion in the first nine months of 2026",
+     "age": "2026-10-28"
+    },
+    {
+     "url": "https://live.euronext.com/en/financial-news/santanders-q3-profit-jump-overshadowed-brazil-weakness",
+     "title": "Santander's Q3 profit jump overshadowed by Brazil weakness | live",
+     "age": "2026-10-28"
+    },
+    {
+     "url": "https://www.santander.com/en/press-room/press-releases/2026/02/2026-santander-investor-day",
+     "title": "2026 Santander Investor Day - Santander sets a new standard for profitable growth, targeting more than 210 million customers, over €20 billion profit and more than double cash dividend per share by 2028",
+     "age": "2026-02-25"
+    }
+   ],
+   "unchecked": []
+  },
+  {
+   "code": "VRT",
+   "one_line": "데이터센터 전원·냉각 장비 주문이 두 배로 늘었는데 주가는 5월 최고가의 절반 정도로 내려왔습니다.",
+   "why": "주가는 내렸지만 증권사 이익 전망은 3개월 동안 8.8% 올랐습니다. 고객이 미리 낸 돈도 41억2000만 달러로 늘어 주문이 말뿐이 아님을 보여 줍니다. 같은 인공지능 관련주인 알파벳이나 SK하이닉스와 달리 본업이 꺾인 신호는 찾지 못했습니다.",
+   "worry": "대형 클라우드 회사들이 2027년 투자를 줄이면 이익 전망과 주가가 함께 크게 내릴 수 있습니다.",
+   "action": "split",
+   "entry": "지금 일부만 사고, 2월에 나올 대형 클라우드 회사들의 2027년 투자 계획과 버티브의 수주 잔고를 확인한 뒤 나머지를 더합니다.",
+   "horizon": "6~12개월",
+   "conviction": "mid",
+   "name": "버티브 홀딩스",
+   "market": "US",
+   "sector": "산업재",
+   "price": 176.13,
+   "shares": 385060421.001533,
+   "price_text": "$176.13",
+   "data": [
+    "fper",
+    "rev",
+    "ret_3m"
+   ],
+   "web": [
+    {
+     "url": "https://investors.vertiv.com/news/news-details/2026/Vertiv-Reports-Strong-Third-Quarter-2026-with-Net-Sales-Growth-of-61-Organic-Orders-Growth-over-100-and-Diluted-EPS-Growth-of-91-Adjusted-Diluted-EPS-Growth-of-78-Raises-Full-Year-2026-Guidance-Across-All-Key-Metrics/",
+     "title": "Vertiv Reports Strong Third Quarter 2026 with Net Sales Growth of 61%, Organic Orders Growth over 100% and Diluted EPS Growth of 91% (Adjusted Diluted EPS Growth of 78%); Raises Full Year 2026 Guidance Across All Key Metrics",
+     "age": "2026-10-28"
+    },
+    {
+     "url": "https://finsee.ai/earnings/vrt/2026/q3/en/",
+     "title": "Vertiv Q3 2026 Earnings Review - Finsee",
+     "age": "2026-10-28"
+    },
+    {
+     "url": "https://www.trefis.com/stock/vrt/articles2/638076/what-matters-now-for-vertiv-stock/2026-12-23",
+     "title": "What Matters Now For Vertiv Stock?",
+     "age": "2026-12-23"
+    },
+    {
+     "url": "https://www.pymnts.com/?p=4233514",
+     "title": "Goldman Sachs Projects Big Tech AI Infrastructure Spending to Hit $1.2 Trillion in 2027 | PYMNTS.com",
+     "age": "2026-09-25"
+    }
+   ],
+   "unchecked": []
+  },
+  {
+   "code": "ARGX",
+   "one_line": "자가면역 약 비브가르트 판매가 54% 늘고 두 번째 약도 마지막 임상을 통과한, 경기를 덜 타는 제약사입니다.",
+   "why": "앞의 두 종목과 전혀 다른 이유로 움직입니다. 3분기 약 판매액이 1년 전 11억2700만 달러에서 17억2100만 달러로 늘었습니다. 증권사들은 두 번째 약이 한 해 10억~20억 달러까지 팔릴 수 있다고 봅니다.",
+   "worry": "주가가 예상 이익의 32.5배라, 비브가르트 성장이 느려지거나 경쟁 약이 빨리 크면 많이 내릴 수 있습니다.",
+   "action": "split",
+   "entry": "기대가 이미 꽤 들어간 값이라 처음에는 적게 사고, 2월 25일 4분기 실적에서 비브가르트 판매가 직전 분기보다 늘었으면 더합니다.",
+   "horizon": "1년 이상",
+   "conviction": "mid",
+   "name": "아겐스 ADR",
+   "market": "US",
+   "sector": "헬스케어",
+   "price": 1149.43,
+   "shares": 62537923.000095695,
+   "price_text": "$1,149.43",
+   "data": [
+    "fper",
+    "target"
+   ],
+   "web": [
+    {
+     "url": "https://quartr.com/events/argenx-se-argx-q3-2026_F9WnuhsK",
+     "title": "argenx (ARGX) Q3 2026 Summary | Quartr",
+     "age": "2026-10-22"
+    },
+    {
+     "url": "https://www.biopharmawatch.com/news/ARGX/argenx-q3-2026-financial-results-update",
+     "title": "argenx Reports Strong Q3 2026 Results - ARGX | BioPharmaWatch",
+     "age": "2026-10-22"
+    },
+    {
+     "url": "https://www.biopharminternational.com/view/empasiprubart-meets-phase-3-primary-endpoint-versus-ivig-in-multifocal-motor-neuropathy",
+     "title": "Empasiprubart Meets Phase 3 Primary Endpoint Versus IVIg in Multifocal Motor Neuropathy | BioPharm International",
+     "age": "2026-12-02"
+    },
+    {
+     "url": "https://www.genengnews.com/topics/translational-medicine/stockwatch-after-strong-phase-iii-results-analysts-predict-billions-in-sales-for-argenxs-empasiprubart/",
+     "title": "StockWatch: After Strong Phase III Results, Analysts Predict Billions in Sales for Argenx’s Empasiprubart",
+     "age": "2026-12-07"
+    },
+    {
+     "url": "https://www.jnj.com/media-center/press-releases/fda-approves-imaavy-nipocalimab-aahu-as-first-ever-treatment-for-warm-autoimmune-hemolytic-anemia-waiha-representing-a-landmark-advancement-for-patients",
+     "title": "FDA approves IMAAVY (nipocalimab-aahu) as first-ever treatment for warm autoimmune hemolytic anemia",
+     "age": "2026-08-24"
+    }
+   ],
+   "unchecked": []
+  },
+  {
+   "code": "000660",
+   "one_line": "예상 이익의 3.2배로 싸 보이지만, 메모리 현물 가격이 내리고 있어 가격이 멈추는지 보고 들어갈 종목입니다.",
+   "why": "빚을 뺀 현금이 98.7조원이고, 2027~2028년 생산 능력의 50% 이상을 장기 계약으로 묶어 둬 후보에서 빼지 않았습니다. 다만 트렌드포스의 기본 전망은 2027년 하반기에 D램 가격이 멈추고 2028년에 내리는 것이라, 지금 서두를 이유가 약합니다.",
+   "worry": "메모리 회사의 PER은 이익이 가장 좋을 때 가장 낮아 보입니다. 계약 가격까지 내리기 시작하면 3.2배라는 숫자는 의미가 없어집니다.",
+   "action": "wait",
+   "entry": "4분기 영업이익이 3분기(83.3조원)보다 늘고, 2분기 D램 계약 가격 전망도 오름세를 지키면 들어갑니다.",
+   "horizon": "6~12개월",
+   "conviction": "low",
+   "name": "SK하이닉스",
+   "market": "KR",
+   "sector": "반도체와반도체장비",
+   "price": 1129000.0,
+   "shares": 706799114.2604074,
+   "price_text": "1,129,000원",
+   "data": [
+    "fper"
+   ],
+   "web": [
+    {
+     "url": "https://news.skhynix.co.kr/q3-2026-business-results/",
+     "title": "SK하이닉스, 2026년 3분기 경영실적 발표",
+     "age": "2026-10-28"
+    },
+    {
+     "url": "https://www.trendforce.com/presscenter/news/20261229-13376.html",
+     "title": "DRAM Contract Price Increases to Moderate in 1Q27; NAND Flash Prices Turn Downward Amid Tighter U.S. Export Controls and Weak Consumer Demand, Says TrendForce",
+     "age": "2026-12-29"
+    },
+    {
+     "url": "https://trendforce.com/presscenter/news/20261127-13327.html",
+     "title": "Limited Demand Visibility and Growing Supply Chain Caution Heighten Risk of DRAM Contract Price Declines in 2028, Says TrendForce",
+     "age": "2026-11-27"
+    },
+    {
+     "url": "https://finance.technews.tw/2026/12/18/sk-hynix-clarifies-ai-memory-market-has-not-yet-turned-around/",
+     "title": "記憶體現貨價格修正，SK 海力士郭魯正澄清：AI 記憶體景氣尚未反轉",
+     "age": "2026-12-18"
+    },
+    {
+     "url": "https://www.mt.co.kr/stock/2026/12/28/2026122808211540832",
+     "title": "\"SK하이닉스, 4Q 영업익 99조 예상…미중갈등 주시\"-하나 - 머니투데이",
+     "age": "2026-12-28"
+    }
+   ],
+   "unchecked": []
+  }
+ ],
+ "dropped": [
+  {
+   "code": "GOOGL",
+   "name": "알파벳 Class A",
+   "market": "US",
+   "sector": "소프트웨어·인터넷",
+   "price": 281.25,
+   "shares": 6715000000.0,
+   "price_text": "$281.25",
+   "why": "검색 매출 성장이 12%로 느려진 때에 번 돈보다 많이 투자하고 있습니다. 2월 3일에 나올 2027년 투자 계획을 보고 다시 봅니다."
+  },
+  {
+   "code": "CRM",
+   "name": "세일즈포스",
+   "market": "US",
+   "sector": "소프트웨어·인터넷",
+   "price": 152.53,
+   "shares": 796000000.0,
+   "price_text": "$152.53",
+   "why": "값은 싸지만 인수한 회사를 빼면 성장이 약 9%이고 빚이 크게 늘었습니다. 2월 말에 나올 다음 사업연도 전망을 먼저 봐야 합니다."
+  },
+  {
+   "code": "267250",
+   "name": "HD현대",
+   "market": "KR",
+   "sector": "조선",
+   "price": 157000.0,
+   "shares": 78992993.63057324,
+   "price_text": "157,000원",
+   "why": "조선은 좋지만 담합 과징금이 얼마일지 알 수 없어, 지금 값이 정말 싼지 판단할 수 없습니다."
+  },
+  {
+   "code": "083650",
+   "name": "비에이치아이",
+   "market": "KR",
+   "sector": "에너지장비및서비스",
+   "price": 46900.0,
+   "shares": 30944562.89978678,
+   "price_text": "46,900원",
+   "why": "쌓아 둔 일감이 3월 뒤로 거의 늘지 않았는데 주가는 한 달 동안 21% 먼저 올랐습니다."
+  },
+  {
+   "code": "028050",
+   "name": "삼성E&A",
+   "market": "KR",
+   "sector": "건설",
+   "price": 68200.0,
+   "shares": 196000000.0,
+   "price_text": "68,200원",
+   "why": "실적은 좋지만 1년 동안 181% 오른 값이고, 3분기 기타 손실 1666억원의 이유가 밝혀지지 않았습니다."
+  },
+  {
+   "code": "214450",
+   "name": "파마리서치",
+   "market": "KR",
+   "sector": "건강관리장비와용품",
+   "price": 237000.0,
+   "shares": 10389451.476793248,
+   "price_text": "237,000원",
+   "why": "국내 의료기기 매출이 1년째 제자리이고, 비용이 매출보다 빨리 늘어 이익률이 떨어지고 있습니다."
+  }
+ ],
+ "passed": [
+  {
+   "code": "402340",
+   "name": "SK스퀘어",
+   "market": "KR",
+   "sector": "반도체와반도체장비",
+   "price": 685000.0,
+   "shares": 131923941.60583942,
+   "price_text": "685,000원",
+   "lenses": [
+    "growth",
+    "revision",
+    "rebound"
+   ],
+   "why": "SK하이닉스 지분 가치로 움직여, SK하이닉스를 조사하면 답이 나옵니다."
+  },
+  {
+   "code": "457190",
+   "name": "이수스페셜티케미컬",
+   "market": "KR",
+   "sector": "화학",
+   "price": 91000.0,
+   "shares": 30218681.31868132,
+   "price_text": "91,000원",
+   "lenses": [
+    "revision",
+    "trend"
+   ],
+   "why": "예상 이익 기준 PER이 231배라, 아직 벌지 않은 이익이 값에 들어 있습니다."
+  },
+  {
+   "code": "383220",
+   "name": "F&F",
+   "market": "KR",
+   "sector": "섬유,의류,신발,호화품",
+   "price": 59100.0,
+   "shares": 37482233.50253807,
+   "price_text": "59,100원",
+   "lenses": [
+    "quality",
+    "value"
+   ],
+   "why": "PER은 5.2배로 낮지만 분기 영업이익이 15% 줄었고 추정치도 오르지 않습니다."
+  },
+  {
+   "code": "034730",
+   "name": "SK",
+   "market": "KR",
+   "sector": "석유와가스",
+   "price": 518000.0,
+   "shares": 72502702.7027027,
+   "price_text": "518,000원",
+   "lenses": [
+    "revision"
+   ],
+   "why": "SK하이닉스와 정유 자회사의 이익에 따라 움직이는 지주회사라 따로 볼 이유가 적습니다."
+  },
+  {
+   "code": "218410",
+   "name": "RFHIC",
+   "market": "KR",
+   "sector": "통신장비",
+   "price": 92100.0,
+   "shares": 26577633.007600434,
+   "price_text": "92,100원",
+   "lenses": [
+    "trend"
+   ],
+   "why": "1년 동안 180% 올라 PER이 51.2배인데 이익 추정치는 0.3% 내렸습니다."
+  },
+  {
+   "code": "181710",
+   "name": "NHN",
+   "market": "KR",
+   "sector": "IT서비스",
+   "price": 84500.0,
+   "shares": 32328994.082840238,
+   "price_text": "84,500원",
+   "lenses": [
+    "trend"
+   ],
+   "why": "1년 동안 195% 올랐는데 이익 추정치는 더 오르지 않습니다."
+  },
+  {
+   "code": "294870",
+   "name": "IPARK현대산업개발",
+   "market": "KR",
+   "sector": "건설",
+   "price": 27500.0,
+   "shares": 65909090.90909091,
+   "price_text": "27,500원",
+   "lenses": [
+    "growth"
+   ],
+   "why": "PER은 4.8배로 낮지만 이익 추정치가 움직이지 않습니다. 건설에서는 삼성E&A를 먼저 봅니다."
+  },
+  {
+   "code": "010950",
+   "name": "S-Oil",
+   "market": "KR",
+   "sector": "석유와가스",
+   "price": 99000.0,
+   "shares": 112582828.28282829,
+   "price_text": "99,000원",
+   "lenses": [
+    "growth"
+   ],
+   "why": "정유 이익이 514% 늘어난 때의 PER 3.3배라 싸다고 보기 어렵습니다. 정유는 HD현대에서 함께 봅니다."
+  },
+  {
+   "code": "121600",
+   "name": "나노신소재",
+   "market": "KR",
+   "sector": "화학",
+   "price": 96200.0,
+   "shares": 12112266.112266112,
+   "price_text": "96,200원",
+   "lenses": [
+    "trend"
+   ],
+   "why": "PER이 69.2배인데 이익 추정치는 10.5% 내렸습니다."
+  },
+  {
+   "code": "018670",
+   "name": "SK가스",
+   "market": "KR",
+   "sector": "가스유틸리티",
+   "price": 213500.0,
+   "shares": 9269320.843091335,
+   "price_text": "213,500원",
+   "lenses": [
+    "value"
+   ],
+   "why": "추정치는 9.2% 올랐지만 분기 영업이익이 15% 줄어 방향이 엇갈립니다."
+  },
+  {
+   "code": "375500",
+   "name": "DL이앤씨",
+   "market": "KR",
+   "sector": "건설",
+   "price": 50700.0,
+   "shares": 38694280.078895465,
+   "price_text": "50,700원",
+   "lenses": [
+    "value"
+   ],
+   "why": "분기 영업이익이 8.1% 줄었습니다. 건설에서는 이익이 더 빨리 느는 삼성E&A를 먼저 봅니다."
+  },
+  {
+   "code": "439260",
+   "name": "대한조선",
+   "market": "KR",
+   "sector": "조선",
+   "price": 40300.0,
+   "shares": 38089330.0248139,
+   "price_text": "40,300원",
+   "lenses": [
+    "quality"
+   ],
+   "why": "1년 동안 41% 내렸고 이익 추정치도 1.2% 낮아졌습니다. 조선은 HD현대에서 함께 봅니다."
+  },
+  {
+   "code": "073240",
+   "name": "금호타이어",
+   "market": "KR",
+   "sector": "자동차부품",
+   "price": 5470.0,
+   "shares": 287257769.65265083,
+   "price_text": "5,470원",
+   "lenses": [
+    "value"
+   ],
+   "why": "PER 4.8배로 싸지만 자동차 부품 업종 전체가 받는 값이라, 조사해도 결론이 달라지기 어렵습니다."
+  },
+  {
+   "code": "084370",
+   "name": "유진테크",
+   "market": "KR",
+   "sector": "반도체와반도체장비",
+   "price": 68300.0,
+   "shares": 22916544.655929722,
+   "price_text": "68,300원",
+   "lenses": [
+    "rebound"
+   ],
+   "why": "반도체 장비 회사라 메모리 투자에 매여 있습니다. 메모리는 SK하이닉스로 봅니다."
+  },
+  {
+   "code": "071970",
+   "name": "HD현대마린엔진",
+   "market": "KR",
+   "sector": "조선",
+   "price": 39250.0,
+   "shares": 33921019.10828026,
+   "price_text": "39,250원",
+   "lenses": [
+    "value"
+   ],
+   "why": "같은 그룹의 HD현대를 조사합니다. 이 회사 주가는 1년 동안 57% 내렸습니다."
+  },
+  {
+   "code": "SNDK",
+   "name": "샌디스크",
+   "market": "US",
+   "sector": "반도체·하드웨어",
+   "price": 83.77,
+   "shares": 1171352007.99809,
+   "price_text": "$83.77",
+   "lenses": [
+    "growth",
+    "value",
+    "rebound"
+   ],
+   "why": "메모리 값이 흔들리는 때의 PER 2.4배라 이익이 꼭대기일 수 있습니다. 메모리는 SK하이닉스로 봅니다."
+  },
+  {
+   "code": "MU",
+   "name": "마이크론 테크놀로지",
+   "market": "US",
+   "sector": "반도체·하드웨어",
+   "price": 680.03,
+   "shares": 1130655075.9995883,
+   "price_text": "$680.03",
+   "lenses": [
+    "growth",
+    "value",
+    "rebound"
+   ],
+   "why": "SK하이닉스와 같은 질문이 됩니다. PER 3.3배도 같은 이유로 낮습니다."
+  },
+  {
+   "code": "NUE",
+   "name": "뉴코",
+   "market": "US",
+   "sector": "소재",
+   "price": 273.97,
+   "shares": 224944177.00113147,
+   "price_text": "$273.97",
+   "lenses": [
+    "revision",
+    "trend"
+   ],
+   "why": "이익이 크게 출렁이는 철강 회사인데, 이익이 112% 늘고 주가도 1년 동안 68% 오른 뒤입니다."
+  },
+  {
+   "code": "MPWR",
+   "name": "모놀리식 파워 시스템즈",
+   "market": "US",
+   "sector": "반도체·하드웨어",
+   "price": 1383.47,
+   "shares": 48768000.0,
+   "price_text": "$1,383.47",
+   "lenses": [
+    "revision"
+   ],
+   "why": "추정치는 34.1% 올랐지만 PER이 29.7배로, 비슷한 위험을 지는 버티브(17.7배)보다 비쌉니다."
+  },
+  {
+   "code": "PWR",
+   "name": "콴타 서비스",
+   "market": "US",
+   "sector": "산업재",
+   "price": 659.3,
+   "shares": 150677145.00075838,
+   "price_text": "$659.30",
+   "lenses": [
+    "revision"
+   ],
+   "why": "전력망 공사 회사로 PER이 30.2배입니다. 비슷한 수요를 타는 버티브가 더 쌉니다."
+  },
+  {
+   "code": "ONC",
+   "name": "비원 메디슨스 ADR",
+   "market": "US",
+   "sector": "헬스케어",
+   "price": 457.86,
+   "shares": 109786917.00082995,
+   "price_text": "$457.86",
+   "lenses": [
+    "trend"
+   ],
+   "why": "이익이 157% 늘었지만 PER이 41.6배입니다. 바이오에서는 값이 더 낮은 아겐스를 봅니다."
+  },
+  {
+   "code": "BBVA",
+   "name": "방코 빌바오 비스카야 아르헨타리아 ADR",
+   "market": "US",
+   "sector": "금융",
+   "price": 22.89,
+   "shares": 5501865296.985583,
+   "price_text": "$22.89",
+   "lenses": [
+    "growth"
+   ],
+   "why": "산탄데르와 같은 스페인 은행이라, 이익 추정치가 더 많이 오른 산탄데르를 봅니다."
+  },
+  {
+   "code": "IBN",
+   "name": "ICICI 뱅크 ADR",
+   "market": "US",
+   "sector": "금융",
+   "price": 36.95,
+   "shares": 3594154990.987821,
+   "price_text": "$36.95",
+   "lenses": [
+    "trend"
+   ],
+   "why": "3개월 동안 35% 올라 PER이 18.0배입니다. 은행은 값이 더 낮은 산탄데르로 봅니다."
+  },
+  {
+   "code": "SPG",
+   "name": "사이먼 프로퍼티 그룹",
+   "market": "US",
+   "sector": "부동산",
+   "price": 218.4,
+   "shares": 322470210.99816847,
+   "price_text": "$218.40",
+   "lenses": [
+    "quality"
+   ],
+   "why": "분기 이익이 1% 줄었는데 PER은 31.4배입니다."
+  },
+  {
+   "code": "B",
+   "name": "바릭 마이닝",
+   "market": "US",
+   "sector": "소재",
+   "price": 34.88,
+   "shares": 1628632689.994266,
+   "price_text": "$34.88",
+   "lenses": [
+    "value"
+   ],
+   "why": "금값에 따라 움직이고 이익 추정치가 6.0% 내렸습니다."
+  },
+  {
+   "code": "MPLX",
+   "name": "MPLX Common Units",
+   "market": "US",
+   "sector": "에너지",
+   "price": 58.22,
+   "shares": 1013027039.0072141,
+   "price_text": "$58.22",
+   "lenses": [
+    "quality"
+   ],
+   "why": "분기 이익이 18% 줄었고 추정치도 내려, 배당 말고는 살 이유가 뚜렷하지 않습니다."
+  },
+  {
+   "code": "MA",
+   "name": "마스터카드",
+   "market": "US",
+   "sector": "소프트웨어·인터넷",
+   "price": 663.6,
+   "shares": 871176113.9993972,
+   "price_text": "$663.60",
+   "lenses": [
+    "quality"
+   ],
+   "why": "좋은 회사지만 PER 28.6배에 이익 증가가 16%라, 조사해도 결론이 달라지기 어렵습니다."
+  },
+  {
+   "code": "GSK",
+   "name": "GSK",
+   "market": "US",
+   "sector": "헬스케어",
+   "price": 48.48,
+   "shares": 2033726397.999175,
+   "price_text": "$48.48",
+   "lenses": [
+    "quality"
+   ],
+   "why": "PER은 9.8배로 낮지만 이익이 2.5% 느는 데 그쳤고 추정치도 1.1% 내렸습니다."
+  },
+  {
+   "code": "PBR",
+   "name": "페트로브라스 ADR",
+   "market": "US",
+   "sector": "에너지",
+   "price": 16.53,
+   "shares": 3721115690.9860854,
+   "price_text": "$16.53",
+   "lenses": [
+    "rebound"
+   ],
+   "why": "유가와 브라질 정부의 결정에 따라 움직여, 회사 조사만으로 결론을 내기 어렵습니다."
+  },
+  {
+   "code": "UNP",
+   "name": "유니온 퍼시픽",
+   "market": "US",
+   "sector": "산업재",
+   "price": 288.77,
+   "shares": 594250415.9988918,
+   "price_text": "$288.77",
+   "lenses": [
+    "quality"
+   ],
+   "why": "PER 20.0배에 추정치 변화가 2.1%라 새로 알아낼 것이 적습니다."
+  }
+ ],
+ "previous": [],
+ "gaps": [
+  "산탄데르 주가가 11~12월에 더 내린 이유를 찾지 못했습니다.",
+  "버티브의 분기 주문 금액은 회사가 공개하지 않아 확인할 수 없습니다.",
+  "SK하이닉스 장기 계약에서 가격이 어디까지 내려갈 수 있는지 알 수 없습니다.",
+  "아겐스의 숫자는 공시 원문 대신, 회사 발표문을 그대로 옮긴 페이지로 확인했습니다."
+ ],
+ "funnel": {
+  "kr": 953,
+  "us": 310,
+  "eligible": 492,
+  "shortlist": 40,
+  "deep": 10,
+  "picks": 4
+ },
+ "lenses": {
+  "growth": {
+   "name": "성장 대비 싼 종목",
+   "desc": "이익이 크게 느는데 값이 비싸지 않음"
+  },
+  "revision": {
+   "name": "이익 전망이 오르는 종목",
+   "desc": "증권사들이 이익 추정치를 올리는 중"
+  },
+  "quality": {
+   "name": "튼튼하고 덜 흔들리는 종목",
+   "desc": "돈을 잘 벌고 주가 변동이 작음"
+  },
+  "value": {
+   "name": "튼튼한데 싼 종목",
+   "desc": "재무가 괜찮은데 이익·자산에 비해 쌈"
+  },
+  "trend": {
+   "name": "실적과 주가가 같이 오르는 종목",
+   "desc": "이익이 늘고 주가도 오르는 중"
+  },
+  "rebound": {
+   "name": "실적은 좋은데 주가가 빠진 종목",
+   "desc": "이익 전망은 그대로인데 3개월 동안 15% 넘게 내림"
+  }
+ },
+ "data_at": "2027-01-01 10:58 KST",
+ "bench": {
+  "KR": {
+   "name": "코스피",
+   "date": "2026-12-30",
+   "value": 5177.8
+  },
+  "US": {
+   "name": "S&P500",
+   "date": "2026-12-31",
+   "value": 7265.61
+  }
+ },
+ "market": {
+  "kospi": {
+   "label": "코스피(2026-12-30)",
+   "text": "5,177.8, 1개월 -0.8%, 3개월 -25%, 1년 +26%, 120일 평균보다 -15%"
+  },
+  "spx": {
+   "label": "S&P500(2026-12-31)",
+   "text": "7,265.6, 1개월 -1.9%, 3개월 -5.2%, 1년 +5.3%, 120일 평균보다 -3.6%"
+  },
+  "hy_spread": {
+   "label": "미국 하이일드 스프레드(2026-12-30)",
+   "text": "3.56%, 3개월 동안 +0.44%p"
+  },
+  "us10y": {
+   "label": "미국 10년물 금리(2026-12-30)",
+   "text": "5.06%, 3개월 동안 -0.23%p"
+  },
+  "kr10y": {
+   "label": "한국 국고채 10년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.627%, 3개월 동안 -0.38%p"
+  },
+  "kr3y": {
+   "label": "한국 국고채 3년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.47%"
+  },
+  "base_rate": {
+   "label": "한국은행 기준금리(한국은행 ECOS)(2026-09-12)",
+   "text": "3.0%"
+  },
+  "usdkrw": {
+   "label": "원/달러 환율",
+   "text": "1,333원"
+  }
+ },
+ "stocks": {
+  "SAN": {
+   "code": "SAN",
+   "name": "방코 산탄데르 ADR",
+   "market": "US",
+   "sector": "금융",
+   "price": 11.2,
+   "shares": 14321000000.0,
+   "price_text": "$11.20",
+   "exchange": "NYSE",
+   "lenses": [
+    "growth"
+   ],
+   "why_study": "이익 추정치가 3개월 동안 14.3% 올랐는데 주가는 16% 내렸습니다. 이 틈이 기회인지 함정인지 확인할 가치가 있습니다.",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$11.20"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "1,604억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "8.0배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "9.4배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "1.3배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "14.4%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+12%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+12%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 17명)",
+     "text": "+8.5%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+27%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+14.3%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$15.84, 현재가 대비 +41%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-16%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "-4.5%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 37%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "4개 항목 중 2개 통과"
+    }
+   },
+   "dossier": {
+    "business": "스페인에 본사를 둔 은행입니다. 유럽과 미국, 영국, 브라질, 멕시코에서 개인과 기업에 돈을 빌려주고 이자와 수수료를 법니다.",
+    "conclusion": "이익과 전망은 좋아지는데 브라질에서 떼이는 돈이 늘 것이라는 걱정에 주가가 내려, 이익에 비해 싸졌습니다.",
+    "bull": [
+     {
+      "title": "이익이 꾸준히 늘고 있습니다",
+      "text": "3분기 순이익은 일회성 비용을 빼고 38억 유로로 1년 전보다 19% 늘었습니다. 주주 돈으로 얼마나 버는지 보는 지표(RoTE, 유형자기자본이익률)는 1~9월에 16.0%였습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.santander.com/en/press-room/press-releases/2026/10/q3-2026-santander-bank-results",
+        "title": "3Q 2026 financial results - Santander added 17 million customers year-on-year, leading to an increase in underlying profit of 16% to €11.2 billion in the first nine months of 2026",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "이익 전망은 오르는데 주가는 내렸습니다",
+      "text": "증권사들의 다음 사업연도 이익 추정치는 3개월 동안 14.3% 올랐고, 같은 기간 주가는 16% 내렸습니다. 그래서 PER(주가가 1년 이익의 몇 배인지)이 8.0배까지 내려왔습니다.",
+      "data": [
+       "rev",
+       "ret_3m",
+       "fper"
+      ],
+      "web": [],
+      "check": "data"
+     },
+     {
+      "title": "주주에게 돌려주는 돈이 커집니다",
+      "text": "2027년 이익부터 약 35%를 현금 배당으로, 약 15%를 자사주 매입으로 돌려주겠다고 밝혔습니다. 지금까지 현금 배당 몫은 25%였습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.santander.com/en/press-room/press-releases/2026/02/2026-santander-investor-day",
+        "title": "2026 Santander Investor Day - Santander sets a new standard for profitable growth, targeting more than 210 million customers, over €20 billion profit and more than double cash dividend per share by 2028",
+        "age": "2026-02-25"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "브라질 밖에서는 잘 벌고 있습니다",
+      "text": "3분기 순이익이 미국에서 48%, 영국에서 40%, 멕시코에서 21%, 스페인에서 19% 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://live.euronext.com/en/financial-news/santanders-q3-profit-jump-overshadowed-brazil-weakness",
+        "title": "Santander's Q3 profit jump overshadowed by Brazil weakness | live",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "브라질에서 떼이는 돈이 늘고 있습니다",
+      "text": "두 번째로 큰 시장인 브라질의 3분기 순이익이 15% 줄었습니다. 떼일 돈에 대비해 쌓은 충당금이 23% 늘었고, 빌려준 돈에서 손실로 잡는 비율은 4.25%까지 올랐습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://live.euronext.com/en/financial-news/santanders-q3-profit-jump-overshadowed-brazil-weakness",
+        "title": "Santander's Q3 profit jump overshadowed by Brazil weakness | live",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "브라질 금리가 오래 높으면 회복이 늦어집니다",
+      "text": "씨티는 룰라 대통령 재선 뒤 높은 금리가 길어지면 부실 대출이 줄어드는 시점도 늦어진다고 봤습니다. 은행은 브라질 자회사의 남은 지분 10%까지 사들일 계획이라 브라질 비중은 더 커집니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://live.euronext.com/en/financial-news/santanders-q3-profit-jump-overshadowed-brazil-weakness",
+        "title": "Santander's Q3 profit jump overshadowed by Brazil weakness | live",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "인수로 안전판이 조금 얇아졌습니다",
+      "text": "미국 웹스터은행을 인수한 뒤 보통주자본비율(손실을 버틸 자기 돈의 비율)이 12.7%가 됐습니다. 연말 목표인 12.8~13%에 조금 못 미칩니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.santander.com/en/press-room/press-releases/2026/10/q3-2026-santander-bank-results",
+        "title": "3Q 2026 financial results - Santander added 17 million customers year-on-year, leading to an increase in underlying profit of 16% to €11.2 billion in the first nine months of 2026",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "최근에 더 내린 이유를 찾지 못했습니다",
+      "text": "10월 말에는 연초보다 약 12% 올라 있었는데 지금은 1년 전보다 4.5% 낮습니다. 실적 발표날 4% 내린 이유는 브라질이었지만, 그 뒤에 더 내린 이유를 설명하는 보도는 찾지 못했습니다.",
+      "data": [
+       "ret_12m"
+      ],
+      "web": [
+       {
+        "url": "https://live.euronext.com/en/financial-news/santanders-q3-profit-jump-overshadowed-brazil-weakness",
+        "title": "Santander's Q3 profit jump overshadowed by Brazil weakness | live",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "data"
+     }
+    ],
+    "valuation": {
+     "text": "다음 사업연도 예상 이익 기준 PER은 8.0배, PBR(주가가 순자산의 몇 배인지)은 1.3배입니다. 증권사들은 다음 사업연도 주당순이익이 27% 늘어난다고 보는데, 시장은 그 전망을 다 믿지 않는 값입니다.",
+     "data": [
+      "fper",
+      "pbr",
+      "eps_next"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027-02-02 (예상)",
+      "what": "4분기 실적 발표. 은행이 확정한 날짜가 아니라 일정 사이트의 예상입니다. 브라질 손실 비율과 연말 자본비율을 확인합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://uk.marketscreener.com/quote/stock/BANCO-SANTANDER-S-A-69308/calendar/",
+        "title": "Banco Santander, S.A.: Financial calendar",
+        "age": null
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "브라질에서 손실로 잡는 비율(3분기 4.25%)이 4분기에 더 오르면",
+     "연말 보통주자본비율이 목표인 12.8%에 못 미치면",
+     "2026~2028년에 해마다 주당순이익을 두 자릿수로 늘리겠다는 목표를 낮추면"
+    ],
+    "answers": [
+     {
+      "q": "이익 전망이 오르는데 주가는 왜 내렸나?",
+      "a": "절반만 설명됩니다. 10월 말에는 브라질 이익이 15% 줄어 주가가 4% 내렸습니다. 그 뒤에 더 내린 이유는 찾지 못했습니다. 이익 추정치가 14.3% 오른 데에도 TSB와 웹스터를 인수해 더해진 몫이 섞여 있을 수 있어, 모두 실력으로 보면 안 됩니다.",
+      "data": [
+       "rev"
+      ],
+      "web": [
+       {
+        "url": "https://live.euronext.com/en/financial-news/santanders-q3-profit-jump-overshadowed-brazil-weakness",
+        "title": "Santander's Q3 profit jump overshadowed by Brazil weakness | live",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "브라질 대출 손실은 얼마나 위험한가?",
+      "a": "그룹 전체를 흔들 정도는 아직 아닙니다. 그룹 전체에서 손실로 잡는 비율은 1.16%이고, 제때 갚지 못하는 대출 비율은 2.90%로 직전 분기보다 조금 낮아졌습니다. 다만 브라질은 두 번째로 큰 시장이라 더 나빠지면 이익 목표가 흔들립니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.santander.com/en/press-room/press-releases/2026/10/q3-2026-santander-bank-results",
+        "title": "3Q 2026 financial results - Santander added 17 million customers year-on-year, leading to an increase in underlying profit of 16% to €11.2 billion in the first nine months of 2026",
+        "age": "2026-10-28"
+       },
+       {
+        "url": "https://live.euronext.com/en/financial-news/santanders-q3-profit-jump-overshadowed-brazil-weakness",
+        "title": "Santander's Q3 profit jump overshadowed by Brazil weakness | live",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "11~12월에 주가가 더 내린 직접적인 이유",
+     "이익 추정치가 오른 몫 가운데 인수로 더해진 부분이 얼마인지",
+     "4분기 실적 발표의 공식 날짜"
+    ],
+    "stance": "buy",
+    "unchecked": []
+   },
+   "review": {
+    "code": "SAN",
+    "hole": "이익 추정치가 14.3% 올랐다는 근거가 약합니다. 인수로 더해진 이익과 환율 효과를 떼어 내지 못했습니다.",
+    "missed": "유럽 금리가 내려가면 은행이 이자로 버는 돈이 줄어드는데, 어느 쪽도 이 위험을 다루지 않았습니다.",
+    "reliability": 4,
+    "stance": "support",
+    "condition": "근거 대부분이 은행 발표로 확인되고, 모르는 것을 숨기지 않았습니다."
+   }
+  },
+  "VRT": {
+   "code": "VRT",
+   "name": "버티브 홀딩스",
+   "market": "US",
+   "sector": "산업재",
+   "price": 176.13,
+   "shares": 385060421.001533,
+   "price_text": "$176.13",
+   "exchange": "NYSE",
+   "lenses": [
+    "growth",
+    "revision",
+    "rebound"
+   ],
+   "why_study": "매출이 61% 늘고 이익 추정치도 올랐는데 주가는 3개월 동안 30% 내렸습니다.",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$176.13"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "678억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "17.7배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "32.3배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "17.2배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "37.7%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "18.5%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+61%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+84%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 32명)",
+     "text": "+33%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+38%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+8.8%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "1.9%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "210%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$301.86, 현재가 대비 +71%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-30%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+8.7%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 74%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "7개 항목 중 5개 통과"
+    },
+    "fy2022": {
+     "label": "2022 사업연도(2022-12-31 마감)",
+     "text": "매출 57억 달러, 영업이익 2.2억 달러, 순이익 0.8억 달러, 영업현금흐름 -1.5억 달러, 설비투자 1.0억 달러"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-12-31 마감)",
+     "text": "매출 69억 달러, 영업이익 8.7억 달러, 순이익 4.6억 달러, 영업현금흐름 9.0억 달러, 설비투자 1.3억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-12-31 마감)",
+     "text": "매출 80억 달러, 영업이익 14억 달러, 순이익 5.0억 달러, 영업현금흐름 13억 달러, 설비투자 1.7억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-12-31 마감)",
+     "text": "매출 102억 달러, 영업이익 18억 달러, 순이익 13억 달러, 영업현금흐름 21억 달러, 설비투자 2.2억 달러"
+    }
+   },
+   "dossier": {
+    "business": "데이터센터에 들어가는 전원 장치와 냉각 장비를 만들어 파는 미국 회사입니다. 설치한 장비를 유지·보수하면서도 돈을 법니다.",
+    "conclusion": "실적과 주문은 빠르게 늘고 있는데, 인공지능 투자가 꺾일 수 있다는 걱정에 주가가 업종과 함께 크게 내렸습니다.",
+    "bull": [
+     {
+      "title": "매출과 이익이 함께 뛰었습니다",
+      "text": "3분기 매출은 1년 전보다 61% 늘었고, 일회성을 뺀 주당순이익은 2.21달러로 78% 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://investors.vertiv.com/news/news-details/2026/Vertiv-Reports-Strong-Third-Quarter-2026-with-Net-Sales-Growth-of-61-Organic-Orders-Growth-over-100-and-Diluted-EPS-Growth-of-91-Adjusted-Diluted-EPS-Growth-of-78-Raises-Full-Year-2026-Guidance-Across-All-Key-Metrics/",
+        "title": "Vertiv Reports Strong Third Quarter 2026 with Net Sales Growth of 61%, Organic Orders Growth over 100% and Diluted EPS Growth of 91% (Adjusted Diluted EPS Growth of 78%); Raises Full Year 2026 Guidance Across All Key Metrics",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "주문과 미리 받은 돈이 늘고 있습니다",
+      "text": "회사는 3분기 주문이 1년 전보다 100% 넘게 늘었다고 밝혔습니다. 고객이 미리 낸 돈은 한 분기에 4억8700만 달러 늘어 41억2000만 달러가 됐습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finsee.ai/earnings/vrt/2026/q3/en/",
+        "title": "Vertiv Q3 2026 Earnings Review - Finsee",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "회사에 나쁜 소식이 있어서 내린 것은 아닙니다",
+      "text": "12월 22일 주가가 하루에 6.9% 내렸을 때 회사 소식은 없었습니다. 같은 업종의 다른 회사 13곳 가운데 12곳이 함께 내렸습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.trefis.com/stock/vrt/articles2/638076/what-matters-now-for-vertiv-stock/2026-12-23",
+        "title": "What Matters Now For Vertiv Stock?",
+        "age": "2026-12-23"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "증권사 이익 전망은 오히려 올랐습니다",
+      "text": "다음 사업연도 이익 추정치는 3개월 동안 8.8% 올랐는데 주가는 30% 내렸습니다.",
+      "data": [
+       "rev",
+       "ret_3m"
+      ],
+      "web": [],
+      "check": "data"
+     }
+    ],
+    "bear": [
+     {
+      "title": "대형 클라우드 회사가 투자를 줄이면 바로 흔들립니다",
+      "text": "골드만삭스는 미국 대형 클라우드 5곳의 투자가 2026년 8000억 달러에서 2027년 1조2000억 달러로 늘어난다고 봤습니다. 버티브의 이익 전망은 이 돈이 실제로 쓰인다는 가정 위에 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.pymnts.com/?p=4233514",
+        "title": "Goldman Sachs Projects Big Tech AI Infrastructure Spending to Hit $1.2 Trillion in 2027 | PYMNTS.com",
+        "age": "2026-09-25"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "주문이 꺾여도 늦게 알게 됩니다",
+      "text": "회사는 2025년 말부터 분기 주문 금액과 수주 잔고(받아 놓고 아직 넘기지 않은 일감)를 공개하지 않습니다. 다음 공개는 2027년 2월 연간 보고서입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finsee.ai/earnings/vrt/2026/q3/en/",
+        "title": "Vertiv Q3 2026 Earnings Review - Finsee",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "재고가 빠르게 쌓이고 있습니다",
+      "text": "3분기 말 재고는 32억9000만 달러로 한 분기에 7억6700만 달러 늘었습니다. 회사 계획대로면 4분기 잉여현금흐름(번 현금에서 설비투자를 뺀 돈)은 4억7000만 달러로 줄어드는데, 이유는 설명하지 않았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finsee.ai/earnings/vrt/2026/q3/en/",
+        "title": "Vertiv Q3 2026 Earnings Review - Finsee",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "시장보다 훨씬 크게 출렁입니다",
+      "text": "1년 변동성이 연 74%입니다. 지난 3년 동안 시장이 내린 주에는 시장의 두 배쯤 내렸습니다.",
+      "data": [
+       "vol"
+      ],
+      "web": [
+       {
+        "url": "https://www.trefis.com/stock/vrt/articles2/638076/what-matters-now-for-vertiv-stock/2026-12-23",
+        "title": "What Matters Now For Vertiv Stock?",
+        "age": "2026-12-23"
+       }
+      ],
+      "check": "data"
+     }
+    ],
+    "valuation": {
+     "text": "다음 사업연도 예상 이익 기준 PER(주가가 1년 이익의 몇 배인지)은 17.7배입니다. 주당순이익이 38% 늘어난다는 전망이 맞아야 하는 값입니다. PBR(주가가 순자산의 몇 배인지)이 17.2배로 높아, 이익이 꺾이면 주가를 받쳐 줄 자산은 적습니다.",
+     "data": [
+      "fper",
+      "eps_next",
+      "pbr"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027-02-03",
+      "what": "알파벳 실적 발표. 2027년 설비투자 규모가 나오면 데이터센터 장비 주문이 이어질지 가늠할 수 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://en.arincen.com/instruments/GOOGL/earnings",
+        "title": "Alphabet (GOOGL) Earnings: Date, Quarterly Results and History",
+        "age": null
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 2월",
+      "what": "버티브의 4분기 실적, 2027년 전망, 연간 수주 잔고 발표. 정확한 날짜는 확인하지 못했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finsee.ai/earnings/vrt/2026/q3/en/",
+        "title": "Vertiv Q3 2026 Earnings Review - Finsee",
+        "age": "2026-10-28"
+       },
+       {
+        "url": "https://www.trefis.com/stock/vrt/articles2/638076/what-matters-now-for-vertiv-stock/2026-12-23",
+        "title": "What Matters Now For Vertiv Stock?",
+        "age": "2026-12-23"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "알파벳·아마존·마이크로소프트·메타 가운데 두 곳 이상이 2027년 설비투자를 2026년보다 줄이겠다고 하면",
+     "2월에 공개되는 수주 잔고가 1년 전(150억 달러)보다 적으면",
+     "회사가 내놓는 2027년 매출 성장 전망이 증권사 예상(33%)보다 낮으면"
+    ],
+    "answers": [
+     {
+      "q": "주가가 크게 내린 이유가 회사에 있나, 업종 전체에 있나?",
+      "a": "업종 전체에 있습니다. 주가는 5월 최고가의 절반 정도로 내려왔지만 최근 3개월 사이 증권사 이익 전망은 오히려 올랐고, 12월에 크게 내린 날에는 같은 업종 회사 대부분이 함께 내렸습니다.",
+      "data": [
+       "rev"
+      ],
+      "web": [
+       {
+        "url": "https://www.trefis.com/stock/vrt/articles2/638076/what-matters-now-for-vertiv-stock/2026-12-23",
+        "title": "What Matters Now For Vertiv Stock?",
+        "age": "2026-12-23"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "q": "2027년 일감은 얼마나 확보돼 있나?",
+      "a": "많이 확보된 것으로 보이지만 금액으로는 확인되지 않습니다. 1년 전 수주 잔고가 150억 달러였고 3분기 주문은 100% 넘게 늘었습니다. 회사는 2027년 전망을 아직 내놓지 않았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finsee.ai/earnings/vrt/2026/q3/en/",
+        "title": "Vertiv Q3 2026 Earnings Review - Finsee",
+        "age": "2026-10-28"
+       },
+       {
+        "url": "https://investors.vertiv.com/news/news-details/2026/Vertiv-Reports-Strong-Third-Quarter-2026-with-Net-Sales-Growth-of-61-Organic-Orders-Growth-over-100-and-Diluted-EPS-Growth-of-91-Adjusted-Diluted-EPS-Growth-of-78-Raises-Full-Year-2026-Guidance-Across-All-Key-Metrics/",
+        "title": "Vertiv Reports Strong Third Quarter 2026 with Net Sales Growth of 61%, Organic Orders Growth over 100% and Diluted EPS Growth of 91% (Adjusted Diluted EPS Growth of 78%); Raises Full Year 2026 Guidance Across All Key Metrics",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "분기마다 받은 주문 금액(회사가 공개하지 않음)",
+     "4분기 현금흐름이 줄어든다고 본 이유",
+     "특정 고객에게 얼마나 기대는지"
+    ],
+    "stance": "buy",
+    "unchecked": []
+   },
+   "review": {
+    "code": "VRT",
+    "hole": "주문이 100% 넘게 늘었다는 말은 회사가 금액 없이 한 말이라 크기를 확인할 수 없습니다.",
+    "missed": "부채비율이 210%입니다. 고객이 미리 낸 돈도 부채로 잡히는데, 주문이 줄면 이 돈도 함께 줄어드는 점을 다루지 않았습니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "2월에 공개될 수주 잔고가 1년 전 150억 달러보다 늘어 있을 것"
+   }
+  },
+  "ARGX": {
+   "code": "ARGX",
+   "name": "아겐스 ADR",
+   "market": "US",
+   "sector": "헬스케어",
+   "price": 1149.43,
+   "shares": 62537923.000095695,
+   "price_text": "$1,149.43",
+   "exchange": "NASDAQ",
+   "lenses": [
+    "trend"
+   ],
+   "why_study": "분기 이익이 142% 늘었고, 반도체나 경기와 상관없이 움직이는 종목입니다.",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$1,149.43"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "719억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "32.5배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "43.7배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "9.8배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "19.6%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "25.4%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+60%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+142%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 6명)",
+     "text": "+27%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+27%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+1.9%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "0.1%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "19%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$1,260.53, 현재가 대비 +9.7%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "+25%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+37%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 41%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "7개 항목 중 5개 통과"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-12-31 마감)",
+     "text": "매출 22억 달러, 영업이익 -0.2억 달러, 순이익 8.3억 달러, 영업현금흐름 -0.8억 달러, 설비투자 0.0억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-12-31 마감)",
+     "text": "매출 42억 달러, 영업이익 11억 달러, 순이익 13억 달러, 영업현금흐름 6.9억 달러, 설비투자 0.1억 달러"
+    }
+   },
+   "dossier": {
+    "business": "면역이 자기 몸을 공격하는 병(자가면역 질환)의 약을 만드는 네덜란드 제약사입니다. 중증근무력증 등에 쓰는 비브가르트를 팝니다.",
+    "conclusion": "비브가르트 판매가 빠르게 늘고 두 번째 약의 마지막 임상도 성공했지만, 주가도 3개월 동안 25% 올라 좋은 소식이 꽤 들어가 있습니다.",
+    "bull": [
+     {
+      "title": "비브가르트가 빠르게 팔립니다",
+      "text": "3분기 약 판매액은 17억2100만 달러입니다. 1년 전 11억2700만 달러보다 54%, 직전 분기보다 13% 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://quartr.com/events/argenx-se-argx-q3-2026_F9WnuhsK",
+        "title": "argenx (ARGX) Q3 2026 Summary | Quartr",
+        "age": "2026-10-22"
+       },
+       {
+        "url": "https://www.biopharmawatch.com/news/ARGX/argenx-q3-2026-financial-results-update",
+        "title": "argenx Reports Strong Q3 2026 Results - ARGX | BioPharmaWatch",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "돈을 벌면서 새 약에 투자합니다",
+      "text": "3분기 영업이익은 4억8600만 달러입니다. 포르테바이오사이언스를 약 21억 달러에 인수하고도 현금성 자산이 37억 달러 남았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://quartr.com/events/argenx-se-argx-q3-2026_F9WnuhsK",
+        "title": "argenx (ARGX) Q3 2026 Summary | Quartr",
+        "age": "2026-10-22"
+       },
+       {
+        "url": "https://www.biopharmawatch.com/news/ARGX/argenx-q3-2026-financial-results-update",
+        "title": "argenx Reports Strong Q3 2026 Results - ARGX | BioPharmaWatch",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "두 번째 약이 마지막 임상을 통과했습니다",
+      "text": "12월 2일 발표한 3상에서 엠파시프루바트는 다초점운동신경병(손발 근육이 서서히 약해지는 희귀병) 환자 154명을 대상으로 손 쥐는 힘에서 기존 치료에 뒤지지 않았고, 다른 주요 비교 항목에서는 모두 앞섰습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.biopharminternational.com/view/empasiprubart-meets-phase-3-primary-endpoint-versus-ivig-in-multifocal-motor-neuropathy",
+        "title": "Empasiprubart Meets Phase 3 Primary Endpoint Versus IVIg in Multifocal Motor Neuropathy | BioPharm International",
+        "age": "2026-12-02"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "두 번째 약의 기대 매출이 큽니다",
+      "text": "증권사들은 엠파시프루바트가 한 해 10억~20억 달러까지 팔릴 수 있다고 봅니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.genengnews.com/topics/translational-medicine/stockwatch-after-strong-phase-iii-results-analysts-predict-billions-in-sales-for-argenxs-empasiprubart/",
+        "title": "StockWatch: After Strong Phase III Results, Analysts Predict Billions in Sales for Argenx’s Empasiprubart",
+        "age": "2026-12-07"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "지금은 약 하나에 기대고 있습니다",
+      "text": "팔고 있는 약은 비브가르트 하나입니다. 이 약의 성장이 멈추면 대신 받쳐 줄 제품이 아직 없습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.genengnews.com/topics/translational-medicine/stockwatch-after-strong-phase-iii-results-analysts-predict-billions-in-sales-for-argenxs-empasiprubart/",
+        "title": "StockWatch: After Strong Phase III Results, Analysts Predict Billions in Sales for Argenx’s Empasiprubart",
+        "age": "2026-12-07"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "같은 원리의 경쟁 약이 넓어지고 있습니다",
+      "text": "존슨앤드존슨의 이마비는 비브가르트와 같은 원리로 듣는 약입니다. 2025년 4월 중증근무력증에 이어 2026년 8월 온난자가면역용혈빈혈에도 미국 허가를 받았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.jnj.com/media-center/press-releases/fda-approves-imaavy-nipocalimab-aahu-as-first-ever-treatment-for-warm-autoimmune-hemolytic-anemia-waiha-representing-a-landmark-advancement-for-patients",
+        "title": "FDA approves IMAAVY (nipocalimab-aahu) as first-ever treatment for warm autoimmune hemolytic anemia",
+        "age": "2026-08-24"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "좋은 소식이 이미 주가에 들어갔습니다",
+      "text": "임상 결과가 나온 날 하루에 16% 올랐습니다. 증권사 평균 목표가도 지금 주가보다 9.7% 높을 뿐입니다.",
+      "data": [
+       "target"
+      ],
+      "web": [
+       {
+        "url": "https://www.genengnews.com/topics/translational-medicine/stockwatch-after-strong-phase-iii-results-analysts-predict-billions-in-sales-for-argenxs-empasiprubart/",
+        "title": "StockWatch: After Strong Phase III Results, Analysts Predict Billions in Sales for Argenx’s Empasiprubart",
+        "age": "2026-12-07"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "비용도 함께 늘고 있습니다",
+      "text": "3분기 판매·관리비가 5억9800만 달러로 크게 늘었습니다. 이 가운데 약 1억5000만 달러는 인수에 든 비용입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://quartr.com/events/argenx-se-argx-q3-2026_F9WnuhsK",
+        "title": "argenx (ARGX) Q3 2026 Summary | Quartr",
+        "age": "2026-10-22"
+       },
+       {
+        "url": "https://www.biopharmawatch.com/news/ARGX/argenx-q3-2026-financial-results-update",
+        "title": "argenx Reports Strong Q3 2026 Results - ARGX | BioPharmaWatch",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "다음 사업연도 예상 이익 기준 PER(주가가 1년 이익의 몇 배인지)은 32.5배입니다. 다음 사업연도에 매출과 주당순이익이 각각 27% 늘어난다는 전망이 들어 있는 값이라, 성장이 느려지면 크게 내릴 수 있습니다.",
+     "data": [
+      "fper",
+      "sales_next",
+      "eps_next"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027년 2월",
+      "what": "어린이 중증근무력증에도 비브가르트를 쓸 수 있는지 미국 식품의약국(FDA)이 결정합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.biopharmawatch.com/news/ARGX/argenx-q3-2026-financial-results-update",
+        "title": "argenx Reports Strong Q3 2026 Results - ARGX | BioPharmaWatch",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027-02-25",
+      "what": "2026년 4분기 실적 발표. 비브가르트 판매가 계속 느는지 확인합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.biopharmawatch.com/news/ARGX/argenx-q3-2026-financial-results-update",
+        "title": "argenx Reports Strong Q3 2026 Results - ARGX | BioPharmaWatch",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 상반기",
+      "what": "면역성 혈소판감소증(피가 잘 멎지 않는 병) 3상 결과 발표.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.biopharmawatch.com/news/ARGX/argenx-q3-2026-financial-results-update",
+        "title": "argenx Reports Strong Q3 2026 Results - ARGX | BioPharmaWatch",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "비브가르트 분기 판매액이 직전 분기보다 줄면",
+     "2월 FDA 결정에서 어린이 중증근무력증 허가를 받지 못하면",
+     "엠파시프루바트가 안전성 문제로 허가 신청을 미루면"
+    ],
+    "answers": [
+     {
+      "q": "비브가르트 한 약에 얼마나 기대고 있나?",
+      "a": "지금은 전부라고 봐야 합니다. 엠파시프루바트가 허가를 받으면 두 번째 약이 됩니다. 대신 비브가르트를 쓸 수 있는 병을 넓히고 있어, 2027년에 새 출시를 최대 다섯 건까지 목표로 합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.genengnews.com/topics/translational-medicine/stockwatch-after-strong-phase-iii-results-analysts-predict-billions-in-sales-for-argenxs-empasiprubart/",
+        "title": "StockWatch: After Strong Phase III Results, Analysts Predict Billions in Sales for Argenx’s Empasiprubart",
+        "age": "2026-12-07"
+       },
+       {
+        "url": "https://quartr.com/events/argenx-se-argx-q3-2026_F9WnuhsK",
+        "title": "argenx (ARGX) Q3 2026 Summary | Quartr",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "q": "두 번째 약의 임상 성공이 주가에 이미 들어갔나?",
+      "a": "상당 부분 들어갔습니다. 발표날 16% 올라 1,145.67달러가 됐고, 지금도 1,149.43달러로 비슷합니다. 다만 그 뒤로는 더 오르지 않았습니다.",
+      "data": [
+       "price"
+      ],
+      "web": [
+       {
+        "url": "https://www.genengnews.com/topics/translational-medicine/stockwatch-after-strong-phase-iii-results-analysts-predict-billions-in-sales-for-argenxs-empasiprubart/",
+        "title": "StockWatch: After Strong Phase III Results, Analysts Predict Billions in Sales for Argenx’s Empasiprubart",
+        "age": "2026-12-07"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "엠파시프루바트의 허가 신청 시점과 약값",
+     "이마비가 비브가르트 처방을 얼마나 가져갔는지",
+     "나라별 판매액"
+    ],
+    "stance": "buy",
+    "unchecked": []
+   },
+   "review": {
+    "code": "ARGX",
+    "hole": "임상의 첫 목표는 기존 치료보다 '낫다'가 아니라 '뒤지지 않는다'였습니다. '통과'라는 말이 실제보다 강하게 들릴 수 있습니다.",
+    "missed": "미국이 약값을 깎는 정책을 내놓을 위험을 다루지 않았습니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "4분기에도 비브가르트 판매가 직전 분기보다 늘 것"
+   }
+  },
+  "000660": {
+   "code": "000660",
+   "name": "SK하이닉스",
+   "market": "KR",
+   "sector": "반도체와반도체장비",
+   "price": 1129000.0,
+   "shares": 706799114.2604074,
+   "price_text": "1,129,000원",
+   "exchange": "코스피",
+   "lenses": [
+    "growth"
+   ],
+   "why_study": "이익은 크게 늘었는데 주가는 6개월 동안 58% 내렸습니다. PER 3.2배가 싼 값인지 이익의 꼭대기인지 가려야 합니다.",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-30)",
+     "text": "1,129,000원"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "798.0조원"
+    },
+    "fper": {
+     "label": "2026년 예상 이익 기준 PER",
+     "text": "3.2배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "4.3배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "2.6배"
+    },
+    "roe": {
+     "label": "ROE(최근 사업연도)",
+     "text": "44.1%"
+    },
+    "div": {
+     "label": "배당수익률",
+     "text": "2.0%"
+    },
+    "op_q": {
+     "label": "영업이익(2026.09 분기) 1년 전 대비",
+     "text": "+632%"
+    },
+    "rev": {
+     "label": "2026년 이익 추정치 30일 변화",
+     "text": "-0.1%"
+    },
+    "ret_1m": {
+     "label": "주가 1개월",
+     "text": "-9.6%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-37%"
+    },
+    "ret_6m": {
+     "label": "주가 6개월",
+     "text": "-58%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+76%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 88%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 7개 통과"
+    },
+    "range": {
+     "label": "1년 최저~최고 사이 위치",
+     "text": "아래에서 20% 지점"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-30)",
+     "text": "2,868,571원, 현재가 대비 +154%"
+    },
+    "ma200": {
+     "label": "200일 평균 주가 대비",
+     "text": "-28%"
+    },
+    "debt": {
+     "label": "부채비율(DART 2026 3분기보고서)",
+     "text": "27%"
+    },
+    "dilution": {
+     "label": "전환사채·유상증자로 늘 수 있는 주식",
+     "text": "지금 주식 수의 2.5%"
+    },
+    "fy2023": {
+     "label": "2023년",
+     "text": "매출 32.8조원, 영업이익 -7.7조원, 순이익 -9.1조원"
+    },
+    "fy2024": {
+     "label": "2024년",
+     "text": "매출 66.2조원, 영업이익 23.5조원, 순이익 19.8조원"
+    },
+    "fy2025": {
+     "label": "2025년",
+     "text": "매출 97.1조원, 영업이익 47.2조원, 순이익 42.9조원"
+    },
+    "fy2026e": {
+     "label": "2026년 증권사 전망",
+     "text": "매출 363.9조원, 영업이익 284.5조원, 순이익 254.8조원"
+    },
+    "q2509": {
+     "label": "2025.09 분기",
+     "text": "매출 24.4조원, 영업이익 11.4조원, 순이익 12.6조원"
+    },
+    "q2512": {
+     "label": "2025.12 분기",
+     "text": "매출 32.8조원, 영업이익 19.2조원, 순이익 15.2조원"
+    },
+    "q2603": {
+     "label": "2026.03 분기",
+     "text": "매출 52.6조원, 영업이익 37.6조원, 순이익 40.3조원"
+    },
+    "q2606": {
+     "label": "2026.06 분기",
+     "text": "매출 79.3조원, 영업이익 60.5조원, 순이익 93.8조원"
+    },
+    "q2609": {
+     "label": "2026.09 분기",
+     "text": "매출 104.6조원, 영업이익 83.3조원, 순이익 39.5조원"
+    },
+    "q2612e": {
+     "label": "2026.12 분기 증권사 전망",
+     "text": "매출 127.8조원, 영업이익 103.3조원, 순이익 76.6조원"
+    }
+   },
+   "dossier": {
+    "business": "컴퓨터와 서버, 스마트폰에 들어가는 메모리 반도체를 만들어 팝니다. 인공지능 서버용 고속 메모리(HBM)와 일반 D램, 저장용 낸드가 주력입니다.",
+    "conclusion": "돈은 크게 벌고 있지만 메모리 현물 가격이 이미 내리고 있어, 낮은 PER이 싼 값인지 이익의 꼭대기인지 아직 가려지지 않았습니다.",
+    "bull": [
+     {
+      "title": "이익이 한 해 만에 몇 배로 커졌습니다",
+      "text": "2026년 3분기 매출은 104.6조원, 영업이익은 83.3조원으로 회사 역사에서 가장 많습니다. 1년 전 같은 분기 영업이익은 11.4조원이었습니다.",
+      "data": [
+       "q2609",
+       "q2509"
+      ],
+      "web": [
+       {
+        "url": "https://news.skhynix.co.kr/q3-2026-business-results/",
+        "title": "SK하이닉스, 2026년 3분기 경영실적 발표",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "data"
+     },
+     {
+      "title": "앞으로 팔 물량의 절반을 미리 계약했습니다",
+      "text": "주요 고객 14곳과 보통 5년짜리 장기 공급 계약을 맺었고, 이 물량이 2027~2028년 생산 능력의 50%를 넘는다고 회사가 밝혔습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://news.skhynix.co.kr/q3-2026-business-results/",
+        "title": "SK하이닉스, 2026년 3분기 경영실적 발표",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "현금이 두둑하고 주주에게 크게 돌려줍니다",
+      "text": "빚을 뺀 현금이 98.7조원입니다. 2026년분으로 현금 배당과 자사주 매입·소각(회사가 산 자기 주식을 없애는 일)을 합쳐 약 100조원을 돌려주겠다고 했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://news.skhynix.co.kr/q3-2026-business-results/",
+        "title": "SK하이닉스, 2026년 3분기 경영실적 발표",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "계약 가격은 아직 오르고 있습니다",
+      "text": "시장조사업체 트렌드포스는 2027년 1분기 D램 계약 가격이 3~8% 오른다고 봅니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.trendforce.com/presscenter/news/20261229-13376.html",
+        "title": "DRAM Contract Price Increases to Moderate in 1Q27; NAND Flash Prices Turn Downward Amid Tighter U.S. Export Controls and Weak Consumer Demand, Says TrendForce",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "현물 가격이 먼저 꺾였습니다",
+      "text": "9월 말부터 12월 17일까지 구형 D램(DDR4 8Gb) 현물 가격은 15%, 저장용 낸드 현물 가격은 51.6% 내렸습니다. D램 현물 가격은 9주 연속 내렸습니다. 현물 가격은 시장이 바뀌는 것을 먼저 보여 주는 지표입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finance.technews.tw/2026/12/18/sk-hynix-clarifies-ai-memory-market-has-not-yet-turned-around/",
+        "title": "記憶體現貨價格修正，SK 海力士郭魯正澄清：AI 記憶體景氣尚未反轉",
+        "age": "2026-12-18"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "2028년에는 메모리 값이 모두 내릴 수 있습니다",
+      "text": "트렌드포스의 기본 전망은 D램 계약 가격이 2027년 하반기에 멈추고 2028년 1분기부터 모든 종류에서 내린다는 것입니다. 나쁜 경우에는 2027년 4분기부터 내립니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://trendforce.com/presscenter/news/20261127-13327.html",
+        "title": "Limited Demand Visibility and Growing Supply Chain Caution Heighten Risk of DRAM Contract Price Declines in 2028, Says TrendForce",
+        "age": "2026-11-27"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "본업 밖에서 큰 손실이 났습니다",
+      "text": "3분기 순이익은 39.5조원으로 직전 분기 93.8조원보다 크게 줄었습니다. 투자 자산 평가 손실 22조9200억원과 환율 손실 11조6330억원 때문입니다.",
+      "data": [
+       "q2609",
+       "q2606"
+      ],
+      "web": [
+       {
+        "url": "https://news.bizwatch.co.kr/article/industry/2026/10/28/0011/",
+        "title": "SK하이닉스, 영업이익률 80% '기염'…주주에 100조 푼다",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "중국 공장을 돌리려면 해마다 미국 허가가 필요합니다",
+      "text": "하나증권에 따르면 우시 D램 공장과 다롄 낸드 공장은 세계 생산 능력의 10%와 7%입니다. 2027년 장비 반입 허가는 12월 22일까지 협상 중이었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.mt.co.kr/stock/2026/12/28/2026122808211540832",
+        "title": "\"SK하이닉스, 4Q 영업익 99조 예상…미중갈등 주시\"-하나 - 머니투데이",
+        "age": "2026-12-28"
+       },
+       {
+        "url": "https://www.koreatimes.co.kr/business/tech-science/20261222/tougher-us-chip-export-controls-put-samsung-sk-hynix-in-bind",
+        "title": "Samsung, SK hynix face tougher fight to sustain China operations - The Korea Times",
+        "age": "2026-12-22"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "2026년 예상 이익 기준 PER(주가가 1년 이익의 몇 배인지)은 3.2배입니다. 하나증권은 이 주가가 이미 업황이 내려가는 것을 가정한 값이라고 보면서도, 이익 전망을 더 올릴 여지는 적다고 했습니다.",
+     "data": [
+      "fper"
+     ],
+     "web": [
+      {
+       "url": "https://www.mt.co.kr/stock/2026/12/28/2026122808211540832",
+       "title": "\"SK하이닉스, 4Q 영업익 99조 예상…미중갈등 주시\"-하나 - 머니투데이",
+       "age": "2026-12-28"
+      }
+     ],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027-01-28 (예상)",
+      "what": "4분기 실적 발표. 회사가 확정한 날짜가 아니라 일정 사이트의 예상입니다. 2027년 가격과 중국 공장 허가에 대한 설명을 확인합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.knowingasset.com/app/calendar/13744",
+        "title": "SK하이닉스 2026년 4분기 실적 발표일 (1월 28일) | 아는자산",
+        "age": null
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 1분기",
+      "what": "D램 계약 가격이 전망대로 3~8% 오르는지, 낸드는 내리는지 확인됩니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.trendforce.com/presscenter/news/20261229-13376.html",
+        "title": "DRAM Contract Price Increases to Moderate in 1Q27; NAND Flash Prices Turn Downward Amid Tighter U.S. Export Controls and Weak Consumer Demand, Says TrendForce",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "breakers": [
+     "트렌드포스가 발표하는 D램 계약 가격이 분기 기준으로 내리기 시작하면",
+     "4분기 영업이익이 3분기(83.3조원)보다 줄면",
+     "주요 고객이 장기 계약 물량을 줄이거나 가격을 다시 협상한다는 발표가 나오면"
+    ],
+    "answers": [
+     {
+      "q": "메모리 가격은 이미 꺾였나?",
+      "a": "현물 가격은 꺾였고 계약 가격은 아직입니다. 회사 대표는 12월 17일 계약 가격을 내린 적이 없다고 말했습니다. 트렌드포스는 1분기에 D램 계약 가격은 3~8% 오르고 낸드는 3~8% 내린다고 봅니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finance.technews.tw/2026/12/18/sk-hynix-clarifies-ai-memory-market-has-not-yet-turned-around/",
+        "title": "記憶體現貨價格修正，SK 海力士郭魯正澄清：AI 記憶體景氣尚未反轉",
+        "age": "2026-12-18"
+       },
+       {
+        "url": "https://www.trendforce.com/presscenter/news/20261229-13376.html",
+        "title": "DRAM Contract Price Increases to Moderate in 1Q27; NAND Flash Prices Turn Downward Amid Tighter U.S. Export Controls and Weak Consumer Demand, Says TrendForce",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "장기 계약이 가격 하락을 얼마나 막아 주나?",
+      "a": "일부만 막아 줍니다. 계약 물량은 2027~2028년 생산 능력의 50%를 넘지만, 가격은 고객과 합의한 범위 안에서 시장을 따라 움직입니다. 그 범위가 얼마인지는 찾지 못했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://news.skhynix.co.kr/q3-2026-business-results/",
+        "title": "SK하이닉스, 2026년 3분기 경영실적 발표",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "미국의 중국 공장 규제는 얼마나 위험한가?",
+      "a": "당장 공장이 멈추는 내용은 아닙니다. 미국 하원이 331 대 0으로 통과시킨 법안은 이미 있는 외국 회사 공장을 예외로 뒀습니다. 다만 허가를 해마다 새로 받아야 하고 들여올 장비의 양도 정해집니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.koreatimes.co.kr/business/tech-science/20261222/tougher-us-chip-export-controls-put-samsung-sk-hynix-in-bind",
+        "title": "Samsung, SK hynix face tougher fight to sustain China operations - The Korea Times",
+        "age": "2026-12-22"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "unknown": [
+     "장기 계약에서 가격이 어디까지 내려갈 수 있는지",
+     "2027년 중국 공장 장비 허가가 나왔는지",
+     "투자 자산 평가 손실이 4분기에도 이어지는지"
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "000660",
+    "hole": "장기 계약이 가격 하락을 막아 준다는 주장은, 계약에 적힌 가격 범위를 모르는 채로 한 말입니다.",
+    "missed": "중국 메모리 회사들이 구형 D램과 낸드를 더 많이 만들 위험을 다루지 않았습니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "지금 사는 것에는 반대합니다. D램 계약 가격이 2분기에도 오르는 것을 확인한 뒤라면 찬성합니다."
+   }
+  },
+  "GOOGL": {
+   "code": "GOOGL",
+   "name": "알파벳 Class A",
+   "market": "US",
+   "sector": "소프트웨어·인터넷",
+   "price": 281.25,
+   "shares": 6715000000.0,
+   "price_text": "$281.25",
+   "exchange": "NASDAQ",
+   "lenses": [
+    "value"
+   ],
+   "why_study": "PER이 18.9배로 내려왔습니다. 인공지능이 검색 광고를 잡아먹는지에 따라 결론이 달라집니다.",
+   "conflict": true,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$281.25"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "1.89조 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "18.9배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "8.0배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "4.5배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "35.1%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "33.6%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+25%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+22%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 54명)",
+     "text": "+28%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "-24%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "-0.2%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "3.8%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "43%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$389.88, 현재가 대비 +39%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-18%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "-10%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 35%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "7개 항목 중 4개 통과"
+    },
+    "fy2022": {
+     "label": "2022 사업연도(2022-12-31 마감)",
+     "text": "매출 2,828억 달러, 영업이익 748억 달러, 순이익 600억 달러, 영업현금흐름 915억 달러, 설비투자 315억 달러"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-12-31 마감)",
+     "text": "매출 3,074억 달러, 영업이익 843억 달러, 순이익 738억 달러, 영업현금흐름 1,017억 달러, 설비투자 323억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-12-31 마감)",
+     "text": "매출 3,500억 달러, 영업이익 1,124억 달러, 순이익 1,001억 달러, 영업현금흐름 1,253억 달러, 설비투자 525억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-12-31 마감)",
+     "text": "매출 4,028억 달러, 영업이익 1,290억 달러, 순이익 1,322억 달러, 영업현금흐름 1,647억 달러, 설비투자 914억 달러"
+    }
+   },
+   "dossier": {
+    "business": "구글 검색과 유튜브에 광고를 실어 돈을 법니다. 기업에 컴퓨터와 인공지능 기능을 빌려주는 클라우드 사업도 합니다.",
+    "conclusion": "클라우드는 두 배로 컸지만 검색 광고가 느려졌고, 번 돈보다 더 많이 투자하는 상태가 이어지고 있습니다.",
+    "bull": [
+     {
+      "title": "클라우드가 두 배로 컸습니다",
+      "text": "3분기 클라우드 매출은 약 307억 달러로 1년 전의 두 배를 넘었습니다. 받아 둔 주문은 약 5600억 달러이고, 그중 55% 넘게 2년 안에 매출이 될 예정입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://investinglive.com/stocks/alphabet-slides-over-9-after-hours-as-search-miss-and-9bn-cash-burn-overshadow-cloud/",
+        "title": "Alphabet slides over 9% after hours as search miss and $9bn cash burn overshadow Cloud",
+        "age": "2026-10-29"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "본업에서는 여전히 많이 남깁니다",
+      "text": "3분기 영업이익은 406억 달러, 영업이익률은 32%입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.fool.com/investing/2026/10/29/is-ai-killing-google-s-golden-goose/?.tsrc=rss",
+        "title": "Is AI Killing Google's Golden Goose? | The Motley Fool",
+        "age": "2026-10-30"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "눈높이가 낮아졌습니다",
+      "text": "주가가 3개월 동안 18% 내려, 다음 사업연도 예상 이익 기준 PER(주가가 1년 이익의 몇 배인지)이 18.9배입니다.",
+      "data": [
+       "ret_3m",
+       "fper"
+      ],
+      "web": [],
+      "check": "data"
+     }
+    ],
+    "bear": [
+     {
+      "title": "검색 광고 성장이 느려졌습니다",
+      "text": "3분기 검색 매출은 634억 달러로 12% 늘어 2023년 이후 가장 느렸습니다. 회사는 광고를 아직 시험 중인 AI 모드(대화형 검색)를 쓰는 사람이 늘었기 때문이라고 설명했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.fool.com/investing/2026/10/29/is-ai-killing-google-s-golden-goose/?.tsrc=rss",
+        "title": "Is AI Killing Google's Golden Goose? | The Motley Fool",
+        "age": "2026-10-30"
+       },
+       {
+        "url": "https://investinglive.com/stocks/alphabet-slides-over-9-after-hours-as-search-miss-and-9bn-cash-burn-overshadow-cloud/",
+        "title": "Alphabet slides over 9% after hours as search miss and $9bn cash burn overshadow Cloud",
+        "age": "2026-10-29"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "번 돈보다 많이 쓰고 있습니다",
+      "text": "3분기에 영업으로 번 현금에서 설비투자를 빼면 약 90억 달러가 모자랐습니다. 직전 분기에는 약 60억 달러가 모자랐습니다. 2026년 설비투자는 1950억~2050억 달러이고 2027년에는 더 크게 늘린다고 했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://investinglive.com/stocks/alphabet-slides-over-9-after-hours-as-search-miss-and-9bn-cash-burn-overshadow-cloud/",
+        "title": "Alphabet slides over 9% after hours as search miss and $9bn cash burn overshadow Cloud",
+        "age": "2026-10-29"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "이익에 투자 평가이익이 많이 섞여 있었습니다",
+      "text": "2분기 주당순이익 9.11달러 가운데 6.26달러가 투자 평가이익이었고, 대부분 앤트로픽과 스페이스X 지분에서 나왔습니다. 그래서 최근 실적 기준 PER 8.0배는 실제보다 싸게 보입니다.",
+      "data": [
+       "per"
+      ],
+      "web": [
+       {
+        "url": "https://www.fortune.com/2026/07/22/anthropic-spacex-investments-google-earnings-biggest-ever-profit-quarter/",
+        "title": "Anthropic and SpaceX just handed Google the biggest profit quarter in company history—on paper | Fortune",
+        "age": "2026-07-22"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "검색이 더 흔들린다는 경고가 나왔습니다",
+      "text": "투자은행 파이퍼샌들러는 2027년 검색 매출이 1% 느는 데 그칠 수 있다고 봤습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://fool.com/investing/2026/12/11/why-alphabet-stock-dropped-on-friday",
+        "title": "Why Alphabet Stock Dropped on Friday | The Motley Fool",
+        "age": "2026-12-11"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "다음 사업연도 예상 이익 기준 PER은 18.9배입니다. 다음 사업연도 주당순이익은 24% 줄어들 전망인데, 2026년에 컸던 투자 평가이익이 빠지는 영향으로 보입니다.",
+     "data": [
+      "fper",
+      "eps_next"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027-02-03",
+      "what": "4분기 실적 발표. 2027년 설비투자 규모와 검색 광고 성장률이 나옵니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://en.arincen.com/instruments/GOOGL/earnings",
+        "title": "Alphabet (GOOGL) Earnings: Date, Quarterly Results and History",
+        "age": null
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "4분기 검색 매출 성장률이 15% 이상으로 돌아오면",
+     "영업으로 번 현금이 설비투자보다 다시 많아지면",
+     "2027년 설비투자 계획이 증권사 평균 예상(3118억 달러)보다 크게 높으면"
+    ],
+    "answers": [
+     {
+      "q": "인공지능이 검색 광고를 잡아먹고 있나?",
+      "a": "성장을 늦추고 있습니다. 회사도 검색 광고가 느려진 이유로 AI 모드 사용이 늘어난 점을 들었습니다. 다만 매출이 줄어든 것은 아니고 12% 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://investinglive.com/stocks/alphabet-slides-over-9-after-hours-as-search-miss-and-9bn-cash-burn-overshadow-cloud/",
+        "title": "Alphabet slides over 9% after hours as search miss and $9bn cash burn overshadow Cloud",
+        "age": "2026-10-29"
+       },
+       {
+        "url": "https://www.fool.com/investing/2026/10/29/is-ai-killing-google-s-golden-goose/?.tsrc=rss",
+        "title": "Is AI Killing Google's Golden Goose? | The Motley Fool",
+        "age": "2026-10-30"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "번 돈보다 많이 쓰는 상태는 언제까지 가나?",
+      "a": "회사가 시점을 밝힌 것은 찾지 못했습니다. 2027년 설비투자를 크게 늘린다고 했고, 증권사 평균 예상은 약 3118억 달러입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://investinglive.com/stocks/alphabet-slides-over-9-after-hours-as-search-miss-and-9bn-cash-burn-overshadow-cloud/",
+        "title": "Alphabet slides over 9% after hours as search miss and $9bn cash burn overshadow Cloud",
+        "age": "2026-10-29"
+       },
+       {
+        "url": "https://en.arincen.com/instruments/GOOGL/earnings",
+        "title": "Alphabet (GOOGL) Earnings: Date, Quarterly Results and History",
+        "age": null
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "2027년 설비투자 금액",
+     "AI 모드에 광고를 붙였을 때 검색 매출이 얼마나 되살아나는지",
+     "클라우드 주문 가운데 알파벳이 투자한 회사의 주문이 얼마인지"
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "GOOGL",
+    "hole": "클라우드 주문 5600억 달러 가운데 알파벳이 투자한 회사가 낸 주문이 얼마인지 모릅니다. 돌고 도는 돈이 섞여 있을 수 있습니다.",
+    "missed": "검색과 광고를 둘러싼 반독점 소송이 남아 있는데 다루지 않았습니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "2월 3일에 나올 2027년 투자 계획을 본 뒤 판단할 것"
+   }
+  },
+  "CRM": {
+   "code": "CRM",
+   "name": "세일즈포스",
+   "market": "US",
+   "sector": "소프트웨어·인터넷",
+   "price": 152.53,
+   "shares": 796000000.0,
+   "price_text": "$152.53",
+   "exchange": "NYSE",
+   "lenses": [
+    "value"
+   ],
+   "why_study": "잉여현금흐름이 시가총액의 10.0%나 되는데 주가는 1년 동안 42% 내렸습니다.",
+   "conflict": true,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$152.53"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "1,214억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "9.5배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "12.6배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "2.1배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "23.9%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "21.5%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+13%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+11%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 50명)",
+     "text": "+9.1%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "-6.9%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+0.6%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "10.0%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "90%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$242.14, 현재가 대비 +59%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-35%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "-42%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 49%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 6개 통과"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-01-31 마감)",
+     "text": "매출 314억 달러, 영업이익 10억 달러, 순이익 2.1억 달러, 영업현금흐름 71억 달러, 설비투자 8.0억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-01-31 마감)",
+     "text": "매출 349억 달러, 영업이익 50억 달러, 순이익 41억 달러, 영업현금흐름 102억 달러, 설비투자 7.4억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-01-31 마감)",
+     "text": "매출 379억 달러, 영업이익 72억 달러, 순이익 62억 달러, 영업현금흐름 131억 달러, 설비투자 6.6억 달러"
+    },
+    "fy2026": {
+     "label": "2026 사업연도(2026-01-31 마감)",
+     "text": "매출 415억 달러, 영업이익 83억 달러, 순이익 75억 달러, 영업현금흐름 150억 달러, 설비투자 5.9억 달러"
+    }
+   },
+   "dossier": {
+    "business": "기업이 고객 정보를 관리하고 영업과 상담을 하는 데 쓰는 소프트웨어를 구독료를 받고 빌려줍니다. 사람 대신 일을 처리하는 인공지능 직원(에이전트포스)도 팝니다.",
+    "conclusion": "값은 싸고 현금도 잘 벌지만, 인수한 회사를 빼면 성장이 한 자릿수이고 자사주를 사느라 빚이 크게 늘었습니다.",
+    "bull": [
+     {
+      "title": "값에 비해 현금을 많이 법니다",
+      "text": "1년 동안 번 잉여현금흐름(번 현금에서 설비투자를 뺀 돈)이 시가총액의 10.0%입니다. 다음 사업연도 예상 이익 기준 PER(주가가 1년 이익의 몇 배인지)은 9.5배입니다.",
+      "data": [
+       "fcf",
+       "fper"
+      ],
+      "web": [],
+      "check": "data"
+     },
+     {
+      "title": "주식 수를 크게 줄였습니다",
+      "text": "250억 달러어치 자사주 매입을 마쳐 주식 수가 14% 줄었습니다. 같은 이익이라도 한 주의 몫이 커집니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.salesforce.com/news/press-releases/2026/12/02/fy27-q3-earnings/",
+        "title": "Salesforce Delivers Record Third Quarter Fiscal 2027 Results",
+        "age": "2026-12-02"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "앞으로 1년 안에 들어올 계약이 늘었습니다",
+      "text": "1년 안에 매출로 잡힐 계약 금액은 336억 달러로 14% 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.salesforce.com/news/press-releases/2026/12/02/fy27-q3-earnings/",
+        "title": "Salesforce Delivers Record Third Quarter Fiscal 2027 Results",
+        "age": "2026-12-02"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "새로 산 회사를 빼면 성장이 느립니다",
+      "text": "3분기 매출은 116억 달러로 13% 늘었지만, 인수한 인포매티카가 4억7000만 달러를 보탰습니다. 한 분석은 이를 뺀 성장률을 약 9%로 계산했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.salesforce.com/news/press-releases/2026/12/02/fy27-q3-earnings/",
+        "title": "Salesforce Delivers Record Third Quarter Fiscal 2027 Results",
+        "age": "2026-12-02"
+       },
+       {
+        "url": "https://guptadeepak.com/earnings/salesforce-q3-fy2027/",
+        "title": "Salesforce Q3 FY2027: cRPO of $33.6 Billion and 7.2 Billion Agentic Work Units",
+        "age": "2026-12-02"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "4분기 전망이 기대에 못 미쳤습니다",
+      "text": "4분기 매출 전망은 121억4000만~122억9000만 달러로 시장 기대 123억4000만 달러보다 낮습니다. 발표 뒤 시간외 거래에서 주가가 약 11% 내렸습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://fool.com/investing/2026/12/03/why-salesforce-stock-fell-today",
+        "title": "Why Salesforce Stock Fell Today | The Motley Fool",
+        "age": "2026-12-03"
+       },
+       {
+        "url": "https://coinpaper.com/39758/salesforce-stock-plunges-11-as-weak-forecast-overshadows-ai-growth",
+        "title": "Salesforce Stock Plunges 11% as Weak Forecast Overshadows AI Growth",
+        "age": "2026-12-03"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "빚과 이자가 크게 늘었습니다",
+      "text": "장기 빚이 2026년 1월 104억 달러에서 393억 달러로 늘었고, 분기 이자는 1년 전 6700만 달러에서 4억6700만 달러가 됐습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://guptadeepak.com/earnings/salesforce-q3-fy2027/",
+        "title": "Salesforce Q3 FY2027: cRPO of $33.6 Billion and 7.2 Billion Agentic Work Units",
+        "age": "2026-12-02"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "인공지능 제품이 얼마를 버는지 모릅니다",
+      "text": "회사는 3분기 발표에서 에이전트포스의 매출 금액을 밝히지 않고 사용량만 공개했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://guptadeepak.com/earnings/salesforce-q3-fy2027/",
+        "title": "Salesforce Q3 FY2027: cRPO of $33.6 Billion and 7.2 Billion Agentic Work Units",
+        "age": "2026-12-02"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "valuation": {
+     "text": "다음 사업연도 예상 이익 기준 PER 9.5배는 이익이 줄 수 있다는 걱정이 들어간 값입니다. 실제로 다음 사업연도 주당순이익은 6.9% 줄어들 전망입니다. 2분기 주당순이익 5.90달러 가운데 2.53달러가 투자 지분에서 난 이익이었던 만큼, 이런 이익이 빠지는 영향도 있어 보입니다.",
+     "data": [
+      "fper",
+      "eps_next"
+     ],
+     "web": [
+      {
+       "url": "https://www.thestar.com.my/tech/tech-news/2026/08/27/salesforce-raises-annual-revenue-forecasts-on-ai-product-momentum",
+       "title": "Salesforce raises annual forecasts, expands AI partnership with Anthropic",
+       "age": "2026-08-27"
+      }
+     ],
+     "check": "page"
+    },
+    "catalysts": [
+     {
+      "when": "2027년 2월 말",
+      "what": "4분기 실적과 다음 사업연도 전망 발표. 공식 날짜는 찾지 못했고, 지난해에는 2월 25일에 발표했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://investor.salesforce.com/news/news-details/2026/Salesforce-Delivers-Record-Fourth-Quarter-Fiscal-2026-Results/default.aspx",
+        "title": "Salesforce Delivers Record Fourth Quarter Fiscal 2026 Results",
+        "age": "2026-02-25"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "다음 사업연도 매출 성장 전망이 10% 이상으로 나오면",
+     "에이전트포스 매출을 금액으로 공개하고 그 금액이 분기마다 늘면",
+     "1년 안에 매출로 잡힐 계약 금액의 증가율이 한 자릿수로 떨어지면"
+    ],
+    "answers": [
+     {
+      "q": "인수한 회사를 빼고도 성장하나?",
+      "a": "성장하지만 느립니다. 인포매티카를 뺀 3분기 성장률은 한 분석의 계산으로 약 9%입니다. 회사는 지난 2월에 하반기부터 성장이 다시 빨라진다고 했고, 3분기 발표에서도 구독 매출 성장이 빨라졌다고 했지만 비율은 적지 않았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://guptadeepak.com/earnings/salesforce-q3-fy2027/",
+        "title": "Salesforce Q3 FY2027: cRPO of $33.6 Billion and 7.2 Billion Agentic Work Units",
+        "age": "2026-12-02"
+       },
+       {
+        "url": "https://investor.salesforce.com/news/news-details/2026/Salesforce-Delivers-Record-Fourth-Quarter-Fiscal-2026-Results/default.aspx",
+        "title": "Salesforce Delivers Record Fourth Quarter Fiscal 2026 Results",
+        "age": "2026-02-25"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "늘어난 빚을 감당할 수 있나?",
+      "a": "감당은 되지만 여유가 줄었습니다. 분기 이자가 4억6700만 달러인데 3분기 잉여현금흐름은 14억7000만 달러였고, 1년 전보다 32.7% 줄었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://guptadeepak.com/earnings/salesforce-q3-fy2027/",
+        "title": "Salesforce Q3 FY2027: cRPO of $33.6 Billion and 7.2 Billion Agentic Work Units",
+        "age": "2026-12-02"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "인포매티카를 뺀 성장률의 회사 공식 숫자",
+     "에이전트포스 매출 금액",
+     "다음 실적 발표의 공식 날짜"
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "CRM",
+    "hole": "인수를 뺀 성장률 9%는 회사 발표가 아니라 분석 사이트 한 곳의 계산입니다.",
+    "missed": "쓰는 직원 수대로 요금을 받는 방식이 인공지능 직원 때문에 흔들릴 수 있는데 다루지 않았습니다.",
+    "reliability": 3,
+    "stance": "conditional",
+    "condition": "2월 말에 나올 다음 사업연도 매출 성장 전망이 10% 이상일 것"
+   }
+  },
+  "267250": {
+   "code": "267250",
+   "name": "HD현대",
+   "market": "KR",
+   "sector": "조선",
+   "price": 157000.0,
+   "shares": 78992993.63057324,
+   "price_text": "157,000원",
+   "exchange": "코스피",
+   "lenses": [
+    "growth",
+    "revision",
+    "rebound"
+   ],
+   "why_study": "이익 추정치가 오르는데 값은 순자산보다 쌉니다(PBR 0.9배). 정유 이익이 줄어도 버티는지가 관건입니다.",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-30)",
+     "text": "157,000원"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "12.4조원"
+    },
+    "fper": {
+     "label": "2026년 예상 이익 기준 PER",
+     "text": "3.8배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "4.0배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "0.9배"
+    },
+    "roe": {
+     "label": "ROE(최근 사업연도)",
+     "text": "10.2%"
+    },
+    "div": {
+     "label": "배당수익률",
+     "text": "3.3%"
+    },
+    "op_q": {
+     "label": "영업이익(2026.09 분기) 1년 전 대비",
+     "text": "+72%"
+    },
+    "rev": {
+     "label": "2026년 이익 추정치 30일 변화",
+     "text": "+3.6%"
+    },
+    "ret_1m": {
+     "label": "주가 1개월",
+     "text": "+24%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-23%"
+    },
+    "ret_6m": {
+     "label": "주가 6개월",
+     "text": "-19%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "-17%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 61%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 7개 통과"
+    },
+    "range": {
+     "label": "1년 최저~최고 사이 위치",
+     "text": "아래에서 22% 지점"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-30)",
+     "text": "230,200원, 현재가 대비 +47%"
+    },
+    "ma200": {
+     "label": "200일 평균 주가 대비",
+     "text": "-25%"
+    },
+    "debt": {
+     "label": "부채비율(DART 2026 3분기보고서)",
+     "text": "142%"
+    },
+    "orders": {
+     "label": "최근 6개월 새 수주 공시(최신 6건까지)",
+     "text": "3건, 합계 2.7조원"
+    },
+    "fy2023": {
+     "label": "2023년",
+     "text": "매출 61.3조원, 영업이익 2.0조원, 순이익 2,645억원"
+    },
+    "fy2024": {
+     "label": "2024년",
+     "text": "매출 67.8조원, 영업이익 3.0조원, 순이익 5,090억원"
+    },
+    "fy2025": {
+     "label": "2025년",
+     "text": "매출 71.3조원, 영업이익 6.1조원, 순이익 9,627억원"
+    },
+    "fy2026e": {
+     "label": "2026년 증권사 전망",
+     "text": "매출 85.9조원, 영업이익 12.8조원"
+    },
+    "q2509": {
+     "label": "2025.09 분기",
+     "text": "매출 18.2조원, 영업이익 1.7조원, 순이익 1,746억원"
+    },
+    "q2512": {
+     "label": "2025.12 분기",
+     "text": "매출 18.7조원, 영업이익 2.0조원, 순이익 4,477억원"
+    },
+    "q2603": {
+     "label": "2026.03 분기",
+     "text": "매출 19.6조원, 영업이익 2.8조원, 순이익 7,812억원"
+    },
+    "q2606": {
+     "label": "2026.06 분기",
+     "text": "매출 22.4조원, 영업이익 4.1조원, 순이익 1.3조원"
+    },
+    "q2609": {
+     "label": "2026.09 분기",
+     "text": "매출 22.1조원, 영업이익 2.9조원, 순이익 5,564억원"
+    },
+    "q2612e": {
+     "label": "2026.12 분기 증권사 전망",
+     "text": "매출 21.2조원, 영업이익 2.9조원"
+    }
+   },
+   "dossier": {
+    "business": "조선, 정유, 전력기기, 건설기계 회사를 거느린 지주회사입니다. 자회사가 번 이익과 배당이 이 회사의 몫이 됩니다.",
+    "conclusion": "조선은 계속 좋지만 정유 이익이 한 분기 만에 절반으로 줄었고, 담합 과징금이 얼마나 될지 아직 모릅니다.",
+    "bull": [
+     {
+      "title": "조선이 그룹 이익의 절반을 책임집니다",
+      "text": "3분기 조선 부문 영업이익은 1조4472억원으로 1년 전보다 37.3% 늘었습니다. 영업이익률은 17.5%이고, 그룹 영업이익의 49.6%를 차지합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://news.bizwatch.co.kr/article/industry/2026/10/28/0036",
+        "title": "실적 개선세 지속한 HD현대…정유·조선 '속도조절'",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "이익과 순자산에 비해 값이 쌉니다",
+      "text": "2026년 예상 이익 기준 PER(주가가 1년 이익의 몇 배인지)은 3.8배, PBR(주가가 순자산의 몇 배인지)은 0.9배입니다.",
+      "data": [
+       "fper",
+       "pbr"
+      ],
+      "web": [],
+      "check": "data"
+     },
+     {
+      "title": "배당을 늘려 왔습니다",
+      "text": "2027년까지 번 이익의 70% 이상을 배당하겠다고 했습니다. 2026년 1분기 배당은 한 주에 1300원으로 1년 전 900원보다 많았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.insight.co.kr/news/555846",
+        "title": "HD현대, 자사주 10.54% 소각 시간표는 ‘검토’만...분기 최대 실적에 배당은 1300원",
+        "age": "2026-05-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "가진 자기 주식을 정리할 기한이 다가옵니다",
+      "text": "전체 주식의 10.54%인 자기 주식을 법에 따라 2027년 9월 6일까지 없애거나, 주주 승인을 받아 쓸 곳을 정해야 합니다. 회사는 5월까지 계획을 밝히지 않았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.insight.co.kr/news/555846",
+        "title": "HD현대, 자사주 10.54% 소각 시간표는 ‘검토’만...분기 최대 실적에 배당은 1300원",
+        "age": "2026-05-28"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "정유 이익이 크게 줄었습니다",
+      "text": "HD현대오일뱅크의 3분기 영업이익은 9009억원으로 직전 분기 1조8241억원보다 50.6% 줄었습니다. 기름값이 내리며 정제해서 남기는 폭이 줄었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://news.bizwatch.co.kr/article/industry/2026/10/28/0036",
+        "title": "실적 개선세 지속한 HD현대…정유·조선 '속도조절'",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "담합 과징금이 얼마일지 모릅니다",
+      "text": "공정거래위원회 심사관은 HD현대오일뱅크와 SK에너지가 약 4년 동안 기름값 정보를 주고받았고, 미국·이란 전쟁 뒤에는 값을 직접 짰다고 봤습니다. 관련 매출은 약 44조1천억원입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://biz.sbs.co.kr/amp/article/20000338676",
+        "title": "SK에너지·현대오일뱅크, 44조원대 유류 담합 혐의…공정위 제재 착수",
+        "age": "2026-10-07"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "형사 재판도 걸려 있습니다",
+      "text": "검찰은 7월에 정유 4사를 담합 혐의로 기소했습니다. HD현대오일뱅크와 SK에너지가 직접 짠 규모를 14조2000억원으로 봤습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.newsis.com/view/NISX20260710_0003704774",
+        "title": "정유 4사 '14조 담합' 발표한 검찰…공정위는 신중모드",
+        "age": "2026-07-12"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "PER 3.8배와 PBR 0.9배는 싸지만, 정유가 유난히 좋았던 해의 이익으로 계산한 값입니다. 정유 이익이 계속 줄고 과징금까지 나오면 지금처럼 싸 보이지 않을 수 있습니다.",
+     "data": [
+      "fper",
+      "pbr"
+     ],
+     "web": [
+      {
+       "url": "https://news.bizwatch.co.kr/article/industry/2026/10/28/0036",
+       "title": "실적 개선세 지속한 HD현대…정유·조선 '속도조절'",
+       "age": "2026-10-28"
+      }
+     ],
+     "check": "data"
+    },
+    "catalysts": [],
+    "breakers": [
+     "공정거래위원회가 과징금을 확정하고 그 금액이 한 분기 정유 이익보다 작으면",
+     "HD현대오일뱅크의 분기 영업이익이 9009억원보다 더 줄면",
+     "회사가 자기 주식 10.54%를 없애겠다고 발표하면"
+    ],
+    "answers": [
+     {
+      "q": "정유 이익이 줄어도 배당이 유지되나?",
+      "a": "약속은 유지되고 있지만 금액은 줄 수 있습니다. 회사는 2027년까지 이익의 70% 이상을 배당하겠다고 했으므로, 이익이 줄면 배당금도 줄어듭니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.insight.co.kr/news/555846",
+        "title": "HD현대, 자사주 10.54% 소각 시간표는 ‘검토’만...분기 최대 실적에 배당은 1300원",
+        "age": "2026-05-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "담합 과징금은 얼마나 될까?",
+      "a": "아직 알 수 없습니다. 관련 매출이 약 44조1천억원이라는 것까지만 나왔고, 과징금 비율과 결론을 낼 날짜는 정해지지 않았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://biz.sbs.co.kr/amp/article/20000338676",
+        "title": "SK에너지·현대오일뱅크, 44조원대 유류 담합 혐의…공정위 제재 착수",
+        "age": "2026-10-07"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "과징금 금액과 결정 시점",
+     "정부가 기름값 상한제로 생긴 손실을 얼마나 메워 주는지",
+     "자기 주식 10.54%를 어떻게 처리할지"
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "267250",
+    "hole": "배당이 유지된다는 답은 2024년 말에 한 약속에 기대고 있습니다. 과징금이 나온 뒤에도 지킬지는 확인되지 않았습니다.",
+    "missed": "조선 이익이 늘어도 지주회사 주주에게 돌아오는 몫은 일부라는 점을 다루지 않았습니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "공정거래위원회 결론으로 과징금이 정해진 뒤 다시 볼 것"
+   }
+  },
+  "083650": {
+   "code": "083650",
+   "name": "비에이치아이",
+   "market": "KR",
+   "sector": "에너지장비및서비스",
+   "price": 46900.0,
+   "shares": 30944562.89978678,
+   "price_text": "46,900원",
+   "exchange": "코스닥",
+   "lenses": [
+    "revision",
+    "rebound"
+   ],
+   "why_study": "발전 설비 이익이 119% 늘었고 이익 추정치도 9.4% 올랐습니다. 새 주문이 이어지는지 확인해야 합니다.",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-30)",
+     "text": "46,900원"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "1.5조원"
+    },
+    "fper": {
+     "label": "2026년 예상 이익 기준 PER",
+     "text": "11.5배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "12.1배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "5.1배"
+    },
+    "roe": {
+     "label": "ROE(최근 사업연도)",
+     "text": "44.4%"
+    },
+    "op_q": {
+     "label": "영업이익(2026.09 분기) 1년 전 대비",
+     "text": "+119%"
+    },
+    "rev": {
+     "label": "2026년 이익 추정치 30일 변화",
+     "text": "+9.4%"
+    },
+    "ret_1m": {
+     "label": "주가 1개월",
+     "text": "+21%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-20%"
+    },
+    "ret_6m": {
+     "label": "주가 6개월",
+     "text": "-4.3%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "-13%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 86%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 8개 통과"
+    },
+    "range": {
+     "label": "1년 최저~최고 사이 위치",
+     "text": "아래에서 19% 지점"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-30)",
+     "text": "90,000원, 현재가 대비 +92%"
+    },
+    "ma200": {
+     "label": "200일 평균 주가 대비",
+     "text": "-25%"
+    },
+    "debt": {
+     "label": "부채비율(DART 2026 3분기보고서)",
+     "text": "305%"
+    },
+    "fy2023": {
+     "label": "2023년",
+     "text": "매출 3,674억원, 영업이익 151억원, 순이익 75억원"
+    },
+    "fy2024": {
+     "label": "2024년",
+     "text": "매출 4,047억원, 영업이익 219억원, 순이익 196억원"
+    },
+    "fy2025": {
+     "label": "2025년",
+     "text": "매출 7,741억원, 영업이익 755억원, 순이익 652억원"
+    },
+    "fy2026e": {
+     "label": "2026년 증권사 전망",
+     "text": "매출 1.2조원, 영업이익 1,565억원, 순이익 1,259억원"
+    },
+    "q2509": {
+     "label": "2025.09 분기",
+     "text": "매출 2,047억원, 영업이익 184억원, 순이익 117억원"
+    },
+    "q2512": {
+     "label": "2025.12 분기",
+     "text": "매출 2,648억원, 영업이익 243억원, 순이익 150억원"
+    },
+    "q2603": {
+     "label": "2026.03 분기",
+     "text": "매출 2,808억원, 영업이익 353억원, 순이익 51억원"
+    },
+    "q2606": {
+     "label": "2026.06 분기",
+     "text": "매출 2,963억원, 영업이익 455억원, 순이익 203억원"
+    },
+    "q2609": {
+     "label": "2026.09 분기",
+     "text": "매출 2,865억원, 영업이익 403억원, 순이익 798억원"
+    },
+    "q2612e": {
+     "label": "2026.12 분기 증권사 전망",
+     "text": "매출 2,972억원, 영업이익 368억원"
+    }
+   },
+   "dossier": {
+    "business": "발전소에 들어가는 보일러와 열교환기를 설계하고 만듭니다. 가스발전소에서 버려지는 열로 증기를 만드는 배열회수보일러(HRSG)가 대표 제품입니다.",
+    "conclusion": "이익은 두 배 넘게 늘었지만 쌓아 둔 일감이 3월 뒤로 거의 늘지 않았고, 3분기 순이익에는 본업 밖의 이익이 섞인 것으로 보입니다.",
+    "bull": [
+     {
+      "title": "일감이 넉넉합니다",
+      "text": "12월 기준 수주 잔고(받아 놓고 아직 매출로 잡지 않은 일감)는 2조4580억원입니다. 증권사가 본 2026년 매출은 1.2조원입니다.",
+      "data": [
+       "fy2026e"
+      ],
+      "web": [
+       {
+        "url": "https://newspim.com/news/view/20261221000316",
+        "title": "비에이치아이, 내년 경영 비전 발표 \"수주잔고 2조원 돌파·글로벌 경영 가속\"",
+        "age": "2026-12-21"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "매출과 이익이 함께 크게 늘었습니다",
+      "text": "2026년 1~9월 매출은 8600억원으로 68.9%, 영업이익은 1200억원으로 134.4% 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://newspim.com/news/view/20261221000316",
+        "title": "비에이치아이, 내년 경영 비전 발표 \"수주잔고 2조원 돌파·글로벌 경영 가속\"",
+        "age": "2026-12-21"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "해외 주문이 여러 나라에서 들어왔습니다",
+      "text": "2026년에 이스라엘·쿠웨이트·일본에서 배열회수보일러 8기를 주문받았고, 국내에서도 송산·여수·아산 세 곳을 따냈습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://newspim.com/news/view/20261230000196",
+        "title": "비에이치아이, 해외 3개국서 HRSG 8기 수주",
+        "age": "2026-12-30"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "미국 가스발전소가 새 주문이 될 수 있습니다",
+      "text": "리딩투자증권은 한국의 첫 대미 투자 사업인 텍사스 발전소에 이 회사 제품이 필요하다고 봤습니다. 다만 비에이치아이가 공급사로 정해졌다는 보도는 찾지 못했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://en.edaily.co.kr/news/eda202609105169",
+        "title": "Leading Investment Securities: “BHI Co., LTD. May Benefit from ‘First U.S. Investment’… Focus on U.S. Combined-Cycle Gas Power Plants”",
+        "age": "2026-09-10"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "bear": [
+     {
+      "title": "일감이 더 쌓이지 않고 있습니다",
+      "text": "수주 잔고가 3월 2조4000억원에서 12월 2조4580억원으로 거의 그대로입니다. 회사가 연초에 내건 2026년 새 주문 목표는 2조원이었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.hankyung.com/article/2026031136156",
+        "title": "비에이치아이, 566억 규모 LNG 복합화력 발전설비 공급계약",
+        "age": "2026-03-11"
+       },
+       {
+        "url": "https://newspim.com/news/view/20261221000316",
+        "title": "비에이치아이, 내년 경영 비전 발표 \"수주잔고 2조원 돌파·글로벌 경영 가속\"",
+        "age": "2026-12-21"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "새 주문 전망을 낮췄습니다",
+      "text": "한 증권사 보고서 요약에 따르면 회사는 2026년 새 주문 전망을 1조~1조4000억원으로 낮췄습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.mydailybyte.com/littlebit/news/c8f8016f-e046-45a7-bb03-3df19a8a95f1",
+        "title": "비에이치아이, 수주 가이던스 하향에도 최대 실적 전망",
+        "age": null
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "빚이 많습니다",
+      "text": "부채비율(자기 돈에 견준 갚을 돈의 비율)이 305%입니다. 먼저 받은 공사 대금이 얼마나 섞여 있는지는 확인하지 못했습니다.",
+      "data": [
+       "debt"
+      ],
+      "web": [],
+      "check": "data"
+     },
+     {
+      "title": "환율에 이익이 크게 흔들립니다",
+      "text": "8월에 환율 파생상품에서 215억원을 잃었다고 공시했습니다. 자기자본의 12.1%나 됩니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://alphadistill.com/report/3279",
+        "title": "미국 첫 관문이 9월로 다가왔다 — 비에이치아이(083650) | 알파증류소",
+        "age": "2026-08-28"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "2026년 예상 이익 기준 PER(주가가 1년 이익의 몇 배인지)은 11.5배지만 PBR(주가가 순자산의 몇 배인지)은 5.1배입니다. 한 달 사이 21% 올라, 새 주문이 다시 늘 것이라는 기대가 먼저 들어간 것으로 보입니다.",
+     "data": [
+      "fper",
+      "pbr",
+      "ret_1m"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [],
+    "breakers": [
+     "미국 텍사스 발전소의 배열회수보일러 공급사로 선정되면",
+     "수주 잔고가 2조4580억원보다 뚜렷하게 늘었다는 공시가 나오면",
+     "연간 보고서에서 부채비율이 305%보다 더 오르면"
+    ],
+    "answers": [
+     {
+      "q": "새 주문이 줄고 있나?",
+      "a": "줄었다기보다 늘지 않고 있습니다. 매출로 나간 만큼만 새로 채워져 잔고가 3월 2조4000억원, 12월 2조4580억원으로 비슷합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.hankyung.com/article/2026031136156",
+        "title": "비에이치아이, 566억 규모 LNG 복합화력 발전설비 공급계약",
+        "age": "2026-03-11"
+       },
+       {
+        "url": "https://newspim.com/news/view/20261221000316",
+        "title": "비에이치아이, 내년 경영 비전 발표 \"수주잔고 2조원 돌파·글로벌 경영 가속\"",
+        "age": "2026-12-21"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "부채비율이 305%이고 3분기 순이익이 영업이익보다 많은 이유는 무엇인가?",
+      "a": "확실한 이유는 찾지 못했습니다. 3분기 영업이익은 403억원인데 순이익은 798억원입니다. 8월 보고서들은 원화가 강해지면 앞서 난 환율 파생상품 손실의 일부가 이익으로 돌아온다고 봤는데, 이것이 이유인지는 확인하지 못했습니다.",
+      "data": [
+       "q2609"
+      ],
+      "web": [
+       {
+        "url": "https://alphadistill.com/report/3279",
+        "title": "미국 첫 관문이 9월로 다가왔다 — 비에이치아이(083650) | 알파증류소",
+        "age": "2026-08-28"
+       }
+      ],
+      "check": "data"
+     }
+    ],
+    "unknown": [
+     "3분기 순이익이 영업이익보다 많은 이유",
+     "부채 가운데 먼저 받은 공사 대금의 몫",
+     "미국 텍사스 발전소 공급사 선정 결과"
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "083650",
+    "hole": "수주 잔고 두 숫자는 모두 회사가 언론에 알린 값입니다. 취소된 계약이나 환율 변화가 섞였는지 알 수 없습니다.",
+    "missed": "큰 공사 한두 건만 늦어져도 분기 이익이 크게 흔들리는 점을 다루지 않았습니다.",
+    "reliability": 3,
+    "stance": "oppose",
+    "condition": "새 주문이 다시 느는 것을 보지 않은 채 한 달 동안 21% 오른 값에 살 이유가 없습니다."
+   }
+  },
+  "028050": {
+   "code": "028050",
+   "name": "삼성E&A",
+   "market": "KR",
+   "sector": "건설",
+   "price": 68200.0,
+   "shares": 196000000.0,
+   "price_text": "68,200원",
+   "exchange": "코스피",
+   "lenses": [
+    "trend"
+   ],
+   "why_study": "이익이 184% 늘었지만 주가도 1년 동안 181% 올랐습니다. 이익이 일회성인지가 관건입니다.",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-30)",
+     "text": "68,200원"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "13.4조원"
+    },
+    "fper": {
+     "label": "2026년 예상 이익 기준 PER",
+     "text": "15.3배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "18.1배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "2.6배"
+    },
+    "roe": {
+     "label": "ROE(최근 사업연도)",
+     "text": "13.8%"
+    },
+    "op_q": {
+     "label": "영업이익(2026.09 분기) 1년 전 대비",
+     "text": "+184%"
+    },
+    "rev": {
+     "label": "2026년 이익 추정치 30일 변화",
+     "text": "-0.0%"
+    },
+    "ret_1m": {
+     "label": "주가 1개월",
+     "text": "+11%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "+43%"
+    },
+    "ret_6m": {
+     "label": "주가 6개월",
+     "text": "+65%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+181%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 68%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 3개 통과"
+    },
+    "range": {
+     "label": "1년 최저~최고 사이 위치",
+     "text": "아래에서 89% 지점"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-30)",
+     "text": "83,455원, 현재가 대비 +22%"
+    },
+    "ma200": {
+     "label": "200일 평균 주가 대비",
+     "text": "+33%"
+    },
+    "debt": {
+     "label": "부채비율(네이버 연간 재무)",
+     "text": "126%"
+    },
+    "fy2023": {
+     "label": "2023년",
+     "text": "매출 10.6조원, 영업이익 9,931억원, 순이익 7,538억원"
+    },
+    "fy2024": {
+     "label": "2024년",
+     "text": "매출 10.0조원, 영업이익 9,716억원, 순이익 7,569억원"
+    },
+    "fy2025": {
+     "label": "2025년",
+     "text": "매출 9.0조원, 영업이익 7,921억원, 순이익 6,175억원"
+    },
+    "fy2026e": {
+     "label": "2026년 증권사 전망",
+     "text": "매출 11.0조원, 영업이익 1.4조원, 순이익 8,868억원"
+    },
+    "q2509": {
+     "label": "2025.09 분기",
+     "text": "매출 2.0조원, 영업이익 1,765억원, 순이익 1,419억원"
+    },
+    "q2512": {
+     "label": "2025.12 분기",
+     "text": "매출 2.8조원, 영업이익 2,774억원, 순이익 1,843억원"
+    },
+    "q2603": {
+     "label": "2026.03 분기",
+     "text": "매출 2.3조원, 영업이익 1,882억원, 순이익 1,556억원"
+    },
+    "q2606": {
+     "label": "2026.06 분기",
+     "text": "매출 2.6조원, 영업이익 2,731억원, 순이익 1,813억원"
+    },
+    "q2609": {
+     "label": "2026.09 분기",
+     "text": "매출 2.9조원, 영업이익 5,006억원, 순이익 2,182억원"
+    },
+    "q2612e": {
+     "label": "2026.12 분기 증권사 전망",
+     "text": "매출 3.2조원, 영업이익 4,321억원, 순이익 3,268억원"
+    }
+   },
+   "dossier": {
+    "business": "석유화학 공장과 반도체 공장 같은 큰 시설을 설계하고 지어 줍니다. 해외 플랜트와 삼성 계열사의 첨단 공장이 두 축입니다.",
+    "conclusion": "실적과 새 주문은 분명히 좋지만, 1년 동안 181% 오른 주가에 상당 부분 들어가 있고 설명되지 않은 손실도 있습니다.",
+    "bull": [
+     {
+      "title": "주문과 이익 목표를 크게 올렸습니다",
+      "text": "2026년 새 주문 목표를 12조원에서 19조원으로, 영업이익 목표를 8000억원에서 1조4000억원으로 올렸습니다. 쌓아 둔 일감은 27조2000억원입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://news.mtn.co.kr/article/2026102214021095837",
+        "title": "삼성E&A, 3분기만에 연간 경영목표 초과달성…특별 주주환원 실시",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "이익률이 좋아졌습니다",
+      "text": "1~9월 영업이익률이 1년 전 8.2%에서 12.4%로 올랐습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://dealsite.co.kr/articles/171171",
+        "title": "삼성E&A, 첨단산업·뉴에너지 성장에 화공 수익성 더했다 - 딜사이트",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "자기 주식을 사서 없앱니다",
+      "text": "2027년 1월 22일까지 약 7800억원어치를 사고, 그중 6900억원어치를 없애기로 했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://news.mtn.co.kr/article/2026102214021095837",
+        "title": "삼성E&A, 3분기만에 연간 경영목표 초과달성…특별 주주환원 실시",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "계열사 일감이 더 남아 있습니다",
+      "text": "하나증권은 2027~2029년에 삼성 계열사에서 약 24조원을 더 주문받을 수 있다고 봅니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.mt.co.kr/article/2026121808345960575",
+        "title": "삼성E&A, 2029년까지 계열사 수주 24조원 전망…목표가 11%↑-하나 - 머니투데이",
+        "age": "2026-12-18"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "이미 많이 올랐습니다",
+      "text": "12개월 동안 181% 올라 1년 가격 범위에서 아래로부터 89% 지점에 있습니다. 2026년 예상 이익 기준 PER(주가가 1년 이익의 몇 배인지)은 15.3배입니다.",
+      "data": [
+       "ret_12m",
+       "range",
+       "fper"
+      ],
+      "web": [],
+      "check": "data"
+     },
+     {
+      "title": "이유를 밝히지 않은 손실이 있습니다",
+      "text": "3분기에 본업 밖에서 2019억원을 잃었고, 그중 1666억원은 무엇 때문인지 공개 자료로 확인되지 않습니다. 그래서 영업이익은 184% 늘었는데 순이익은 37.7% 느는 데 그쳤습니다.",
+      "data": [
+       "op_q"
+      ],
+      "web": [
+       {
+        "url": "https://www.insight.co.kr/news/578760",
+        "title": "남궁홍의 삼성E&A, 영업익 5006억 뒤 ‘영업외 순손실’ 2019억",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "이익에 장려금이 섞여 있습니다",
+      "text": "신한투자증권은 4분기 영업이익을 4465억원으로 보면서, 공사를 빨리 끝내 받는 발주처 장려금이 들어간다고 했습니다. 늘 받을 수 있는 돈은 아닙니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.mt.co.kr/stock/2026/12/29/2026122908302973921",
+        "title": "삼성E&A, 안정적 수주와 현금흐름…목표가↑-신한 - 머니투데이",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "삼성 계열사에 크게 기대고 있습니다",
+      "text": "하나증권은 2027년 매출 성장의 대부분이 계열사 일감에서 나온다고 봅니다. 삼성전자가 공장 투자를 늦추면 함께 늦어집니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.mt.co.kr/article/2026121808345960575",
+        "title": "삼성E&A, 2029년까지 계열사 수주 24조원 전망…목표가 11%↑-하나 - 머니투데이",
+        "age": "2026-12-18"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "valuation": {
+     "text": "2026년 예상 이익 기준 PER은 15.3배, PBR(주가가 순자산의 몇 배인지)은 2.6배입니다. 좋아진 실적이 이어진다는 기대가 이미 들어 있는 값입니다.",
+     "data": [
+      "fper",
+      "pbr"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027-01-22",
+      "what": "자기 주식 매입이 끝납니다. 그동안 주가를 받치던 매수가 사라집니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://news.mtn.co.kr/article/2026102214021095837",
+        "title": "삼성E&A, 3분기만에 연간 경영목표 초과달성…특별 주주환원 실시",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "1666억원 손실의 이유가 일회성으로 확인되면",
+     "장려금을 빼고도 분기 영업이익률이 12% 위에 머물면",
+     "삼성전자가 평택이나 테일러 공장 일정을 늦추면"
+    ],
+    "answers": [
+     {
+      "q": "이익이 뛴 것이 일회성인가?",
+      "a": "일부는 일회성입니다. 1~9월 이익률이 오른 것은 사실이지만, 증권사는 4분기 이익에 공사를 빨리 끝낸 장려금이 들어간다고 봤습니다. 장려금이 얼마인지는 공개되지 않았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://dealsite.co.kr/articles/171171",
+        "title": "삼성E&A, 첨단산업·뉴에너지 성장에 화공 수익성 더했다 - 딜사이트",
+        "age": "2026-10-22"
+       },
+       {
+        "url": "https://www.mt.co.kr/stock/2026/12/29/2026122908302973921",
+        "title": "삼성E&A, 안정적 수주와 현금흐름…목표가↑-신한 - 머니투데이",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "q": "삼성 계열사 일감에 얼마나 기대고 있나?",
+      "a": "많이 기댑니다. 하나증권은 2027년 매출 성장의 대부분이 계열사에서 나온다고 봤고, 2029년까지 약 24조원을 더 주문받을 수 있다고 추정했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.mt.co.kr/article/2026121808345960575",
+        "title": "삼성E&A, 2029년까지 계열사 수주 24조원 전망…목표가 11%↑-하나 - 머니투데이",
+        "age": "2026-12-18"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "3분기 기타 손실 1666억원의 이유",
+     "3~4분기 이익에 들어간 장려금의 크기"
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "028050",
+    "hole": "장려금이 일회성이라는 판단은 맞지만, 얼마인지 모르면서 이익의 질이 나쁘다고 보기에는 근거가 모자랍니다.",
+    "missed": "해외 공사에서 뒤늦게 손실이 드러날 위험을 다루지 않았습니다.",
+    "reliability": 4,
+    "stance": "oppose",
+    "condition": "1년 동안 181% 오른 값인데 1666억원 손실의 이유도 모릅니다."
+   }
+  },
+  "214450": {
+   "code": "214450",
+   "name": "파마리서치",
+   "market": "KR",
+   "sector": "건강관리장비와용품",
+   "price": 237000.0,
+   "shares": 10389451.476793248,
+   "price_text": "237,000원",
+   "exchange": "코스닥",
+   "lenses": [
+    "quality"
+   ],
+   "why_study": "주가가 1년 동안 41% 내려 눈높이가 낮아졌습니다. 국내 판매가 멈춘 것인지 확인해야 합니다.",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-30)",
+     "text": "237,000원"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "2.5조원"
+    },
+    "fper": {
+     "label": "2026년 예상 이익 기준 PER",
+     "text": "14.9배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "16.4배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "3.5배"
+    },
+    "roe": {
+     "label": "ROE(최근 사업연도)",
+     "text": "26.9%"
+    },
+    "op_q": {
+     "label": "영업이익(2026.09 분기) 1년 전 대비",
+     "text": "+1.1%"
+    },
+    "rev": {
+     "label": "2026년 이익 추정치 30일 변화",
+     "text": "-1.6%"
+    },
+    "ret_1m": {
+     "label": "주가 1개월",
+     "text": "-15%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-25%"
+    },
+    "ret_6m": {
+     "label": "주가 6개월",
+     "text": "-27%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "-41%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 55%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 8개 통과"
+    },
+    "range": {
+     "label": "1년 최저~최고 사이 위치",
+     "text": "아래에서 9% 지점"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-30)",
+     "text": "417,600원, 현재가 대비 +76%"
+    },
+    "ma200": {
+     "label": "200일 평균 주가 대비",
+     "text": "-23%"
+    },
+    "debt": {
+     "label": "부채비율(네이버 연간 재무)",
+     "text": "44%"
+    },
+    "fy2023": {
+     "label": "2023년",
+     "text": "매출 2,610억원, 영업이익 923억원, 순이익 766억원"
+    },
+    "fy2024": {
+     "label": "2024년",
+     "text": "매출 3,501억원, 영업이익 1,261억원, 순이익 920억원"
+    },
+    "fy2025": {
+     "label": "2025년",
+     "text": "매출 5,363억원, 영업이익 2,144억원, 순이익 1,651억원"
+    },
+    "fy2026e": {
+     "label": "2026년 증권사 전망",
+     "text": "매출 6,783억원, 영업이익 2,500억원, 순이익 1,861억원"
+    },
+    "q2509": {
+     "label": "2025.09 분기",
+     "text": "매출 1,354억원, 영업이익 619억원, 순이익 490억원"
+    },
+    "q2512": {
+     "label": "2025.12 분기",
+     "text": "매출 1,433억원, 영업이익 519억원, 순이익 326억원"
+    },
+    "q2603": {
+     "label": "2026.03 분기",
+     "text": "매출 1,461억원, 영업이익 573억원, 순이익 476억원"
+    },
+    "q2606": {
+     "label": "2026.06 분기",
+     "text": "매출 1,787억원, 영업이익 665억원, 순이익 566억원"
+    },
+    "q2609": {
+     "label": "2026.09 분기",
+     "text": "매출 1,715억원, 영업이익 626억원, 순이익 300억원"
+    },
+    "q2612e": {
+     "label": "2026.12 분기 증권사 전망",
+     "text": "매출 1,819억원, 영업이익 635억원, 순이익 551억원"
+    }
+   },
+   "dossier": {
+    "business": "피부에 놓는 재생 주사 리쥬란과 같은 성분의 화장품을 만들어 팝니다. 병원에 파는 의료기기와 해외 화장품 판매가 두 축입니다.",
+    "conclusion": "화장품 수출은 빠르게 늘지만, 가장 큰 매출인 국내 의료기기가 1년째 제자리라 이익률이 떨어졌습니다.",
+    "bull": [
+     {
+      "title": "화장품 수출이 두 배 가까이 늘었습니다",
+      "text": "3분기 화장품 매출은 620억원이고, 그중 수출이 421억원으로 1년 전보다 92% 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://biz.sbs.co.kr/amp/article/20000344781",
+        "title": "파마리서치 3분기 매출 1715억원…\"리쥬란·화장품 수출 확대\"",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "리쥬란도 해외에서는 늘고 있습니다",
+      "text": "의료기기 수출은 약 300억원으로 53% 늘었습니다. 유럽 진출 첫 해인 프랑스에서 잘 팔렸습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://biz.sbs.co.kr/amp/article/20000344781",
+        "title": "파마리서치 3분기 매출 1715억원…\"리쥬란·화장품 수출 확대\"",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "눈높이가 많이 낮아졌습니다",
+      "text": "주가가 12개월 동안 41% 내려 2026년 예상 이익 기준 PER(주가가 1년 이익의 몇 배인지)이 14.9배입니다.",
+      "data": [
+       "ret_12m",
+       "fper"
+      ],
+      "web": [],
+      "check": "data"
+     }
+    ],
+    "bear": [
+     {
+      "title": "국내 매출이 제자리입니다",
+      "text": "3분기 국내 의료기기 매출은 571억원으로, 1년 전 572억원과 거의 같습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://stockhub.kr/insights/view_1793928529400_lpa4nn99g",
+        "title": "[실적] 파마리서치 2026년 3분기 잠정 매출 171,542백만 원(+26.7%)·영업이익 62,627백만 원(+1.2%)",
+        "age": "2026-11-06"
+       },
+       {
+        "url": "https://www.topdaily.kr/articles/106709",
+        "title": "10개 분기 만에 분기 매출 성장세 깨져…의료기기 둔화 여파",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "이익률이 크게 떨어졌습니다",
+      "text": "3분기 영업이익률이 1년 전 45.7%에서 36.5%로 내려갔습니다. 1~9월 판매·관리비가 39.3% 늘어 매출보다 빨리 불었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://dailypharm.com/user/news/344631",
+        "title": "파마리서치 매출 증가분 68% 화장품 몫…달라진 성장 공식",
+        "age": "2026-11-17"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "순이익이 크게 줄었습니다",
+      "text": "3분기 순이익은 302억원으로 1년 전보다 40.5% 줄었습니다. 본업 밖에서 무엇이 나빠졌는지는 공개 자료에서 찾지 못했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://biz.sbs.co.kr/amp/article/20000344781",
+        "title": "파마리서치 3분기 매출 1715억원…\"리쥬란·화장품 수출 확대\"",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "값을 낮춘 경쟁 제품이 늘고 있습니다",
+      "text": "국내 시장에 리투오 같은 후발 제품이 잇따라 나왔습니다. 업계에서는 리쥬란이 시장 일부를 내줬다고 말합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.dailypharm.com/user/news/338485",
+        "title": "파마리서치, 리쥬란 유럽시장 확대 속도…후발 공세 대응",
+        "age": "2026-05-15"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "valuation": {
+     "text": "PER 14.9배는 이익이 다시 빠르게 늘면 비싸지 않습니다. 그러나 2026년 이익 추정치가 30일 사이 1.6% 내려, 바닥을 확인했다고 보기는 이릅니다.",
+     "data": [
+      "fper",
+      "rev"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [],
+    "breakers": [
+     "국내 의료기기 분기 매출이 600억원을 넘으면",
+     "분기 영업이익률이 40% 위로 돌아오면",
+     "화장품 수출 증가율이 30% 아래로 떨어지면"
+    ],
+    "answers": [
+     {
+      "q": "국내 리쥬란 판매가 멈췄나?",
+      "a": "멈춘 것에 가깝습니다. 국내 의료기기 매출이 571억원으로 1년 전 572억원과 거의 같습니다. 이 숫자에는 리쥬란 말고 다른 의료기기도 들어 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://stockhub.kr/insights/view_1793928529400_lpa4nn99g",
+        "title": "[실적] 파마리서치 2026년 3분기 잠정 매출 171,542백만 원(+26.7%)·영업이익 62,627백만 원(+1.2%)",
+        "age": "2026-11-06"
+       },
+       {
+        "url": "https://www.topdaily.kr/articles/106709",
+        "title": "10개 분기 만에 분기 매출 성장세 깨져…의료기기 둔화 여파",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "3분기 순이익이 크게 줄어든 이유는 무엇인가?",
+      "a": "찾지 못했습니다. 영업이익은 1.2% 늘었는데 세금을 내기 전 이익이 31.9% 줄어, 본업 밖에서 손실이 난 것까지만 확인됩니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://stockhub.kr/insights/view_1793928529400_lpa4nn99g",
+        "title": "[실적] 파마리서치 2026년 3분기 잠정 매출 171,542백만 원(+26.7%)·영업이익 62,627백만 원(+1.2%)",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "3분기에 본업 밖에서 난 손실의 이유",
+     "리쥬란만 따로 본 국내 판매량",
+     "다음 실적 발표 날짜"
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "214450",
+    "hole": "국내 판매가 멈췄다는 근거는 국내 의료기기 전체 매출이고, 리쥬란만 따로 본 숫자가 아닙니다.",
+    "missed": "화장품은 유행을 많이 타서 수출이 갑자기 꺾일 수 있는데 다루지 않았습니다.",
+    "reliability": 3,
+    "stance": "oppose",
+    "condition": "국내 매출이 다시 느는 것을 확인하기 전에는 이릅니다."
+   }
+  }
+ },
+ "checks": {
+  "data": 21,
+  "page": 72,
+  "link": 25,
+  "nofind": 0,
+  "dropped": []
+ }
+}

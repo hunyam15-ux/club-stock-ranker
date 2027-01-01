@@ -1,0 +1,127 @@
+{
+ "editions": [
+  {
+   "id": "2027-01-01",
+   "kind": "picks",
+   "at": "2027-01-01 17:36 KST",
+   "ask": "",
+   "headline": "이익은 느는데 주가가 내린 산탄데르와 버티브, 새 약을 확인한 아겐스를 고르고 SK하이닉스는 기다립니다.",
+   "bench": {
+    "KR": {
+     "name": "코스피",
+     "date": "2026-12-30",
+     "value": 5177.8
+    },
+    "US": {
+     "name": "S&P500",
+     "date": "2026-12-31",
+     "value": 7265.61
+    }
+   },
+   "via": "Claude Code",
+   "picks": [
+    {
+     "code": "SAN",
+     "name": "방코 산탄데르 ADR",
+     "market": "US",
+     "sector": "금융",
+     "price": 11.2,
+     "price_text": "$11.20",
+     "shares": 14321000000.0,
+     "conviction": "mid",
+     "action": "split",
+     "one_line": "이익 전망은 올랐는데 브라질 걱정으로 주가가 내려, 한 해 이익의 8배 값이 된 은행입니다."
+    },
+    {
+     "code": "VRT",
+     "name": "버티브 홀딩스",
+     "market": "US",
+     "sector": "산업재",
+     "price": 176.13,
+     "price_text": "$176.13",
+     "shares": 385060421.001533,
+     "conviction": "mid",
+     "action": "split",
+     "one_line": "데이터센터 전원·냉각 장비 주문이 두 배로 늘었는데 주가는 5월 최고가의 절반 정도로 내려왔습니다."
+    },
+    {
+     "code": "ARGX",
+     "name": "아겐스 ADR",
+     "market": "US",
+     "sector": "헬스케어",
+     "price": 1149.43,
+     "price_text": "$1,149.43",
+     "shares": 62537923.000095695,
+     "conviction": "mid",
+     "action": "split",
+     "one_line": "자가면역 약 비브가르트 판매가 54% 늘고 두 번째 약도 마지막 임상을 통과한, 경기를 덜 타는 제약사입니다."
+    },
+    {
+     "code": "000660",
+     "name": "SK하이닉스",
+     "market": "KR",
+     "sector": "반도체와반도체장비",
+     "price": 1129000.0,
+     "price_text": "1,129,000원",
+     "shares": 706799114.2604074,
+     "conviction": "low",
+     "action": "wait",
+     "one_line": "예상 이익의 3.2배로 싸 보이지만, 메모리 현물 가격이 내리고 있어 가격이 멈추는지 보고 들어갈 종목입니다."
+    }
+   ],
+   "previous": [],
+   "studied": [
+    {
+     "code": "SAN",
+     "name": "방코 산탄데르 ADR",
+     "market": "US"
+    },
+    {
+     "code": "VRT",
+     "name": "버티브 홀딩스",
+     "market": "US"
+    },
+    {
+     "code": "ARGX",
+     "name": "아겐스 ADR",
+     "market": "US"
+    },
+    {
+     "code": "000660",
+     "name": "SK하이닉스",
+     "market": "KR"
+    },
+    {
+     "code": "GOOGL",
+     "name": "알파벳 Class A",
+     "market": "US"
+    },
+    {
+     "code": "CRM",
+     "name": "세일즈포스",
+     "market": "US"
+    },
+    {
+     "code": "267250",
+     "name": "HD현대",
+     "market": "KR"
+    },
+    {
+     "code": "083650",
+     "name": "비에이치아이",
+     "market": "KR"
+    },
+    {
+     "code": "028050",
+     "name": "삼성E&A",
+     "market": "KR"
+    },
+    {
+     "code": "214450",
+     "name": "파마리서치",
+     "market": "KR"
+    }
+   ]
+  }
+ ]
+}

@@ -10,7 +10,8 @@
 GitHub Actions (cron)
  ├ update.yml    평일 16:40 · 화~토 06:23 KST  수집 → 점수 → 포트폴리오 → 정적 JSON → GitHub Pages 배포
  ├ intraday.yml  국내·미국 장중 10분  현재가 → 'live' 브랜치 live.json (사이트가 1분마다 읽음)
- └ backtest.yml  토요일          DART 재무 이력 보충 → 2016~ 월말 백테스트 → backtest.json 커밋
+ ├ backtest.yml  토요일          DART 재무 이력 보충 → 2016~ 월말 백테스트 → backtest.json 커밋
+ └ research.yml  요청이 올 때     Claude 가 종목 조사 → site/data/research/ 커밋(사이트가 main 에서 바로 읽음)
 collector/ (파이썬)  →  site/data/*.json  →  site/ (바닐라 JS 정적 SPA, 다크 토스 스타일)
 ```
 
@@ -22,11 +23,12 @@ collector/ (파이썬)  →  site/data/*.json  →  site/ (바닐라 JS 정적 S
 | 판단 | `scoring.py` `thesis.py` `masters.py` `groups.py` | 점수(업사이드·가치·성장·알파·가격위험), 대가 점검표, F-스코어, 지주사·그룹 | ◎ 가중치만 `config/scoring.yaml` |
 | 포트폴리오 | `strategy.py` | 품질 관문, 코어/새틀라이트, 그룹·섹터 분산, 보유 유지 가산, 위험 균형(ERC) 비중, 현금 정책 | ★ 자산만 바꾸면 그대로 |
 | 검증 | `backtest.py` | 시점 기준 재무, 비용·세금, 규칙 빼보기 비교, 설계/검증 기간 | ★ |
+| AI 리서치 | `research/` | 숫자 선별 → Claude 조사·검토·결정 → 출처 대조. 설명은 `docs/RESEARCH.md` | ★ 자료 읽는 `facts.py`만 바꾸면 그대로 |
 | 개인화 | `myport.py` `gurus.py` | 내 포트폴리오 리스크 점검, 13F 현인 포트폴리오 | ◎ |
 | 화면 | `site/app.js` `viz.js` `style.css` | 링 차트, 트리맵, 라인/캔들, 툴팁, 실시간 배지 | ★ 디자인 시스템처럼 재사용 |
 
-설정은 전부 `config/scoring.yaml`(점수·전략·백테스트)과 `config/settings.yaml`(유니버스·수집).
-비밀값은 GitHub Secrets 만: `DART_API_KEY`(필수) · `KRX_API_KEY`(생존편향 없는 백테스트) · `ECOS_API_KEY`(선택).
+설정은 전부 `config/scoring.yaml`(점수·전략·백테스트), `config/settings.yaml`(유니버스·수집), `config/research.yaml`(AI 리서치).
+비밀값은 GitHub Secrets 만: `DART_API_KEY`(필수) · `KRX_API_KEY`(생존편향 없는 백테스트) · `ECOS_API_KEY`(선택) · `ANTHROPIC_API_KEY`(AI 리서치).
 
 ## 2. 원칙 (응용해도 지킬 것)
 - 숫자를 지어내지 않는다: 못 받으면 N/A + 기준 시각.
@@ -42,7 +44,7 @@ collector/ (파이썬)  →  site/data/*.json  →  site/ (바닐라 JS 정적 S
 | 미국 주식 랭킹 | 수집(SEC XBRL·Yahoo 등), `fin_history` 계정 매핑 | 점수 틀, `masters`, `strategy`, `backtest`, 화면 |
 | ETF·자산배분 대시보드 | 유니버스=ETF, 점수=추세·변동성·비용 | `strategy`(위험 균형·현금 정책), `backtest`, 링 차트 |
 | 배당주 / 연금 포트폴리오 | 점수 가중치(배당 지속성·FCF), 관문 | 거의 전부 |
-| 다른 투자모임 | `config` 의 시트 ID·가중치 | 전부 |
+| 다른 투자모임 | `config/settings.yaml` 의 `sheet`(켜기·시트 ID), 가중치 | 전부 |
 | 주식 외 랭킹(부동산·코인·중고차 등) | 수집·점수 정의 | 구조(cron→JSON→정적 사이트), `viz.js`, 근거 표시 방식 |
 
 ## 4. 남은 일 (2026-12-26 기준)
@@ -163,3 +165,16 @@ collector/ (파이썬)  →  site/data/*.json  →  site/ (바닐라 JS 정적 S
 
 ### 일하는 방법 메모
 - 이 저장소를 만지는 환경에서는 네이버·야후에 직접 못 붙는다. 실제 자료 확인은 임시 워크플로(`probe.yml`, 비밀키 없음, 배포 안 함)를 올려 GitHub에서 돌리고 로그로 결과를 받았다. 끝나면 지운다.
+
+## 2027-01-01 (저녁) AI 리서치 · 모임 내용 분리
+사용자 요청: 종목 추천이 모호하고 투자모임 내용으로 돼 있다. Vibe-Trading 처럼 Claude Opus 로 종목을 조사해 새로 뽑고, 궁금한 종목을 조사시키고 싶다.
+
+- **첫 화면이 AI 추천으로 바뀌었다.** 점수로 짠 기본형·고수익형·초고위험형은 `#/formula`(순위 탭의 '점수 포트폴리오')로 옮겼고 규칙은 그대로다. `portfolio.json`과 `trader/`는 지금도 점수 포트폴리오를 쓴다.
+- 화면 코드는 `site/research.js`(`app.js`가 도구를 넘겨 부른다). 주소: `#/`, `#/ai`, `#/ai/{회차}`, `#/ai/{회차}/{종목}`. `#/ai?000660`은 종목을 미리 골라 둔 요청 화면, `#/ai?new`는 새로 뽑기.
+- 흐름·비용·근거 표시·이해관계 규칙은 `docs/RESEARCH.md`. 설정은 `config/research.yaml`.
+- **모임 시트는 껐다**(`config/settings.yaml`의 `sheet.enabled: false`). 켜면 발표 종목 표시, 발표 기록, 메모 감점이 돌아온다.
+  끄면서 모임 때문에만 들어와 있던 시총 1,000억 미만 종목(시공테크·케이에스피·젝시믹스)이 빠지고, 모임 메모의 낱말로 감점하던 7종목은 1차 점수가 조금 오른다(화면 점수에는 쓰이지 않는 값).
+  모임 종목이라서 하던 DART 조회(희석·수주)도 1차 점수 상위 100종목 밖이면 하지 않는다.
+- **수주 공시 버그**: `dart.orders()`가 `[기재정정]` 공시까지 새 수주로 더했다. 비에이치아이는 최근 여섯 건이 모두 정정이었는데 '수주가 매출의 204%'로 나왔다. 이제 정정은 세지 않는다. 수주 점수가 있던 종목의 순위가 바뀔 수 있다.
+- 숫자 자료에서 걸린 함정(리서치에서만 막았다): 지주사는 실적 순이익이 지배주주 몫인데 전망은 자회사 몫까지 더한 값일 때가 있다(HD현대). 공시 항목 이름이 바뀐 해는 매출이 일부만 잡힌다(아겐스).
+- 첫 회차는 Claude Code 작업 창에서 같은 모델로 조사해 `--replay`로 넣었다. **API로 전체를 돌려 본 적은 아직 없다.** 비용과 시간은 첫 실행 뒤 `docs/RESEARCH.md`에 적을 것.
