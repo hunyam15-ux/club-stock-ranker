@@ -511,7 +511,7 @@
             <div class="lrow" data-k="non"><i style="background:#4a4f5b"></i><span>채권·현금</span><b>${nonTot.toFixed(0)}%</b></div>
             ${non.map((a) => `<div class="lsub"><span>${esc(a.label)}</span><b>${a.pct.toFixed(0)}%</b></div>`).join("")}</div></div>
         <div class="home-r">${hold}
-          ${etf > 0 ? `<div class="hold etf" data-k="etf"><i class="dot" style="background:${NONSTOCK.etf}"></i><span class="hn"><b>코스피200 ETF</b><em>한 종목·섹터 상한을 채우고 남은 몫</em></span><span class="hpct">${etf.toFixed(1)}%</span></div>` : ""}
+          ${etf > 0 ? `<div class="hold etf" data-k="etf"><i class="dot" style="background:${NONSTOCK.etf}"></i><span class="hn"><b>코스피200 ETF</b><em>${port.rules.min_score}점이 넘는 종목이 모자라 남은 몫</em></span><span class="hpct">${etf.toFixed(1)}%</span></div>` : ""}
           ${uetf > 0 ? `<div class="hold etf" data-k="uetf"><i class="dot" style="background:${NONSTOCK.us_etf}"></i><span class="hn"><b>S&P500 ETF</b><em>${port.us.error ? "해외 자료를 못 받아 오늘은 지수로 대체" : "해외 몫에서 남은 부분"}</em></span><span class="hpct">${uetf.toFixed(1)}%</span></div>` : ""}
           ${!P.length ? '<p class="muted small">기준을 통과한 종목이 없어 주식 몫은 지수 ETF로 채웁니다.</p>' : ""}</div>
       </div></section>`;
