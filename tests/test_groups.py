@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import pytest
 
 from collector import strategy
@@ -26,6 +28,16 @@ def test_value_seat_skips_holding_companies():
     pool = [s("지주", 95, True), s("공장", 90), s("은행", 85)]
     f = lambda skip: [x["code"] for x in strategy.value_picks(pool, [], {}, {"value_slots": {"n": 2, "min_value": 70, "exit_value": 50, "min_quality": 50, "skip_holdco": skip}}, set())]  # noqa: E731
     assert f(True) == ["공장", "은행"] and f(False) == ["지주", "공장"]
+
+
+def test_corrected_contracts_are_not_counted_as_new_orders(tmp_path, monkeypatch):
+    monkeypatch.setenv("DART_API_KEY", "x")
+    d = Dart(None, tmp_path)
+    names = ["[기재정정]단일판매ㆍ공급계약체결"] * 7 + ["단일판매ㆍ공급계약체결", "단일판매ㆍ공급계약해지"]   # 정정이 최신 6건을 다 차지해도 새 계약을 찾는다
+    monkeypatch.setattr(d, "_call", lambda *a, **k: {"list": [{"report_nm": n, "rcept_no": str(i), "rcept_dt": "20261217"} for i, n in enumerate(names)]})
+    monkeypatch.setattr(d, "_order_detail", lambda no: {"pct_of_sales": 10.0, "amount_won": 1e9})
+    got = d.orders("1", datetime(2027, 1, 1))
+    assert got["count"] == 1 and got["sum_pct_of_sales"] == 10.0 and got["items"][0]["rcept_no"] == "7"
 
 
 def test_dart_outage_does_not_retry_for_every_stock(tmp_path, monkeypatch):

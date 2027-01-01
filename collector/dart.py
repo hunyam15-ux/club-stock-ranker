@@ -159,7 +159,8 @@ class Dart:
         items = self._call("list", corp_code=corp, bgn_de=bgn, end_de=today.strftime("%Y%m%d"),
                            pblntf_ty="I", page_count=100).get("list", [])
         sel = [it for it in items if "단일판매" in (it.get("report_nm") or "") or "공급계약" in (it.get("report_nm") or "")]
-        sel = [it for it in sel if "해지" not in (it.get("report_nm") or "")]
+        # [기재정정]은 예전 계약의 날짜·금액을 고친 공시다. 새 수주로 세면 오래된 계약이 몇 번이고 더해진다
+        sel = [it for it in sel if "해지" not in (it.get("report_nm") or "") and "정정" not in (it.get("report_nm") or "")]
         out = []
         for it in sel[:max_docs]:
             rec = {"date": it.get("rcept_dt"), "title": (it.get("report_nm") or "").strip(), "rcept_no": it.get("rcept_no"),
