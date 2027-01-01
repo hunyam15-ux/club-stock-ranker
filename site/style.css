@@ -895,10 +895,13 @@ table.mini.bt tr.grp td{padding-top:16px;color:var(--ink);font-weight:700;text-a
 .ai-form input{display:block;width:100%;height:46px;margin-top:7px;border:0;border-radius:12px;background:var(--card2);padding:0 14px;font:inherit;font-size:15px;color:var(--ink);outline:none}
 .ai-form input:focus{box-shadow:0 0 0 2px var(--blue) inset}
 .ai-form input::placeholder{color:var(--ink3)}
-.ai-form .blist{margin-top:16px}
+.ai-form .steps4{margin:20px 0 16px}.ai-form .steps4 + p{margin:0;line-height:1.55;word-break:keep-all}
+.ai-say{background:var(--card2);border-radius:12px;padding:13px 14px;margin:0 0 12px}
+.ai-say small{font-size:12.5px;color:var(--ink3);font-weight:600}
+.ai-say p{margin:4px 0 0;font-size:15px;line-height:1.55;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
 .blist{word-break:keep-all;overflow-wrap:anywhere}
 #aigo{background:var(--blue);color:#fff;height:44px;padding:0 20px;font-size:14.5px}
-#aigo.off{opacity:.4;pointer-events:none}
+#aigo:disabled{opacity:.4;cursor:default}
 #ais{display:flex;flex-direction:column;margin:-6px 0 12px}
 #ais:empty,#aic:empty{display:none}
 #ais button{border:0;background:none;color:var(--ink);font:inherit;font-size:14.5px;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer}

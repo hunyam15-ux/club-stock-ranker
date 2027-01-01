@@ -15,6 +15,9 @@ site/data/us/
 site/data/day.json
 site/data/day_base.json
 
+# 조사 중인 작업 폴더(research/run.py)
+/work/
+
 # 키움 연동 프로그램의 개인 기록
 trader/data/
 trader/STOP

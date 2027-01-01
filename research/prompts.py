@@ -7,8 +7,8 @@ from __future__ import annotations
 RULES = """결과는 공개 웹사이트에 그대로 실립니다. 읽는 사람은 투자 전문가가 아닙니다.
 
 지킬 것
-- 근거: 주장마다 refs 에 근거를 답니다. 근거는 [대괄호] 안의 자료 줄 이름(예: op_q)이거나, 이번 검색에서 나온 페이지의 전체 주소입니다. 둘 다 없는 주장은 쓰지 않습니다.
-- 숫자: 자료나 검색한 페이지에 적힌 숫자만 씁니다. 스스로 계산한 숫자는 쓰지 않습니다. 코드가 숫자를 하나씩 대조해서 맞지 않는 주장은 지웁니다.
+- 근거: 주장마다 refs 에 근거를 답니다. 근거는 [대괄호] 안의 자료 줄 이름(예: op_q)이거나, 이번 조사에서 열어 읽은 페이지의 전체 주소입니다. 둘 다 없는 주장은 쓰지 않습니다.
+- 숫자: 자료나 읽은 페이지에 적힌 숫자만 씁니다. 스스로 계산한 숫자는 쓰지 않습니다. 코드가 페이지를 다시 열어 숫자를 하나씩 대조합니다.
 - 구체적으로: "성장이 기대된다", "불확실성이 있다"처럼 어느 회사에나 붙일 수 있는 문장은 쓰지 않습니다. 무엇이, 언제, 얼마나 달라지는지 씁니다.
 - 모르는 것은 모른다고 적습니다. 빈칸을 추측으로 채우지 않습니다.
 - 말투: 짧은 존댓말 문장. 전문용어와 영어 약어는 처음 나올 때 쉬운 말로 풉니다.
@@ -32,6 +32,7 @@ DOSSIER = """당신은 주식 리서치 팀의 조사 담당입니다. 한 종�
 - 정해진 검색 횟수 안에서, 적어도 두 번은 반대 근거(실적 실망, 수요 둔화, 경쟁, 소송·규제, 증자나 대주주 물량)를 찾는 데 씁니다.
 - 꼭 확인할 것: 최근 실적과 회사가 내놓은 전망, 최근 3개월 동안 주가가 움직인 이유, 다음 실적 발표일과 예정된 일정, 주어진 질문의 답.
 - 회사 발표, 공시, 주요 언론을 먼저 씁니다. 블로그, 커뮤니티, 목표가만 옮긴 기사는 피합니다.
+- 검색 결과에 나온 짧은 설명만 보고 쓰지 않습니다. 근거로 쓸 페이지는 열어서 그 내용과 숫자가 정말 있는지 봅니다.
 - 검색어는 좁게 쓰고 필요한 줄만 꺼내 봅니다. 읽는 사람은 최종 답만 보므로, 찾은 중요한 사실은 답에 모두 담습니다.
 - 증권사 평균 목표가는 주가가 급락하면 늦게 따라 내려옵니다. 목표가까지 남은 폭을 사야 할 이유로 쓰지 않습니다.
 
@@ -82,29 +83,21 @@ DECIDE = """당신은 투자위원회 의장입니다. 조사서와 독립 검�
 """ + RULES
 
 
-def obj(**props) -> dict:
-    return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
-
-
-def arr(item: dict) -> dict:
-    return {"type": "array", "items": item}
-
-
-def one_of(*v) -> dict:
-    return {"type": "string", "enum": list(v)}
-
-
-S = {"type": "string"}
-REFS = arr(S)
-CLAIM = obj(title=S, text=S, refs=REFS)
-
-SCREEN_OUT = obj(selected=arr(obj(code=S, why=S, questions=arr(S))), passed=arr(obj(code=S, why=S)))
-DOSSIER_OUT = obj(business=S, conclusion=S, bull=arr(CLAIM), bear=arr(CLAIM), valuation=obj(text=S, refs=REFS),
-                  catalysts=arr(obj(when=S, what=S, refs=REFS)), breakers=arr(S), answers=arr(obj(q=S, a=S, refs=REFS)),
-                  unknown=arr(S), stance=one_of("buy", "wait", "avoid"))
-REVIEW_OUT = obj(reviews=arr(obj(code=S, hole=S, missed=S, reliability={"type": "integer", "enum": [1, 2, 3, 4, 5]},
-                                 stance=one_of("support", "conditional", "oppose"), condition=S)), overlap=S)
-DECIDE_OUT = obj(headline=S, market_read=S,
-                 picks=arr(obj(code=S, one_line=S, why=S, worry=S, action=one_of("split", "wait"), entry=S, horizon=S,
-                               conviction=one_of("high", "mid", "low"), refs=REFS)),
-                 dropped=arr(obj(code=S, why=S)), previous=arr(obj(code=S, verdict=one_of("keep", "drop"), why=S)), gaps=arr(S))
+# 답 형식: str 은 글, [x] 는 x 의 목록, {…} 는 이 항목들이 빠짐없이 있는 묶음, (a, b) 는 이 가운데 하나. desk.py 가 이대로 검사한다
+CLAIM = {"title": str, "text": str, "refs": [str]}
+WHY = {"code": str, "why": str}
+STAGES = {     # 단계: (지시문, 답 형식)
+    "screen": (SCREEN, {"selected": [{**WHY, "questions": [str]}], "passed": [WHY]}),
+    "dossier": (DOSSIER, {
+        "business": str, "conclusion": str, "bull": [CLAIM], "bear": [CLAIM], "valuation": {"text": str, "refs": [str]},
+        "catalysts": [{"when": str, "what": str, "refs": [str]}], "breakers": [str], "answers": [{"q": str, "a": str, "refs": [str]}],
+        "unknown": [str], "stance": ("buy", "wait", "avoid")}),
+    "review": (REVIEW, {
+        "reviews": [{"code": str, "hole": str, "missed": str, "reliability": (1, 2, 3, 4, 5),
+                     "stance": ("support", "conditional", "oppose"), "condition": str}], "overlap": str}),
+    "decide": (DECIDE, {
+        "headline": str, "market_read": str,
+        "picks": [{"code": str, "one_line": str, "why": str, "worry": str, "action": ("split", "wait"), "entry": str, "horizon": str,
+                   "conviction": ("high", "mid", "low"), "refs": [str]}],
+        "dropped": [WHY], "previous": [{"code": str, "verdict": ("keep", "drop"), "why": str}], "gaps": [str]}),
+}

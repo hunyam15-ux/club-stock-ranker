@@ -1,31 +1,30 @@
-"""AI 리서치 실행.
+"""AI 리서치 진행. 코드는 Claude 를 부르지 않는다: 할 일을 파일로 적어 주고, 사용자가 쓰는 Claude 가 적은 답을 검사해서 저장한다.
 
-  python -m research.run                                      새 추천 만들기
-  python -m research.run --ask "배당을 많이 주는 국내 종목 위주로"     주제를 정해 새 추천 만들기
-  python -m research.run --codes 000660,MU --ask "가격이 꺾였나?"  종목만 조사하기(최대 3개)
-  python -m research.run --title "[조사] 000660 MU"            GitHub 요청 글의 제목대로 실행(.github/workflows/research.yml)
-  python -m research.run --dry                                Claude 를 부르지 않고 숫자 선별 결과만 보기(무료)
+  python -m research.run start --codes 000660,MU --ask "가격이 꺾였나?"   종목 조사 시작(최대 3개. 이름으로 적어도 된다)
+  python -m research.run start --ask "배당을 많이 주는 국내 종목"            주제를 정해 새 추천 시작. --ask 도 없으면 첫 화면의 추천
+  python -m research.run next 작업폴더        적은 답을 검사하고 다음 할 일을 알려 준다. 할 일이 없을 때까지 되풀이한다
+  python -m research.run save 작업폴더        다 끝난 조사를 site/data/research/ 에 저장한다(커밋하고 올리는 것은 따로)
+  python -m research.run dry                숫자 선별 결과만 보기
 
-결과: site/data/research/{회차}.json 과 목록 index.json. 지난 회차 파일은 고치지 않는다(추천 성적을 나중에 바꿀 수 없게).
+하는 순서는 .claude/skills/stock-research/SKILL.md. 지난 회차 파일은 고치지 않는다(추천 성적을 나중에 바꿀 수 없게).
 """
 from __future__ import annotations
 
 import argparse
 import json
 import logging
-import os
 import re
+import shutil
 import sys
 import time
 from pathlib import Path
 
-import anthropic
 import yaml
 
 from collector.util import now_kst
 
-from . import check, facts, prompts, shortlist
-from .claude import Claude, Replay, Stop
+from . import check, facts, shortlist
+from .desk import Desk, Skip, Stop, Wait
 
 ROOT = Path(__file__).resolve().parents[1]
 log = logging.getLogger("research")
@@ -58,52 +57,55 @@ def packet(done: dict[str, dict]) -> str:
     return "\n\n".join(f"=== {c} ===\n{sheet(d['stock'])}\n조사서\n{json.dumps(d['dossier'], ensure_ascii=False)}" for c, d in done.items())
 
 
+# ------------------------------------------------------------------ 답에서 형식 말고 더 볼 것
+def once(rows: list[dict], need, whole: bool = True) -> list[str]:
+    """need 의 종목이 rows 에 한 번씩 있는가. whole 이 False 면 일부만 있어도 된다"""
+    codes = [r["code"] for r in rows]
+    return ([f"빠진 종목: {c}" for c in need if whole and c not in codes] + [f"여기에 올 수 없는 종목: {c}" for c in dict.fromkeys(codes) if c not in need]
+            + [f"두 번 적은 종목: {c}" for c in dict.fromkeys(codes) if codes.count(c) > 1])
+
+
+def few(rows: list[dict], most: int) -> list[str]:
+    return [f"최대 {most}개인데 {len(rows)}개를 골랐습니다"] if len(rows) > most else []
+
+
 # ------------------------------------------------------------------ 단계
 def universe(src, cfg) -> tuple[dict, dict]:
-    """조사할 수 있는 종목 전체. Claude 가 자기를 만든 회사를 추천하는 일이 없게 그 회사는 뺀다."""
+    """추천할 수 있는 종목 전체. Claude 가 자기를 만든 회사를 추천하는 일이 없게 그 회사는 뺀다."""
     stocks, ctx = facts.load(src)
     return {c: s for c, s in stocks.items() if c not in cfg["conflict"]["maker"]}, ctx
 
 
-def twice(api, *a, **kw):
-    """마지막 단계에서 실패하면 앞의 조사가 모두 헛일이 되므로 한 번 더 해 본다."""
-    try:
-        return api.ask(*a, **kw)
-    except Stop as e:
-        log.warning("%s — 한 번 더", e)
-        return api.ask(*a, **kw)
-
-
-def investigate(api, src, cfg, ctx, todo: list[tuple[dict, list[str]]], ask: str) -> tuple[dict, list[dict]]:
-    """종목마다 조사하고 근거를 검사한다 → (조사를 마친 종목, 못 마친 종목). 비용 한도에 가까워지면 멈춘다."""
-    lim, pages, done, failed, start = cfg["limits"], check.Pages(), {}, [], api.spent
+def investigate(desk, src, cfg, ctx, todo: list[tuple[dict, list[str]]], ask: str) -> tuple[dict, list[dict]]:
+    """종목마다 할 일을 적어 주고, 돌아온 조사서의 근거를 검사한다 → (조사를 마친 종목, 건너뛴 종목)"""
+    got, done, skipped, wait, pages = {}, {}, [], [], check.Pages(desk.dir / "pages.json")
     for s, questions in todo:
-        each = (api.spent - start) / len(done) if done else 0   # 지금까지 종목 하나에 든 평균 비용
-        if api.spent + max(each, 0.5) > lim["max_cost_usd"] - lim["reserve_usd"]:
-            failed.append({"code": s["code"], "why": "비용 한도에 가까워져 조사하지 못했습니다."})
-            continue
         try:
             facts.add_detail(src, s)
         except Exception as e:  # noqa: BLE001  상세 파일이 없어도 기본 자료로 조사한다
             log.warning("%s 상세 자료 없음: %s", s["code"], e)
-        prompt = (head(ctx, ask) + f"\n맡은 종목\n{sheet(s)}\n검색은 최대 {lim['searches']}번입니다.\n\n꼭 답할 질문\n"
+        prompt = (head(ctx, ask) + f"\n맡은 종목\n{sheet(s)}\n웹 검색은 최대 {cfg['limits']['searches']}번입니다.\n\n꼭 답할 질문\n"
                   + "\n".join(f"- {q}" for q in questions))
         try:
-            raw, found = api.ask("dossier", prompts.DOSSIER, prompt, prompts.DOSSIER_OUT, lim["searches"], s["code"])
-        except (Stop, anthropic.APIError) as e:
-            if not done and not isinstance(e, Stop):   # 첫 종목부터 안 되면 키나 잔액 문제일 수 있으니 바로 멈춘다. 그 뒤로는 이 종목만 건너뛴다
-                raise
-            log.warning("%s 조사 실패: %s", s["code"], e)
-            failed.append({"code": s["code"], "why": "조사를 마치지 못했습니다."})
-            continue
+            got[s["code"]] = (s, *desk.ask("dossier", prompt, s["code"]))
+        except Skip as e:
+            skipped.append({"code": s["code"], "why": str(e)})
+        except Wait as w:
+            wait += w.todo
+    pages.load(url for _, _, found in got.values() for url in found)
+    for code, (s, raw, found) in got.items():
         ck = check.Checker(s["facts"], found, pages)
-        done[s["code"]] = {"stock": s, "checker": ck, "questions": questions, "dossier": ck.dossier(raw)}
-    return done, failed
+        done[code] = {"stock": s, "checker": ck, "dossier": ck.dossier(raw)}
+        if ck.notes or not (desk.dir / "review.json").exists():      # 검토까지 넘어갔으면 아직 남은 문제만 다시 보여 준다
+            desk.said += [f"{code} {s['name']} — {ck.summary()}", *(f"  - {n}" for n in ck.notes)]
+    if wait:
+        raise Wait(*wait)
+    return done, skipped
 
 
-def review(api, ctx, done, ask) -> tuple[dict, str]:
-    d, _ = twice(api, "review", prompts.REVIEW, head(ctx, ask) + "\n" + packet(done), prompts.REVIEW_OUT)
-    return {r["code"]: r for r in d["reviews"] if r["code"] in done}, d["overlap"]
+def review(desk, ctx, done, ask) -> tuple[dict, str]:
+    d, _ = desk.ask("review", head(ctx, ask) + "\n" + packet(done), also=lambda a: once(a["reviews"], done), after=[f"dossier-{c}" for c in done])
+    return {r["code"]: r for r in d["reviews"]}, d["overlap"]
 
 
 def last_picks(out: Path, stocks: dict) -> tuple[list[dict], str]:
@@ -121,7 +123,7 @@ def last_picks(out: Path, stocks: dict) -> tuple[list[dict], str]:
     return ed["picks"], "지난 추천\n" + "\n".join(rows)
 
 
-def picks(api, src, cfg, out: Path, ask: str) -> dict:
+def picks(desk, src, cfg, out: Path, ask: str) -> dict:
     stocks, ctx = universe(src, cfg)
     lim = cfg["limits"]
     rows, n = shortlist.build(stocks, cfg["shortlist"])
@@ -131,31 +133,34 @@ def picks(api, src, cfg, out: Path, ask: str) -> dict:
     by = {s["code"]: s for s in rows}
     old, old_text = last_picks(out, stocks)
 
-    d, _ = twice(api, "screen", prompts.SCREEN, head(ctx, ask) + f"\n{old_text}\n\n깊게 조사할 종목을 {lim['deep_dive']}개 고르세요.\n\n후보 {len(rows)}개\n"
-                 + "\n".join(candidate(s, SHORT_KEYS if ask else SCREEN_KEYS) for s in rows), prompts.SCREEN_OUT)
-    chosen = {x["code"]: x for x in d["selected"] if x["code"] in by}
-    todo = [(by[c], x["questions"]) for c, x in list(chosen.items())[: lim["deep_dive"]]]
-    done, failed = investigate(api, src, cfg, ctx, todo, ask)
-    if len(done) < min(lim["min_dossiers"], len(todo)) or not done:
+    d, _ = desk.ask("screen", head(ctx, ask) + f"\n{old_text}\n\n깊게 조사할 종목을 {lim['deep_dive']}개 고르세요.\n\n후보 {len(rows)}개\n"
+                    + "\n".join(candidate(s, SHORT_KEYS if ask else SCREEN_KEYS) for s in rows),
+                    also=lambda a: few(a["selected"], lim["deep_dive"]) + once(a["selected"] + a["passed"], by, whole=len(by) <= 60))
+    chosen = {x["code"]: x for x in d["selected"]}
+    done, skipped = investigate(desk, src, cfg, ctx, [(by[c], x["questions"]) for c, x in chosen.items()], ask)
+    if len(done) < min(lim["min_dossiers"], len(chosen)) or not done:
         raise Stop(f"조사를 마친 종목이 {len(done)}개뿐이라 발표하지 않습니다")
 
-    reviews, overlap = review(api, ctx, done, ask)
-    d2, _ = twice(api, "decide", prompts.DECIDE, head(ctx, ask) + f"\n{old_text}\n\n추천은 최대 {lim['final_picks']}개입니다.\n\n" + packet(done)
-                  + "\n\n독립 검토\n" + json.dumps({"reviews": list(reviews.values()), "overlap": overlap}, ensure_ascii=False), prompts.DECIDE_OUT)
+    reviews, overlap = review(desk, ctx, done, ask)
+    d2, _ = desk.ask("decide", head(ctx, ask) + f"\n{old_text}\n\n추천은 최대 {lim['final_picks']}개입니다.\n\n" + packet(done)
+                     + "\n\n독립 검토\n" + json.dumps({"reviews": list(reviews.values()), "overlap": overlap}, ensure_ascii=False),
+                     also=lambda a: few(a["picks"], lim["final_picks"]) + once(a["picks"] + a["dropped"], done) + once(a["previous"], [p["code"] for p in old]),
+                     after=["review", *(f"dossier-{c}" for c in done)])
     final = []
     for p in d2["picks"]:
-        if p["code"] in done and p["code"] not in {x["code"] for x in final} and len(final) < lim["final_picks"]:
-            s, ck = done[p["code"]]["stock"], done[p["code"]]["checker"]
-            keys, web = ck.refs(p.pop("refs"))
-            final.append({**p, **card(s), "data": keys, "web": web,
-                          "unchecked": ck.loose(" ".join((p["one_line"], p["why"], p["worry"], p["entry"])), done[p["code"]]["dossier"])})
-    got = {p["code"] for p in final}
-    why = {x["code"]: x["why"] for x in d2["dropped"]} | {x["code"]: x["why"] for x in failed}
-    passed = {x["code"]: x["why"] for x in d["passed"] if x["code"] in by}
+        s, ck = done[p["code"]]["stock"], done[p["code"]]["checker"]
+        ck.notes.clear()
+        keys, web = ck.refs(p["refs"])
+        final.append({**{k: v for k, v in p.items() if k != "refs"}, **card(s), "data": keys, "web": web,
+                      "unchecked": ck.loose(" ".join((p["one_line"], p["why"], p["worry"], p["entry"])), done[p["code"]]["dossier"])})
+        if final[-1]["unchecked"]:
+            ck.notes.append(f"추천 글에만 있고 근거가 없는 숫자 — {', '.join(final[-1]['unchecked'])}")
+        desk.said += [f"추천 {s['name']}: {n}" for n in ck.notes]
+    why = {x["code"]: x["why"] for x in d2["dropped"] + skipped}
     return {
         "kind": "picks", "headline": d2["headline"], "market_read": d2["market_read"], "overlap": overlap, "picks": final,
-        "dropped": [{**card(s), "why": why.get(s["code"], "")} for s, _ in todo if s["code"] not in got],
-        "passed": [{**card(s), "lenses": s.get("lenses") or [], "why": passed.get(c, "")} for c, s in by.items() if c not in chosen and (not ask or c in passed)],
+        "dropped": [{**card(by[c]), "why": why[c]} for c in chosen if c in why],
+        "passed": [{**card(by[x["code"]]), "lenses": by[x["code"]].get("lenses") or [], "why": x["why"]} for x in d["passed"]],
         "previous": [{"name": p["name"], "market": p["market"], **(card(stocks[p["code"]]) if p["code"] in stocks else {}), **x}   # 가격은 뺀 날까지의 성적에 쓴다
                      for p in old for x in d2["previous"] if x["code"] == p["code"]], "gaps": d2["gaps"],
         "funnel": {**n, "deep": len(done), "picks": len(final)},
@@ -164,20 +169,30 @@ def picks(api, src, cfg, out: Path, ask: str) -> dict:
     }
 
 
-def study(api, src, cfg, codes: list[str], ask: str) -> dict:
+def find(stocks: dict, text: str) -> str:
+    """종목코드나 이름 → 종목코드. 하나로 정해지지 않으면 비슷한 종목을 알려 주고 멈춘다."""
+    q = "".join(text.split()).lower()
+    names = {c: ["".join(str(x).split()).lower() for x in (c, s["name"], s.get("eng")) if x] for c, s in stocks.items()}
+    hit = [c for c, v in names.items() if q in v]
+    if len(hit) == 1:
+        return hit[0]
+    near = hit or [c for c, v in names.items() if any(q in x for x in v)][:8]
+    raise Stop(f"'{text}' 종목을 정할 수 없습니다. " + (f"코드로 적어 주세요: {', '.join(stocks[c]['name'] + ' ' + c for c in near)}" if near else
+                                          "자료에 없습니다. 국내는 시총 1,000억 원, 미국은 500억 달러 이상만 자료가 있습니다"))
+
+
+def study(desk, src, cfg, want: list[str], ask: str) -> dict:
+    stocks, ctx = facts.load(src)
+    codes = list(dict.fromkeys(find(stocks, w) for w in want))
     if set(codes) & set(cfg["conflict"]["maker"]):
-        raise Stop("앤트로픽은 이 리서치에 쓰는 Claude 를 만든 회사라서 조사하지 않습니다")
-    stocks, ctx = universe(src, cfg)
-    bad = [c for c in codes if c not in stocks]
-    if bad:
-        raise Stop(f"자료에 없는 종목: {', '.join(bad)} (국내 종목코드 6자리나 미국 티커. 국내는 시총 1,000억 원, 미국은 500억 달러 이상만 있습니다)")
+        raise Stop("앤트로픽은 이 조사를 하는 Claude 를 만든 회사라서 조사하지 않습니다")
     questions = [ask] if ask else ["지금 사도 되는 가격인가?", "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?"]
-    done, failed = investigate(api, src, cfg, ctx, [(stocks[c], questions) for c in codes], ask)
+    done, skipped = investigate(desk, src, cfg, ctx, [(stocks[c], questions) for c in codes], ask)
     if not done:
         raise Stop("조사를 마친 종목이 없습니다")
-    reviews, overlap = review(api, ctx, done, ask)
+    reviews, overlap = review(desk, ctx, done, ask)
     return {"kind": "stock", "headline": next(iter(done.values()))["dossier"]["conclusion"], "overlap": overlap, "picks": [],
-            "dropped": [{**card(stocks[x["code"]]), "why": x["why"]} for x in failed], **book(cfg, ctx, done, reviews, {})}
+            "dropped": [{**card(stocks[x["code"]]), "why": x["why"]} for x in skipped], **book(cfg, ctx, done, reviews, {})}
 
 
 # ------------------------------------------------------------------ 저장
@@ -201,93 +216,98 @@ def read_index(out: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"editions": []}
 
 
-def save(out: Path, ed: dict, api, ask: str, t0: float) -> str:
+def save(out: Path, ed: dict, desk: Desk, ask: str) -> str:
     out.mkdir(parents=True, exist_ok=True)
-    now = now_kst()
+    now, by = now_kst(), desk.used.values()
     base = f"{now:%Y-%m-%d}" + ("-" + "-".join(ed["stocks"]) if ed["kind"] == "stock" else "")
     eid, i = base, 2
     while (out / f"{eid}.json").exists():
         eid, i = f"{base}-{i}", i + 1
     ed = {"id": eid, "at": f"{now:%Y-%m-%d %H:%M} KST", "ask": ask,
-          "made_by": {"via": api.via, "models": sorted(api.models), "searches": api.searches,
-                      "cost_usd": round(api.spent, 2) or None,
-                      "minutes": round((time.time() - t0) / 60) or None if api.spent else None}, **ed}   # 적어 둔 답을 옮길 때는 조사 시간을 모른다
-    (out / f"{eid}.json").write_text(json.dumps(ed, ensure_ascii=False, indent=1), encoding="utf-8")
+          "made_by": {"models": sorted({d["model"] for d in by}), "searches": sum(d.get("searches", 0) for d in by),
+                      "separate_review": desk.used["review"]["separate"]}, **ed}
+    (out / f"{eid}.json").write_text(json.dumps(ed, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     idx = read_index(out)
     idx["editions"].insert(0, {
-        **{k: ed[k] for k in ("id", "kind", "at", "ask", "headline", "bench")}, "via": api.via,
+        **{k: ed[k] for k in ("id", "kind", "at", "ask", "headline", "bench")},
         "picks": [{k: p[k] for k in ("code", "name", "market", "sector", "price", "price_text", "shares", "conviction", "action", "one_line")} for p in ed["picks"]],
         "previous": [{k: x.get(k) for k in ("code", "verdict", "price", "shares")} for x in ed.get("previous") or []],   # 성적표는 뺀 종목을 그날 가격까지만 계산한다
         "studied": [{"code": c, "name": s["name"], "market": s["market"]} for c, s in ed["stocks"].items()]})
-    (out / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     return eid
 
 
-def from_issue(title: str, body: str) -> tuple[list[str], str]:
-    """사이트가 만들어 주는 GitHub 요청 글 → (종목코드, 질문이나 주제). 제목은 '[조사] 000660 MU' 나 '[추천] 배당을 많이 주는 종목'"""
-    m = re.match(r"\s*\[(조사|추천)\]\s*(.*)", title, re.S)
-    if not m:
-        raise Stop("요청 글 제목은 [조사] 종목코드, 또는 [추천] 주제로 시작해야 합니다")
-    if m[1] == "추천":
-        return [], f"{m[2]} {body}"
-    codes = re.findall(r"[0-9A-Z.\-]+", m[2].upper())
-    if not codes:
-        raise Stop("조사할 종목코드가 제목에 없습니다")
-    return codes, body
+# ------------------------------------------------------------------ 실행
+def begin(work: Path, codes: str, ask: str) -> Path:
+    """새 작업 폴더. 무엇을 조사하는지는 request.json 에 적어 next·save 가 이어받는다."""
+    want = [c.strip() for c in codes.split(",") if c.strip()]
+    if len(want) > 3:
+        raise Stop("한 번에 3종목까지 조사합니다")
+    base, i = f"{now_kst():%Y-%m-%d}-" + (re.sub(r"[^0-9A-Za-z가-힣.]+", "-", "-".join(want)) or "picks"), 2
+    folder = work / base
+    while folder.exists():
+        folder, i = work / f"{base}-{i}", i + 1
+    folder.mkdir(parents=True)
+    (folder / "request.json").write_text(json.dumps({"codes": want, "ask": " ".join(ask.split())[:500]}, ensure_ascii=False), encoding="utf-8")
+    return folder
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="AI 리서치")
-    ap.add_argument("--codes", default="", help="이 종목만 조사(쉼표로 구분, 최대 3개). 비우면 새 추천을 만든다")
-    ap.add_argument("--ask", default="", help="조사 주제나 질문")
-    ap.add_argument("--title", default="", help="GitHub 요청 글의 제목. 주면 --codes 대신 쓴다")
-    ap.add_argument("--weekly", action="store_true", help="매주 예약 실행: 설정에서 껐거나 API 키가 없으면 조용히 넘어간다")
-    ap.add_argument("--result", default="", help="결과 한마디를 적을 파일(요청 글에 답으로 단다)")
+    ap = argparse.ArgumentParser(description="AI 리서치: 할 일을 적어 주고, Claude 가 적은 답을 검사해서 저장한다")
+    ap.add_argument("step", choices=["start", "next", "save", "dry"])
+    ap.add_argument("folder", nargs="?", help="next·save: start 가 알려 준 작업 폴더")
+    ap.add_argument("--codes", default="", help="start: 이 종목만 조사(쉼표로 구분, 최대 3개). 비우면 새 추천")
+    ap.add_argument("--ask", default="", help="start: 궁금한 점이나 주제")
     ap.add_argument("--src", default="", help="숫자 자료 위치(주소나 폴더). 비우면 config/research.yaml 의 source")
     ap.add_argument("--out", default=str(ROOT / "site" / "data" / "research"))
-    ap.add_argument("--replay", default="", help="Claude 를 부르지 않고 이 폴더에 적어 둔 답을 쓴다")
-    ap.add_argument("--dry", action="store_true", help="숫자 선별 결과만 출력")
+    ap.add_argument("--work", default=str(ROOT / "work"), help="작업 폴더를 만들 곳")
     args = ap.parse_args(argv)
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    logging.getLogger("httpx2").setLevel(logging.WARNING)
     cfg = yaml.safe_load((ROOT / "config" / "research.yaml").read_text(encoding="utf-8"))
-    src, out, t0 = facts.Source(args.src or cfg["source"]), Path(args.out), time.time()
-
-    def end(code: int, text: str) -> int:
-        (log.error if code else log.info)(text)
-        if args.result:
-            Path(args.result).write_text(text + "\n", encoding="utf-8")
-        return code
-
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        os.environ.pop("ANTHROPIC_API_KEY", None)   # GitHub 은 없는 비밀값을 빈 글자로 넘긴다
-        if args.weekly:
-            return end(0, "ANTHROPIC_API_KEY 가 없어 이번 주 조사를 건너뜁니다")
-    if args.weekly and not cfg["weekly"]:
-        return end(0, "매주 실행이 꺼져 있습니다(config/research.yaml 의 weekly)")
-    if args.dry:
-        rows, n = shortlist.build(universe(src, cfg)[0], cfg["shortlist"])
+    where, out = args.src or cfg["source"], Path(args.out)
+    if args.step == "dry":
+        rows, n = shortlist.build(universe(facts.Source(where), cfg)[0], cfg["shortlist"])
         print(n, *[candidate(s, SCREEN_KEYS) for s in rows], sep="\n")
         return 0
-    api = Replay(args.replay) if args.replay else Claude(cfg)
+    folder = None
     try:
-        codes, ask = from_issue(args.title, args.ask) if args.title else (args.codes.replace(",", " ").split(), args.ask)
-        codes, ask = list(dict.fromkeys(codes)), " ".join(ask.split())[:500]
-        if len(codes) > 3:
-            raise Stop("한 번에 3종목까지 조사합니다")
-        ed = study(api, src, cfg, codes, ask) if codes else picks(api, src, cfg, out, ask)
+        folder = begin(Path(args.work), args.codes, args.ask) if args.step == "start" else Path(args.folder or "")
+        if not (folder / "request.json").exists():
+            raise Stop(f"작업 폴더가 아닙니다: {folder}")
+        folder = folder.resolve()
+        req = json.loads((folder / "request.json").read_text(encoding="utf-8"))
+        desk, src = Desk(folder), facts.Source(where, folder / "data")
+        print(f"작업 폴더: {folder}")
+        try:
+            ed = study(desk, src, cfg, req["codes"], req["ask"]) if req["codes"] else picks(desk, src, cfg, out, req["ask"])
+        finally:
+            if args.step != "save":
+                print(*desk.said, sep="\n", end="\n" if desk.said else "")
+        if args.step != "save":
+            print(f"\n조사가 모두 끝났습니다: {ed['headline']}", *(f"- {p['name']} ({p['action']}): {p['one_line']}" for p in ed["picks"]),
+                  f'저장: python -m research.run save "{folder}"', sep="\n")
+            return 0
+        if req.get("saved"):
+            raise Stop(f"이미 저장한 조사입니다: {req['saved']}")
+        if time.time() - (folder / "data" / "latest.json").stat().st_mtime > 86400:   # 추천가는 발표한 날의 가격이어야 성적을 제대로 잰다
+            raise Stop("숫자 자료를 받은 지 하루가 지났습니다. 작업 폴더의 data 폴더를 지우고 next 를 다시 돌려, 새 숫자와 어긋난 곳을 고친 뒤 저장하세요")
+        eid = save(out, ed, desk, req["ask"])
+        (folder / "request.json").write_text(json.dumps({**req, "saved": eid}, ensure_ascii=False), encoding="utf-8")
+        print(f"저장했습니다: {out / (eid + '.json')} 과 index.json", f"올리고 나면 보이는 주소: {cfg['source'].removesuffix('/data')}/#/ai/{eid}", sep="\n")
+    except Wait as w:
+        print(f"\n남은 일 {len(w.todo)}가지")
+        for name, bad in w.todo:
+            print(*([f"- {name}.json 고치기", *(f"    {b}" for b in bad)] if bad else [f"- {name}.md 를 읽고 그대로 한 뒤 답을 {name}.json 에 적기"]), sep="\n")
+        print(f'다 적은 다음: python -m research.run next "{folder}"')
+        return int(args.step == "save")
     except Stop as e:
-        return end(4, f"발표하지 않았습니다: {e} (쓴 비용 약 ${api.spent:.2f})")
-    except anthropic.APIError as e:
-        return end(5, f"Claude API 오류({type(e).__name__}): {e} (쓴 비용 약 ${api.spent:.2f})")
-    except TypeError as e:
-        if "authentication" not in str(e):      # 키가 없으면 SDK 가 보내기 전에 TypeError 를 낸다
-            raise
-        return end(5, "Claude API 키가 없습니다. GitHub 은 저장소 Secrets 의 ANTHROPIC_API_KEY, 내 PC 는 같은 이름의 환경변수가 필요합니다(docs/RESEARCH.md)")
-    eid = save(out, ed, api, ask, t0)
-    missed = "".join(f"\n{x['name']}: {x['why']}" for x in ed["dropped"]) if ed["kind"] == "stock" else ""
-    return end(0, f"{ed['headline']}\n\n보고서: {cfg['source'].removesuffix('/data')}/#/ai/{eid}\n종목 {len(ed['stocks'])}개를 조사했고, 비용은 약 ${api.spent:.2f}입니다.{missed}")
+        print(f"멈췄습니다: {e}")
+        if args.step == "start" and folder:
+            shutil.rmtree(folder)   # 시작하지 못했으므로 방금 만든 폴더를 치운다
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")   # 윈도우에서 결과를 다른 프로그램이 받을 때 한글이 깨지지 않게
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
     sys.exit(main())

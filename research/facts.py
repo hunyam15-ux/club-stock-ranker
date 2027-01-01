@@ -1,6 +1,6 @@
 """사이트 데이터(latest.json · us.json · 종목 상세) → 종목별 '사실표'.
 
-Claude 에게는 여기서 만든 줄만 보여 주고, 답에는 줄 이름(op_q 등)을 근거로 적게 한다.
+Claude 에게 이 줄들을 주고, 답에는 줄 이름(op_q 등)을 근거로 적게 한다.
 그래야 check.py 가 '그 숫자가 정말 자료에 있는가'를 기계적으로 확인할 수 있다.
 값이 없으면 줄을 만들지 않는다(없는 숫자를 지어내지 않게).
 """
@@ -14,16 +14,22 @@ from collector.util import get, session
 
 
 class Source:
-    """사이트 데이터가 있는 곳. 배포된 사이트 주소(https://…/data)나 폴더."""
+    """사이트 데이터가 있는 곳. 배포된 사이트 주소(https://…/data)나 폴더.
+    keep 을 주면 처음 읽은 파일을 그 폴더에 두고 계속 쓴다: 조사하는 동안 사이트가 갱신돼도 숫자가 바뀌지 않는다."""
 
-    def __init__(self, where: str | Path):
-        self.where = str(where).rstrip("/\\")
+    def __init__(self, where: str | Path, keep: Path | None = None):
+        self.where, self.keep = str(where).rstrip("/\\"), keep
         self.sess = session() if self.where.startswith("http") else None
 
     def read(self, name: str) -> dict:
-        if self.sess:
-            return get(self.sess, f"{self.where}/{name}").json()
-        return json.loads((Path(self.where) / name).read_text(encoding="utf-8"))
+        kept = self.keep / name if self.keep else None
+        if kept and kept.exists():
+            return json.loads(kept.read_text(encoding="utf-8"))
+        d = get(self.sess, f"{self.where}/{name}").json() if self.sess else json.loads((Path(self.where) / name).read_text(encoding="utf-8"))
+        if kept:
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            kept.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        return d
 
 
 # ------------------------------------------------------------------ 표기

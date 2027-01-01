@@ -1,10 +1,11 @@
 # 매수 레이더 (AI 종목 리서치 · 코스피·코스닥 전 종목)
 
-**Claude Opus가 실적 발표·공시·뉴스를 찾아 읽고 국내·미국 종목을 고릅니다.** 고른 이유, 걱정, 사는 방법을 출처와 함께 보여 줍니다.
+**Claude가 실적 발표·공시·뉴스를 찾아 읽고 국내·미국 종목을 고릅니다.** 고른 이유, 걱정, 사는 방법을 출처와 함께 보여 줍니다.
+이 폴더에서 Claude에게 물어보면 조사해서 이 저장소에 올리고, 사이트가 그 결과를 보여 줍니다. Claude API는 쓰지 않습니다.
 숫자로만 계산한 점수·등급(🟢 매수 후보 / 🟡 관심 / ⚪ 관망 / 🔴 비쌈)·순위·포트폴리오는 따로 볼 수 있는 정적 웹사이트입니다.
 
 - **AI 추천**(첫 화면): 최근 회차에서 고른 종목, 조사했지만 뺀 종목과 이유, 지금까지 성적 → [docs/RESEARCH.md](docs/RESEARCH.md)
-- **리서치**: 궁금한 종목이나 주제를 정해 조사시키기, 지난 조사
+- **리서치**: 궁금한 종목이나 주제로 Claude에게 보낼 문장 만들기, 지난 조사
 - 순위(국내·해외): 포트폴리오를 고르는 점수 그대로. 업종·시장·시총·등급 필터
 - 점수 포트폴리오(순위 탭 안): **기본형**(국내·미국 점수 상위 종목 + 채권·현금 20%), **고수익형**(나스닥 2배 + 종목), **초고위험형**(지금 살 미국 3종목: 이유·주의점·수량·손절가)
 - 종목 상세: 회사 개요, 투자아이디어, Risk, 목표가 근거, 체크포인트(희석·경영진), 포트폴리오에 담기는 다섯 가지 조건, 점수 구성, 지표, 1년 차트, 실적·컨센서스, 매매 전략
@@ -24,14 +25,15 @@ collector/      Python 데이터 수집·점수 계산
   strategy.py     ★ 종목 점수·등급(unify)·담지 않는 조건(blocked)·포트폴리오·비중·현금 비중, 분할매수·손절·익절
   us.py hot.py    미국 종목 점수 / 초고위험형(지금 살 종목 + 백테스트)
   main.py         전체 실행 → site/data/latest.json, site/data/stock/{code}.json
-research/       AI 리서치: 숫자 선별 → Claude 조사·검토·결정 → 근거 검사 → site/data/research/
+research/       AI 리서치: 할 일 적어 주기 → Claude가 적은 조사·검토·결정의 근거 검사 → site/data/research/
+.claude/skills/stock-research/   Claude가 종목을 조사해서 올리는 순서
+CLAUDE.md       이 폴더에서 일하는 Claude가 먼저 읽는 안내
 config/
   scoring.yaml    ★ 점수 가중치·등급·목표가 규칙·매매 규칙
-  research.yaml   ★ AI 리서치: 모델·비용 한도·조사할 종목 수·이해관계 목록
+  research.yaml   ★ AI 리서치: 조사할 종목 수·검색 횟수·이해관계 목록
   settings.yaml   모임 시트 켜기/끄기, 분석 대상 필터(시총·거래대금 등)
 site/           화면(HTML/JS/CSS, 빌드 불필요)
 .github/workflows/update.yml   평일 16:40 · 화~토 06:23 KST 자동 갱신 + GitHub Pages 배포
-.github/workflows/research.yml 리서치 요청이 올라오면 조사(켜면 매주 토요일도)
 ```
 
 배포 주소: https://hunyam15-ux.github.io/club-stock-ranker/
@@ -66,7 +68,6 @@ site/           화면(HTML/JS/CSS, 빌드 불필요)
 2. **DART API 키 등록**: [opendart.fss.or.kr](https://opendart.fss.or.kr) → 인증키 신청(무료) →
    저장소 **Settings → Secrets and variables → Actions → New repository secret**
    이름 `DART_API_KEY`, 값에 키 입력. (키는 코드에 절대 넣지 않습니다. 없어도 사이트는 동작하고 DART 항목만 N/A)
-   AI 리서치를 쓰려면 같은 곳에 `ANTHROPIC_API_KEY`도 넣습니다(쓴 만큼 요금). 자세한 내용은 [docs/RESEARCH.md](docs/RESEARCH.md)
 3. **Pages 켜기**: Settings → Pages → Build and deployment → Source를 **GitHub Actions**로 선택.
 4. **첫 수집 실행**: Actions 탭 → `데이터 갱신 및 배포` → **Run workflow**.
    15~25분 뒤 완료되면 주소가 나옵니다: `https://<아이디>.github.io/club-stock-ranker/`
@@ -181,4 +182,4 @@ cash: {fixed_pct: 20}
 - 키움증권: 공식 도구 [kwcli](https://pypi.org/project/kwcli/) 로 내 PC에서 주문하는 프로그램 → [trader/README.md](trader/README.md)
 
 ### GitHub Secrets
-`DART_API_KEY`(필수), `KRX_API_KEY`(백테스트 생존편향 제거·공식 시세), `ECOS_API_KEY`(선택 — 없으면 공개 데모 키), `ANTHROPIC_API_KEY`(AI 리서치를 쓸 때)
+`DART_API_KEY`(필수), `KRX_API_KEY`(백테스트 생존편향 제거·공식 시세), `ECOS_API_KEY`(선택 — 없으면 공개 데모 키)

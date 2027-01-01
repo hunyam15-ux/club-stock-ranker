@@ -1,8 +1,9 @@
 """근거 검사. Claude 의 답을 그대로 믿지 않고 코드로 한 번 더 본다.
 
-1. 근거로 적은 주소가 이번 검색이 실제로 돌려준 페이지인가, 자료 줄 이름이 실제로 있는가 → 아니면 그 근거를 지운다
+1. 근거로 적은 자료 줄 이름이 있는가, 적은 주소가 읽은 페이지 목록에 있고 지금 열어도 있는 페이지인가 → 아니면 그 근거를 지운다
 2. 남은 근거가 하나도 없는 주장, 자료만 근거인데 숫자가 자료와 다른 주장은 지운다
 3. 출처가 웹이면 그 페이지를 직접 열어 숫자가 있는지 찾아본다 → 결과를 check 에 적어 화면에 보여 준다
+4. 지웠거나 확인하지 못한 것은 notes 에 적는다. 조사한 Claude 가 보고 원문을 다시 열어 고친다
 
 check 값: data 자료의 숫자와 일치 · page 원문에서 숫자를 찾음 · link 링크만 확인(숫자가 없거나 페이지를 못 엶)
           nofind 페이지는 열었지만 숫자를 못 찾음
@@ -11,9 +12,12 @@ check 값: data 자료의 숫자와 일치 · page 원문에서 숫자를 찾음
 from __future__ import annotations
 
 import ipaddress
+import json
 import logging
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from collector.util import session
@@ -65,14 +69,22 @@ def norm(url: str) -> str:
 
 
 class Pages:
-    """출처 페이지를 한 번씩만 열어 글자만 꺼낸다."""
+    """출처 페이지를 열어 글자만 꺼낸다. 없는 페이지(404)는 빈 글자, 못 연 페이지는 None.
+    store 를 주면 읽은 글을 적어 두고, 같은 조사를 다시 검사할 때는 못 열었던 페이지만 다시 연다."""
 
-    def __init__(self, enabled: bool = True):
-        self.enabled, self.cache, self.sess = enabled, {}, session()
+    def __init__(self, store: Path | None = None):
+        self.store = store
+        self.cache: dict[str, str | None] = json.loads(store.read_text(encoding="utf-8")) if store and store.exists() else {}
+
+    def load(self, urls) -> None:
+        new = [u for u in dict.fromkeys(urls) if u not in self.cache]
+        with ThreadPoolExecutor(8) as ex:
+            self.cache.update(zip(new, ex.map(self._open, new)))
+        if self.store and new:
+            self.store.write_text(json.dumps({u: t for u, t in self.cache.items() if t is not None}, ensure_ascii=False), encoding="utf-8")
 
     def text(self, url: str) -> str | None:
-        if url not in self.cache:
-            self.cache[url] = self._open(url) if self.enabled else None
+        self.load([url])
         return self.cache[url]
 
     def _open(self, url: str, again: bool = True) -> str | None:
@@ -87,7 +99,9 @@ class Pages:
             return None
         try:
             raw, t0 = b"", time.time()
-            with self.sess.get(url, timeout=(5, 15), stream=True) as r:
+            with session() as sess, sess.get(url, timeout=(5, 15), stream=True) as r:
+                if r.status_code in (404, 410):
+                    return ""
                 if r.status_code != 200 or "html" not in r.headers.get("content-type", ""):
                     return None
                 for part in r.iter_content(65536):
@@ -125,6 +139,7 @@ class Checker:
         self.pool = amounts(" / ".join(v["text"] for v in facts.values()))
         self.count = {"data": 0, "page": 0, "link": 0, "nofind": 0}
         self.dropped: list[dict] = []
+        self.notes: list[str] = []
 
     def refs(self, refs: list[str]) -> tuple[list[str], list[dict]]:
         """(자료 줄 이름들, 웹 출처들). 실제로 없는 근거는 버린다."""
@@ -132,8 +147,13 @@ class Checker:
         for r in dict.fromkeys(r.strip().strip("[]") for r in refs):
             if r in self.facts:
                 keys.append(r)
-            elif r.startswith(("http://", "https://")) and norm(r) in self.found:
-                url, v = self.found[norm(r)]
+                continue
+            url, v = self.found.get(norm(r), ("", {}))
+            if not url:
+                self.notes.append(f"쓸 수 없는 근거 — 자료에도 pages 에도 없습니다: {r}")
+            elif self.pages.text(url) == "":
+                self.notes.append(f"쓸 수 없는 근거 — 없는 페이지입니다(404): {url}")
+            else:
                 web.append({"url": url, "title": v.get("title") or url, "age": v.get("age")})
         return keys, web
 
@@ -145,6 +165,7 @@ class Checker:
             lost = missing(text, self.pool)
             if lost or (need_ref and not keys):
                 self.dropped.append({"text": text, "why": "자료에 없는 숫자: " + ", ".join(lost) if lost else "확인되는 근거가 없음"})
+                self.notes.append(f"지운 주장 — {self.dropped[-1]['why']}: {text}")
                 return None
             if not keys:
                 return {**out, "check": None}   # "찾지 못했습니다" 같은 답
@@ -159,6 +180,8 @@ class Checker:
                 opened = [t for w in web if (t := self.pages.text(w["url"]))]
                 left = missing(text, pool + [a for t in opened for a in amounts(t)])
                 out["check"] = "link" if not opened else "nofind" if left else "page"
+                if left:
+                    self.notes.append(f"{'원문에서 못 찾은 숫자' if opened else '페이지를 열지 못해 확인하지 못한 숫자'} — {', '.join(left)}: {text} ({' '.join(w['url'] for w in web)})")
         self.count[out["check"]] += 1
         return out
 
@@ -169,7 +192,14 @@ class Checker:
                "catalysts": each(d["catalysts"], "when", "what"), "answers": each(d["answers"], "a", need_ref=False),
                "valuation": self.claim(d["valuation"], d["valuation"]["text"], need_ref=False)}
         out["unchecked"] = self.loose(d["conclusion"], out)
+        if out["unchecked"]:
+            self.notes.append(f"결론에만 있고 근거가 없는 숫자 — {', '.join(out['unchecked'])}")
         return out
+
+    def summary(self) -> str:
+        n = self.count
+        return (f"근거 {sum(n.values())}건: 자료와 일치 {n['data']}, 원문에서 확인 {n['page']}, 출처만 {n['link']}, "
+                f"원문에서 못 찾음 {n['nofind']}. 지운 주장 {len(self.dropped)}건")
 
     def loose(self, text: str, dossier: dict) -> list[str]:
         """근거를 따로 달지 않는 요약 문장에서, 자료에도 조사서의 확인된 주장에도 없는 숫자"""

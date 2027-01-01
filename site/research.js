@@ -1,5 +1,6 @@
-/* AI 리서치 화면: 첫 화면(이번 추천) · 종목 보고서 · 리서치 탭(조사 요청과 지난 조사)
+/* AI 리서치 화면: 첫 화면(이번 추천) · 종목 보고서 · 리서치 탭(Claude 에게 보낼 문장과 지난 조사)
    데이터: data/research/index.json(회차 목록) · data/research/{회차}.json. 만드는 쪽은 research/run.py
+   이 사이트는 Claude 를 부르지 않는다. 주인이 Claude 앱에서 물어보면 .claude/skills/stock-research 대로 조사해 저장소에 올린다.
    글은 모두 AI 가 쓴 것이라 반드시 esc() 로 넣고, 링크는 http(s) 주소만 건다. */
 "use strict";
 const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf, search, indexNow }) => {
@@ -107,9 +108,9 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
   }
   function madeBy(e) {
     const m = e.made_by, c = e.checks;
-    return list([`${models(e)}, 웹 검색 ${n0(m.searches)}번${m.cost_usd ? `, API 비용 약 $${m.cost_usd.toFixed(2)}` : ""}${m.minutes ? `, ${m.minutes}분` : ""}. 주가와 재무 숫자는 ${e.data_at} 기준입니다.`,
+    return list([`${models(e)}, 웹 검색 ${n0(m.searches)}번. 주가와 재무 숫자는 ${e.data_at} 기준입니다.`,
       `근거 ${num(e) + c.link}건 가운데 받은 자료와 숫자가 맞은 것 ${c.data}건, 원문을 열어 숫자를 확인한 것 ${c.page}건, 출처만 표시한 것 ${c.link}건, 원문에서 숫자를 못 찾은 것 ${c.nofind}건입니다. 근거가 없어 지운 주장은 ${c.dropped.length}건입니다.`,
-      ...(m.via === "Claude Code" ? ["이 회차는 자동 실행이 아니라 Claude Code 작업 창에서 같은 모델이 단계대로 진행했습니다. 그래서 검토도 같은 창에서 역할만 나눠 했습니다. 자동 실행에서는 단계마다 따로 부릅니다."] : []),
+      m.separate_review ? "독립 검토는 조사 과정을 보지 않은 다른 Claude가 자료와 조사서만 읽고 했습니다." : "독립 검토는 조사한 Claude가 역할만 바꿔 했습니다. 남이 한 검토보다 너그러울 수 있습니다.",
       "Claude를 만든 앤트로픽은 추천과 조사에서 뺍니다. 앤트로픽 지분이 있거나 사기로 한 회사는 보고서에 그렇다고 적습니다.",
       "코드는 숫자가 출처에 있는지만 봅니다. 해석이 맞는지는 출처를 열어 직접 확인하세요."]);
   }
@@ -136,7 +137,7 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     const top = INDEX.find((e) => e.kind === "picks" && !e.ask), e = top && await edition(top.id);
     if (!["", "#", "#/"].includes(location.hash)) return;
     $app.innerHTML = `${e ? editionHtml(e, true) : `<div class="card sec" style="margin-top:16px"><h2>아직 AI 추천이 없습니다</h2><p class="muted">첫 조사가 끝나면 여기에 나타납니다.</p></div>`}
-      <div class="ai-two"><a class="card sec" href="#/ai"><b>궁금한 종목 조사시키기</b><span>종목이나 주제를 정하면 같은 방식으로 조사해 보고서를 만듭니다.</span></a>
+      <div class="ai-two"><a class="card sec" href="#/ai"><b>궁금한 종목 물어보기</b><span>Claude에게 보낼 문장을 만들어 줍니다. 조사가 끝나면 보고서가 이 사이트에 올라옵니다.</span></a>
         <a class="card sec" href="#/formula"><b>점수 포트폴리오</b><span>뉴스는 보지 않고 숫자로만 계산한 기본형·고수익형·초고위험형입니다.</span></a></div>`;
     bindFolds();
   }
@@ -175,11 +176,13 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
         <dl class="ai-dl wide"><dt>가장 약한 근거</dt><dd>${esc(r.hole)}</dd><dt>빠뜨린 위험</dt><dd>${esc(r.missed)}</dd><dt>${r.stance === "conditional" ? "찬성 조건" : "의견"}</dt><dd>${esc(r.condition)}</dd></dl></div>` : ""}
       <div class="folds" style="margin-top:12px">${fold("ai-facts", "Claude가 받은 숫자 자료", `${Object.keys(s.facts).length}가지 · ${esc(e.data_at)}`, `<dl class="ai-dl wide">${Object.values(s.facts).map((f) => `<dt>${esc(f.label)}</dt><dd>${esc(f.text)}</dd>`).join("")}</dl>`)}
         ${fold("ai-made", "이 보고서를 만든 방법", esc(models(e)), madeBy(e))}</div>
-      <p class="hlinks" style="margin-bottom:26px"><a href="${stockHref(s)}">차트와 재무 보기</a><a href="#/ai?${esc(code)}">새로 조사시키기</a></p>`;
+      <p class="hlinks" style="margin-bottom:26px"><a href="${stockHref(s)}">차트와 재무 보기</a><a href="#/ai?${esc(code)}">다시 물어보기</a></p>`;
     bindFolds();
   }
 
-  // ------------------------------------------------------------ 리서치 탭: 조사 요청 + 지난 조사
+  // ------------------------------------------------------------ 리서치 탭: Claude 에게 보낼 문장 + 지난 조사
+  const sentence = (theme, sel, text) => (theme ? `추천 종목을 새로 뽑아서 매수 레이더에 올려줘.${text && `\n주제: ${text}`}`
+    : `다음 종목을 조사해서 매수 레이더에 올려줘: ${sel.map((s) => `${s.name}(${s.code})`).join(", ")}${text && `\n궁금한 점: ${text}`}`);
   function names(e, label, picked) {
     const L = e.studied.filter((s) => e.picks.some((p) => p.code === s.code) === picked);
     return L.length ? `<div class="ai-names">${label ? `<small>${label}</small>` : ""}${L.map((s) => `<a href="#/ai/${esc(e.id)}/${esc(s.code)}">${esc(s.name)}</a>`).join("")}</div>` : "";
@@ -187,8 +190,8 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
   async function page(pre) {       // pre: 미리 골라 둘 종목코드, 또는 new(새로 뽑기)
     const first = pre && (stockOf("KR", pre) || stockOf("US", pre)), sel = first ? [{ code: first.code, name: first.name }] : [];
     let theme = pre === "new";
-    $app.innerHTML = `<section class="ai-top"><div class="kick">리서치</div><h1>궁금한 종목을 조사시키세요</h1>
-        <p>추천과 같은 방식으로 실적 발표와 뉴스를 찾아 읽고, 살 이유와 사지 않을 이유를 출처와 함께 정리합니다.</p></section>
+    $app.innerHTML = `<section class="ai-top"><div class="kick">리서치</div><h1>궁금한 종목을 Claude에게 물어보세요</h1>
+        <p>추천과 같은 방식으로 실적 발표와 뉴스를 찾아 읽고, 살 이유와 사지 않을 이유를 출처와 함께 정리해 여기에 올립니다.</p></section>
       <div class="card sec ai-form"><div class="chips seg"><button class="chip" data-t="0">종목 조사</button><button class="chip" data-t="1">새로 뽑기</button></div><div id="aif"></div></div>
       <div class="sec-h"><h2>지난 조사</h2><span class="muted small">${INDEX.length}건</span></div>
       <div class="ai-hist">${INDEX.map((e) => `<div class="card sec"><div class="ai-tags" style="margin-top:0"><span class="ac bk">${e.kind === "picks" ? (e.ask ? "주제 추천" : "추천") : "종목 조사"}</span><span class="tag">${day(e.at)}</span></div>
@@ -200,20 +203,29 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
       box.innerHTML = (theme ? `<label>주제 <span class="muted">적지 않으면 첫 화면의 추천을 새로 뽑습니다</span><input id="aiw" maxlength="200" placeholder="예: 배당을 많이 주는 국내 종목"></label>`
         : `<label>종목 이름이나 코드 <span class="muted">최대 3개</span><input id="aiq" type="search" autocomplete="off" placeholder="예: SK하이닉스, MU"></label><div id="ais"></div><div class="ai-names" id="aic"></div>
            <label>궁금한 점 <span class="muted">적지 않아도 됩니다</span><input id="aiw" maxlength="300" placeholder="예: 메모리 가격이 꺾였나?"></label>`)
-        + `<a class="chip on" id="aigo" target="_blank" rel="noopener">GitHub에 요청하기</a>
-          <ul class="blist small"><li>요청 글이 미리 채워진 GitHub 화면이 열립니다. 거기서 등록(Create)을 누르면 조사가 시작됩니다.</li><li>끝나면 요청 글에 보고서 링크가 달리고, 몇 분 뒤 아래 목록에도 나타납니다.</li>
-            <li>저장소 주인의 요청만 실행합니다. Claude API 비용이 들고, 정해 둔 한도에 가까워지면 멈춥니다.${theme ? " 새로 뽑기는 여러 종목을 조사하므로 시간과 비용이 더 듭니다." : ""}</li><li>요청 글은 누구나 볼 수 있습니다.</li></ul>`;
-      const go = document.getElementById("aigo"), w = document.getElementById("aiw"), q = document.getElementById("aiq"), hits = document.getElementById("ais");
+        + `<div class="ai-say"><small>Claude에게 보낼 문장</small><p id="aisay"></p></div><button class="chip on" id="aigo"></button>
+          <ol class="steps4 six"><li><b>1. 문장 복사</b><span>문장을 고치거나 직접 말로 물어봐도 됩니다.</span></li>
+            <li><b>2. Claude에 붙여 넣기</b><span>PC의 Claude 앱에서 Code 탭을 누르고, club-stock-ranker 폴더를 골라 보냅니다.</span></li>
+            <li><b>3. 결과 보기</b><span>Claude가 조사해서 GitHub에 올리면, 몇 분 뒤 아래 목록에 나타납니다.</span></li></ol>
+          <p class="small muted">${theme ? "새로 뽑기는 여러 종목을 조사하므로 오래 걸리고 Claude 사용량도 많이 씁니다. " : ""}API 요금은 없고, 쓰고 있는 Claude 요금제의 사용량을 씁니다. 결과는 사이트 주인의 Claude에서만 올라갑니다.</p>`;
+      const go = document.getElementById("aigo"), say = document.getElementById("aisay"), w = document.getElementById("aiw"), q = document.getElementById("aiq"), hits = document.getElementById("ais");
       const update = () => {
-        const ok = theme || sel.length > 0, text = w.value.trim();      // 제목의 형식은 research/run.py 의 from_issue 가 읽는다
-        const title = theme ? `[추천] ${text}`.trim() : `[조사] ${sel.map((s) => s.code).join(" ")}`;
-        go.classList.toggle("off", !ok);
-        if (ok) go.href = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(theme ? "" : text)}`; else go.removeAttribute("href");
+        const ok = theme || sel.length > 0;
+        say.textContent = ok ? sentence(theme, sel, w.value.trim()) : "종목을 고르면 여기에 문장이 나타납니다.";
+        say.classList.toggle("muted", !ok);
+        go.disabled = !ok;
+        go.textContent = "문장 복사";
         if (theme) return;
         document.getElementById("aic").innerHTML = sel.map((s, i) => `<button data-x="${i}">${esc(s.name)} ✕</button>`).join("");
         document.querySelectorAll("[data-x]").forEach((b) => b.addEventListener("click", () => { sel.splice(+b.dataset.x, 1); update(); }));
       };
       w.addEventListener("input", update);
+      go.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(say.textContent); go.textContent = "복사했습니다"; } catch (e) {     // 복사를 막은 브라우저에서는 글을 선택해 준다
+          getSelection().selectAllChildren(say);
+          go.textContent = "선택한 문장을 복사해 주세요";
+        }
+      });
       if (q) q.addEventListener("input", () => {
         const L = search(q.value).filter((s) => !sel.some((x) => x.code === s.code)).slice(0, 6);
         hits.innerHTML = L.map((s, i) => `<button data-i="${i}">${flag(s.market)}<b>${esc(s.name)}</b> <span class="muted">${esc(s.code)}</span></button>`).join("") || (q.value.trim() ? '<p class="small muted">자료에 있는 종목이 아닙니다.</p>' : "");
@@ -233,10 +245,10 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     $app.innerHTML = `<a class="back" href="#/ai">← 지난 조사</a>${e ? editionHtml(e, false) : '<div class="card sec"><p class="muted">이 회차를 찾지 못했습니다.</p></div>'}`;
     bindFolds();
   }
-  // 종목 화면에 붙는 안내: 조사한 적이 있으면 AI 의 결론과 보고서로, 없으면 요청 화면으로
+  // 종목 화면에 붙는 안내: 조사한 적이 있으면 AI 의 결론과 보고서로, 없으면 물어볼 문장을 만드는 화면으로
   function badgeFor(code) {
     const e = INDEX.find((x) => x.studied.some((s) => s.code === code));
-    if (!e) return `<a class="ai-link" href="#/ai?${esc(code)}"><b>AI에게 조사시키기</b> 실적 발표와 뉴스를 찾아 보고서를 만듭니다</a>`;
+    if (!e) return `<a class="ai-link" href="#/ai?${esc(code)}"><b>Claude에게 물어보기</b> 실적 발표와 뉴스를 찾아 보고서를 만듭니다</a>`;
     const p = e.picks.find((x) => x.code === code), v = p ? ACT[p.action] || ACT.wait : e.kind === "picks" ? ["no", "고르지 않음"] : null;
     return `<a class="ai-link" href="#/ai/${esc(e.id)}/${esc(code)}"><b>AI 조사 보고서</b> ${v ? badge(v) : ""} ${day(e.at)}</a>
       <p class="tiny muted" style="margin:6px 0 0">이 화면의 점수와 판단은 숫자로만 계산한 것이라, 뉴스와 실적 발표까지 읽은 AI의 결론과 다를 수 있습니다.</p>`;

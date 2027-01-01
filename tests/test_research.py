@@ -1,21 +1,18 @@
-"""AI 리서치: 숫자 선별, 근거 검사, Claude 호출 처리, 전체 실행. 네트워크도 API 키도 쓰지 않는다."""
+"""AI 리서치: 숫자 선별, 근거 검사, 할 일과 답 주고받기, 전체 진행. 네트워크는 쓰지 않는다."""
 import json
+import os
 from types import SimpleNamespace as NS
 
-import anthropic
 import pytest
 import yaml
 
-from research import check, facts, run, shortlist
-from research.claude import Claude, Stop
+from research import check, desk, facts, run, shortlist
 
-# 시험에 쓰는 설정은 여기서 정한다. config/research.yaml 의 모델·한도·종목 수를 바꿔도 시험은 그대로여야 한다(시험이 깨지면 사이트 갱신이 멈춘다)
-CFG = {"source": "https://site.test/data", "weekly": False, "model": "claude-opus-5-6",
-       "effort": {"screen": "medium", "dossier": "medium", "review": "high", "decide": "high"},
-       "limits": {"max_cost_usd": 10, "reserve_usd": 2, "deep_dive": 10, "min_dossiers": 4, "final_picks": 6, "searches": 6},
+# 시험에 쓰는 설정은 여기서 정한다. config/research.yaml 의 종목 수 등을 바꿔도 시험은 그대로여야 한다(시험이 깨지면 사이트 갱신이 멈춘다)
+CFG = {"source": "https://site.test/data",
+       "limits": {"deep_dive": 10, "min_dossiers": 4, "final_picks": 6, "searches": 6},
        "shortlist": {"min_mcap_eok": 10000, "per_lens": 5, "per_sector_lens": 2, "per_sector": 3, "per_market": 20},
-       "conflict": {"maker": ["ANT"], "holders": ["GOOGL"]},
-       "price_usd": {"input": 4, "cache_write": 5, "cache_read": 0.2, "output": 20, "search": 0.01}}
+       "conflict": {"maker": ["ANT"], "holders": ["GOOGL"]}}
 
 
 def test_settings_file_has_every_value():
@@ -153,73 +150,97 @@ def test_page_text_reads_korean_pages_and_ignores_empty_ones():
     assert check.page_text(b"<html><body><div id=app></div></body></html>") is None
 
 
-# ------------------------------------------------------------------ Claude 호출
-def usage(**kw):
-    return NS(**{"input_tokens": 1000, "output_tokens": 100, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0, "server_tool_use": None, **kw})
+def test_notes_tell_what_to_fix():
+    """지웠거나 확인하지 못한 것은 이유와 함께 조사한 Claude 에게 돌려준다"""
+    ck = checker(a="Revenue rose 39%")
+    ck.claim({"refs": ["op_qq", "https://made-up.com/x"]}, "좋습니다")
+    ck.claim({"refs": ["https://news.com/a"]}, "매출이 45% 늘었습니다")
+    ck.claim({"refs": ["https://news.com/b"]}, "매출이 45% 늘었습니다")
+    said = "\n".join(ck.notes)
+    for part in ("op_qq", "made-up.com", "지운 주장 — 확인되는 근거가 없음", "원문에서 못 찾은 숫자 — 45%", "페이지를 열지 못해 확인하지 못한 숫자 — 45%"):
+        assert part in said, part
 
 
-def msg(stop, text=None, pages=None, **kw):
-    content = [NS(type="web_search_tool_result", content=[NS(url=u, title="제목", page_age=None) for u in pages])] if pages else []
-    content += [NS(type="web_search_tool_result", content=NS(type="web_search_tool_result_error", error_code="unavailable"))]
-    content += [NS(type="text", text=text)] if text else []
-    return NS(**{"stop_reason": stop, "content": content, "usage": usage(), "model": "claude-opus-5-6", "container": None, **kw})
+def test_page_that_does_not_exist_is_not_a_source():
+    ck = checker(a="", b="Revenue rose 39%")                 # 빈 글자 = 404. 지어낸 주소는 대개 여기서 걸린다
+    assert ck.claim({"refs": ["https://news.com/a"]}, "매출이 39% 늘었습니다") is None
+    assert [w["url"] for w in ck.claim({"refs": ["https://news.com/a", "https://news.com/b"]}, "매출이 39% 늘었습니다")["web"]] == ["https://news.com/b?utm_source=x"]
 
 
-class FakeClient:
-    def __init__(self, *answers):
-        self.answers, self.sent = list(answers), []
-        self.beta = NS(messages=NS(stream=self.stream))
+class Reply:
+    def __init__(self, code, body=b"", kind="text/html"):
+        self.status_code, self.body, self.headers = code, body, {"content-type": kind}
 
-    def stream(self, **kw):
-        self.sent.append(kw)
-        ans = self.answers.pop(0)
-        if isinstance(ans, Exception):
-            raise ans
-        ctx = NS(get_final_message=lambda: ans)
-        return type("S", (), {"__enter__": lambda _: ctx, "__exit__": lambda *a: False})()
+    def __enter__(self):
+        return self
 
+    def __exit__(self, *a):
+        pass
 
-def test_ask_resumes_paused_search_and_collects_pages():
-    c = FakeClient(msg("pause_turn", pages=["https://a.com/1"], container=NS(id="box"), usage=usage(server_tool_use=NS(web_search_requests=3))),
-                   msg("end_turn", '{"ok": 1}', pages=["https://b.com/2"]))
-    api = Claude(CFG, c)
-    ans, pages = api.ask("dossier", "s", "p", {}, searches=6, key="MU")
-    assert ans == {"ok": 1} and set(pages) == {"https://a.com/1", "https://b.com/2"} and api.searches == 3
-    first, second = c.sent
-    assert first["model"] == "claude-opus-5-6" and first["fallbacks"] == "default" and first["tools"][0]["max_uses"] == 6
-    assert len(first["messages"]) == 1 and second["container"] == "box"
-    assert second["messages"][1]["role"] == "assistant" and len(second["messages"]) == 2
-    assert api.spent == pytest.approx(2 * (1000 * 4 + 100 * 20) / 1e6 + 0.03)
+    def iter_content(self, n):
+        yield self.body
 
 
-def test_ask_retries_broken_format_once_and_stops_on_refusal():
-    api = Claude(CFG, FakeClient(msg("schema_enforcement_failed", '{"half'), msg("end_turn", '{"ok": 1}')))
-    assert api.ask("screen", "s", "p", {})[0] == {"ok": 1}
-    for bad in ([msg("refusal")], [msg("max_tokens", '{"half')], [msg("schema_enforcement_failed")] * 2, [msg("end_turn", "글")]):
-        with pytest.raises(Stop):
-            Claude(CFG, FakeClient(*bad)).ask("screen", "s", "p", {})
+def test_pages_are_read_once_and_kept(monkeypatch, tmp_path):
+    seen, body = [], ("<p>" + "매출 증가 " * 300 + "</p>").encode()
+    replies = {"https://a.com/ok": Reply(200, body), "https://a.com/gone": Reply(404), "https://a.com/shut": Reply(403), "https://a.com/file": Reply(200, body, "application/pdf")}
+
+    class Sess(Reply):
+        def __init__(self):
+            pass
+
+        def get(self, url, **kw):
+            seen.append(url)
+            return replies[url]
+    monkeypatch.setattr(check, "session", Sess)
+    p = check.Pages(tmp_path / "pages.json")
+    p.load([*replies, "http://127.0.0.1/secret", "file:///c:/x"])
+    assert "매출 증가" in p.text("https://a.com/ok") and p.text("https://a.com/gone") == ""
+    assert p.text("https://a.com/shut") is p.text("https://a.com/file") is p.text("http://127.0.0.1/secret") is None
+    assert sorted(seen) == sorted(replies)
+    check.Pages(tmp_path / "pages.json").load(replies)       # 다시 검사할 때는 못 열었던 페이지만 연다
+    assert sorted(seen[4:]) == ["https://a.com/file", "https://a.com/shut"]
 
 
-def broken(code=0):
-    """SDK 가 내는 오류: 숫자를 주면 그 상태 코드의 응답, 안 주면 연결 끊김"""
-    if not code:
-        return anthropic.APIConnectionError(request=None)
-    return anthropic.APIStatusError("오류", response=NS(status_code=code, request=None, headers={}), body=None)
+# ------------------------------------------------------------------ 작업 폴더
+def test_answer_must_have_the_asked_shape(tmp_path):
+    d, good = desk.Desk(tmp_path), {"model": "claude-opus-5-6", "separate": True, "answer": {
+        "reviews": [{"code": "MU", "hole": "약함", "missed": "환율", "reliability": 3, "stance": "support", "condition": "없음"}], "overlap": "없음"}}
+
+    def bad(x, **kw):
+        (tmp_path / "review.json").write_text(x if isinstance(x, str) else json.dumps(x, ensure_ascii=False), encoding="utf-8-sig")    # PowerShell 처럼 BOM 을 붙여도 읽는다
+        try:
+            d.ask("review", "자료", **kw)
+        except desk.Wait as w:
+            return " ".join(w.todo[0][1]) or "없음"
+    with pytest.raises(desk.Wait) as w:
+        d.ask("review", "자료")
+    assert w.value.todo == [("review", [])] and "자료" in (tmp_path / "review.md").read_text(encoding="utf-8")
+    assert bad(good) is None and d.used["review"]["separate"] is True
+    row = good["answer"]["reviews"][0]
+    for broken, why in (({**good, "answer": {**good["answer"], "reviews": [{**row, "reliability": "3"}]}}, "answer.reviews[0].reliability: 1~5"),
+                        ({**good, "answer": {**good["answer"], "reviews": [{**row, "stance": "yes"}]}}, "support | conditional | oppose"),
+                        ({**good, "answer": {**good["answer"], "reviews": [{k: v for k, v in row.items() if k != "hole"}]}}, "answer.reviews[0].hole: 빠졌습니다"),
+                        ({**good, "answer": {**good["answer"], "extra": 1}}, "answer.extra: 없는 항목"), ({**good, "answer": {**good["answer"], "overlap": " "}}, "answer.overlap: 글이 비었"),
+                        ({**good, "separate": "yes"}, "separate:"), ({**good, "model": "Opus"}, "model:"), ({**good, "answer": {**good["answer"], "reviews": {}}}, "목록"), ("{", "JSON")):
+        assert why in bad(broken), why
+    assert bad(good, also=lambda a: ["빠진 종목: 000660"]) == "빠진 종목: 000660"
 
 
-def test_ask_waits_out_busy_servers_but_not_bad_keys(monkeypatch):
-    waits = []
-    monkeypatch.setattr("research.claude.time.sleep", waits.append)
-    assert Claude(CFG, FakeClient(broken(), broken(529), msg("end_turn", '{"ok": 1}'))).ask("screen", "s", "p", {})[0] == {"ok": 1}
-    assert waits == [30, 120]
-    for answers, tries in (([broken(529)] * 3, 3), ([broken(401)], 1), ([broken(402)], 1)):       # 키나 잔액 문제는 기다려도 그대로다
-        c = FakeClient(*answers)
-        with pytest.raises(anthropic.APIError):
-            Claude(CFG, c).ask("screen", "s", "p", {})
-        assert len(c.sent) == tries
+def test_source_pages_need_title_and_day():
+    ok = {"https://a.com/x": {"title": "제목", "age": None}, "https://a.com/y": {"title": "제목", "age": "2026-12-01"}}
+    assert desk.fit_pages(ok) == []
+    assert len(desk.fit_pages({"a.com": ok["https://a.com/x"], "https://a.com/1": {"title": ""}, "https://a.com/2": {"title": "제목", "age": "3일 전"}})) == 3
 
 
-# ------------------------------------------------------------------ 전체 실행
+def test_numbers_stay_the_same_while_researching(site, tmp_path):
+    src = facts.Source(site, tmp_path / "keep")
+    before = src.read("latest.json")
+    (site / "latest.json").write_text("{}", encoding="utf-8")          # 조사하는 동안 사이트가 갱신됐다
+    assert facts.Source(site, tmp_path / "keep").read("latest.json") == before
+
+
+# ------------------------------------------------------------------ 전체 진행
 def dossier(refs, n="39%"):
     c = {"title": f"매출이 {n} 늘었습니다", "text": "새 공장이 돌기 시작했습니다.", "refs": refs}
     return {"business": "기계를 만듭니다.", "conclusion": f"매출 {n} 증가가 이어지는지가 중요합니다.", "bull": [c, {**c, "refs": ["https://made-up.com"]}], "bear": [c],
@@ -227,137 +248,158 @@ def dossier(refs, n="39%"):
             "breakers": ["매출 증가율이 20% 아래로 떨어짐"], "answers": [{"q": "왜?", "a": "찾지 못했습니다.", "refs": []}], "unknown": ["고객 이름"], "stance": "buy"}
 
 
-class Script:
-    """단계 이름으로 답을 돌려주는 가짜 Claude"""
-    via, models = "시험", {"claude-opus-5-6"}
-
-    def __init__(self, picks=("USA", "없는종목", "USA", "000000"), cost=0.0, fail=()):
-        self.picks, self.cost, self.spent, self.searches, self.prompts, self.fail = picks, cost, 0.0, 0, {}, fail
-
-    def ask(self, stage, system, prompt, schema, searches=0, key=""):
-        self.spent += self.cost
-        self.prompts[stage + key] = prompt
-        if key in self.fail:
-            raise broken(529)
-        if stage == "screen":
-            return {"selected": [{"code": c, "why": "이유", "questions": ["왜?"]} for c in ("USA", "없는종목", "USB", "000000", "000001", "USD")],
-                    "passed": [{"code": "USC", "why": "비쌈"}]}, {}
-        if stage == "dossier":
-            return (dossier(["sales_q"]), {}) if key.startswith("US") else (dossier(["https://news.com/a"]), {"https://news.com/a": {"title": "기사", "age": None}})
-        if stage == "review":
-            return {"reviews": [{"code": c, "hole": "약함", "missed": "환율", "reliability": 3, "stance": "support", "condition": "x"} for c in ("USA", "없는종목")], "overlap": "없음"}, {}
-        return {"headline": "결론", "market_read": "시장", "picks": [
+def answer(folder, name, picks):
+    """할 일을 받은 Claude 가 적을 답"""
+    stage, _, key = name.partition("-")
+    done = [p.stem[8:] for p in folder.glob("dossier-*.json") if "skip" not in json.loads(p.read_text(encoding="utf-8"))]
+    out = {"model": "claude-opus-5-6"}
+    if stage == "screen":
+        sel = ("USA", "USB", "000000", "000001", "USD")
+        out["answer"] = {"selected": [{"code": c, "why": "이유", "questions": ["왜?"]} for c in sel], "passed": [{"code": c, "why": "비쌈"} for c in ("USC", "000002", "000003")]}
+    elif stage == "dossier":
+        url = "https://news.com/a"
+        out |= {"searches": 6, "pages": {} if key.startswith("US") else {url: {"title": "기사", "age": None}}, "answer": dossier(["sales_q"] if key.startswith("US") else [url])}
+    elif stage == "review":
+        out |= {"separate": True, "answer": {"overlap": "없음", "reviews": [
+            {"code": c, "hole": "약함", "missed": "환율", "reliability": 3, "stance": "support", "condition": "x"} for c in done]}}
+    else:
+        old = "지난 추천: 없음" not in (folder / "decide.md").read_text(encoding="utf-8")
+        out["answer"] = {"headline": "결론", "market_read": "시장", "picks": [
             {"code": c, "one_line": "매출이 39% 늘었습니다", "why": "77% 싸집니다", "worry": "경쟁", "action": "split", "entry": "실적", "horizon": "6개월", "conviction": "mid",
-             "refs": ["sales_q", "https://made-up.com"]} for c in self.picks],
-            "dropped": [{"code": "USB", "why": "비쌈"}], "previous": [{"code": "USA", "verdict": "keep", "why": "그대로"}], "gaps": ["모름"]}, {}
+             "refs": ["sales_q" if c.startswith("US") else "roe", "https://made-up.com"]} for c in picks],
+            "dropped": [{"code": c, "why": "비쌈"} for c in done if c not in picks],
+            "previous": [{"code": c, "verdict": "keep", "why": "그대로"} for c in picks] if old else [], "gaps": ["모름"]}
+    return out
 
 
 @pytest.fixture
-def no_web(monkeypatch):
-    monkeypatch.setattr(check.Pages, "text", lambda self, url: None)
+def work(monkeypatch, site, tmp_path, capsys):
+    """start 부터 save 까지 할 일이 나오는 대로 답을 적는다. tweak(이름, 답)으로 답을 바꿔 볼 수 있다"""
+    monkeypatch.setattr(run.yaml, "safe_load", lambda _: CFG)
+    monkeypatch.setattr(check.Pages, "_open", lambda self, url: None)
+    common = ["--src", str(site), "--out", str(tmp_path / "research"), "--work", str(tmp_path / "work")]
+
+    def go(*args, tweak=lambda name, d: d, picks=("USA", "000000"), save=True):
+        had = set((tmp_path / "work").glob("*"))
+        code, said = run.main(["start", *args, *common]), [capsys.readouterr().out]
+        new = set((tmp_path / "work").glob("*")) - had
+        folder = new.pop() if new else None
+        while folder and not code and (todo := [p.stem for p in folder.glob("*.md") if not p.with_suffix(".json").exists()]):
+            for name in todo:
+                (folder / f"{name}.json").write_text(json.dumps(tweak(name, answer(folder, name, picks)), ensure_ascii=False), encoding="utf-8")
+            code = run.main(["next", str(folder), *common])
+            said.append(capsys.readouterr().out)
+        if save and folder and not code:
+            code = run.main(["save", str(folder), *common])
+            said.append(capsys.readouterr().out)
+        return NS(code=code, said=said, folder=folder, out=tmp_path / "research",
+                  again=lambda step: (run.main([step, str(folder), *common]), capsys.readouterr().out))
+    return go
 
 
-def go(monkeypatch, site, out, api, *args, **cfg):
-    monkeypatch.setattr(run, "Claude", lambda _: api)
-    monkeypatch.setattr(run.yaml, "safe_load", lambda _: {**CFG, **cfg})
-    return run.main(["--src", str(site), "--out", str(out), *args])
+def editions(out):
+    idx = json.loads((out / "index.json").read_text(encoding="utf-8"))["editions"]
+    return idx, json.loads((out / f"{idx[0]['id']}.json").read_text(encoding="utf-8"))
 
 
-def test_full_run_writes_edition_and_keeps_old_ones(monkeypatch, site, tmp_path, no_web):
-    out = tmp_path / "research"
-    assert go(monkeypatch, site, out, Script()) == 0
-    idx = json.loads((out / "index.json").read_text(encoding="utf-8"))
-    eid = idx["editions"][0]["id"]
-    ed = json.loads((out / f"{eid}.json").read_text(encoding="utf-8"))
-    assert [p["code"] for p in ed["picks"]] == ["USA", "000000"]              # 없는 종목과 중복은 버린다
-    assert ed["picks"][0]["unchecked"] == ["77%"] and ed["picks"][0]["web"] == []
+def test_full_run_writes_edition_and_keeps_old_ones(work):
+    w = work()
+    assert w.code == 0, w.said[-1]
+    idx, ed = editions(w.out)
+    assert [p["code"] for p in ed["picks"]] == ["USA", "000000"] and ed["made_by"] == {"models": ["claude-opus-5-6"], "searches": 30, "separate_review": True}
+    assert ed["picks"][0]["unchecked"] == ["77%"] and ed["picks"][0]["web"] == [] and "77%" in w.said[-2]      # 저장하기 전에 알려 준다
     assert (ed["funnel"]["kr"], ed["funnel"]["us"], ed["funnel"]["deep"]) == (4, 4, 5)   # 초고위험형 때문에 받아 둔 작은 회사(TINY)는 세지 않는다
     d = ed["stocks"]["USA"]["dossier"]
     assert len(d["bull"]) == 1 and d["bull"][0]["check"] == "data" and ed["checks"]["dropped"][0]["code"] == "USA"
     assert ed["stocks"]["000000"]["dossier"]["bull"][0]["check"] == "link"
-    assert {x["code"]: x["why"] for x in ed["dropped"]}["USB"] == "비쌈"
-    assert idx["editions"][0]["picks"][0]["price"] == 100.0 and idx["editions"][0]["bench"]["US"]["value"] == 5199
+    assert [x["code"] for x in ed["dropped"]] == ["USB", "000001", "USD"] and [x["code"] for x in ed["passed"]] == ["USC", "000002", "000003"]
+    assert idx[0]["picks"][0]["price"] == 100.0 and idx[0]["bench"]["US"]["value"] == 5199
 
-    api, before = Script(), (out / f"{eid}.json").read_bytes()                # 같은 날 다시 돌려도 지난 회차는 그대로
-    assert go(monkeypatch, site, out, api) == 0
-    idx = json.loads((out / "index.json").read_text(encoding="utf-8"))
-    assert [e["id"] for e in idx["editions"]] == [f"{eid}-2", eid] and (out / f"{eid}.json").read_bytes() == before
-    assert idx["editions"][0]["previous"] == [{"code": "USA", "verdict": "keep", "price": 100.0, "shares": 1e9}]
-    assert "USA 미국회사" in api.prompts["decide"] and "매출 증가율이 20% 아래로" in api.prompts["decide"]   # 지난 추천을 다시 본다
-
-
-def test_budget_stops_research_but_still_decides(monkeypatch, site, tmp_path, no_web):
-    out = tmp_path / "research"
-    assert go(monkeypatch, site, out, Script(cost=1.5)) == 0                   # 1차 1.5 + 조사 4번 = 7.5. 다섯 번째는 한도(10-2)를 넘는다
-    ed = json.loads(next(p for p in out.glob("20*.json")).read_text(encoding="utf-8"))
-    assert len(ed["stocks"]) == 4 and [x["code"] for x in ed["dropped"] if "비용 한도" in x["why"]] == ["USD"]
-    assert go(monkeypatch, site, tmp_path / "r2", Script(cost=3)) == 4         # 조사한 종목이 너무 적으면 발표하지 않는다
-    assert not (tmp_path / "r2").exists()
+    first = w.out / f"{ed['id']}.json"
+    before = first.read_bytes()
+    w = work()                                                                # 같은 날 다시 뽑아도 지난 회차는 그대로
+    idx, _ = editions(w.out)
+    assert [e["id"] for e in idx] == [f"{ed['id']}-2", ed["id"]] and first.read_bytes() == before and b"\r" not in before
+    assert idx[0]["previous"][0] == {"code": "USA", "verdict": "keep", "price": 100.0, "shares": 1e9}
+    decide = (w.folder / "decide.md").read_text(encoding="utf-8")
+    assert "USA 미국회사" in decide and "매출 증가율이 20% 아래로" in decide             # 지난 추천을 다시 본다
 
 
-def test_one_broken_stock_does_not_waste_the_rest(monkeypatch, site, tmp_path, no_web):
-    out, res = tmp_path / "r", tmp_path / "result.md"
-    assert go(monkeypatch, site, out, Script(fail=("USB",))) == 0
-    ed = json.loads(next(out.glob("20*.json")).read_text(encoding="utf-8"))
-    assert "USB" not in ed["stocks"] and len(ed["stocks"]) == 4
-    assert go(monkeypatch, site, out, Script(fail=("USB",)), "--codes", "USA,USB", f"--result={res}") == 0
-    ed = json.loads((out / f"{ed['id']}-USA.json").read_text(encoding="utf-8"))
-    assert [x["code"] for x in ed["dropped"]] == ["USB"] and "조사를 마치지 못했습니다" in res.read_text(encoding="utf-8")
-    assert go(monkeypatch, site, out, Script(fail=("USA",)), "--codes", "USA,USB", f"--result={res}") == 5   # 첫 종목부터 안 되면 바로 멈춘다
-    assert "Claude API 오류" in res.read_text(encoding="utf-8")
+def test_wrong_codes_are_sent_back_before_anything_is_published(work):
+    def tweak(name, d):
+        if name == "decide":
+            d["answer"]["picks"].append({**d["answer"]["picks"][0], "code": "USC"})     # 조사하지 않은 종목
+            d["answer"]["dropped"].pop()
+        return d
+    w = work(tweak=tweak, save=False)
+    assert "decide.json 고치기" in w.said[-1] and "여기에 올 수 없는 종목: USC" in w.said[-1] and "빠진 종목: USD" in w.said[-1]
+    code, said = w.again("save")
+    assert code == 1 and "고치기" in said and not w.out.exists()
 
 
-def test_theme_run_shows_every_eligible_stock(monkeypatch, site, tmp_path, no_web):
-    api = Script()
-    assert go(monkeypatch, site, tmp_path / "r", api, "--ask", "배당 위주") == 0
-    assert "이번 요청: 배당 위주" in api.prompts["screen"] and "후보 8개" in api.prompts["screen"]
+def test_review_must_be_newer_than_the_dossiers(work):
+    w = work(save=False)
+    file, later = w.folder / "dossier-USA.json", (w.folder / "decide.json").stat().st_mtime + 60
+    os.utime(file, (later, later))
+    assert "review.json 고치기" in w.again("next")[1]
+    os.utime(w.folder / "review.json", (later + 1, later + 1))
+    assert "decide.json 고치기" in w.again("save")[1] and not w.out.exists()
 
 
-def test_claude_never_picks_its_own_maker(monkeypatch, site, tmp_path, no_web):
+def test_skipped_stock_is_told_and_too_few_is_not_published(work):
+    def skip(*codes):
+        return lambda name, d: {"skip": "자료를 찾지 못했습니다."} if name[8:] in codes and name.startswith("dossier") else d
+    w = work(tweak=skip("USB"))
+    ed = editions(w.out)[1]
+    assert w.code == 0 and "USB" not in ed["stocks"] and {x["code"]: x["why"] for x in ed["dropped"]}["USB"] == "자료를 찾지 못했습니다."
+    w = work(tweak=skip("USB", "USD"))
+    assert w.code == 1 and "발표하지 않습니다" in w.said[-1]
+
+
+def test_same_research_is_saved_once_and_with_fresh_numbers(work):
+    w = work("--codes", "USA")
+    assert w.code == 0 and w.again("save")[0] == 1 and len(editions(w.out)[0]) == 1
+    w = work("--codes", "USB", save=False)
+    data = w.folder / "data" / "latest.json"
+    os.utime(data, (data.stat().st_mtime - 90000,) * 2)
+    code, said = w.again("save")
+    assert code == 1 and "하루가 지났습니다" in said and len(editions(w.out)[0]) == 1
+
+
+def test_theme_run_shows_every_eligible_stock(work):
+    w = work("--ask", "배당 위주")
+    screen = (w.folder / "screen.md").read_text(encoding="utf-8")
+    assert w.code == 0 and "이번 요청: 배당 위주" in screen and "후보 8개" in screen and editions(w.out)[0][0]["ask"] == "배당 위주"
+
+
+def test_claude_never_picks_its_own_maker(site, work):
     d = json.loads((site / "us.json").read_text(encoding="utf-8"))
-    d["stocks"] += [us("ANT", sector="소프트웨어"), us("GOOGL", sector="인터넷")]
+    d["stocks"] += [us("ANT", "앤트로픽", "소프트웨어"), us("GOOGL", "알파벳", "인터넷")]
     (site / "us.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
-    out, api = tmp_path / "r", Script(picks=("ANT", "USA"))
-    assert go(monkeypatch, site, out, api, "--ask", "AI 회사 위주") == 0       # 주제 조사는 대상 전체를 보여 준다
-    assert "GOOGL" in api.prompts["screen"] and "ANT " not in api.prompts["screen"]
-    assert go(monkeypatch, site, out, Script(), "--codes", "ANT") == 4
-    assert go(monkeypatch, site, out, Script(), "--codes", "GOOGL,USA") == 0
-    eds = [json.loads(p.read_text(encoding="utf-8")) for p in out.glob("20*.json")]
-    assert not any("ANT" in e["stocks"] or "ANT" in {p["code"] for p in e["picks"]} for e in eds)
-    got = next(e for e in eds if e["kind"] == "stock")["stocks"]
+    w = work("--ask", "AI 회사 위주", save=False)                                # 주제 조사는 대상 전체를 보여 준다
+    screen = (w.folder / "screen.md").read_text(encoding="utf-8")
+    assert "GOOGL" in screen and "ANT " not in screen and "빠진 종목: GOOGL" in w.said[-1]
+    for name in ("ANT", "앤트로픽"):
+        w = work("--codes", name)
+        assert w.code == 1 and "조사하지 않습니다" in w.said[0] and w.folder is None     # 시작하지 못하면 작업 폴더도 남기지 않는다
+    w = work("--codes", "GOOGL,USA")
+    got = editions(w.out)[1]["stocks"]
     assert got["GOOGL"]["conflict"] and not got["USA"]["conflict"]            # 앤트로픽 주주 회사에는 안내가 붙는다
 
 
-def test_single_stock_research(monkeypatch, site, tmp_path, no_web):
-    out, api = tmp_path / "r", Script()
-    assert go(monkeypatch, site, out, api, "--codes", "USA", "--ask", "가격이 꺾였나?") == 0
-    e = json.loads((out / "index.json").read_text(encoding="utf-8"))["editions"][0]
+def test_single_stock_research(work):
+    w = work("--codes", "usa", "--ask", "가격이\n꺾였나?")
+    e, ed = editions(w.out)[0][0], editions(w.out)[1]
     assert e["kind"] == "stock" and e["id"].endswith("-USA") and e["picks"] == [] and e["studied"][0]["name"] == "미국회사"
-    assert "가격이 꺾였나?" in api.prompts["dossierUSA"]
-    assert go(monkeypatch, site, out, Script(), "--codes", "ZZZZ") == 4          # 자료에 없는 종목은 조사하지 않는다
-
-# ------------------------------------------------------------------ GitHub 에서 실행
-def test_issue_text_becomes_a_request():
-    assert run.from_issue("[조사] 000660 mu", "가격이 꺾였나?") == (["000660", "MU"], "가격이 꺾였나?")
-    codes, ask = run.from_issue("[추천] 배당 위주", "")
-    assert codes == [] and ask.strip() == "배당 위주"
-    for bad in ("화면이 깨져요", "[조사] 하이닉스"):
-        with pytest.raises(Stop):
-            run.from_issue(bad, "")
+    assert "가격이 꺾였나?" in (w.folder / "dossier-USA.md").read_text(encoding="utf-8") and ed["ask"] == "가격이 꺾였나?"
+    assert f"/#/ai/{e['id']}" in w.said[-1]
+    for codes, why in (("ZZZZ", "자료에 없습니다"), ("USA,USB,USC,USD", "3종목까지")):
+        w = work("--codes", codes)
+        assert w.code == 1 and why in w.said[0]
 
 
-def test_issue_run_answers_with_a_link_or_the_reason(monkeypatch, site, tmp_path, no_web):
-    out, res, api = tmp_path / "r", tmp_path / "result.md", Script()
-    assert go(monkeypatch, site, out, api, "--title=[조사] usa", "--ask=가격이\n꺾였나?", f"--result={res}") == 0
-    assert "/#/ai/" in res.read_text(encoding="utf-8") and "-USA\n" in res.read_text(encoding="utf-8")
-    assert "가격이 꺾였나?" in api.prompts["dossierUSA"]
-    for title, why in (("[조사] ZZZZ", "자료에 없는 종목"), ("[조사] USA USB USC USD", "3종목까지")):
-        assert go(monkeypatch, site, out, Script(), f"--title={title}", f"--result={res}") == 4
-        assert why in res.read_text(encoding="utf-8")
-
-
-@pytest.mark.parametrize("weekly, key, made", [(True, "", False), (False, "있음", False), (True, "있음", True)])
-def test_weekly_run_needs_the_switch_and_a_key(monkeypatch, site, tmp_path, no_web, weekly, key, made):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", key)
-    assert go(monkeypatch, site, tmp_path / "r", Script(), "--weekly", weekly=weekly) == 0
-    assert (tmp_path / "r").exists() is made
+def test_stock_can_be_given_by_name():
+    stocks = {"000660": {"name": "SK하이닉스"}, "034730": {"name": "SK"}, "402340": {"name": "SK스퀘어"}, "MU": {"name": "마이크론", "eng": "Micron Technology"}}
+    assert [run.find(stocks, t) for t in ("000660", "sk 하이닉스", "SK", "micron technology", "mu")] == ["000660", "000660", "034730", "MU", "MU"]
+    with pytest.raises(desk.Stop, match="SK스퀘어 402340"):
+        run.find(stocks, "스퀘")
