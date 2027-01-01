@@ -251,7 +251,7 @@ def dossier(refs, n="39%"):
 def answer(folder, name, picks):
     """할 일을 받은 Claude 가 적을 답"""
     stage, _, key = name.partition("-")
-    done = [p.stem[8:] for p in folder.glob("dossier-*.json") if "skip" not in json.loads(p.read_text(encoding="utf-8"))]
+    done = sorted(p.stem[8:] for p in folder.glob("dossier-*.json") if "skip" not in json.loads(p.read_text(encoding="utf-8")))   # 리눅스는 파일 순서가 제멋대로다
     out = {"model": "claude-opus-5-6"}
     if stage == "screen":
         sel = ("USA", "USB", "000000", "000001", "USD")
