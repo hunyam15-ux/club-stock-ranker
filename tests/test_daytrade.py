@@ -101,8 +101,16 @@ def test_next_wait():
     assert live.next_wait(k(15, 41), "OPEN") == 0 and live.next_wait(k(10, 0, 26), "OPEN") == 0 and live.next_wait(k(20, 0)) == 0
     u = lambda *a: live.next_wait(datetime(*a, tzinfo=KST))  # noqa: E731
     assert u(2026, 12, 30, 23, 0) == 31 * 60 and u(2026, 12, 31, 0, 30) == 600 and u(2027, 1, 1, 5, 59) == 600      # 미국 장중에도 10분마다
-    assert u(2027, 1, 1, 6, 10) == 0 and u(2027, 1, 1, 23, 40) == 0 and u(2027, 1, 2, 0, 30) == 0                    # 장이 끝난 뒤 · 새해 첫날 휴장
-    assert u(2026, 7, 1, 22, 40) == 600 and u(2026, 7, 2, 5, 10) == 0 and u(2026, 7, 4, 2, 0) == 0                   # 서머타임 · 독립기념일 대체 휴장(7/3)
+    assert u(2027, 1, 1, 6, 10) == 600 and u(2027, 1, 1, 6, 16) == 0 and u(2027, 1, 1, 23, 40) == 0 and u(2027, 1, 2, 0, 30) == 0                    # 장이 끝난 뒤 · 새해 첫날 휴장
+    assert u(2026, 7, 1, 22, 40) == 600 and u(2026, 7, 2, 5, 16) == 0 and u(2026, 7, 4, 2, 0) == 0                   # 서머타임 · 독립기념일 대체 휴장(7/3)
+
+
+def test_stale_portfolio_is_noticed():
+    st = lambda at, last, *t: live.stale({"generated_at": at + " KST", "hot": {"last": last} if last else None}, datetime(*t, tzinfo=KST))  # noqa: E731
+    assert "미국 2026-12-31" in st("2027-01-01 03:04", "2026-12-30", 2027, 1, 1, 6, 20)                                  # 미국장이 끝났는데 어제 종가
+    assert st("2027-01-01 03:04", "2026-12-30", 2027, 1, 1, 6, 10) == ""                                                 # 막 끝난 참이면 조금 기다린다
+    assert st("2027-01-01 06:40", "2026-12-31", 2027, 1, 2, 9, 0) == "국내 2027-01-01 마감 반영 전"                          # 국내 예약이 빠진 날
+    assert st("2027-01-01 16:50", "2026-12-31", 2027, 1, 4, 9, 0) == "" and st("2027-01-01 16:50", None, 2027, 1, 4, 9, 0) == ""   # 휴장일·주말은 부르지 않음
 
 
 def test_leverage_math_and_rule():

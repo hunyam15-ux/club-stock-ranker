@@ -95,7 +95,7 @@ python -m tests.make_demo /tmp/demo && cd /tmp/demo && python -m http.server 800
 
 | 방법 | 설명 |
 |---|---|
-| 자동 | 평일 16:40 KST(국내 장 마감 뒤)와 화~토 06:23 KST(미국 장 마감 뒤). `.github/workflows/update.yml`의 cron, UTC 기준. GitHub 사정으로 몇 시간 늦을 때가 있음 |
+| 자동 | 평일 16:40 KST(국내 장 마감 뒤)와 화~토 06:23 KST(미국 장 마감 뒤). `.github/workflows/update.yml`의 cron, UTC 기준. GitHub 사정으로 몇 시간 늦거나 빠지면 장중 시세 작업(`intraday.yml`)이 시작·끝에 확인하고 대신 부름 |
 | 수동 | Actions → `데이터 갱신 및 배포` → Run workflow |
 | 시간 변경 | cron 수정. 예) 17:30 KST = `30 8 * * 1-5` |
 

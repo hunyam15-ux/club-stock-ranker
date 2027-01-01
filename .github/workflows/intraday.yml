@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # 추천이 옛 종가에 머물러 있으면 update.yml 을 대신 부른다
 
 concurrency:
   group: live
@@ -30,7 +31,15 @@ jobs:
       - name: 시세 받아서 live 브랜치에 올리기(한 커밋만 유지)
         env:
           PUSH_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          GH_TOKEN: ${{ github.token }}
         run: |
+          refresh() {   # update.yml 예약이 몇 시간씩 늦거나 빠지는 날이 있다 → 마지막으로 끝난 장이 추천에 반영되지 않았으면 여기서 부른다
+            git fetch -q --depth 1 origin main && git show FETCH_HEAD:site/data/portfolio.json > /tmp/pf.json || return 0
+            why=$(python -m collector.live --stale /tmp/pf.json) && [ -n "$why" ] || return 0
+            n=$(gh run list --workflow update.yml --limit 5 --json status,createdAt -q '[.[] | select(.status != "completed" or (.createdAt | fromdate) > now - 3600)] | length')
+            [ "$n" = 0 ] && gh workflow run update.yml --ref main && echo "갱신 부름: $why" || echo "이미 도는 중이거나 방금 돌았음: $why"
+          }
+          refresh
           end=$(( $(date +%s) + 335 * 60 ))
           while :; do
             if python -m collector.live --out /tmp/live.json; then
@@ -46,3 +55,4 @@ jobs:
             [ $(( $(date +%s) + w )) -lt $end ] || break
             sleep "$w"
           done
+          refresh

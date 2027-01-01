@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import timedelta
 from pathlib import Path
 
 from . import universe
@@ -61,18 +62,38 @@ def next_wait(now, status: str | None = None) -> int:
     from . import hot
     ny = now.astimezone(hot.NY)
     m = ny.hour * 60 + ny.minute
-    if ny.weekday() >= 5 or ny.strftime("%Y-%m-%d") in hot.holidays(ny.year) or m < 9 * 60 or m >= 16 * 60 + 5:
+    if ny.weekday() >= 5 or ny.strftime("%Y-%m-%d") in hot.holidays(ny.year) or m < 9 * 60 or m >= 16 * 60 + 15:
         return 0
     return (9 * 60 + 31 - m) * 60 if m < 9 * 60 + 31 else 600
+
+
+def stale(pf: dict, now) -> str:
+    """추천(portfolio.json)이 마지막으로 끝난 장보다 옛날 것이면 그 까닭. GitHub 예약이 몇 시간씩 늦거나 빠진 날 intraday.yml 이 갱신을 대신 부른다."""
+    from . import hot
+
+    def last(t, hhmm: str, off=()) -> str:
+        d = t.date() - timedelta(days=t.strftime("%H:%M") < hhmm)
+        while d.weekday() >= 5 or d.isoformat() in off:
+            d -= timedelta(days=1)
+        return d.isoformat()
+    ny, at = now.astimezone(hot.NY), pf.get("generated_at") or ""
+    us, kr = last(ny, "16:15", hot.holidays(ny.year) + hot.holidays(ny.year - 1)), last(now, "17:30")      # 국내는 16:40 예약에 먼저 기회를 준다
+    if ((pf.get("hot") or {}).get("last") or at[:10]) < us:
+        return f"미국 {us} 종가 반영 전"
+    return f"국내 {kr} 마감 반영 전" if at[:16] < f"{kr} 15:40" else ""
 
 
 def main(argv=None) -> int:
     import logging
     ap = argparse.ArgumentParser()
+    ap.add_argument("--stale", help="portfolio.json 을 보고 갱신이 필요하면 까닭을 출력(최신이면 아무것도 출력하지 않음)")
     ap.add_argument("--wait", help="live.json 을 보고 다음 갱신까지 쉴 초를 출력")
     ap.add_argument("--out", default="live.json")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    if a.stale:
+        print(stale(json.loads(Path(a.stale).read_text(encoding="utf-8")), now_kst()))
+        return 0
     if a.wait:
         try:
             st = json.loads(Path(a.wait).read_text(encoding="utf-8")).get("status")
