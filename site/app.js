@@ -1351,7 +1351,7 @@
       <div class="tblwrap"><table class="mini bt wr"><thead><tr><th>묶음</th><th>3개월 뒤</th><th>6개월 뒤</th><th>12개월 뒤</th></tr></thead><tbody>
       ${G.map((g) => `<tr class="${g.id === "cheap_down" ? "hl" : ""}"><td>${esc(g.name)}</td>${["3", "6", "12"].map((h) => `<td class="num">${c(g, h)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
   }
-  const sgnPlain = (v) => (isNum(v) ? `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>` : "-");
+  const sgnPlain = (v) => { if (!isNum(v)) return "-"; const r = +v.toFixed(1) || 0; return `<span class="${r > 0 ? "up" : r < 0 ? "down" : ""}">${r > 0 ? "+" : ""}${r.toFixed(1)}%</span>`; };
 
   // ------------------------------------------------------------ 대가 점검표 (그레이엄·버핏·린치) + F-스코어
   function mastersHtml(s, o = {}) {
