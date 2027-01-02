@@ -1,6 +1,77 @@
 {
  "editions": [
   {
+   "id": "2027-01-02-STX-LLY",
+   "kind": "stock",
+   "at": "2027-01-02 21:15 KST",
+   "ask": "",
+   "headline": "2027년 판매 가격이 이미 정해져 있고 빚도 빠르게 줄어 지금 가격은 살 만한 편이지만, 2028년 가격 협상과 도시바의 증설이 이 판단을 뒤집을 수 있습니다.",
+   "bench": {
+    "KR": {
+     "name": "코스피",
+     "date": "2026-12-30",
+     "value": 5177.8
+    },
+    "US": {
+     "name": "S&P500",
+     "date": "2026-12-31",
+     "value": 7265.61
+    }
+   },
+   "picks": [],
+   "previous": [],
+   "studied": [
+    {
+     "code": "STX",
+     "name": "씨게이트",
+     "market": "US"
+    },
+    {
+     "code": "LLY",
+     "name": "일라이 릴리",
+     "market": "US"
+    }
+   ]
+  },
+  {
+   "id": "2027-01-02-SNDK-MU-WDC",
+   "kind": "stock",
+   "at": "2027-01-02 21:14 KST",
+   "ask": "",
+   "headline": "실적과 장기 계약은 아주 강하지만 제품 가격이 1분기부터 내릴 것으로 예상돼, 1월 28일 실적에서 이익률이 버티는지 보고 판단하는 편이 낫습니다.",
+   "bench": {
+    "KR": {
+     "name": "코스피",
+     "date": "2026-12-30",
+     "value": 5177.8
+    },
+    "US": {
+     "name": "S&P500",
+     "date": "2026-12-31",
+     "value": 7265.61
+    }
+   },
+   "picks": [],
+   "previous": [],
+   "studied": [
+    {
+     "code": "SNDK",
+     "name": "샌디스크",
+     "market": "US"
+    },
+    {
+     "code": "MU",
+     "name": "마이크론 테크놀로지",
+     "market": "US"
+    },
+    {
+     "code": "WDC",
+     "name": "웨스턴 디지털",
+     "market": "US"
+    }
+   ]
+  },
+  {
    "id": "2027-01-02-TTWO-GOOGL-CRDO",
    "kind": "stock",
    "at": "2027-01-02 16:28 KST",

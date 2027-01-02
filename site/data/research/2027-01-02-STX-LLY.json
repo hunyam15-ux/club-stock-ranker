@@ -1,0 +1,806 @@
+{
+ "id": "2027-01-02-STX-LLY",
+ "at": "2027-01-02 21:15 KST",
+ "ask": "",
+ "made_by": {
+  "models": [
+   "claude-opus-5-6"
+  ],
+  "searches": 12,
+  "separate_review": true
+ },
+ "kind": "stock",
+ "headline": "2027년 판매 가격이 이미 정해져 있고 빚도 빠르게 줄어 지금 가격은 살 만한 편이지만, 2028년 가격 협상과 도시바의 증설이 이 판단을 뒤집을 수 있습니다.",
+ "overlap": "사업에서 함께 흔들리는 큰 위험은 보이지 않습니다. 씨게이트는 클라우드 회사의 AI 투자와 하드디스크 가격에, 일라이 릴리는 약값과 비만약 판매량에 달려 있습니다. 다만 둘 다 달러 자산이라 원화가 오르면 함께 환손실이 나고, 1월 말과 2월 초로 예상되는 실적 발표에서 높은 이익 전망을 지켜야 하는 점도 같습니다.",
+ "picks": [],
+ "dropped": [],
+ "data_at": "2027-01-02 19:36 KST",
+ "bench": {
+  "KR": {
+   "name": "코스피",
+   "date": "2026-12-30",
+   "value": 5177.8
+  },
+  "US": {
+   "name": "S&P500",
+   "date": "2026-12-31",
+   "value": 7265.61
+  }
+ },
+ "market": {
+  "kospi": {
+   "label": "코스피(2026-12-30)",
+   "text": "5,177.8, 1개월 -0.8%, 3개월 -25%, 1년 +26%, 120일 평균보다 -15%"
+  },
+  "spx": {
+   "label": "S&P500(2026-12-31)",
+   "text": "7,265.6, 1개월 -1.9%, 3개월 -5.2%, 1년 +5.3%, 120일 평균보다 -3.6%"
+  },
+  "hy_spread": {
+   "label": "미국 하이일드 스프레드(2026-12-30)",
+   "text": "3.56%, 3개월 동안 +0.44%p"
+  },
+  "us10y": {
+   "label": "미국 10년물 금리(2026-12-30)",
+   "text": "5.06%, 3개월 동안 -0.23%p"
+  },
+  "kr10y": {
+   "label": "한국 국고채 10년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.627%, 3개월 동안 -0.38%p"
+  },
+  "kr3y": {
+   "label": "한국 국고채 3년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.47%"
+  },
+  "base_rate": {
+   "label": "한국은행 기준금리(한국은행 ECOS)(2026-09-13)",
+   "text": "3.0%"
+  },
+  "usdkrw": {
+   "label": "원/달러 환율",
+   "text": "1,336원"
+  }
+ },
+ "stocks": {
+  "STX": {
+   "code": "STX",
+   "name": "씨게이트",
+   "market": "US",
+   "sector": "반도체·하드웨어",
+   "price": 599.93,
+   "shares": 229561108.99938327,
+   "rank": 20,
+   "score": 61.9,
+   "price_text": "$599.93",
+   "exchange": "NASDAQ",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$599.93"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "1,377억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "9.3배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "31.3배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "63.6배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "134.5%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "34.7%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+61%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+192%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 21명)",
+     "text": "+39%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+61%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+16.8%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "1.1%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "360%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$969.05, 현재가 대비 +62%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-29%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+118%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 82%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "7개 항목 중 7개 통과"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-06-30 마감)",
+     "text": "매출 74억 달러, 영업이익 -3.4억 달러, 순이익 -5.3억 달러, 영업현금흐름 9.4억 달러, 설비투자 3.2억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-06-28 마감)",
+     "text": "매출 66억 달러, 영업이익 4.5억 달러, 순이익 3.4억 달러, 영업현금흐름 9.2억 달러, 설비투자 2.5억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-06-27 마감)",
+     "text": "매출 91억 달러, 영업이익 19억 달러, 순이익 15억 달러, 영업현금흐름 11억 달러, 설비투자 2.6억 달러"
+    },
+    "fy2026": {
+     "label": "2026 사업연도(2026-07-03 마감)",
+     "text": "매출 122억 달러, 영업이익 41억 달러, 순이익 32억 달러, 영업현금흐름 37억 달러, 설비투자 5.7억 달러"
+    }
+   },
+   "dossier": {
+    "business": "데이터를 저장하는 대용량 하드디스크를 만들어 파는 회사입니다. 주로 클라우드 회사의 데이터센터에 들어가는 제품으로 돈을 법니다.",
+    "conclusion": "2027년 판매 가격이 이미 정해져 있고 빚도 빠르게 줄어 지금 가격은 살 만한 편이지만, 2028년 가격 협상과 도시바의 증설이 이 판단을 뒤집을 수 있습니다.",
+    "bull": [
+     {
+      "title": "매출보다 이익이 훨씬 빠르게 늘었습니다",
+      "text": "2026년 10월 2일에 끝난 분기 매출은 42.33억 달러로 1년 전 26.29억 달러보다 늘었습니다. 매출에서 생산 원가를 뺀 비율(매출총이익률)은 39.4%에서 57.3%로 올랐습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finviz.com/news/409313/seagate-technology-reports-fiscal-first-quarter-2027-financial-results",
+        "title": "Seagate Technology Reports Fiscal First Quarter 2027 Financial Results",
+        "age": "2026-10-27"
+       },
+       {
+        "url": "https://investors.seagate.com/news/news-details/2025/Seagate-Technology-Reports-Fiscal-First-Quarter-2026-Financial-Results/default.aspx",
+        "title": "Seagate Technology Reports Fiscal First Quarter 2026 Financial Results",
+        "age": "2025-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "회사는 다음 분기에 매출이 더 늘어난다고 예고했습니다",
+      "text": "회사가 내놓은 10~12월 분기 전망은 매출 48억 달러(위아래 1억 달러), 일회성 비용 등을 뺀 주당순이익 9.20달러(위아래 0.20달러)입니다. 직전 분기의 같은 기준 주당순이익은 7.68달러였습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finviz.com/news/409313/seagate-technology-reports-fiscal-first-quarter-2027-financial-results",
+        "title": "Seagate Technology Reports Fiscal First Quarter 2027 Financial Results",
+        "age": "2026-10-27"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "2027년 말까지는 고객과 가격을 정해 두었습니다",
+      "text": "회사는 2027년까지의 가격을 고객과 정해 둔 상태입니다. 대용량 제품의 생산 물량도 대부분 2028년까지 배정됐다고 밝혔습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.tikr.com/blog/seagate-sinks-13-western-digital-down-11-in-a-week-is-there-much-much-less-risk-in-hard-drives",
+        "title": "Seagate Sinks 13%, Western Digital Down 11% in a Week. Is There \"Much, Much Less Risk\" in Hard Drives?",
+        "age": "2026-12-15"
+       },
+       {
+        "url": "https://www.trendforce.com/news/2026/10/02/news-toshiba-to-double-ai-data-center-hdd-capacity-by-fy2027-with-380m-expansion-as-ai-storage-demand-surges/?type=News",
+        "title": "[News] Toshiba to Double AI Data Center HDD Capacity by FY2027 with $380M Expansion as AI Storage Demand Surges",
+        "age": "2026-10-02"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "번 돈으로 빚을 빠르게 갚고 있습니다",
+      "text": "한 분기에 쓸 것을 쓰고 남은 현금이 15억 달러였고, 빚 원금 약 12억 달러를 갚았습니다. 분기가 끝난 뒤 7.5억 달러를 더 갚아 총부채(빌린 돈)는 16억 달러로 줄었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finviz.com/news/409313/seagate-technology-reports-fiscal-first-quarter-2027-financial-results",
+        "title": "Seagate Technology Reports Fiscal First Quarter 2027 Financial Results",
+        "age": "2026-10-27"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "도시바가 생산 능력을 두 배로 늘립니다",
+      "text": "도시바는 약 3.8억 달러를 들여 2028년 3월에 끝나는 회계연도 안에 데이터센터용 하드디스크 생산 능력을 두 배로 늘릴 계획입니다. 용량 기준 점유율도 10%를 조금 넘는 수준에서 30%까지 올리려 합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.trendforce.com/news/2026/10/02/news-toshiba-to-double-ai-data-center-hdd-capacity-by-fy2027-with-380m-expansion-as-ai-storage-demand-surges/?type=News",
+        "title": "[News] Toshiba to Double AI Data Center HDD Capacity by FY2027 with $380M Expansion as AI Storage Demand Surges",
+        "age": "2026-10-02"
+       },
+       {
+        "url": "https://www.tikr.com/blog/goldman-sachs-just-downgraded-seagate-with-a-700-target-and-its-not-about-demand",
+        "title": "Goldman Sachs Just Downgraded Seagate With a $700 Target, and It's Not About Demand",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "2028년 판매 가격은 아직 정해지지 않았습니다",
+      "text": "회사는 2028년 공급분의 가격 조건을 앞으로 몇 분기에 걸쳐 확정하기 시작한다고 했습니다. 골드만삭스는 도시바의 증설을 이유로 12월 3일 투자의견을 매수에서 중립으로 낮췄습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.tikr.com/blog/goldman-sachs-just-downgraded-seagate-with-a-700-target-and-its-not-about-demand",
+        "title": "Goldman Sachs Just Downgraded Seagate With a $700 Target, and It's Not About Demand",
+        "age": null
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "회사에 나쁜 소식이 없어도 AI 투자 걱정에 크게 떨어집니다",
+      "text": "12월 초 한 주 동안 13% 떨어졌는데, 오픈AI 매출이 내부 목표에 못 미쳤다는 보도 등이 이유로 꼽혔습니다. 12월 22일에도 회사의 악재 없이 3.8% 내렸고, 1년 변동성은 연 82%입니다.",
+      "data": [
+       "vol"
+      ],
+      "web": [
+       {
+        "url": "https://www.tikr.com/blog/seagate-sinks-13-western-digital-down-11-in-a-week-is-there-much-much-less-risk-in-hard-drives",
+        "title": "Seagate Sinks 13%, Western Digital Down 11% in a Week. Is There \"Much, Much Less Risk\" in Hard Drives?",
+        "age": "2026-12-15"
+       },
+       {
+        "url": "https://aktiencheck.de/en/artikel/warum-faellt-seagate-aktie-heute-22-dezember-2026",
+        "title": "Why is Seagate stock falling today? (December 22, 2026)",
+        "age": "2026-12-22"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "경기가 꺾이면 이익이 통째로 사라졌던 사업입니다",
+      "text": "2023 사업연도에는 매출이 74억 달러로 줄면서 순손실 5.3억 달러를 냈습니다. 지금의 높은 이익률이 계속된다고 보고 가격을 매기면 위험합니다.",
+      "data": [
+       "fy2023"
+      ],
+      "web": [],
+      "check": "data"
+     }
+    ],
+    "valuation": {
+     "text": "현재가 599.93달러는 다음 사업연도 예상 이익의 9.3배입니다. 최근 실적으로는 31.3배여서, 이익이 전망대로 크게 늘어야 싼 가격이 됩니다. 낮은 배수에는 2028년 이후 가격이 꺾일 수 있다는 걱정이 일부 들어 있다고 봅니다.",
+     "data": [
+      "price",
+      "fper",
+      "per",
+      "eps_next"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027년 1월 말 (1월 26일쯤 예상, 회사 발표는 확인 못 함)",
+      "what": "10~12월 분기 실적을 발표합니다. 매출 48억 달러 전망을 지켰는지와 다음 분기 전망이 핵심입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://unusualwhales.com/news/seagate-stx-stock-falls-early-trading-2026-12-07",
+        "title": "Seagate (STX) stock falls in early trading",
+        "age": "2026-12-07"
+       },
+       {
+        "url": "https://finviz.com/news/409313/seagate-technology-reports-fiscal-first-quarter-2027-financial-results",
+        "title": "Seagate Technology Reports Fiscal First Quarter 2027 Financial Results",
+        "age": "2026-10-27"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "when": "2027년 상반기 (정해진 날짜 없음)",
+      "what": "2028년 공급분의 가격 조건을 고객과 확정하기 시작합니다. 2027년 수준을 지키면 도시바 증설 걱정이 줄어듭니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.tikr.com/blog/goldman-sachs-just-downgraded-seagate-with-a-700-target-and-its-not-about-demand",
+        "title": "Goldman Sachs Just Downgraded Seagate With a $700 Target, and It's Not About Demand",
+        "age": null
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "1월 말에 발표할 10~12월 분기 매출이 회사가 예고한 범위(48억 달러, 위아래 1억 달러)보다 적게 나오는 경우",
+     "회사가 2028년 공급분의 가격을 2027년보다 낮게 정했다고 밝히는 경우",
+     "일회성 비용 등을 뺀 매출총이익률이 직전 분기의 57.8%보다 낮아지는 경우"
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "살 만한 편이라고 봅니다. 다음 사업연도 예상 이익의 9.3배이고 2027년 판매 가격이 정해져 있어 가까운 실적은 비교적 잘 보입니다. 다만 3개월 동안 29% 떨어졌고 변동성이 커서, 1월 말 실적 전후로 크게 흔들릴 수 있습니다.",
+      "data": [
+       "fper",
+       "ret_3m",
+       "vol"
+      ],
+      "web": [
+       {
+        "url": "https://www.tikr.com/blog/seagate-sinks-13-western-digital-down-11-in-a-week-is-there-much-much-less-risk-in-hard-drives",
+        "title": "Seagate Sinks 13%, Western Digital Down 11% in a Week. Is There \"Much, Much Less Risk\" in Hard Drives?",
+        "age": "2026-12-15"
+       }
+      ],
+      "check": "data"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "1월 말 실적 발표와 2028년 공급분의 가격 협상입니다. 회사는 고객이 40TB 제품을 시험하는 동안 미뤄 둔 물량이 있어 10~12월 분기 출하가 빨라진다고 했는데, 실적에서 이 말이 맞는지 드러납니다. 클라우드 회사의 AI 투자에 관한 소식에도 주가가 크게 움직입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.tikr.com/blog/seagate-sinks-13-western-digital-down-11-in-a-week-is-there-much-much-less-risk-in-hard-drives",
+        "title": "Seagate Sinks 13%, Western Digital Down 11% in a Week. Is There \"Much, Much Less Risk\" in Hard Drives?",
+        "age": "2026-12-15"
+       },
+       {
+        "url": "https://www.tikr.com/blog/goldman-sachs-just-downgraded-seagate-with-a-700-target-and-its-not-about-demand",
+        "title": "Goldman Sachs Just Downgraded Seagate With a $700 Target, and It's Not About Demand",
+        "age": null
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "unknown": [
+     "다음 실적 발표일을 회사 공지로 확인하지 못했습니다.",
+     "2028년 공급분의 가격이 2027년보다 높을지 낮을지는 아직 공개된 자료가 없습니다.",
+     "새 대용량 제품을 시험해 합격시킨 대형 고객이 몇 곳인지와 경영진이 최근 판 주식의 규모는 회사 자료로 확인하지 못했습니다.",
+     "10월 실적 발표회의 대화 전문은 열지 못해, 경영진의 말은 이를 전한 기사로만 확인했습니다."
+    ],
+    "stance": "buy",
+    "unchecked": []
+   },
+   "review": {
+    "code": "STX",
+    "hole": "결론을 떠받치는 '2027년까지 가격을 정해 두었다'는 주장이 가장 약합니다. 회사 발표가 아니라 이를 전한 기사로만 확인했고, 실적 발표회 대화 전문은 열지 못했습니다. 정해 둔 가격이 꼭 지켜야 하는 계약인지도 적혀 있지 않습니다.",
+    "missed": "고객이 이미 배정받은 물량을 줄이거나 미룰 수 있는지를 다루지 않았습니다. 클라우드 회사가 AI 투자를 줄이면 가격이 정해져 있어도 팔리는 양이 줄 수 있는데, 취소 조건이나 위약금에 관한 설명이 없습니다.",
+    "reliability": 3,
+    "stance": "conditional",
+    "condition": "1월 말에 발표할 것으로 보이는 10~12월 분기 매출이 회사 전망(48억 달러, 위아래 1억 달러)을 지키고, 회사가 2028년 공급 가격을 2027년보다 낮추지 않는다는 조건입니다.",
+    "grades": {
+     "earn": {
+      "n": 5,
+      "why": "최근 분기 이익이 1년 전보다 192% 늘었고, 회사는 다음 분기 매출도 42.33억 달러에서 48억 달러로 늘어난다고 예고했습니다."
+     },
+     "price": {
+      "n": 4,
+      "why": "다음 사업연도 예상 이익의 9.3배이고 3개월 동안 29% 떨어져 걱정이 일부 반영됐지만, 최근 실적으로는 31.3배여서 이익이 전망대로 늘어야 싼 가격입니다."
+     },
+     "risk": {
+      "n": 2,
+      "why": "도시바가 생산 능력을 두 배로 늘리는 가운데 2028년 가격이 정해지지 않았고, 2023 사업연도에는 순손실 5.3억 달러를 낸 적이 있습니다."
+     },
+     "plan": {
+      "n": 3,
+      "why": "1월 말로 예상되는 실적 발표와 2028년 가격 협상은 결과에 따라 좋을 수도 나쁠 수도 있고, 둘 다 확정된 날짜가 없습니다."
+     }
+    }
+   }
+  },
+  "LLY": {
+   "code": "LLY",
+   "name": "일라이 릴리",
+   "market": "US",
+   "sector": "헬스케어",
+   "price": 1326.73,
+   "shares": 940745031.0002788,
+   "rank": 22,
+   "score": 61.6,
+   "price_text": "$1,326.73",
+   "exchange": "NYSE",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$1,326.73"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "1.25조 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "26.1배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "45.3배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "47.0배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "95.9%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "45.6%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+39%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+56%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 30명)",
+     "text": "+17%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+43%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+7.1%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "0.4%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "324%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$1,156.00, 현재가 대비 -13%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "+16%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+23%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 35%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "7개 항목 중 6개 통과"
+    },
+    "fy2022": {
+     "label": "2022 사업연도(2022-12-31 마감)",
+     "text": "매출 285억 달러, 순이익 62억 달러, 영업현금흐름 71억 달러, 설비투자 19억 달러"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-12-31 마감)",
+     "text": "매출 341억 달러, 순이익 52억 달러, 영업현금흐름 42억 달러, 설비투자 34억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-12-31 마감)",
+     "text": "매출 450억 달러, 순이익 106억 달러, 영업현금흐름 88억 달러, 설비투자 51억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-12-31 마감)",
+     "text": "매출 652억 달러, 순이익 206억 달러, 영업현금흐름 168억 달러, 설비투자 78억 달러"
+    }
+   },
+   "dossier": {
+    "business": "당뇨약 마운자로와 비만약 젭바운드를 팔아 돈을 버는 미국 제약회사입니다. 암, 면역 질환, 뇌 질환 약도 함께 팝니다.",
+    "conclusion": "약값이 내려가는데도 판매량이 더 빠르게 늘어 이익이 커지고 있어 사도 되는 쪽으로 보지만, 높은 기대가 이미 가격에 들어 있어 곧 나올 2027년 전망이 첫 시험대입니다.",
+    "bull": [
+     {
+      "title": "값을 내려도 판매량이 더 크게 늘었습니다",
+      "text": "2026년 3분기 매출은 244억 달러로 1년 전보다 39% 늘었습니다. 실제 받은 약값은 15% 내렸지만 판매량이 53% 늘었습니다.",
+      "data": [
+       "sales_q"
+      ],
+      "web": [
+       {
+        "url": "https://finviz.com/news/411197/lilly-reports-third-quarter-2026-financial-results-raises-full-year-guidance-and-highlights-regulatory-progress-across-the-portfolio",
+        "title": "Lilly reports third-quarter 2026 financial results, raises full-year guidance and highlights regulatory progress across the portfolio",
+        "age": "2026-10-29"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "회사가 올해 매출 전망을 크게 올렸습니다",
+      "text": "10월 발표에서 2026년 매출 전망을 850억~870억 달러에서 910억~920억 달러로 높였습니다. 2월에 처음 내놓은 전망은 800억~830억 달러였습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finviz.com/news/411197/lilly-reports-third-quarter-2026-financial-results-raises-full-year-guidance-and-highlights-regulatory-progress-across-the-portfolio",
+        "title": "Lilly reports third-quarter 2026 financial results, raises full-year guidance and highlights regulatory progress across the portfolio",
+        "age": "2026-10-29"
+       },
+       {
+        "url": "https://fourweekmba.com/eli-lilly-earnings-date/",
+        "title": "Eli Lilly Earnings Date 2027: No Date Yet; Was Feb. 4",
+        "age": "2026-12-27"
+       },
+       {
+        "url": "https://www.zacks.com/stock/news/3019672/lly-q3-earnings-call-highlights-raised-outlook-and-obesity-drug-growth",
+        "title": "LLY Q3 Earnings Call Highlights Raised Outlook and Obesity Drug Growth",
+        "age": "2026-10-30"
+       }
+      ],
+      "check": "nofind"
+     },
+     {
+      "title": "미국 고령층이라는 새 손님이 생겼습니다",
+      "text": "7월부터 미국 고령층 건강보험(메디케어) 시범사업으로 한 달 50달러에 비만약을 살 수 있습니다. 릴리 약을 받은 사람은 10월 약 50만 명에서 12월 초 보도 때 약 75만 명으로 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.pharmexec.com/view/eli-lilly-expand-obesity-market-positioning-report",
+        "title": "Eli Lilly Looks to Expand Obesity Market Positioning: Report",
+        "age": "2026-12-08"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "다음 비만약 레타트루타이드의 효과가 큽니다",
+      "text": "심혈관 질환이 있는 비만 환자 시험에서 80주 뒤 체중이 평균 22.6% 줄었습니다. 회사는 2027년 1분기에 미국 식품의약국(FDA)에 허가를 신청할 계획입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.ibtimes.com/eli-lilly-cleared-two-more-trials-its-next-generation-obesity-drug-it-will-seek-fda-approval-next-3805649",
+        "title": "Eli Lilly Cleared Two More Trials For Its Next-Generation Obesity Drug. It Will Seek FDA Approval Next Year",
+        "age": "2026-07-23"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "약값이 빠르게 내려가고 있습니다",
+      "text": "3분기에 실제 받은 약값이 미국에서 7%, 미국 밖에서 29% 내렸습니다. 미국 밖은 마운자로가 중국 건강보험 목록에 들어간 영향이 컸습니다. 판매량 증가가 느려지면 값 인하가 그대로 매출에 드러납니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finviz.com/news/411197/lilly-reports-third-quarter-2026-financial-results-raises-full-year-guidance-and-highlights-regulatory-progress-across-the-portfolio",
+        "title": "Lilly reports third-quarter 2026 financial results, raises full-year guidance and highlights regulatory progress across the portfolio",
+        "age": "2026-10-29"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "3분기 매출에는 한 번뿐인 돈이 섞여 있습니다",
+      "text": "3분기 매출에는 약 9억 달러의 도움이 들어 있었습니다. 그중 4억 1,000만 달러는 당뇨약 자디앙과 관련해 받은 돈으로, 앞으로 더 받을 것이 없습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finviz.com/news/411197/lilly-reports-third-quarter-2026-financial-results-raises-full-year-guidance-and-highlights-regulatory-progress-across-the-portfolio",
+        "title": "Lilly reports third-quarter 2026 financial results, raises full-year guidance and highlights regulatory progress across the portfolio",
+        "age": "2026-10-29"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "먹는 비만약 파운다요는 아직 작습니다",
+      "text": "파운다요의 3분기 매출은 1억 8,400만 달러로, 젭바운드의 미국 매출 53억 달러와 차이가 큽니다. 4월 출시 둘째 주 처방은 3,707건으로, 경쟁사 노보 노디스크의 먹는 위고비가 같은 시점에 기록한 18,410건에 크게 못 미쳤습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finviz.com/news/411197/lilly-reports-third-quarter-2026-financial-results-raises-full-year-guidance-and-highlights-regulatory-progress-across-the-portfolio",
+        "title": "Lilly reports third-quarter 2026 financial results, raises full-year guidance and highlights regulatory progress across the portfolio",
+        "age": "2026-10-29"
+       },
+       {
+        "url": "https://pharmaphorum.com/news/lilly-falls-slower-start-foundayo-versus-wegovy",
+        "title": "Lilly falls on slower start for Foundayo versus Wegovy",
+        "age": "2026-04-27"
+       },
+       {
+        "url": "https://www.zacks.com/stock/news/3019672/lly-q3-earnings-call-highlights-raised-outlook-and-obesity-drug-growth",
+        "title": "LLY Q3 Earnings Call Highlights Raised Outlook and Obesity Drug Growth",
+        "age": "2026-10-30"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "다음 약의 심장 안전성에 물음표가 있습니다",
+      "text": "레타트루타이드의 한 심혈관 시험에서 심각한 심장·혈관 문제가 가짜약보다 수치상 더 많이 나왔습니다. 회사는 건수가 너무 적어 결론을 내릴 수 없다고 설명했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.ibtimes.com/eli-lilly-cleared-two-more-trials-its-next-generation-obesity-drug-it-will-seek-fda-approval-next-3805649",
+        "title": "Eli Lilly Cleared Two More Trials For Its Next-Generation Obesity Drug. It Will Seek FDA Approval Next Year",
+        "age": "2026-07-23"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "valuation": {
+     "text": "주가는 최근 1년 이익의 45.3배, 다음 사업연도 예상 이익의 26.1배입니다. 다음 해 주당순이익이 43% 늘어난다는 전망이 이미 가격에 들어 있는 셈입니다. 설비투자까지 쓰고 남는 현금은 시가총액의 0.4%로 적어, 성장이 늦어지면 가격을 받쳐 줄 힘이 약합니다.",
+     "data": [
+      "per",
+      "fper",
+      "eps_next",
+      "fcf"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027년 2월 초 예상 (회사는 날짜를 아직 발표하지 않음)",
+      "what": "2026년 4분기 실적 발표입니다. 지난해에는 2월 4일에 발표하면서 그해 전망을 처음 내놓았습니다. 이번에도 2027년 첫 전망이 가장 중요합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://fourweekmba.com/eli-lilly-earnings-date/",
+        "title": "Eli Lilly Earnings Date 2027: No Date Yet; Was Feb. 4",
+        "age": "2026-12-27"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 1분기",
+      "what": "레타트루타이드의 미국 허가 신청이 예정돼 있습니다. 신청일 뿐이며 허가 결정 날짜는 아직 없습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.ibtimes.com/eli-lilly-cleared-two-more-trials-its-next-generation-obesity-drug-it-will-seek-fda-approval-next-3805649",
+        "title": "Eli Lilly Cleared Two More Trials For Its Next-Generation Obesity Drug. It Will Seek FDA Approval Next Year",
+        "age": "2026-07-23"
+       },
+       {
+        "url": "https://www.devx.com/daily-news/retatrutide-fda-filing-planned-for-early-2027/",
+        "title": "Retatrutide FDA Filing Planned for Early 2027",
+        "age": "2026-12-15"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 중 (정확한 시기 미정)",
+      "what": "한 달에 한 번 맞는 비만약 후보 브레니파타이드가 마지막 단계의 비만 시험에 들어갈 계획입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.pharmexec.com/view/eli-lilly-expand-obesity-market-positioning-report",
+        "title": "Eli Lilly Looks to Expand Obesity Market Positioning: Report",
+        "age": "2026-12-08"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "회사가 4분기 실적과 함께 내놓는 2027년 매출 전망의 윗단이 애널리스트 예상치인 1,080억 달러에 못 미칩니다.",
+     "분기 실적에서 판매량 증가율이 약값 하락률보다 작아져 전체 매출이 1년 전보다 줄어듭니다.",
+     "2027년 3월 31일까지 레타트루타이드의 미국 허가 신청이 나오지 않거나, 심장 안전성 문제로 신청이 미뤄졌다고 회사가 발표합니다."
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "싸지는 않지만 사도 되는 쪽으로 봅니다. 다음 사업연도 예상 이익의 26.1배는 최근 분기 매출이 39% 늘고 회사가 전망을 올린 점을 생각하면 받아들일 만합니다. 다만 주가가 12월 초 보도된 1,421.59달러에서 1,326.73달러로 내려온 이유는 확인하지 못했고, 2027년 전망이 실망스러우면 더 내려갈 수 있습니다.",
+      "data": [
+       "fper",
+       "sales_q",
+       "price"
+      ],
+      "web": [
+       {
+        "url": "https://www.pharmexec.com/view/eli-lilly-expand-obesity-market-positioning-report",
+        "title": "Eli Lilly Looks to Expand Obesity Market Positioning: Report",
+        "age": "2026-12-08"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "4분기 실적과 함께 나올 2027년 첫 전망입니다. 2026년 네 번의 실적 발표일에 주가는 각각 10.3%, 9.8%, 4.9%, 6.6% 올랐습니다. 반대로 2월 발표 다음 날에는 7.8% 내렸습니다. 애널리스트들은 2027년 매출을 1,080억 달러로 예상하고 있어 이 숫자가 비교 기준이 됩니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://fourweekmba.com/eli-lilly-earnings-date/",
+        "title": "Eli Lilly Earnings Date 2027: No Date Yet; Was Feb. 4",
+        "age": "2026-12-27"
+       },
+       {
+        "url": "https://www.pharmexec.com/view/eli-lilly-expand-obesity-market-positioning-report",
+        "title": "Eli Lilly Looks to Expand Obesity Market Positioning: Report",
+        "age": "2026-12-08"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "12월 초부터 연말까지 주가가 내려온 뚜렷한 이유를 찾지 못했습니다.",
+     "4분기 실적 발표일은 회사가 아직 정해 알리지 않았습니다.",
+     "연말 기준 파운다요와 먹는 위고비의 최신 처방 건수를 확인하지 못했습니다.",
+     "2027년에 약값이 얼마나 더 내려갈지 회사가 밝힌 숫자를 찾지 못했습니다."
+    ],
+    "stance": "buy",
+    "unchecked": []
+   },
+   "review": {
+    "code": "LLY",
+    "hole": "예상 이익의 26.1배를 '받아들일 만하다'고 본 근거가 가장 약합니다. 근거로 든 최근 분기 매출 39% 증가에는 약 9억 달러의 도움이 섞여 있고, 다음 사업연도 매출 증가율 전망은 17%로 훨씬 낮습니다. 주가가 증권사 평균 목표가 1,156달러보다 이미 높다는 점도 조사서에 나오지 않습니다.",
+    "missed": "미국 고령층 건강보험의 비만약 지원이 시범사업이라는 점을 위험으로 다루지 않았습니다. 언제 끝나는지, 끝난 뒤에도 한 달 50달러에 살 수 있는지 설명이 없습니다. 지원이 줄면 약 75만 명으로 늘어난 새 손님이 빠져나갈 수 있습니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "4분기 실적과 함께 나올 것으로 보이는 2027년 매출 전망의 윗단이 애널리스트 예상치인 1,080억 달러 이상이라는 조건입니다.",
+    "grades": {
+     "earn": {
+      "n": 5,
+      "why": "최근 분기 이익이 1년 전보다 56% 늘었고, 회사가 2026년 매출 전망을 910억~920억 달러로 올렸습니다."
+     },
+     "price": {
+      "n": 2,
+      "why": "최근 이익의 45.3배로 비싼 편이고, 현재가 1,326.73달러가 증권사 평균 목표가 1,156달러보다 높습니다."
+     },
+     "risk": {
+      "n": 3,
+      "why": "실제 받은 약값이 15% 내렸고 다음 비만약의 심장 안전성도 확인이 더 필요하지만, 아직은 판매량이 53% 늘어 값 인하를 견디고 있습니다."
+     },
+     "plan": {
+      "n": 3,
+      "why": "2월 초로 예상되는 2027년 첫 전망은 결과에 따라 갈리고, 1분기에 계획된 새 비만약은 허가 신청일 뿐 결정 날짜가 없습니다."
+     }
+    }
+   }
+  }
+ },
+ "checks": {
+  "data": 4,
+  "page": 14,
+  "link": 8,
+  "nofind": 1,
+  "dropped": []
+ }
+}
