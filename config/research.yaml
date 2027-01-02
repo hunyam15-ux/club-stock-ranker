@@ -1,5 +1,5 @@
 # AI 리서치 설정. 흐름과 용어는 docs/RESEARCH.md
-source: https://hunyam15-ux.github.io/club-stock-ranker/data   # 숫자 자료를 읽는 곳(배포된 사이트). 폴더 경로도 됩니다
+source: https://hunyam15-ux.github.io/antbot/data   # 숫자 자료를 읽는 곳(배포된 사이트). 폴더 경로도 됩니다
 
 limits:                     # 줄이면 시간과 Claude 사용량이 줄어듭니다
   deep_dive: 8              # 새로 뽑을 때 점수 순서로 위에서부터 깊게 조사할 종목 수. 여기에 들지 못한 지난 추천은 따로 더 조사합니다

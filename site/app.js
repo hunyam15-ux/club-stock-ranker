@@ -1,4 +1,4 @@
-/* 매수 레이더 — 정적 SPA (해시 라우팅)
+/* 개미봇 — 정적 SPA (해시 라우팅)
    데이터: data/latest.json (전 종목 요약), data/stock/{code}.json (종목 상세 + 1년 일봉)
    리서치 탭과 AI 조사 보고서는 research.js */
 (() => {
@@ -1477,7 +1477,7 @@
     $app.innerHTML = `<h1 class="page">내 포트폴리오</h1>${body}
       <div class="card sec" style="margin-top:12px"><h2>키움증권으로 따라 사기</h2>
         <p class="small muted" style="margin:0 0 10px">내 PC에서 돌리는 프로그램이 기본형의 국내 종목을 모의투자 계좌에서 알아서 사고팝니다. 실제 돈은 주문표를 보고 직접 승인해야만 나갑니다.</p>
-        <a class="chip" href="https://github.com/hunyam15-ux/club-stock-ranker/tree/main/trader#readme" target="_blank" rel="noopener">설치 방법 보기</a></div><div id="gurubox"></div>`;
+        <a class="chip" href="https://github.com/hunyam15-ux/antbot/tree/main/trader#readme" target="_blank" rel="noopener">설치 방법 보기</a></div><div id="gurubox"></div>`;
     Viz.bindRing($app);
     const g = await loadGurus();
     const gb = document.getElementById("gurubox");

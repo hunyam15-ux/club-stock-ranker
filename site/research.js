@@ -5,7 +5,7 @@
 "use strict";
 const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf, search, indexNow, upNext, inUse }) => {
   const seg = location.pathname.split("/").filter(Boolean)[0], deployed = location.hostname.endsWith("github.io") && seg;
-  const repo = deployed ? `${location.hostname.split(".")[0]}/${seg}` : "hunyam15-ux/club-stock-ranker";
+  const repo = deployed ? `${location.hostname.split(".")[0]}/${seg}` : "hunyam15-ux/antbot";
   const EDS = {}, PICK = {};
   let INDEX = [], GRADES = {};
   const PARTS = [["earn", "실적 전망"], ["price", "가격 부담"], ["risk", "위험"], ["plan", "앞으로의 일정"]];      // collector/aipicks.py 의 PARTS
@@ -202,8 +202,8 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
   }
 
   // ------------------------------------------------------------ 리서치 탭: Claude 에게 보낼 문장 + 지난 조사
-  const sentence = (theme, sel, text) => (theme ? `추천 종목을 새로 뽑아서 매수 레이더에 올려줘.${text && `\n주제: ${text}`}`
-    : `다음 종목을 조사해서 매수 레이더에 올려줘: ${sel.map((s) => `${s.name}(${s.code})`).join(", ")}${text && `\n궁금한 점: ${text}`}`);
+  const sentence = (theme, sel, text) => (theme ? `추천 종목을 새로 뽑아서 개미봇에 올려줘.${text && `\n주제: ${text}`}`
+    : `다음 종목을 조사해서 개미봇에 올려줘: ${sel.map((s) => `${s.name}(${s.code})`).join(", ")}${text && `\n궁금한 점: ${text}`}`);
   function names(e, label, picked) {
     const L = e.studied.filter((s) => e.picks.some((p) => p.code === s.code) === picked);
     return L.length ? `<div class="ai-names">${label ? `<small>${label}</small>` : ""}${L.map((s) => `<a href="#/ai/${esc(e.id)}/${esc(s.code)}">${esc(s.name)}</a>`).join("")}</div>` : "";

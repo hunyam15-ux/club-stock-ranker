@@ -1,6 +1,6 @@
-# 매수 레이더 — 인수인계 / 다른 프로젝트 응용 가이드
+# 개미봇 — 인수인계 / 다른 프로젝트 응용 가이드
 
-저장소: https://github.com/hunyam15-ux/club-stock-ranker · 사이트: https://hunyam15-ux.github.io/club-stock-ranker/
+저장소: https://github.com/hunyam15-ux/antbot · 사이트: https://hunyam15-ux.github.io/antbot/
 스프레드시트(Claude Sheets): https://claude.ai/artifact/RubUfHbB5n6y33bG1ewzrY
 마지막 정리: 2027-01-02 (맨 아래가 최신. 앞쪽 날짜의 규칙은 그때 기록이다)
 
@@ -256,3 +256,8 @@ Claude 앱의 Code 탭에서 이 저장소 폴더를 열고 말하면 된다. `C
 - **네 항목**: 앞으로는 독립 검토자가 `review.grades`로 낸다. 그 전의 31종목은 Claude가 보고서만 읽고 매겨 `grades.json`에 두었다.
 - **200일 평균에서 많이 내린 종목에 더하기**도 시험했다(20% 넘게 내리면 +10점): 국내 연 8.5% → 7.9%, 미국 15.1% → 17.9%. 몇 번의 반등이 평균을 끌어올렸고 오른 경우는 절반이 안 됐다. 상장폐지된 회사가 자료에 없어 실제로는 더 나쁠 수 있다. 넣지 않았다.
 - AI 점수는 과거로 시험할 수 없어, 백테스트는 모든 종목의 AI 점수를 50점으로 두고 돌린다. 점수 차이가 절반이 되므로 비중은 전보다 고르게 나뉜다.
+
+## 2027-01-02 (저녁) 이름과 주소: 매수 레이더 → 개미봇(antbot)
+- 사용자 요청. 저장소 이름이 `antbot`이 되면서 사이트 주소도 `https://hunyam15-ux.github.io/antbot/`이다. 옛 사이트 주소는 열리지 않는다(저장소 주소는 GitHub가 새 이름으로 넘겨 준다).
+- 미국 증권거래위원회와 한국은행에 보내는 프로그램 이름(User-Agent)은 그대로 두었다. 지금 이름으로 받아지는 것을 확인해 둔 값이다.
+- 주인 PC의 폴더 이름은 `club-stock-ranker` 그대로다.

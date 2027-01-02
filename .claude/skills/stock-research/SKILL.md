@@ -1,6 +1,6 @@
 ---
 name: stock-research
-description: 종목을 웹에서 조사하거나 추천 종목을 새로 뽑아, 근거를 검사한 뒤 GitHub에 올려 매수 레이더 사이트에 보이게 한다. 사용자가 종목에 대해 묻거나("SK하이닉스 어때?", "MU 조사해줘"), 추천을 새로 뽑아 달라고 하거나, 조사 결과를 사이트나 GitHub에 올려 달라고 할 때 사용한다.
+description: 종목을 웹에서 조사하거나 추천 종목을 새로 뽑아, 근거를 검사한 뒤 GitHub에 올려 개미봇 사이트에 보이게 한다. 사용자가 종목에 대해 묻거나("SK하이닉스 어때?", "MU 조사해줘"), 추천을 새로 뽑아 달라고 하거나, 조사 결과를 사이트나 GitHub에 올려 달라고 할 때 사용한다.
 ---
 
 # 종목을 조사해서 사이트에 올리기
@@ -75,8 +75,8 @@ git push origin HEAD:main
 
 ## 6. 확인하고 답하기
 
-1. 보고서: `https://raw.githubusercontent.com/hunyam15-ux/club-stock-ranker/main/site/data/research/index.json`에 새 회차가 보이면 올라간 것이다. 최대 5분쯤 걸린다.
-2. 기본형: https://github.com/hunyam15-ux/club-stock-ranker/actions 에서 '데이터 갱신 및 배포'가 성공했는지 끝까지 본다(30분쯤, 백그라운드로). 그다음 `https://hunyam15-ux.github.io/club-stock-ranker/data/portfolio.json`에서 `ai.id`가 가장 최근 추천인지, 종목과 비중(`stocks`)이 어떻게 바뀌었는지 본다. 주제를 정해 뽑은 추천이면 기본형은 바뀌지 않는다.
+1. 보고서: `https://raw.githubusercontent.com/hunyam15-ux/antbot/main/site/data/research/index.json`에 새 회차가 보이면 올라간 것이다. 최대 5분쯤 걸린다.
+2. 기본형: https://github.com/hunyam15-ux/antbot/actions 에서 '데이터 갱신 및 배포'가 성공했는지 끝까지 본다(30분쯤, 백그라운드로). 그다음 `https://hunyam15-ux.github.io/antbot/data/portfolio.json`에서 `ai.id`가 가장 최근 추천인지, 종목과 비중(`stocks`)이 어떻게 바뀌었는지 본다. 주제를 정해 뽑은 추천이면 기본형은 바뀌지 않는다.
 
 사용자에게는 결론, 살 이유와 걱정 한두 가지씩, 확인하지 못한 것, 기본형에서 들어오고 빠진 종목, `save`가 알려 준 보고서 주소를 짧게 답한다. 투자 용어와 개발 용어는 쉬운 말로 풀고, 파일 이름이나 명령은 말하지 않는다.
 

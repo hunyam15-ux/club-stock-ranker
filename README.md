@@ -1,4 +1,4 @@
-# 매수 레이더 (AI 종목 리서치 · 코스피·코스닥 전 종목)
+# 개미봇 (AI 종목 리서치 · 코스피·코스닥 전 종목)
 
 **Claude가 실적 발표·공시·뉴스를 찾아 읽고 국내·미국 종목을 고릅니다.** 고른 이유, 걱정, 사는 방법을 출처와 함께 보여 줍니다.
 이 폴더에서 Claude에게 물어보면 조사해서 이 저장소에 올리고, 사이트가 그 결과를 보여 줍니다. Claude API는 쓰지 않습니다.
@@ -37,7 +37,7 @@ site/           화면(HTML/JS/CSS, 빌드 불필요)
 .github/workflows/update.yml   평일 16:40 · 화~토 06:23 KST 자동 갱신 + GitHub Pages 배포
 ```
 
-배포 주소: https://hunyam15-ux.github.io/club-stock-ranker/
+배포 주소: https://hunyam15-ux.github.io/antbot/
 
 ### 점수와 포트폴리오 (2027-01-01부터 점수는 하나)
 화면의 점수·등급·순위, 포트폴리오, AI가 조사하는 순서가 모두 `strategy.selection`의 점수 하나를 씁니다. 등급과 담지 않는 이유는 같은 함수(`strategy.blocked`)에서 나오므로, 담은 종목이 '비쌈'이나 '관망'으로 보이는 일은 없습니다.
@@ -60,12 +60,12 @@ site/           화면(HTML/JS/CSS, 빌드 불필요)
 
 ## 1. 처음 배포하기 (GitHub Pages, 10분)
 
-1. GitHub에서 새 저장소를 만들고(예: `club-stock-ranker`) 이 폴더 전체를 올립니다.
+1. GitHub에서 새 저장소를 만들고(예: `antbot`) 이 폴더 전체를 올립니다.
    ```bash
-   cd club-stock-ranker
+   cd antbot
    git init && git add . && git commit -m "init"
    git branch -M main
-   git remote add origin https://github.com/<아이디>/club-stock-ranker.git
+   git remote add origin https://github.com/<아이디>/antbot.git
    git push -u origin main
    ```
 2. **DART API 키 등록**: [opendart.fss.or.kr](https://opendart.fss.or.kr) → 인증키 신청(무료) →
@@ -73,7 +73,7 @@ site/           화면(HTML/JS/CSS, 빌드 불필요)
    이름 `DART_API_KEY`, 값에 키 입력. (키는 코드에 절대 넣지 않습니다. 없어도 사이트는 동작하고 DART 항목만 N/A)
 3. **Pages 켜기**: Settings → Pages → Build and deployment → Source를 **GitHub Actions**로 선택.
 4. **첫 수집 실행**: Actions 탭 → `데이터 갱신 및 배포` → **Run workflow**.
-   15~25분 뒤 완료되면 주소가 나옵니다: `https://<아이디>.github.io/club-stock-ranker/`
+   15~25분 뒤 완료되면 주소가 나옵니다: `https://<아이디>.github.io/antbot/`
 
 이후에는 **평일 16:40과 화~토 06:23(KST)** 에 자동으로 갱신·배포됩니다.
 

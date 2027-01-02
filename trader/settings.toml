@@ -14,4 +14,4 @@ max_price_gap_pct = 1.0        # 현재가보다 1% 넘게 비싸게 사거나 �
 loss_stop_pct = 20             # 가장 많았을 때보다 20% 넘게 줄면 새로 사지 않고 멈춥니다
 max_data_age_days = 4          # 사이트 자료가 4일보다 오래됐으면 주문하지 않습니다
 
-site = "https://hunyam15-ux.github.io/club-stock-ranker/data/portfolio.json"
+site = "https://hunyam15-ux.github.io/antbot/data/portfolio.json"

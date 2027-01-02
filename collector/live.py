@@ -13,7 +13,7 @@ from pathlib import Path
 from . import universe
 from .util import get, log, now_kst, session, to_num
 
-BASE_URL = "https://hunyam15-ux.github.io/club-stock-ranker/data/day_base.json"
+BASE_URL = "https://hunyam15-ux.github.io/antbot/data/day_base.json"
 INDEX_URL = "https://m.stock.naver.com/api/index/{sym}/basic"
 
 
