@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-02 11:54 KST",
+ "generated_at": "2027-01-02 12:15 KST",
  "cash_pct": 20,
  "cash_steps": [
   {
@@ -2053,42 +2053,37 @@
     "weight_pct": 5.0
    },
    {
-    "code": "VIK",
-    "name": "바이킹 홀딩스",
-    "sector": "경기소비재",
-    "group": "vikingholdingsltd",
-    "total": 69.5,
+    "code": "APH",
+    "name": "암페놀",
+    "sector": "반도체·하드웨어",
+    "group": "amphenolcorp",
+    "total": 68.7,
     "pick": {
-     "score": 69.5,
-     "quality": 72,
-     "value": 35,
-     "growth": 81,
-     "trend": 83,
-     "low_vol": 25,
+     "score": 68.7,
+     "quality": 73,
+     "value": 42,
+     "growth": 96,
+     "trend": 40,
+     "low_vol": 16,
      "minus": [
       {
-       "k": "size",
-       "pts": 2.7,
-       "note": "시총 413억 달러(500억 달러 미만)"
-      },
-      {
-       "k": "target",
-       "pts": 0.3,
-       "note": "목표가까지 9.3% 남음"
+       "k": "trend",
+       "pts": 0.6,
+       "note": "200일 평균보다 0.6% 낮음"
       }
      ]
     },
     "held": true,
-    "masters": 3,
-    "masters_known": 8,
-    "fscore": 7,
+    "masters": 13,
+    "masters_known": 20,
+    "fscore": 6,
     "grade": "green",
-    "mcap_eok": 551899.8573,
+    "mcap_eok": 2506630.9868,
     "holdco": false,
     "bucket": "코어",
-    "status": "out",
-    "why": "AI가 조사하고 기다리기로 함 — 2027년 예약은 좋지만 강물이 줄어 생긴 손해가 4분기에도 이어졌고 이란 공습으로 기름값 걱정까지 커져, 3월 초 실적을 보고 판단하는 편이 낫습니다.",
-    "ai": true
+    "status": "in",
+    "why": "해외 후보 중 1위 (보유 유지 가산 +5)",
+    "weight_pct": 16.3
    },
    {
     "code": "MPWR",
@@ -2173,6 +2168,44 @@
     "bucket": "코어",
     "status": "out",
     "why": "AI가 조사하고 기다리기로 함 — 수수료 이익은 꾸준히 늘지만, 예상 이익의 23.5배인 값이 싸지 않고 배당이 버는 돈보다 많아, 2월 초 실적과 금리를 확인할 때까지 기다리는 편이 낫습니다.",
+    "ai": true
+   },
+   {
+    "code": "VIK",
+    "name": "바이킹 홀딩스",
+    "sector": "경기소비재",
+    "group": "vikingholdingsltd",
+    "total": 69.5,
+    "pick": {
+     "score": 69.5,
+     "quality": 72,
+     "value": 35,
+     "growth": 81,
+     "trend": 83,
+     "low_vol": 25,
+     "minus": [
+      {
+       "k": "size",
+       "pts": 2.7,
+       "note": "시총 413억 달러(500억 달러 미만)"
+      },
+      {
+       "k": "target",
+       "pts": 0.3,
+       "note": "목표가까지 9.3% 남음"
+      }
+     ]
+    },
+    "held": false,
+    "masters": 3,
+    "masters_known": 8,
+    "fscore": 7,
+    "grade": "green",
+    "mcap_eok": 551899.8573,
+    "holdco": false,
+    "bucket": "코어",
+    "status": "out",
+    "why": "AI가 조사하고 기다리기로 함 — 2027년 예약은 좋지만 강물이 줄어 생긴 손해가 4분기에도 이어졌고 이란 공습으로 기름값 걱정까지 커져, 3월 초 실적을 보고 판단하는 편이 낫습니다.",
     "ai": true
    },
    {
@@ -2273,39 +2306,6 @@
     "status": "out",
     "why": "AI가 조사하고 기다리기로 함 — 예약과 이익은 뚜렷하게 좋아졌지만, 예약 증가를 도운 '나중에 결제' 효과가 줄어드는 때에 이란 공습까지 다시 시작돼, 2월 실적에서 예약이 버티는지 보고 판단하는 편이 낫습니다.",
     "ai": true
-   },
-   {
-    "code": "APH",
-    "name": "암페놀",
-    "sector": "반도체·하드웨어",
-    "group": "amphenolcorp",
-    "total": 68.7,
-    "pick": {
-     "score": 68.7,
-     "quality": 73,
-     "value": 42,
-     "growth": 96,
-     "trend": 40,
-     "low_vol": 16,
-     "minus": [
-      {
-       "k": "trend",
-       "pts": 0.6,
-       "note": "200일 평균보다 0.6% 낮음"
-      }
-     ]
-    },
-    "held": false,
-    "masters": 13,
-    "masters_known": 20,
-    "fscore": 6,
-    "grade": "green",
-    "mcap_eok": 2506630.9868,
-    "holdco": false,
-    "bucket": "코어",
-    "status": "in",
-    "why": "해외 후보 중 1위",
-    "weight_pct": 16.3
    },
    {
     "code": "HPE",
