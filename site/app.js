@@ -96,11 +96,11 @@
     const nAI = aiHeld(port).length;
     $app.innerHTML = `${warn}${modeSeg}${portfolioTop()}
       <div class="folds">
-        ${fold("board", "점수표", `국내와 미국 ${n0(BOARD.length)}종목 · AI가 고른 종목도 같은 점수로`, boardHtml(port))}
-        ${fold("why", "점수와 고르는 기준", "깎는 점수 · 담는 순서 · AI가 조사하는 순서", rulesHtml(port, nAI) + riskLine(port))}
+        ${fold("board", "점수표", `국내와 미국 ${n0(BOARD.length)}종목 · 기본점수와 AI 점수를 반반`, boardHtml(port))}
+        ${fold("why", "점수와 고르는 기준", "기본점수 · AI 점수 · 담는 순서", rulesHtml(port) + riskLine(port))}
         ${AI.recordFold()}
         ${fold("mkt", "시장과 현금 비중", `${ix("KOSPI", "코스피")}${IS.SPX ? ix("SPX", "S&P500") : ix("KOSDAQ", "코스닥")}`, `<div class="hgrid two">${idxCard("KOSPI", "코스피")}${idxCard("KOSDAQ", "코스닥")}${IS.SPX ? idxCard("SPX", "S&P500") : ""}${US && US.fx ? `<div class="hcard idx"><div class="hk">원/달러 환율</div><div class="hv"><b>${US.fx.usdkrw.toLocaleString("ko-KR")}원</b> ${sgn(US.fx.change_pct, 2)}</div><div class="hs">달러가 내리면 해외 주식의 원화 수익도 줄어듭니다</div></div>` : ""}</div><div class="macro2">${macroHtml(m)}</div>`)}
-        ${fold("bt", nAI ? "점수로 고르는 방식, 과거에 통했나" : "이 방식, 과거에 통했나", `<span id="btsum">백테스트 확인 중…</span>`, `${nAI ? '<p class="small muted" style="margin:0 2px 12px">AI 추천은 과거로 돌아가 시험할 수 없어 빠져 있습니다. 모든 종목을 점수로 골랐을 때의 결과입니다.</p>' : ""}<div id="btbox"></div>`)}
+        ${fold("bt", nAI ? "점수로 고르는 방식, 과거에 통했나" : "이 방식, 과거에 통했나", `<span id="btsum">백테스트 확인 중…</span>`, `${nAI ? '<p class="small muted" style="margin:0 2px 12px">AI 점수는 과거로 돌아가 시험할 수 없어 빠져 있습니다. 기본점수로만 골랐을 때의 결과입니다.</p>' : ""}<div id="btbox"></div>`)}
       </div>`;
     bindModes();
     Viz.bindRing($app);
@@ -151,7 +151,7 @@
       ${mix ? `<div class="stat3">${stat("과거 연수익", sgn(mix.aggr.cagr, 1), `기본형 ${mix.base.cagr > 0 ? "+" : ""}${mix.base.cagr.toFixed(1)}%`)}
         ${stat("1,000만 원이", man(last), `${y0}년부터 · 기본형 ${man(lastB)}`)}
         ${stat("가장 나빴던 해", sgn(mix.aggr.worst_year[1], 0), `${mix.aggr.worst_year[0]}년 · 최대 손실 ${mix.aggr.mdd.toFixed(0)}%`)}</div>
-      ${aiHeld(port).length ? '<p class="tiny muted" style="margin:-10px 4px 18px">종목을 모두 점수로 골랐다고 보고 과거를 계산한 값입니다. AI 추천이 들어간 뒤의 성적은 아닙니다.</p>' : ""}` : ""}
+      ${aiHeld(port).length ? '<p class="tiny muted" style="margin:-10px 4px 18px">종목을 모두 기본점수로 골랐다고 보고 과거를 계산한 값입니다. AI 점수를 섞은 뒤의 성적은 아닙니다.</p>' : ""}` : ""}
       <div class="home-g" data-ring><div class="home-l">${ring}
           <div class="split"><div class="lrow" data-k="ndx"><i style="background:${S.hold ? "#8b7cf6" : "#4a4f5b"}"></i><span>${S.hold ? "나스닥100 2배" : "현금 대기"}</span><b>${wn.toFixed(0)}%</b></div>
             <div class="lrow"><i style="background:#3182f6"></i><span>기본형과 같은 종목</span><b>${ws.toFixed(0)}%</b></div></div></div>
@@ -436,7 +436,7 @@
     return "#" + n.map((x) => Math.round(x + (255 - x) * t).toString(16).padStart(2, "0")).join("");
   }
 
-  const PICK_PARTS = [["quality", "퀄리티"], ["value", "가치"], ["growth", "성장"], ["trend", "추세"], ["low_vol", "안정성"]];
+  const PICK_PARTS = [["quality", "퀄리티"], ["value", "가치"], ["growth", "성장"], ["flow", "주가 흐름"]];
   function pickLine(p) {   // 강점 두 개, 약점 하나를 말로
     if (!p) return "";
     const L = PICK_PARTS.map(([k, l]) => [l, p[k]]).filter((x) => isNum(x[1])).sort((x, y) => y[1] - x[1]);
@@ -450,11 +450,22 @@
   const cuts = (p) => (p && p.minus ? `<ul class="cuts">${p.minus.map((x) => `<li><span>${esc(x.note)}</span><b>−${pt(x.pts)}점</b></li>`).join("")}</ul>` : "");      // 조건을 벗어나 깎인 점수
   function pickBars(p) {
     if (!p) return "";
-    return `<div class="pbars">${byWeight(DATA.meta.config.strategy.selection.weights).map(([k, l]) => `<div><span>${l}</span><i><u style="width:${p[k] ?? 0}%;background:${barCol(p[k])}"></u></i><b>${p[k] ?? "-"}</b></div>`).join("")}</div>${cuts(p)}`;
+    return `<div class="pbars">${byWeight(DATA.meta.config.strategy.selection.weights).map(([k, l]) => `<div><span>${l}</span><i><u style="width:${p[k] ?? 0}%;background:${barCol(p[k])}"></u></i><b>${p[k] ?? "-"}</b></div>`).join("")}</div>${cuts(p)}${mixHtml(p)}`;
+  }
+  // 기본점수와 AI 점수를 섞은 과정. 점수표에 나오는 점수가 어디서 왔는지 끝까지 보여 준다
+  const AI_ACT = { high: "추천(확신 높음)", mid: "추천(확신 보통)", low: "추천(확신 낮음)", buy: "사도 됨", wait: "기다리기 · 추천에서 뺌", avoid: "피하기" };
+  const plus = (v) => (v > 0 ? `+${pt(v)}` : v < 0 ? `−${pt(-v)}` : "0");
+  function mixHtml(p) {
+    const M = DATA.meta.config.strategy.selection.ai, a = p.ai, step = DATA.meta.config.strategy.ai_picks.part_step;
+    if (!M || !isNum(p.base)) return "";
+    const L = a ? [["AI의 결론", AI_ACT[a.act] || "", pt(a.base)], ...AI.PARTS.filter(([k]) => a.grades[k]).map(([k, l]) => [l, `5점 중 ${a.grades[k]}점`, plus((a.grades[k] - 3) * step)]), ["독립 검토", "", plus(a.add.review)], ["근거의 질", "", plus(a.add.evidence)]] : [];
+    return `<dl class="mix"><div><dt>기본점수</dt><dd>${pt(p.base)}점</dd></div><div><dt>AI 점수${a ? "" : " <em>아직 조사하지 않음</em>"}</dt><dd>${pt(a ? a.score : M.blank)}점</dd></div>
+      ${L.map(([l, x, v]) => `<div class="in"><dt>${l}${x ? ` <em>${x}</em>` : ""}</dt><dd>${v}</dd></div>`).join("")}
+      <div class="sum"><dt>점수 <em>${M.weight === 0.5 ? "둘의 평균" : `AI ${Math.round(M.weight * 100)}%`}</em></dt><dd>${pt(p.score)}점</dd></div></dl>`;
   }
 
   // 점수를 깎는 조건마다 이 종목이 벗어나 깎인 점수(collector/thesis.py 의 process). 마지막 줄은 담는 기준 점수
-  const condHtml = (rows, held) => (!(rows || []).length ? "" : `<div class="card sec" style="margin-top:12px"><h2>점수를 깎는 조건 <span class="muted">${held ? "AI 추천은 점수와 상관없이 먼저 담습니다" : "벗어나도 빼지 않고, 벗어난 만큼만 깎습니다"}</span></h2>
+  const condHtml = (rows) => (!(rows || []).length ? "" : `<div class="card sec" style="margin-top:12px"><h2>점수에 걸린 조건 <span class="muted">벗어나도 빼지 않고, 벗어난 만큼만 깎습니다</span></h2>
       <div class="proc" style="--n:${rows.length}">${rows.map((p) => `<div class="pstep ${p.ok ? "ok" : "no"}"><div class="pn">${p.ok ? "✓" : p.pts ? `−${pt(p.pts)}점` : "✕"} ${esc(p.name)}</div><div class="tiny">${esc(p.note || "")}</div></div>`).join("")}</div></div>`);
 
   // ------------------------------------------------------------ 기본형의 한 줄: AI 가 고른 종목도 점수로 고른 종목도 같은 점수표의 점수와 순위를 보여 준다
@@ -465,10 +476,10 @@
   // x: 담은 종목(비중·색). 없으면 아직 담지 않은 추천. p: AI 추천이면 조사한 내용
   function holdRow(x, p) {
     const { code, name, market } = x || p, isUS = market === "US", s = (isUS ? usStock(code) : krStock(code)) || {}, k = s.pick || {}, pl = s.plan || {}, t = s.thesis || {}, M = isUS ? usd : won;
-    const port = DATA.meta.portfolio, need = port.rules.min_score, pts = isNum(k.score) ? `${k.score.toFixed(0)}점` : "", rank = s._all ? `${n0(s._all)}위` : "";
+    const port = DATA.meta.portfolio, pts = isNum(k.score) ? `${k.score.toFixed(0)}점` : "", rank = s._all ? `${n0(s._all)}위` : "";
     return `<details class="hold ${p ? "ai" : ""}" data-c="${esc(code)}" ${state.open.has(code) ? "open" : ""}><summary data-k="c${esc(code)}">
         <i class="dot" style="background:${x ? x.color : "#4a4f5b"}"></i>
-        <span class="hn"><b>${esc(name)}</b><em>${flag(market)}${p ? aiTag(s) || '<i class="mk ai">AI 추천</i>' : ""}${esc((x || s).sector || "")} · 시총 ${isUS ? bigUsd(s.mcap_usd) : eok(s.mcap_eok)}</em></span>
+        <span class="hn"><b>${esc(name)}</b><em>${flag(market)}${aiTag(s) || (p ? '<i class="mk ai">AI 추천</i>' : "")}${esc((x || s).sector || "")} · 시총 ${isUS ? bigUsd(s.mcap_usd) : eok(s.mcap_eok)}</em></span>
         <span class="hw"><span class="ps">${pts}</span><span>${rank}</span>${p ? `<span>${AI.CONV[p.conviction] || ""}</span>` : pickLine(k)}</span>
         <span class="hp"><b>${isUS ? usd(s.price) : n0(s.price)}</b><em>${sgn(s.change_pct, 2)}</em></span>
         ${x ? `<span class="hpct">${x.pct.toFixed(1)}%</span>` : '<span class="hpct wait">대기</span>'}
@@ -478,9 +489,9 @@
           <div><div class="box-t">걱정</div><p>${esc(p.worry)}</p></div>`
         : `<div><div class="box-t">왜 담았나</div>${li((t.ideas || []).slice(0, 3), "뚜렷한 근거가 데이터상 부족합니다.")}</div>
           <div><div class="box-t">조심할 점</div>${li((t.risks || []).slice(0, 2), "데이터상 큰 신호 없음")}</div>`}
-          <div><div class="box-t">${pts || "점수"}${rank ? ` · 점수표 ${rank}` : ""}</div>${pickBars(s.pick)}${x && p && k.score < need ? `<p class="muted">${need}점이 안 돼 점수만으로는 담지 않을 종목입니다. AI가 조사한 내용을 보고 담았습니다.</p>` : ""}</div></div>
+          <div><div class="box-t">${pts || "점수"}${rank ? ` · 점수표 ${rank}` : ""}</div>${pickBars(s.pick)}</div></div>
         <div class="hplan">${x ? `<span>1차 매수 <b>${M(pl.entry1)}</b></span><span>손절 <b class="down">${M(pl.stop)}</b></span>${goal(s, scoreOf(s), M)}` : ""}
-          <span class="go">${p ? `<a href="#/ai/${esc(port.ai.id)}/${esc(code)}">보고서와 출처</a>` : ""}<a href="${stockLink(market, code)}">${p ? "차트와 재무" : "자세히 보기"} →</a></span></div>
+          <span class="go">${k.ai || p ? `<a href="#/ai/${esc(k.ai ? k.ai.id : port.ai.id)}/${esc(code)}">보고서와 출처</a>` : ""}<a href="${stockLink(market, code)}">${p ? "차트와 재무" : "자세히 보기"} →</a></span></div>
       </div></details>`;
   }
   const reached = (sc) => isNum(sc.upside_pct) && sc.upside_pct <= 0;      // 10% 깎은 목표가보다 이미 비쌈
@@ -502,10 +513,10 @@
 
     const at = (x) => ((x.market === "US" ? usStock(x.code) : krStock(x.code)) || {})._all || 1e9;
     P.sort((a, b) => b.pct - a.pct || at(a) - at(b));      // 비중이 같으면 점수표 순서
-    const used = port.ai || { picks: [] }, wait = used.picks.filter((p) => !p.weight), nAI = P.filter((x) => x.bucket === AI_SEAT).length;
+    const used = port.ai || { picks: [] }, wait = used.picks.filter((p) => !p.weight), nAI = P.filter((x) => ((x.market === "US" ? usStock(x.code) : krStock(x.code)) || {}).pick?.ai).length;
     const hold = P.map((x) => holdRow(x, x.bucket === AI_SEAT ? used.picks.find((p) => p.code === x.code) : null)).join("")
       + (wait.length ? `<div class="hgrp"><b>아직 담지 않은 AI 추천</b></div>${wait.map((p) => holdRow(null, p)).join("")}` : "");
-    const lead = nAI ? `AI 추천 ${nAI}종목을 먼저 담고 ${P.length > nAI ? `남은 ${P.length - nAI}자리는 점수가 높은 순서로 채웠습니다` : "자리가 다 찼습니다"}. 점수는 모두 같은 기준입니다. <a href="#/ai/${esc(used.id)}">AI 조사 내용 보기</a>` : "점수표에서 점수가 높은 순서로 담았습니다.";
+    const lead = nAI ? `점수가 높은 순서로 담았습니다. 점수는 숫자로 잰 기본점수와 AI가 조사한 점수를 반반 섞은 것입니다. ${P.length}종목 중 ${nAI}종목은 AI가 조사했습니다.${used.id ? ` <a href="#/ai/${esc(used.id)}">AI 조사 내용 보기</a>` : ""}` : "점수표에서 점수가 높은 순서로 담았습니다.";
 
     return `<section class="home"><div class="home-h"><h1>기본형 포트폴리오</h1><span class="tmuted">${esc(String(m.generated_at || "").replace(" KST", ""))} 기준</span></div>
       <p class="home-sub">${lead}</p>
@@ -534,43 +545,45 @@
   // ------------------------------------------------------------ 점수표: 국내와 미국을 한 줄로 세우고 AI 의 의견을 함께 적는다
   const SHOW = 15, moreText = (on) => (on ? `${SHOW}위까지만 보기` : "50위까지 보기");
   function boardHtml(port) {
-    const all = state.open.has("board50"), parts = byWeight((port.rules || {}).weights), need = (port.rules || {}).min_score;
+    const all = state.open.has("board50"), parts = byWeight((port.rules || {}).weights);
     const twin = Object.fromEntries([...(port.log || []), ...((port.us || {}).log || [])].filter((e) => e.status === "out" && /그룹/.test(e.why)).map((e) => [e.code, e.why]));
     const keep = ({ s }) => s.weight_pct > 0 || [AI_SEAT, AI_WAIT].includes(scoreOf(s).grade_label);
     const row = (x, i) => {
-      const { s, market } = x, k = s.pick, ai = byAI(s), mine = s.bucket === AI_SEAT;
-      const why = [...cutLine(k), ai && !mine ? scoreOf(s).why : twin[s.code], mine && k.score < need ? `${need}점이 안 되지만 AI가 조사해서 고름` : ""].filter(Boolean);
+      const { s, market } = x, k = s.pick, ai = byAI(s);
+      const why = [...cutLine(k), scoreOf(s).grade === "white" && ai ? scoreOf(s).why : twin[s.code]].filter(Boolean);
       return `<a class="brow${i >= SHOW && !keep(x) ? " xr" : ""}" href="${stockLink(market, s.code)}"><span class="un">${s._all}</span>
-        <span class="hn"><b>${esc(s.name)}</b><em>${flag(market)}${aiTag(s)}${esc(s.sector)} · ${market === "US" ? bigUsd(s.mcap_usd) : eok(s.mcap_eok) + " 원"}</em>${why.length ? `<em class="bw">${esc(why.join(" · "))}</em>` : ""}</span>
-        ${parts.map(([p]) => `<span class="bp ${k[p] >= 70 ? "pg" : k[p] <= 30 ? "pb" : ""}">${k[p]}</span>`).join("")}<b>${k.score.toFixed(0)}</b><span class="bh">${s.weight_pct > 0 ? s.weight_pct.toFixed(1) + "%" : "-"}</span></a>`;
+        <span class="hn"><b>${esc(s.name)}</b><em>${flag(market)}${aiTag(s)}${esc(s.sector)} · ${market === "US" ? bigUsd(s.mcap_usd) : eok(s.mcap_eok) + " 원"}</em><em class="bm">기본 ${k.base?.toFixed(0) ?? "-"} · AI ${k.ai ? k.ai.score.toFixed(0) : "조사 전"}</em>${why.length ? `<em class="bw">${esc(why.join(" · "))}</em>` : ""}</span>
+        ${parts.map(([p]) => `<span class="bp bq ${k[p] >= 70 ? "pg" : k[p] <= 30 ? "pb" : ""}">${k[p]}</span>`).join("")}<span class="bp">${k.base?.toFixed(0) ?? "-"}</span><span class="bp">${k.ai ? k.ai.score.toFixed(0) : "-"}</span><b>${k.score.toFixed(0)}</b><span class="bh">${s.weight_pct > 0 ? s.weight_pct.toFixed(1) + "%" : "-"}</span></a>`;
     };
-    return `<div class="board ${all ? "all" : ""}"><div class="brow cap"><span>순위</span><span>종목</span>${parts.map(([, l]) => `<span class="bp">${l}</span>`).join("")}<span>점수</span><span>기본형</span></div>
+    return `<div class="board ${all ? "all" : ""}"><div class="brow cap"><span>순위</span><span>종목</span>${parts.map(([, l]) => `<span class="bp bq">${l}</span>`).join("")}<span class="bp">기본점수</span><span class="bp">AI 점수</span><span>점수</span><span>기본형</span></div>
         ${BOARD.map((x, i) => (i < 50 || keep(x) ? row(x, i) : "")).join("")}</div>
       <div class="morebar"><button class="chip" data-more>${moreText(all)}</button><a class="chip" href="#/rank">국내 전체</a><a class="chip" href="#/rank/us">미국 전체</a></div>
-      <p class="tiny muted" style="margin:10px 2px 0">기본형 칸이 빈 종목은 점수가 더 높은 종목으로 자리가 찼거나, 이름 아래에 적은 이유로 담지 않은 것입니다. AI도 이 표 위에서부터 조사합니다. <a href="#/ai?new">다음에 조사할 종목 보기</a></p>`;
+      <p class="tiny muted" style="margin:10px 2px 0">기본형 칸이 빈 종목은 점수가 더 높은 종목으로 자리가 찼거나, 이름 아래에 적은 이유로 담지 않은 것입니다. AI 점수가 빈 종목은 아직 조사하지 않아 ${DATA.meta.config.strategy.selection.ai?.blank ?? 50}점으로 셈했고, 이 표 위에서부터 차례로 조사합니다. <a href="#/ai?new">다음에 조사할 종목 보기</a></p>`;
   }
 
-  function rulesHtml(port, nAI) {
-    const R = port.rules || {}, U = (port.us || {}).rules || {}, K = R.minus || {}, us = (U.minus || {}).size, S = DATA.meta.config.strategy.ai_picks.seats, n = (m) => n0(BOARD.filter((x) => x.market === m).length);
-    const room = (port.allocation || []).filter((a) => !["short_bond", "gov_bond", "cash"].includes(a.key)).reduce((q, a) => q + a.pct, 0), pc = (k) => +(room / R.core_size * S[k]).toFixed(1) + "%";
+  function rulesHtml(port) {
+    const R = port.rules || {}, U = (port.us || {}).rules || {}, K = R.minus || {}, us = (U.minus || {}).size, C = DATA.meta.config.strategy, P = C.ai_picks, M = C.selection.ai || { weight: 0, blank: 50 }, F = C.selection.flow, n = (m) => n0(BOARD.filter((x) => x.market === m).length);
     const steps = [
-      ["1. 후보", `국내 시총 ${eok(DATA.meta.universe.filters.min_mcap_eok)} 원 이상 ${n("KR")}종목${U.pool_n ? `, 미국 시총 ${U.min_mcap_busd * 10}억 달러 이상 ${n("US")}종목` : ""}. AI가 고른 종목도 이 안에서 같이 잽니다.`],
-      ["2. 점수", `${weightLine(R.weights)}. 큰 회사끼리 세운 줄에서 어디쯤인지가 점수이고, 작은 회사는 그 줄에 끼워 넣어 잽니다.`],
-      ["3. 깎는 점수", "조건에 안 맞아도 빼지 않습니다. 벗어난 만큼만 점수를 깎습니다. 깎는 기준은 아래 표에 있습니다."],
-      ["4. AI 추천 먼저", `AI가 '나눠서 사기'로 고른 종목은 확신이 높으면 전체의 ${pc("high")}, 보통이면 ${pc("mid")}, 낮으면 ${pc("low")}를 담습니다. 조사한 지 ${(port.ai || {}).max_age_days || 90}일이 지나면 쓰지 않습니다.`],
-      [`5. 남은 ${R.core_size - nAI}자리는 점수 순서`, `${R.min_score}점이 안 되면 담지 않고, 같은 그룹은 한 종목만 담습니다.${R.focus ? ` 점수가 ${R.focus.temperature}점 앞설 때마다 비중이 약 2.7배가 됩니다.` : ""} AI가 기다리기로 했거나 조사하고 뺀 종목은 건너뜁니다.`],
-      ["6. AI가 조사하는 순서", "점수표 위에서부터 차례로 조사하고, 지난 추천도 다시 봅니다. 그래서 작은 회사도 점수가 높으면 조사 대상이 됩니다."],
+      ["1. 후보", `국내 시총 ${eok(DATA.meta.universe.filters.min_mcap_eok)} 원 이상 ${n("KR")}종목${U.pool_n ? `, 미국 시총 ${U.min_mcap_busd * 10}억 달러 이상 ${n("US")}종목` : ""}입니다.`],
+      ["2. 기본점수", `${weightLine(R.weights)}. 숫자로만 계산합니다. 큰 회사끼리 세운 줄에서 어디쯤인지가 점수이고, 작은 회사는 그 줄에 끼워 넣어 잰 뒤 크기만큼 깎습니다.`],
+      ["3. AI 점수", `AI가 실적 발표와 뉴스를 찾아 읽고 낸 결론을 점수로 바꿉니다. 조사하지 않은 종목은 ${M.blank}점으로 둡니다. 조사한 지 ${P.max_age_days}일이 지나도 ${M.blank}점으로 돌아갑니다.`],
+      ["4. 점수", M.weight === 0.5 ? "기본점수와 AI 점수를 반반 섞습니다. 화면의 순위와 포트폴리오가 모두 이 점수 하나를 씁니다." : `기본점수에 AI 점수를 ${Math.round(M.weight * 100)}% 섞습니다.`],
+      ["5. 담는 순서", `점수가 높은 순서로 ${R.core_size}종목까지 담습니다. ${R.min_score}점이 안 되면 담지 않고, 같은 그룹은 한 종목만 담습니다.${R.focus ? ` 점수가 ${R.focus.temperature}점 앞설 때마다 비중이 약 2.7배가 되고, ${R.focus.min_pct}%가 안 되는 몫은 담지 않습니다.` : ""} AI가 기다리기나 피하기로 했거나 조사하고 뺀 종목은 건너뜁니다.`],
+      ["6. AI가 조사하는 순서", "아직 조사하지 않은 종목을 점수표 위에서부터 차례로 조사하고, 지난 추천도 다시 봅니다."],
     ];
-    const rows = [
-      K.size && ["작은 회사", `시총이 국내 ${eok(K.size.big)} 원${us ? `, 미국 ${us.big}억 달러` : ""}보다 작으면, 절반으로 작아질 때마다 ${K.size.per}점 (최대 ${K.size.max}점)`],
-      K.value && ["비싼 가격", `가치 점수가 ${K.value.need}점보다 낮으면 모자란 만큼. 국내만 봅니다. 미국은 과거 자료에서 이렇게 하면 수익이 오히려 줄었습니다`],
-      K.target && ["목표가", `10% 깎은 목표가까지 ${K.target.need}%도 안 남았으면, 모자란 1%마다 ${K.target.per}점 (최대 ${K.target.max}점)`],
-      K.trend && ["꺾인 주가", `200일 평균보다 1% 낮을 때마다 ${K.trend.per}점 (최대 ${K.trend.max}점)`],
-    ].filter(Boolean);
+    const B = P.base, rows = [
+      K.size && ["작은 회사", `시총이 국내 ${eok(K.size.big)} 원${us ? `, 미국 ${us.big}억 달러` : ""}보다 작으면, 절반으로 작아질 때마다 기본점수에서 ${K.size.per}점을 깎습니다(최대 ${K.size.max}점). 다른 이유로는 깎지 않습니다`],
+    ].filter(Boolean), ai = [
+      ["AI의 결론", `추천은 확신이 높으면 ${B.high}, 보통 ${B.mid}, 낮으면 ${B.low}점. 사도 됨 ${B.buy}점, 기다리기와 추천에서 뺀 종목 ${B.wait}점, 피하기 ${B.avoid}점에서 시작합니다`],
+      ["네 항목", `실적 전망 · 가격 부담 · 위험 · 앞으로의 일정을 1~5점으로 매깁니다. 3점이 보통이고 높을수록 좋은 쪽입니다. 1점 벗어날 때마다 ${P.part_step}점을 더하거나 뺍니다`],
+      ["독립 검토", `독립 검토가 찬성하면 ${plus(P.review.support)}점, 반대하면 ${plus(P.review.oppose)}점`],
+      ["근거의 질", `회사 발표와 공시로 확인된 것이 많으면 ${plus(P.evidence.good)}점, 확인되지 않은 것이 많으면 ${plus(P.evidence.weak)}점`],
+    ];
     return `<ol class="steps4 six">${steps.map(([t, d]) => `<li><b>${t}</b><span>${esc(d)}</span></li>`).join("")}</ol>
-      ${rows.length ? `<div class="memo-t" style="margin:22px 0 10px">깎는 점수</div><dl class="ai-dl wide">${rows.map(([t, d]) => `<dt>${t}</dt><dd>${esc(d)}</dd>`).join("")}</dl>` : ""}
-      <div class="memo-t" style="margin:22px 0 10px">항목마다 보는 것</div><dl class="ai-dl wide"><dt>성장</dt><dd>국내는 증권사 이익 전망과 최근 실적·수주, 미국은 최근 분기 매출과 다음 해 매출·이익 전망</dd><dt>추세</dt><dd>최근 한 달을 뺀 1년 수익률과 최근 석 달 수익률</dd><dt>퀄리티</dt><dd>재무 점검표(대가 기준, F-스코어)와 자기자본이익률</dd><dt>가치</dt><dd>이익·자산·현금흐름에 비한 가격과 목표가까지 남은 폭</dd><dt>안정성</dt><dd>주가가 덜 흔들리는 정도</dd></dl>
-      <p class="tiny muted" style="margin:16px 2px 0">자료가 없는 항목은 30점으로 봅니다. 국내와 미국은 각각 자기 시장의 큰 회사와 견준 점수라, 국내 80점과 미국 80점이 똑같은 뜻은 아닙니다. 점수는 숫자로만 계산해서 업황 전망이나 뉴스는 들어 있지 않습니다.</p>`;
+      ${rows.length ? `<div class="memo-t" style="margin:22px 0 10px">기본점수에서 깎는 것</div><dl class="ai-dl wide">${rows.map(([t, d]) => `<dt>${t}</dt><dd>${esc(d)}</dd>`).join("")}</dl>` : ""}
+      ${P.enabled ? `<div class="memo-t" style="margin:22px 0 10px">AI 점수를 매기는 법</div><dl class="ai-dl wide">${ai.map(([t, d]) => `<dt>${t}</dt><dd>${esc(d)}</dd>`).join("")}</dl>` : ""}
+      <div class="memo-t" style="margin:22px 0 10px">기본점수의 항목마다 보는 것</div><dl class="ai-dl wide"><dt>성장</dt><dd>국내는 증권사 이익 전망과 최근 실적·수주, 미국은 최근 분기 매출과 다음 해 매출·이익 전망</dd><dt>주가 흐름</dt><dd>최근 한 달을 뺀 1년 수익률과 최근 석 달 수익률${F ? `(${Math.round(F.trend / (F.trend + F.low_vol) * 100)}%)` : ""}, 주가가 덜 흔들리는 정도${F ? `(${Math.round(F.low_vol / (F.trend + F.low_vol) * 100)}%)` : ""}</dd><dt>퀄리티</dt><dd>재무 점검표(대가 기준, F-스코어)와 자기자본이익률</dd><dt>가치</dt><dd>이익·자산·현금흐름에 비한 가격과 목표가까지 남은 폭</dd></dl>
+      <p class="tiny muted" style="margin:16px 2px 0">자료가 없는 항목은 30점으로 봅니다. 국내와 미국은 각각 자기 시장의 큰 회사와 견준 점수라, 국내 80점과 미국 80점이 똑같은 뜻은 아닙니다. 기본점수에는 업황 전망이나 뉴스가 들어 있지 않고, AI 점수에만 들어 있습니다. AI 점수의 크기는 사람이 정한 것이라 과거 자료로 확인하지 못했습니다.</p>`;
   }
 
   // ------------------------------------------------------------ 해외 순위·상세
@@ -581,7 +594,7 @@
   function renderUsRank() {
     const L = (US && US.stocks) || [];
     $app.innerHTML = `<div class="sec-h"><h2>해외 순위</h2><span class="muted small" id="uc"></span></div>${seg("us")}
-      <p class="small muted" style="margin:8px 2px 0">조건에 안 맞는 종목도 빼지 않고, 벗어난 만큼 점수를 깎아 함께 줄을 세웁니다. AI가 고른 종목도 같은 점수입니다. 가격은 달러입니다.</p>
+      <p class="small muted" style="margin:8px 2px 0">기본점수와 AI 점수를 반반 섞어 한 줄로 세웁니다. 아직 조사하지 않은 종목의 AI 점수는 가운데 값으로 둡니다. 가격은 달러입니다.</p>
       <div class="filters"><input id="uq" type="search" placeholder="종목명·티커·업종 검색">${aiChip()}</div>
       <div class="card" id="ul"></div><div class="morebar"><button class="chip" id="um">50개 더 보기</button></div>`;
     bindSeg();
@@ -631,7 +644,7 @@
     el.innerHTML = sp.length > 2 ? Viz.sparkline(sp, 320, 80) : "";
     loadUsDetail(s).then((d) => {
       if (!d || !document.body.contains(el)) return;
-      document.getElementById("ucond").innerHTML = condHtml(d.process, s.bucket === AI_SEAT);
+      document.getElementById("ucond").innerHTML = condHtml(d.process);
       const C = d.chart || [];
       if (C.length > 60) {
         const ma = (i, n) => (i >= n - 1 ? C.slice(i - n + 1, i + 1).reduce((a, r) => a + r[4], 0) / n : null);
@@ -714,7 +727,7 @@
     const clubN = DATA.stocks.filter((s) => s.club).length;
     $app.innerHTML = `
       <div class="sec-h" id="all"><h2>국내 순위</h2><span class="muted small" id="count"></span></div>${seg("kr")}
-      <p class="small muted" style="margin:8px 2px 0">조건에 안 맞는 종목도 빼지 않고, 벗어난 만큼 점수를 깎아 함께 줄을 세웁니다. AI가 고른 종목도 같은 점수입니다. ${weightLine(SEL.weights)}.</p>
+      <p class="small muted" style="margin:8px 2px 0">기본점수(${weightLine(SEL.weights)})와 AI 점수를 반반 섞어 한 줄로 세웁니다. 아직 조사하지 않은 종목의 AI 점수는 가운데 값으로 둡니다.</p>
       <div class="filters">
         <input id="q" type="search" placeholder="종목명·코드·업종 검색" value="${esc(state.q)}">
         <select id="sector"><option value="">업종 전체</option>${sectors.map((s) => `<option ${s === state.sector ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
@@ -823,7 +836,7 @@
         <div style="padding:0 24px 22px;margin-top:-10px">${AI.badgeFor(s.code)}</div>
       </div>
       ${priceMapHtml(s)}
-      ${condHtml(s.process, s.bucket === AI_SEAT)}
+      ${condHtml(s.process)}
 
       <div class="boxes big">
         <section class="box"><div class="box-t">🏢 어떤 회사?</div>
@@ -841,7 +854,7 @@
             ${dil.events.slice(0, 6).map((e) => `<tr><td><a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${esc(e.rcept_no)}" target="_blank" rel="noopener">${esc(e.date)}</a></td><td>${esc(e.type)}</td><td>${p1(e.pct_of_shares)}</td></tr>`).join("")}</tbody></table>` : ""}</section>
         <section class="box"><div class="box-t">📊 점수 구성 <span class="muted tiny">시총 1조 이상 종목과 비교한 순위 점수</span></div>
           <div class="scoreviz"><div class="gwrap">${Viz.gauge(sc.total, 150, { green: "#2fca73", yellow: "#ffc342", white: "#9aa1ad", red: "#ff6b6b" }[sc.grade])}</div>
-            <div><div class="pbars">${byWeight(W).map(([k, l]) => `<div><span>${l} <em>×${W[k]}</em></span><i><u style="width:${s.pick?.[k] ?? 0}%;background:${barCol(s.pick?.[k])}"></u></i><b>${s.pick?.[k] ?? "-"}</b></div>`).join("")}</div>${cuts(s.pick)}</div></div>
+            <div><div class="pbars">${byWeight(W).map(([k, l]) => `<div><span>${l} <em>×${W[k]}</em></span><i><u style="width:${s.pick?.[k] ?? 0}%;background:${barCol(s.pick?.[k])}"></u></i><b>${s.pick?.[k] ?? "-"}</b></div>`).join("")}</div>${cuts(s.pick)}${s.pick ? mixHtml(s.pick) : ""}</div></div>
           <div class="tiny muted" style="margin-top:8px">100이면 가장 좋은 쪽입니다. 성장에는 이익 전망(${isNum(c.growth?.score) ? c.growth.score.toFixed(0) : "자료 없음"})과 최근 실적·수주(${isNum(c.alpha?.score) ? c.alpha.score.toFixed(0) : "자료 없음"})가 들어갑니다. 자료가 없는 항목은 30점으로 봅니다.</div></section>
       </div>
 
@@ -1330,7 +1343,7 @@
         ${order.map((k) => row(nm(k), V[k], k === "now" ? "hl" : "")).join("")}${row(B.name, B, "bm")}</tbody></table></div>
       <p class="tiny muted" style="margin:6px 2px 0">작은 숫자는 시작 달을 바꿔 가며 돌렸을 때의 최저~최고입니다. 폭이 넓으면 실력보다 운의 영향이 큽니다.</p>
       ${V.hold?.beat ? `<p class="small muted" style="margin:10px 2px 0">2017~2019년 사이 아무 달에나 골라 그대로 뒀다면 ${V.hold.beat[1]}번 중 ${V.hold.beat[0]}번은 매달 갈아탄 쪽보다 나았습니다(연 ${V.hold.range[0].toFixed(0)}~${V.hold.range[1].toFixed(0)}%, 가운데 ${V.hold.median.toFixed(0)}%).</p>` : ""}
-      ${old ? "" : minusHtml(V, row, us) + studyHtml(bt, us)}
+      ${old ? "" : minusHtml(V, row) + studyHtml(bt, us)}
       ${us && bt.big ? bigHtml(bt.big) : ""}
       ${H ? `<details class="smore"><summary>해마다 어떤 종목을 들고 있었나</summary><dl class="ai-dl wide" style="margin-top:8px">${Object.keys(H).sort().map((y) => `<dt>${y}년 말</dt><dd>${(H[y] || []).map(esc).join(", ") || "없음"}</dd>`).join("")}</dl></details>` : ""}
       ${(bt.warnings || []).length ? `<p class="tiny muted" style="margin:10px 2px">${bt.warnings.map(esc).join("<br>")}</p>` : ""}
@@ -1339,13 +1352,13 @@
         <li>과거 성과가 미래를 보장하지 않습니다.</li></ul></details></div>`;
   }
   // 점수를 깎는 기준을 바꿔 보면
-  function minusHtml(V, row, us) {
-    const K = ["now", "before", "big", "nosize", "noma", "noprice", "gate40", "nocut", "g_accel", "g_yoy"].filter((k) => V[k]), c = (k) => `연 ${V[k].stats.cagr.toFixed(1)}%`;
+  function minusHtml(V, row) {
+    const K = ["now", "before", "big", "nosize", "ma", "dear", "gate40", "g_accel", "g_yoy"].filter((k) => V[k]), c = (k) => `연 ${V[k].stats.cagr.toFixed(1)}%`;
     if (!V.big || !V.nosize) return "";
     return `<details class="smore"><summary>점수를 깎는 기준을 바꾸면 성적이 어떻게 달라지나</summary>
-      <p class="small" style="margin:6px 2px 8px">작은 회사도 담을 수 있게 하되 크기만큼 점수를 깎는 지금 방식은 ${c("now")}입니다. 큰 회사만 담으면 ${c("big")}, 크기를 아예 안 보면 ${c("nosize")}입니다.${us && V.gate40 ? ` 미국에서도 국내처럼 비싼 종목의 점수를 깎으면 ${c("gate40")}라서, 미국은 목표가까지 남은 폭만 봅니다.` : ""}</p>
+      <p class="small" style="margin:6px 2px 8px">작은 회사도 담을 수 있게 하되 크기만큼 점수를 깎는 지금 방식은 ${c("now")}입니다. 큰 회사만 담으면 ${c("big")}, 크기를 아예 안 보면 ${c("nosize")}입니다.${V.ma ? ` 200일 평균 아래인 종목까지 깎으면 ${c("ma")}입니다.` : ""}${V.dear || V.gate40 ? ` 비싼 종목까지 깎으면 ${c(V.dear ? "dear" : "gate40")}입니다.` : ""}</p>
       <div class="tblwrap"><table class="mini bt"><thead><tr><th>방식</th><th>연수익률</th><th>최대 손실</th><th>~2021</th><th>2022~</th><th>1년에 교체</th></tr></thead><tbody>${K.map((k) => row(V[k].name, V[k], k === "now" ? "hl" : "")).join("")}</tbody></table></div>
-      <p class="tiny muted" style="margin:6px 2px 0">8종목만 담은 결과라 운의 영향이 큽니다. 몇 %포인트 차이는 실력 차이로 보기 어렵습니다. 목표가로 깎는 기준은 과거의 목표가 기록이 없어 확인하지 못했습니다.</p></details>`;
+      <p class="tiny muted" style="margin:6px 2px 0">8종목만 담은 결과라 운의 영향이 큽니다. 몇 %포인트 차이는 실력 차이로 보기 어렵습니다.</p></details>`;
   }
   // 200일선 아래의 싼 종목을 사면 어땠나 (후보 전 종목을 묶음별로)
   function studyHtml(bt, us) {
@@ -1499,13 +1512,13 @@
     return all.map(([s, market, cap]) => ({ code: s.code, name: s.name, market, cap, at: at(s) })).filter((x) => x.at < 9).sort((a, b) => a.at - b.at || b.cap - a.cap);
   }
   const indexNow = (market) => { const rows = ((DATA.meta.index_series || {})[market === "US" ? "SPX" : "KOSPI"] || {}).rows || []; return rows.length ? rows[rows.length - 1][1] : null; };
-  // 지금 새로 뽑으면 AI 가 조사할 종목(research/run.py 의 up_next 와 같은 차례): 점수표 위에서부터, 같은 그룹은 하나만. 그 안에 없는 지난 추천은 따로
+  // 지금 새로 뽑으면 AI 가 조사할 종목(research/run.py 의 up_next 와 같은 차례): 아직 조사하지 않은 종목을 점수표 위에서부터, 같은 그룹은 하나만. 그 안에 없는 지난 추천은 따로
   function upNext(old) {
     const R = DATA.meta.research, seen = new Set(), top = [];
     if (!R) return null;
     BOARD.forEach(({ s, market }) => {
       const g = market === "KR" && s.group;
-      if (top.length >= R.top || R.skip.includes(s.code) || (g && seen.has(g))) return;
+      if (top.length >= R.top || s.pick.ai || R.skip.includes(s.code) || (g && seen.has(g))) return;
       top.push({ code: s.code, name: s.name, market, score: s.pick.score });
       if (g) seen.add(g);
     });

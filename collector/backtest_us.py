@@ -27,7 +27,7 @@ from .util import log, now_kst, session
 ROOT = Path(__file__).resolve().parents[1]
 BIG = ["NVDA", "AAPL", "GOOGL", "META", "TSLA", "AMZN", "MSFT"]
 POOL, LARGE, MA = 600, 300, 200                              # LARGE: 큰 회사로 보는 순위
-SHARED = ("before", "big", "nosize", "noma", "nocut")        # config 의 국내 변형 중 미국에도 똑같이 돌려 보는 것
+SHARED = ("before", "big", "nosize", "ma")        # config 의 국내 변형 중 미국에도 똑같이 돌려 보는 것
 
 
 def load(start: str, min_busd: float = 3.0, pages: int = 12, workers: int = 10):
@@ -255,18 +255,18 @@ def run(cfg: dict, out: Path, data=None, fin=None, fx=None) -> dict:
         L = pool.top(t, POOL)
         return {codes[i]: 1 / len(L) for i in L}
     S = "strategy.selection."
-    spec = [("now", "지금 방식", "매달 말 점수 상위 8종목. 200일 평균 아래로 꺾였거나 작은 회사면 빼지 않고 벗어난 만큼 점수를 깎음", mdays, lambda: chooser(), eq),
-            ("gate40", "국내처럼 비싸면 깎기", "가치가 40점에서 모자란 만큼 점수를 깎음(국내에 쓰는 기준). 미국에서는 크게 오른 종목 대부분이 늘 비싸 보인다", mdays,
-             lambda: chooser({S + "minus.value": cfg["strategy"]["selection"]["minus"]["value"]}), eq),
+    spec = [("now", "지금 방식", "매달 말 점수 상위 8종목. 작은 회사만 점수를 깎음. AI 점수는 과거에 없어 모두 가운데 값(50점)으로 둠", mdays, lambda: chooser(), eq),
+            ("gate40", "비싸면 깎음", "지금 방식에 더해 가치가 40점에서 모자란 만큼 점수를 깎음. 미국에서는 크게 오른 종목 대부분이 늘 비싸 보인다", mdays,
+             lambda: chooser({S + "minus.value": {"need": 40, "per": 1, "max": 40}}), eq),
             ("weekly", "매주 교체", "지금 방식을 매주 적용", wdays, lambda: chooser(), eq),
             ("trend", "추세만(재무 없이)", "성장·가치·퀄리티를 빼고 추세 25 : 안정성 5 로만 고름", mdays,
-             lambda: chooser({S + "weights": {"quality": 0, "value": 0, "growth": 0, "trend": 25, "low_vol": 5}}), eq),
+             lambda: chooser({S + "weights": {"quality": 0, "value": 0, "growth": 0, "flow": 30}}), eq),
             ("hold", "안 바꾸고 보유", "2017년 봄에 고른 8종목을 끝까지 보유", mdays, lambda: chooser(once=True), eq),
             ("pool", f"후보 {POOL}종목 똑같이", f"고르지 않고 그 시점 시총 상위 {POOL}종목을 같은 비중으로(비교 기준)", mdays, lambda: even, 1.0)]
     for v in bt.get("variants") or []:
-        if v["id"] in SHARED:      # 가치 기준은 국내에만 쓴다
-            sets = {k: {**x, "value": None} if k == S + "cut" else x for k, x in v["set"].items()}
-            spec.append((v["id"], v["name"], v.get("desc", "").replace("비싼 종목(가치 40점 미만), ", ""), mdays, lambda sets=sets: chooser(sets), eq))
+        if v["id"] in SHARED:      # 직전 방식도 미국에서는 가치로 깎지 않았고, 크기는 달러 기준으로 쟀다
+            sets = {k: {**x, "size": sel_["minus"]["size"], "value": None} if k == S + "minus" else x for k, x in v["set"].items()}
+            spec.append((v["id"], v["name"], v.get("desc", "").replace("비싼 종목, ", ""), mdays, lambda sets=sets: chooser(sets), eq))
     for vid, nm, keys in (("g_accel", "성장 계산: 계절 영향 뺌", ("q_rev_g", "accel")), ("g_yoy", "성장 계산: 1년 전 비교만", ("q_rev_g",))):
         spec.append((vid, nm, "지금 방식에서 분기 매출로 성장을 재는 식만 바꿈 — 결과가 계산식에 얼마나 민감한지 보려는 것", mdays, lambda keys=keys: chooser(pl=pool.other(keys)), eq))
     for vid, nm, n in (("quarterly", "분기마다 교체", 3), ("yearly", "1년마다 교체", 12)):

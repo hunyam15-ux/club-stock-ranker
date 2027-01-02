@@ -16,7 +16,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
-from . import sec_us, strategy, thesis, yahoo_us
+from . import aipicks, sec_us, strategy, thesis, yahoo_us
 from .util import get, log, now_kst, session, to_num
 
 A = "https://api.stock.naver.com"
@@ -281,6 +281,7 @@ def config_for(cfg: dict) -> dict:
 def select(recs: list[dict], cash_pct: float, cfg: dict, prev: set, prev_value: set | None = None, ai: dict | None = None) -> dict:
     """점수·등급·비중. recs 에 pick·weight_pct 가 달린다."""
     c = config_for(cfg)
+    aipicks.attach(ai, recs)
     strategy.unify(recs, c["strategy"]["selection"])
     port = strategy.portfolio_weights(recs, cash_pct, c, prev=prev, prev_value=prev_value, ai=ai)
     for e in port["log"]:

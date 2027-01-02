@@ -502,7 +502,9 @@ def main(argv=None) -> int:
         r["trend_break"] = r["gap200"] is not None and r["gap200"] < 0
         r["mom"] = cl[-21] / cl[0] - 1 if len(cl) >= 150 and cl[0] else None
         r["small"] = (r.get("mcap_eok") or 0) < cfg_sc["strategy"]["selection"]["min_mcap_eok"]
-    # 화면 점수·등급·순위 = 포트폴리오 점수. 점수는 하나만 둔다
+    # 화면 점수·등급·순위 = 포트폴리오 점수. 점수는 하나만 둔다(기본점수와 AI 점수를 섞은 것)
+    ai = aipicks.load(out_dir / "research", cfg_sc["strategy"], today)
+    aipicks.attach(ai, recs)
     strategy.unify(recs, cfg_sc["strategy"]["selection"])
     recs.sort(key=lambda r: -r["score"]["total"])
     for i, r in enumerate(recs, 1):
@@ -530,7 +532,6 @@ def main(argv=None) -> int:
         hf, seen = ROOT / "data" / "holdco.json", {r["code"] for r in recs}
         keep = {c: n for c, n in (json.loads(hf.read_text(encoding="utf-8")) if hf.exists() else {}).items() if c not in seen}
         hf.write_text(json.dumps(dict(sorted({**keep, **{r["code"]: r["name"] for r in hold}}.items())), ensure_ascii=False, indent=0), encoding="utf-8")
-    ai = aipicks.load(out_dir / "research", cfg_sc["strategy"], 100 - cash["cash_pct"], today)
     port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes, prev_value=prev_value, ai=ai)
     ov = cfg_sc.get("overseas") or {}
     usd = None
@@ -555,7 +556,7 @@ def main(argv=None) -> int:
         port["us"] = up
         picks = [r for r in recs if r["weight_pct"] > 0] + [r for r in (usd or {}).get("recs", []) if r["weight_pct"] > 0]
         cov, codes_ = strategy.risk_model(picks, cfg_sc["strategy"].get("risk_model", {}))
-        port["risk"] = {**strategy.portfolio_risk(picks, cov, codes_), "method": ("AI 추천은 확신에 따라, 나머지는 " if aipicks.seats(ai) else "") + "점수 집중형(상한 없음)"}
+        port["risk"] = {**strategy.portfolio_risk(picks, cov, codes_), "method": "점수 집중형(상한 없음)"}
         th: dict[str, float] = {}
         for r in picks:
             k = us.broad_sector(r["sector"])
@@ -569,7 +570,7 @@ def main(argv=None) -> int:
     cash["effective_cash_pct"] = round(100 - sum(r["weight_pct"] for r in recs), 1)
     cash["portfolio_size"] = len(port["core"]) + len(port["satellite"])
     both = recs + ((usd or {}).get("recs") or [])
-    port["ai"] = aipicks.settle(ai, both)
+    port["ai"] = aipicks.settle(ai, both, port["log"] + (port.get("us") or {}).get("log", []))
     aipicks.mark(ai, both)
     port["allocation"] = strategy.asset_allocation(recs, port, cash["cash_pct"], mac, cfg_sc)
     if port.get("us"):

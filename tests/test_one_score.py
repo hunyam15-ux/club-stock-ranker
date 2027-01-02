@@ -10,7 +10,7 @@ CFG = yaml.safe_load((Path(__file__).resolve().parent.parent / "config" / "scori
 SEL = CFG["strategy"]["selection"]
 # 아래 시험이 쓰는 규칙. config 의 숫자를 바꿔도 시험은 그대로여야 한다(시험이 깨지면 사이트 갱신이 멈춘다)
 MINUS = {"size": {"big": 10000, "per": 10, "max": 20}, "value": {"need": 40, "per": 1, "max": 40}, "target": {"need": 10, "per": 0.5, "max": 20}, "trend": {"per": 1, "max": 10}}
-RULE = {**SEL, "minus": MINUS, "min_score": 55, "green_score": 65, "cut": None, "value_slots": None, "focus": {"temperature": 5, "min_pct": 2}}
+RULE = {**SEL, "minus": MINUS, "ai": None, "min_score": 55, "green_score": 65, "cut": None, "value_slots": None, "focus": {"temperature": 5, "min_pct": 2}}
 MY = {**CFG, "strategy": {**CFG["strategy"], "selection": RULE}}
 
 
@@ -61,7 +61,7 @@ def test_conditions_take_points_off_instead_of_shutting_out():
     plain, by = scored({**RULE, "minus": None})[1], scored()[1]
     for c, s in by.items():
         took = sum(x["pts"] for x in s["pick"].get("minus") or [])
-        assert abs(max(0, plain[c]["pick"]["score"] - took) - s["pick"]["score"]) < 0.11, c                         # 점수 = 다섯 항목 − 깎은 점수
+        assert abs(max(0, plain[c]["pick"]["score"] - took) - s["pick"]["score"]) < 0.11, c                         # 점수 = 네 항목 − 깎은 점수
         assert s["score"]["why"].count("−") == len(s["pick"].get("minus") or []) and {k: s["pick"][k] for k in ("quality", "value", "growth")} == {k: plain[c]["pick"][k] for k in ("quality", "value", "growth")}
     assert by["over"]["score"]["grade"] in ("green", "yellow") and by["fallen"]["pick"]["minus"] == [{"k": "trend", "pts": 4, "note": "200일 평균보다 4.0% 낮음"}]
 
@@ -72,6 +72,20 @@ def test_small_companies_are_measured_on_the_same_ruler():
     by = scored()[1]
     assert all(by[c]["pick"] == s["pick"] for c, s in only_big.items())
     assert by["tiny"]["pick"]["growth"] > 95 and by["tiny"]["pick"]["minus"][0] == {"k": "size", "pts": 5.1, "note": "시총 7,000억 원(1조 원 미만)"} and by["dust"]["pick"]["minus"][0]["pts"] == 20
+
+
+def test_ai_score_is_half():
+    """점수 = 기본점수와 AI 점수의 평균. 조사하지 않은 종목의 AI 점수는 가운데 값이라, 조사를 안 했다고 유리하지 않다"""
+    plain, st = scored({**RULE, "ai": None})[1], crowd()
+    for s in st:
+        s["ai_score"] = {"score": 90, "act": "mid"} if s["code"] == "weak" else {"score": 20, "act": "wait"} if s["code"] == "star" else None
+    by = scored({**RULE, "ai": {"weight": 0.5, "blank": 50}}, st)[1]
+    for c, s in by.items():
+        k, own = s["pick"], plain[c]["pick"]["score"]
+        assert k["base"] == own and abs(k["score"] - (own + {"weak": 90, "star": 20}.get(c, 50)) / 2) < 0.11
+        assert ("ai" in k) == (c in ("weak", "star"))
+    k = by["star"]["pick"]
+    assert set(SEL["weights"]) == {"growth", "flow", "quality", "value"} and "flow" in k
 
 
 def test_blank_numbers_are_not_a_free_pass():
@@ -104,8 +118,8 @@ def test_reasons_read_well():
 
 def test_overseas_uses_the_same_rule_with_its_own_numbers():
     c = us.config_for(CFG)["strategy"]["selection"]
-    assert c["minus"]["size"]["big"] == CFG["overseas"]["big_mcap_busd"] * 10 and c["minus"]["trend"] == SEL["minus"]["trend"] and not c["minus"]["value"]
-    assert SEL["minus"]["size"]["big"] == SEL["min_mcap_eok"] and SEL["minus"]["value"]                       # 국내 설정은 그대로 남아 있다
+    assert c["minus"] == {"size": {**SEL["minus"]["size"], "big": CFG["overseas"]["big_mcap_busd"] * 10}} and c["ai"] == SEL["ai"]
+    assert SEL["minus"]["size"]["big"] == SEL["min_mcap_eok"]                       # 국내 설정은 그대로 남아 있다
     assert us.config_for({**CFG, "strategy": {**CFG["strategy"], "selection": {**SEL, "minus": None}}})["strategy"]["selection"]["minus"] is None
 
 

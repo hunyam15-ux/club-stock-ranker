@@ -29,7 +29,7 @@ def kr(code, name="한국회사", sector="기계", *, pick=None, **kw):
     return {"code": code, "name": name, "market": "코스피", "sector": sector, "price": 10000.0, "mcap_eok": 50000.0, "per": 10.0, "pbr": 1.0,
             "fwd_per": 8.0, "roe": 12.0, "div_yield": 2.0, "fscore": [6, 8], "gate": None, "group": None, "summary": ["기계를 만든다."],
             "alpha": {"q_op_yoy": 30.0, "last_q": "2026.09", "revision": 1.5, "orders": 0, "orders_pct": 0, "surprise": None, "surprise_q": None},
-            "pick": {"score": SCORE.get(code, 60), "quality": 60, "value": 60, "growth": 75, "trend": 60, "low_vol": 50, **(pick or {})},
+            "pick": {"score": SCORE.get(code, 60), "quality": 60, "value": 60, "growth": 75, "flow": 58, **(pick or {})},
             "thesis": {"ideas": [], "risks": ["변동성 높음"], "target_basis": ["현재 Forward PER 8.0배 (2026E)"]},
             "ret_1m": 1.0, "ret_3m": 5.0, "ret_6m": 9.0, "ret_12m": 20.0, "vol_annual": 40.0, "range_pos": 0.5, **kw}
 
@@ -39,7 +39,7 @@ def us(code, name="미국회사", sector="산업재", *, pick=None, **kw):
             "price_time": "2026-12-31T16:00:00", "mcap_usd": 1e11, "per": 20.0, "pbr": 5.0, "fwd_per": 15.0, "roe": 20.0, "margin": 25.0,
             "q_rev_g": 0.39, "q_g": 0.5, "fwd_rev_g": 0.2, "fwd_eps_g": 0.25, "rev90": 0.03, "n_est": 20, "fcfy": 0.04, "debt_ratio": 50.0,
             "consensus": 120.0, "cons_date": "2026-12-24", "loss": False, "pre_gate": None, "fscore": [6, 8],
-            "pick": {"score": SCORE.get(code, 60), "quality": 60, "value": 60, "growth": 75, "trend": 60, "low_vol": 50, **(pick or {})}, "thesis": {"risks": []},
+            "pick": {"score": SCORE.get(code, 60), "quality": 60, "value": 60, "growth": 75, "flow": 58, **(pick or {})}, "thesis": {"risks": []},
             "ret_1m": 1.0, "ret_3m": 5.0, "ret_6m": 9.0, "ret_12m": 20.0, "vol_annual": 30.0, **kw}
 
 
@@ -102,12 +102,14 @@ def test_research_follows_the_score_order(site):
     assert [s["code"] for s in run.in_order(stocks, one_per_group=False)][2] == "300000"
     top, again = run.up_next(stocks, [{"code": "USA"}, {"code": "USC"}, {"code": "GONE"}], 3)
     assert [s["code"] for s in top] == ["100000", "200000", "USA"] and [s["code"] for s in again] == ["USC"]        # 점수가 내려간 지난 추천은 더 조사한다
+    stocks["100000"]["pick"]["ai"] = {"score": 90}                                                                  # 이미 조사한 종목은 건너뛰고 다음 차례로
+    assert [s["code"] for s in run.up_next(stocks, [], 2)[0]] == ["200000", "USA"]
 
 
 def test_score_line_matches_the_table(site):
     s = facts.load(facts.Source(site))[0]["USA"]
     s["pick"]["minus"] = [{"k": "trend", "pts": 4.5, "note": "200일 평균보다 4.5% 낮음"}]
-    assert run.score(s) == "1위 80점 (퀄리티 60 · 가치 60 · 성장 75 · 추세 60 · 안정성 50 · 200일 평균보다 4.5% 낮음 −4.5점)" and run.score(s, False) == "1위 80점"
+    assert run.score(s) == "1위 80점 (기본점수 80점: 퀄리티 60 · 가치 60 · 성장 75 · 주가 흐름 58 · 200일 평균보다 4.5% 낮음 −4.5점)" and run.score(s, False) == "1위 80점"
 
 
 # ------------------------------------------------------------------ 근거 검사
@@ -215,7 +217,7 @@ def test_pages_are_read_once_and_kept(monkeypatch, tmp_path):
 # ------------------------------------------------------------------ 작업 폴더
 def test_answer_must_have_the_asked_shape(tmp_path):
     d, good = desk.Desk(tmp_path), {"model": "claude-opus-5-6", "separate": True, "answer": {
-        "reviews": [{"code": "MU", "hole": "약함", "missed": "환율", "reliability": 3, "stance": "support", "condition": "없음"}], "overlap": "없음"}}
+        "reviews": [{"code": "MU", "hole": "약함", "missed": "환율", "reliability": 3, "stance": "support", "condition": "없음", "grades": {k: {"n": 3, "why": "보통"} for k in ("earn", "price", "risk", "plan")}}], "overlap": "없음"}}
 
     def bad(x, **kw):
         (tmp_path / "review.json").write_text(x if isinstance(x, str) else json.dumps(x, ensure_ascii=False), encoding="utf-8-sig")    # PowerShell 처럼 BOM 을 붙여도 읽는다
@@ -274,7 +276,7 @@ def answer(folder, name, picks):
         out |= {"searches": 6, "pages": {} if key.startswith("US") else {url: {"title": "기사", "age": None}}, "answer": dossier(["sales_q"] if key.startswith("US") else [url])}
     elif stage == "review":
         out |= {"separate": True, "answer": {"overlap": "없음", "reviews": [
-            {"code": c, "hole": "약함", "missed": "환율", "reliability": 3, "stance": "support", "condition": "x"} for c in done]}}
+            {"code": c, "hole": "약함", "missed": "환율", "reliability": 3, "stance": "support", "condition": "x", "grades": {k: {"n": 3, "why": "보통"} for k in ("earn", "price", "risk", "plan")}} for c in done]}}
     else:
         old = "지난 추천: 없음" not in (folder / "decide.md").read_text(encoding="utf-8")
         out["answer"] = {"headline": "결론", "market_read": "시장", "picks": [
@@ -321,7 +323,7 @@ def test_full_run_writes_edition_and_keeps_old_ones(work):
     idx, ed = editions(w.out)
     assert [p["code"] for p in ed["picks"]] == ["USA", "000000"] and ed["made_by"] == {"models": ["claude-opus-5-6"], "searches": 30, "separate_review": True}
     assert ed["picks"][0]["unchecked"] == ["77%"] and ed["picks"][0]["web"] == [] and "77%" in w.said[-2]      # 저장하기 전에 알려 준다
-    assert ed["funnel"] == {"kr": 4, "us": 4, "top": 5, "again": 0, "deep": 5, "picks": 2}   # 초고위험형 때문에 받아 둔 작은 회사(TINY)는 세지 않는다
+    assert ed["funnel"] == {"kr": 4, "us": 4, "top": 5, "again": 0, "fresh": True, "deep": 5, "picks": 2}   # 초고위험형 때문에 받아 둔 작은 회사(TINY)는 세지 않는다
     assert [(c, s["rank"], s["score"]) for c, s in ed["stocks"].items()] == [("USA", 1, 80), ("USB", 2, 79), ("000000", 3, 78), ("000001", 4, 77), ("USD", 5, 76)]
     d = ed["stocks"]["USA"]["dossier"]
     assert len(d["bull"]) == 1 and d["bull"][0]["check"] == "data" and ed["checks"]["dropped"][0]["code"] == "USA"

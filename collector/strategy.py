@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from .aipicks import SEAT, seats
+from .aipicks import SEAT, picked
 from .scoring import GRADES
 from .util import clamp, round_sum, round_tick
 
@@ -100,7 +100,7 @@ def _pct(vals: dict, higher=True, ref: dict | None = None) -> dict:
     return {k: v if higher else 100 - v for k, v in q.items()}
 
 
-PICK_PARTS = [("quality", "퀄리티"), ("value", "가치"), ("growth", "성장"), ("trend", "추세"), ("low_vol", "안정성")]
+PICK_PARTS = [("quality", "퀄리티"), ("value", "가치"), ("growth", "성장"), ("flow", "주가 흐름")]
 BLANK = 30.0          # 자료가 없는 항목의 점수(보수적)
 
 
@@ -108,8 +108,9 @@ def pick_scores(stocks: list[dict], sel: dict) -> None:
     """종목 점수. 화면·순위·포트폴리오·AI 조사 순서가 모두 이 하나를 쓴다. 각 종목에 s["pick"] 을 단다.
     큰 회사끼리 줄을 세운 순위가 점수다. 작은 회사(small=True)는 그 줄에 끼워 넣었을 때의 자리로 잰다.
     퀄리티 = 대가 기준 충족률·F-스코어·ROE / 가치 = 이익·자산·FCF 수익률(+목표가 여력) / 성장 = 이익 전망과 최근 실적·수주 /
-    추세 = 최근 1개월을 뺀 12개월 수익률과 최근 3개월 수익률의 평균 / 안정성 = 낮은 변동성.
-    자료가 없는 항목은 30점. 마지막으로 조건을 벗어난 만큼 깎는다(checks)."""
+    주가 흐름 = 추세(최근 1개월을 뺀 12개월 수익률과 최근 3개월 수익률의 평균)와 안정성(낮은 변동성)을 sel["flow"] 의 비율로 합친 것.
+    자료가 없는 항목은 30점. 조건을 벗어난 만큼 깎으면(checks) 기본점수(base)다.
+    마지막으로 AI 점수(aipicks.attach 가 단 ai_score)를 sel["ai"]["weight"] 만큼 섞는다. 조사하지 않은 종목의 AI 점수는 가운데 값(blank)으로 둔다 → 조사를 안 했다는 이유로 순위가 오르지 않는다."""
     def inv(x):
         return 1 / x if x and x > 0 else None
 
@@ -136,7 +137,7 @@ def pick_scores(stocks: list[dict], sel: dict) -> None:
         return R
     big = [s for s in stocks if not s.get("small")] or stocks
     rest = [s for s in stocks if s.get("small")] if big is not stocks else []
-    base, W = raw(big), sel["weights"]
+    base, W, F, mix = raw(big), sel["weights"], sel.get("flow") or {"trend": 1, "low_vol": 1}, sel.get("ai")
     goal = sum(v is not None for v in base["up"].values()) * 2 >= len(big)      # 과거 자료에는 목표가 기록이 없다
     for L in (big, rest):
         P = {k: _pct(v, higher=k != "vol", ref=None if L is big else base[k]) for k, v in (base if L is big else raw(L)).items()}
@@ -148,10 +149,14 @@ def pick_scores(stocks: list[dict], sel: dict) -> None:
                 "value": mean([P["ep"].get(c), P["bp"].get(c), *([] if s.get("is_financial") else [P["fy"].get(c)]), *([P["up"].get(c)] if goal else [])]),
                 "growth": P["gr"].get(c, BLANK), "trend": mean([P["mom"].get(c), P["m3"].get(c)]), "low_vol": P["vol"].get(c, BLANK),
             }
+            part["flow"] = sum(F[k] * part[k] for k in F) / sum(F.values())
             s["pick"] = {k: round(v) for k, v in part.items()}
             minus = [{k: x[k] for k in ("k", "pts", "note")} for x in checks(s, sel) if x["pts"]]
-            tot = sum(W[k] * part[k] for k in part) / sum(W.values()) - sum(x["pts"] for x in minus)
-            s["pick"] = {"score": round(max(0.0, tot), 1), **s["pick"], **({"minus": minus} if minus else {})}
+            own = tot = max(0.0, sum(w * part[k] for k, w in W.items()) / sum(W.values()) - sum(x["pts"] for x in minus))
+            ai = s.get("ai_score") if mix else None
+            if mix:
+                tot = own * (1 - mix["weight"]) + (ai["score"] if ai else mix["blank"]) * mix["weight"]
+            s["pick"] = {"score": round(tot, 1), "base": round(own, 1), **s["pick"], **({"minus": minus} if minus else {}), **({"ai": ai} if ai else {})}
 
 
 def checks(s: dict, sel: dict) -> list[dict]:
@@ -189,7 +194,7 @@ def checks(s: dict, sel: dict) -> list[dict]:
 
 def blocked(s: dict, sel: dict) -> tuple[str, str] | None:
     """담지 않는 이유 (등급, 설명). 화면의 등급과 포트폴리오 선정이 이 함수 하나를 같이 쓴다 → '비쌈'이나 '관망'으로 표시한 종목이 담기는 일이 없다.
-    이미 담은 종목도 똑같이 본다. AI 추천 자리(aipicks.py)만 이 함수를 보지 않는다.
+    이미 담은 종목도, AI 가 추천한 종목도 똑같이 본다.
     cut 은 조건에 안 맞으면 아예 빼던 예전 방식이고, 지금은 과거 성적을 견주어 볼 때만 쓴다(config 의 backtest.variants)."""
     p, need, cut = s["pick"], sel.get("min_score", 0), sel.get("cut") or {}
     if s.get("extra") or (cut.get("small") and s.get("small")):
@@ -252,7 +257,7 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
       섹터 합계는 주식 몫의 max_sector_pct 까지(넘치면 지수 ETF로)
     - 새틀라이트가 🟢 · 총점 boost_score 이상이면 boost_ratio·boost_max_weight 까지 허용
     - 비중 ∝ 등급배수 × 총점 × (1+안전마진) ÷ 변동성, 상한으로 남는 몫은 지수 ETF
-    - ai(aipicks.load 의 결과)가 있으면 그 종목이 먼저 자리를 차지하고, 점수는 남은 자리만 채운다
+    - ai(aipicks.load 의 결과)의 out 에 있는 종목은 점수가 높아도 담지 않는다. AI 의 의견은 이미 점수에 섞여 있다
     - 왜 담았고 왜 뺐는지(log)를 함께 돌려준다"""
     sc = cfg["strategy"]
     cs = sc["core_satellite"]
@@ -272,10 +277,9 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
 
     vs = sel.get("value_slots") if pool_mode else None
     investable = 100 - cash_pct
-    ai_w, ai_out = seats(ai), (ai or {}).get("out", {})
-    mine = [s for s in stocks if s["code"] in ai_w and s.get("price")]
+    ai_out = (ai or {}).get("out", {})
     fo = sel.get("focus")
-    main_size, room = score_seats(investable, cs["core_size"], vs, [ai_w[s["code"]] for s in mine], fo)
+    main_size, room = score_seats(investable, cs["core_size"], vs)
 
     def T(s):
         if pool_mode:
@@ -292,15 +296,13 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
     # 이미 들고 있는 종목은 hold_bonus 만큼 유리하게(매일 종목이 바뀌는 회전율을 줄인다 — 백테스트로 검증)
     eff = {s["code"]: T(s) + (hb if s["code"] in prev else 0) for s in elig}
     elig.sort(key=lambda s: -eff[s["code"]])
-    core, sat, log = [], [], [entry(s, status="in", bucket=SEAT, why="AI 추천") for s in mine]
-    groups: dict[str, str] = {e["group"]: e["name"] for e in log}
+    core, sat, log = [], [], []
+    groups: dict[str, str] = {}
     sec_n: dict[str, int] = {}
     skipped = 0
     for s in elig:
         if len(core) >= main_size and len(sat) >= cs["satellite_size"] and (skipped >= 6 or len(log) >= 16):
             break
-        if s["code"] in ai_w:
-            continue
         big = (s.get("mcap_eok") or 0) >= cs["core_min_mcap_eok"]
         bucket = "코어" if big else "새틀라이트"
         nm = s.get("name") or s["code"]
@@ -320,7 +322,7 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
         elif sec_n.get(sec, 0) >= max_sec:
             why = f"{sec} 섹터는 이미 {max_sec}종목 — 섹터 쏠림 방지"
         elif bucket == "코어" and len(core) >= main_size:
-            why = f"점수가 더 높은 {'' if fo else '코어 '}{main_size}종목으로 이미 참" if main_size else "AI 추천으로 자리가 다 참"
+            why = f"점수가 더 높은 {'' if fo else '코어 '}{main_size}종목으로 이미 참"
         elif bucket == "새틀라이트" and len(sat) >= cs["satellite_size"]:
             why = f"점수가 더 높은 새틀라이트 {cs['satellite_size']}종목으로 이미 참"
         if why:
@@ -384,9 +386,10 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
             e = entry(s)
             log.append(e)
         e.update(status="in", bucket="가치주", why=f"가치주 자리 — 가치 점수 {s['pick']['value']} (200일 평균은 보지 않음)")
-    for s in mine:
-        s["weight_pct"], s["bucket"] = ai_w[s["code"]], SEAT
-    core += vals + mine
+    core += vals
+    for s in core + sat:
+        if pool_mode and picked(s):       # 담는 방법은 같고, 화면에 AI 추천이라고 적으려는 것
+            s["bucket"] = SEAT
 
     # 섹터 합계 상한(주식 몫 대비)
     sec_cap = investable * dv.get("max_sector_pct", 100) / 100
@@ -445,11 +448,10 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
                       "weights": sel.get("weights"), "pool_n": len(elig)}}
 
 
-def score_seats(investable: float, size: int, vs: dict | None, ai: list[float], fo: dict | None) -> tuple[int, float]:
-    """점수로 채울 자리 수와 그 비중의 합: 정원에서 가치주 자리와 AI 추천(ai = 각 비중)을 뺀 나머지"""
+def score_seats(investable: float, size: int, vs: dict | None) -> tuple[int, float]:
+    """점수로 채울 자리 수와 그 비중의 합: 정원에서 가치주 자리를 뺀 나머지"""
     n = size - (vs["n"] if vs else 0)
-    room = investable * n / size - sum(ai)
-    return (n - len(ai), room) if n > len(ai) and room >= (fo or {}).get("min_pct", 0) else (0, 0.0)
+    return n, investable * n / size
 
 
 def focus_weights(scores: dict[str, float], budget: float, fo: dict) -> dict[str, float]:
@@ -471,14 +473,13 @@ def focus_weights(scores: dict[str, float], budget: float, fo: dict) -> dict[str
 
 def merge_focus(port: dict, kr: list[dict], up: dict, us_: list[dict], investable: float, cfg: dict, prev: set) -> None:
     """국내·해외 후보를 한 줄로 세워 상위 종목만, 점수대로 비중을 다시 매긴다. port·up 과 각 종목을 고친다.
-    가치주 자리(value_slots)는 시장마다 하나씩(모자라면 다른 시장에서) 같은 비중으로 채운다. AI 추천 자리의 비중은 그대로 둔다."""
+    가치주 자리(value_slots)는 시장마다 하나씩(모자라면 다른 시장에서) 같은 비중으로 채운다."""
     sel, hb = cfg["strategy"]["selection"], cfg["strategy"].get("hold_bonus", 0)
     fo, size, vs = sel["focus"], cfg["strategy"]["core_satellite"]["core_size"], sel.get("value_slots")
     held = [(m, s) for m, L in (("KR", kr), ("US", us_)) for s in L if s.get("weight_pct")]
-    mine = {s["code"]: s["weight_pct"] for _, s in held if s.get("bucket") == SEAT}
-    main, room = score_seats(investable, size, vs, list(mine.values()), fo)
-    cand = sorted((x for x in held if x[1].get("bucket") not in ("가치주", SEAT)), key=lambda x: -(x[1]["pick"]["score"] + (hb if x[1]["code"] in prev else 0)))
-    full = min(1.0, len(cand) / main) if main else 1.0
+    main, room = score_seats(investable, size, vs)
+    cand = sorted((x for x in held if x[1].get("bucket") != "가치주"), key=lambda x: -(x[1]["pick"]["score"] + (hb if x[1]["code"] in prev else 0)))
+    full = min(1.0, len(cand) / main)
     fw = focus_weights({s["code"]: s["pick"]["score"] for _, s in cand[:main]}, room * full, fo)
     vals = []
     if vs:
@@ -487,7 +488,7 @@ def merge_focus(port: dict, kr: list[dict], up: dict, us_: list[dict], investabl
             for m in ("KR", "US"):
                 if q[m] and len(vals) < vs["n"]:
                     vals.append(q[m].pop(0))
-    fw.update({c: investable / size for c in vals} | mine)
+    fw.update({c: investable / size for c in vals})
     fw = round_sum(fw)
     top = {s["code"] for _, s in cand[:main]}
     for (m, s) in held:
@@ -502,7 +503,7 @@ def merge_focus(port: dict, kr: list[dict], up: dict, us_: list[dict], investabl
         val = s.get("bucket") == "가치주"
         s["bucket"], s["weight_why"] = None, None
         e.pop("weight_pct", None)
-        e.update(status="out", why="가치주 자리가 더 싼 종목으로 참" if val else "AI 추천으로 자리가 다 참" if not main
+        e.update(status="out", why="가치주 자리가 더 싼 종목으로 참" if val
                  else f"국내·해외를 합친 상위 {main}종목에 들지 못함" if s["code"] not in top else f"점수 차이로 비중이 {fo['min_pct']}% 미만")
         p["core"] = [c for c in p["core"] if c != s["code"]]
     for p, L in ((port, kr), (up, us_)):

@@ -73,6 +73,11 @@ REVIEW = """당신은 조사에 참여하지 않은 독립 검토자입니다. �
 - reliability: 근거의 질 1~5. 5 회사 발표·공시로 대부분 확인됨, 3 언론 보도 위주, 1 확인되지 않은 주장 위주.
 - stance: support 찬성, conditional 조건부, oppose 반대.
 - condition: 조건부라면 그 조건, 아니면 그렇게 본 이유 한 문장.
+- grades: 네 항목을 1~5점으로 매깁니다. 3점이 보통이고 높을수록 사기 좋은 쪽입니다. 사이트의 점수에 그대로 들어가므로, 결론에 맞추지 말고 조사서에 적힌 사실만 보고 항목마다 따로 매깁니다. why 에는 그렇게 본 사실을 한 문장으로, 쉬운 말로 적습니다.
+  - earn 실적 전망: 5 이익이 크게 늘고 회사도 전망을 올림, 3 조금 늘거나 좋고 나쁜 것이 섞임, 1 이익이 크게 줄거나 적자.
+  - price 가격 부담: 5 매우 싸고 걱정이 이미 반영됨, 3 보통, 1 매우 비싸거나 좋은 일이 다 반영됨.
+  - risk 위험: 5 결론을 흔들 위험이 작음, 3 위험이 있지만 회사가 견딜 만함, 1 결론을 뒤집을 위험이 크고 가까움.
+  - plan 앞으로의 일정: 5 여섯 달 안에 주가에 좋을 일이 날짜까지 정해짐, 3 결과에 따라 갈리는 일정이거나 정해진 일정이 없음, 1 큰 나쁜 일이 예정됨.
 overlap 에는 후보들이 같은 위험 하나에 함께 흔들리는지, 그렇다면 어느 종목들인지 적습니다.
 
 """ + RULES
@@ -85,7 +90,7 @@ DECIDE = """당신은 투자위원회 의장입니다. 조사서와 독립 검�
 - 정해진 개수보다 적게 골라도 됩니다. 근거가 약하면 하나도 고르지 않아도 됩니다.
 - 독립 검토가 반대한 종목을 고르려면 why 에서 그 반론에 답해야 합니다.
 - 추천끼리 같은 위험에 몰리지 않게 합니다. 좋은 순서대로 적습니다.
-- 주제 없이 뽑은 추천은 사이트의 기본형 포트폴리오에 그대로 들어갑니다. split 종목을 conviction 에 따라(high 15%, mid 10%, low 5%) 먼저 담고, wait 종목과 조사하고도 고르지 않은 종목은 점수가 높아도 담지 않습니다. 남은 자리는 조사하지 않은 종목이 점수 순서로 채웁니다.
+- 주제 없이 뽑은 추천은 사이트의 점수에 반영됩니다. 조사한 결론은 AI 점수가 되어 숫자로만 잰 기본점수와 반반 섞이고, split 종목은 conviction 이 높을수록 점수가 높습니다(high 90, mid 80, low 60에서 시작). 포트폴리오는 그 점수 순서로 담습니다. wait 종목과 조사하고도 고르지 않은 종목은 점수가 높아도 담지 않습니다.
 
 답
 - headline: 이번 결론을 한 문장으로. 어느 회차에나 쓸 수 있는 말은 안 됩니다.
@@ -112,7 +117,8 @@ STAGES = {     # 단계: (지시문, 답 형식)
         "unknown": [str], "stance": ("buy", "wait", "avoid")}),
     "review": (REVIEW, {
         "reviews": [{"code": str, "hole": str, "missed": str, "reliability": (1, 2, 3, 4, 5),
-                     "stance": ("support", "conditional", "oppose"), "condition": str}], "overlap": str}),
+                     "stance": ("support", "conditional", "oppose"), "condition": str,
+                     "grades": {k: {"n": (1, 2, 3, 4, 5), "why": str} for k in ("earn", "price", "risk", "plan")}}], "overlap": str}),
     "decide": (DECIDE, {
         "headline": str, "market_read": str,
         "picks": [{"code": str, "one_line": str, "why": str, "worry": str, "action": ("split", "wait"), "entry": str, "horizon": str,

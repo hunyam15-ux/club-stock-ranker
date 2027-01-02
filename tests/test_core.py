@@ -9,7 +9,7 @@ from collector.util import parse_korean_amount, round_tick, to_num
 ROOT = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load((ROOT / "config" / "scoring.yaml").read_text(encoding="utf-8"))
 # 균형형 규칙(다섯 항목 균형, 재무·섹터 제한, 비중 상한)의 단위 테스트. config 의 숫자가 바뀌어도 시험은 그대로여야 한다
-CFG["strategy"]["selection"].update(weights={"quality": 30, "value": 25, "growth": 15, "trend": 20, "low_vol": 10}, minus=None, value_slots=None, focus=None, require_quality=True)
+CFG["strategy"]["selection"].update(weights={"quality": 30, "value": 25, "growth": 15, "flow": 30}, flow={"trend": 20, "low_vol": 10}, ai=None, minus=None, value_slots=None, focus=None, require_quality=True)
 CFG["strategy"]["max_weight_pct"] = 15
 CFG["strategy"]["quality_gate"]["enabled"] = True
 CFG["strategy"]["diversification"].update(max_per_sector=2, max_sector_pct=40)

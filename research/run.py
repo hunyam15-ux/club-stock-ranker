@@ -42,9 +42,9 @@ def head(ctx: dict, ask: str) -> str:
 
 
 def score(s: dict, full: bool = True) -> str:
-    """사이트의 점수표에 있는 그대로: 순위, 점수, 항목별 점수, 깎은 점수"""
+    """사이트의 점수표에 있는 그대로: 순위, 점수, 기본점수의 항목별 점수, 깎은 점수. 지난 AI 점수는 적지 않는다(다시 조사할 때 끌려가지 않게)"""
     p = s["pick"]
-    return f"{s['rank']}위 {p['score']:g}점" + (f" ({' · '.join(f'{name} {p[k]}' for k, name in PICK_PARTS)}"
+    return f"{s['rank']}위 {p['score']:g}점" + (f" (기본점수 {p.get('base', p['score']):g}점: {' · '.join(f'{name} {p[k]}' for k, name in PICK_PARTS)}"
                                                + "".join(f" · {x['note']} −{x['pts']:g}점" for x in p.get("minus") or []) + ")" if full else "")
 
 
@@ -147,8 +147,9 @@ def last_picks(out: Path, stocks: dict) -> tuple[list[dict], str]:
 
 
 def up_next(stocks: dict, old: list[dict], n: int) -> tuple[list[dict], list[dict]]:
-    """(점수 순서로 위에서부터 n종목, 그 안에 없는 지난 추천). 지난 추천은 다시 고르지 않으면 기본형에서 빠지므로 점수가 내려갔어도 다시 조사한다"""
-    top = in_order(stocks)[:n]
+    """(아직 조사하지 않은 종목을 점수 순서로 위에서부터 n종목, 그 안에 없는 지난 추천). 조사한 지 오래돼 AI 점수가 지워진 종목은 조사하지 않은 것과 같다.
+    지난 추천은 다시 고르지 않으면 기본형에서 빠지므로 점수가 내려갔어도 다시 조사한다"""
+    top = in_order({c: s for c, s in stocks.items() if not s["pick"].get("ai")})[:n]
     return top, [stocks[p["code"]] for p in old if p["code"] in stocks and all(s["code"] != p["code"] for s in top)]
 
 
@@ -167,9 +168,10 @@ def picks(desk, src, cfg, out: Path, ask: str) -> dict:
         old, old_text = last_picks(out, stocks)
         top, again = up_next(stocks, old, lim["deep_dive"])
         by = {s["code"]: s for s in top + again}
-        d, _ = desk.ask("questions", head(ctx, ask) + f"\n{old_text}\n\n조사할 {len(by)}종목: 점수 순서로 위에서부터 {len(top)}종목"
+        d, _ = desk.ask("questions", head(ctx, ask) + f"\n{old_text}\n\n조사할 {len(by)}종목: 아직 조사하지 않은 종목 가운데 점수 순서로 위에서부터 {len(top)}종목"
                         + (f"과 지난 추천 {len(again)}종목" if again else "") + "\n" + "\n".join(candidate(s, SCREEN_KEYS) for s in by.values()), also=lambda a: once(a["stocks"], by))
         chosen, n["top"], n["again"] = sorted(d["stocks"], key=lambda x: list(by).index(x["code"])), len(top), len(again)
+        n["fresh"] = True      # 화면에 "아직 조사하지 않은 종목 가운데" 라고 적는다
     why = {x["code"]: x["why"] for x in chosen}
     done, skipped = investigate(desk, src, cfg, ctx, [(by[x["code"]], x["questions"]) for x in chosen], ask)
     if len(done) < min(lim["min_dossiers"], len(chosen)) or not done:

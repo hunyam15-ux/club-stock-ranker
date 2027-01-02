@@ -1,4 +1,4 @@
-"""AI 추천이 기본형에 들어가는 규칙. 설정과 회차는 여기서 만든 것을 쓴다(실제 추천이나 설정이 바뀌어도 시험은 그대로여야 한다)"""
+"""AI 조사를 점수로 바꾸는 규칙. 설정과 회차는 여기서 만든 것을 쓴다(실제 추천이나 설정이 바뀌어도 시험은 그대로여야 한다)"""
 import copy
 import json
 from datetime import datetime
@@ -14,7 +14,8 @@ from .test_pipeline import install
 CFG = yaml.safe_load((M.ROOT / "config" / "scoring.yaml").read_text(encoding="utf-8"))
 CFG["strategy"]["core_satellite"].update(core_size=8)
 CFG["strategy"]["selection"].update(min_score=0, value_slots=None, cut=None, focus={"temperature": 5, "min_pct": 2})
-CFG["strategy"]["ai_picks"] = {"enabled": True, "seats": {"high": 1.5, "mid": 1, "low": 0.5}, "max_age_days": 90}
+RULE = {"enabled": True, "base": {"high": 90, "mid": 80, "buy": 70, "low": 60, "wait": 35, "avoid": 15}, "part_step": 3, "review": {"support": 5, "conditional": 0, "oppose": -10}, "evidence": {"good": 5, "weak": -5}, "max_age_days": 90}
+CFG["strategy"]["ai_picks"] = RULE
 TODAY = datetime(2027, 1, 20)
 
 
@@ -55,6 +56,10 @@ def picks(id, L, ask="", **kw):
     return {"id": id, "kind": "picks", "at": f"{id[:10]} 09:00 KST", "ask": ask, "picks": L, "dropped": [], "passed": [], "previous": [], "stocks": {}, **kw}
 
 
+def dossiers(*codes):
+    return {c: {"dossier": {"stance": "buy", "conclusion": f"{c} 결론"}} for c in codes}
+
+
 def study(day, code, stance):
     return {"id": f"{day}-{code}", "kind": "stock", "at": f"{day} 09:00 KST", "ask": "", "picks": [], "stocks": {code: {"dossier": {"stance": stance, "conclusion": f"{code} 결론"}}}}
 
@@ -68,101 +73,112 @@ def run(ai, kr=None, us=None):
     return w, {e["code"]: e for p in (port, up) for e in p["log"]}, port, kr, us
 
 
-def test_picks_come_first_and_scores_fill_the_rest(tmp_path):
-    f = write(tmp_path / "r", picks("2027-01-10", [pick("K11", conviction="high"), pick("U11"), pick("U10", conviction="low"), pick("K0", "wait")],
-                                    dropped=why("U0"), passed=why("K1"), previous=[{"code": "U1", "verdict": "drop", "why": "U1 이유"}, {"code": "U2", "verdict": "keep", "why": ""}]))
-    kr, us = market("K"), market("U")
-    kr[11]["score"]["grade"], us[11]["trend_break"] = "red", True            # 점수로는 못 들어오는 종목이어도 추천이면 담는다
-    w, log, port, kr, us = run(aipicks.load(f, CFG["strategy"], 80, TODAY), kr, us)
-    assert (w["K11"], w["U11"], w["U10"]) == (15, 10, 5)                       # 확신이 높을수록 자리가 크다
-    assert sorted(w) == ["K1", "K11", "K2", "K3", "U10", "U11", "U2", "U3"]   # 나머지 다섯 자리는 점수 순서. 조사하지 않고 넘긴 종목(K1)은 막지 않는다
-    assert w["K1"] > w["K2"] == w["U2"] > w["K3"]
-    for c, text in (("K0", "기다리기로 함 — 실적을 보고"), ("U0", "조사하고 뺌 — U0 이유"), ("U1", "지난 추천에서 뺌 — U1 이유")):
+def g4(*n):
+    return {k: {"n": x, "why": ""} for k, x in zip(aipicks.PARTS, n)}
+
+
+def load(f, today=TODAY, st=None):
+    return aipicks.load(f, st or CFG["strategy"], today)
+
+
+def test_report_becomes_points():
+    def p(act, review=None, grades=None):
+        return aipicks.points(act, review, grades, RULE)["score"]
+    assert [p(a) for a in ("high", "mid", "buy", "low", "wait", "avoid")] == [90, 80, 70, 60, 35, 15]      # 확신이 낮은 추천은 '사도 됨'보다 낮다
+    assert p("mid", grades=g4(3, 3, 3, 3)) == 80 and p("mid", grades=g4(5, 4, 2, 3)) == 86                 # 3점이 보통, 1점마다 3점
+    assert p("mid", {"stance": "support", "reliability": 4}) == 90 and p("mid", {"stance": "oppose", "reliability": 2}) == 65
+    assert p("high", {"stance": "support", "reliability": 5}, g4(5, 5, 5, 5)) == 100 and p("avoid", {"stance": "oppose", "reliability": 1}, g4(1, 1, 1, 1)) == 0
+
+
+def test_opinions_block_but_do_not_reserve_seats(tmp_path):
+    f = write(tmp_path / "r", picks("2027-01-10", [pick("K11", conviction="high"), pick("K0", "wait"), pick("K2")], dropped=why("U0"), passed=why("K1"),
+                                    stocks=dossiers("K11", "K0", "K2", "U0"), previous=[{"code": "U1", "verdict": "drop", "why": "U1 이유"}, {"code": "U2", "verdict": "keep", "why": ""}]),
+              study("2027-01-09", "U1", "buy"))
+    w, log, port, kr, us = run(load(f))
+    assert sorted(w) == ["K1", "K2", "K3", "K4", "U2", "U3", "U4", "U5"] or len(w) == 8 and "K11" not in w   # 추천이어도 점수가 모자라면 자리가 없다
+    assert w["K1"] > w["K2"] > w["K3"]                                        # 점수가 높을수록 비중이 크다. 조사하지 않고 넘긴 종목(K1)은 막지 않는다
+    for c, text in (("K0", "기다리기로 함 — 실적을 보고"), ("U0", "조사하고 뺌 — U0 이유")):
         assert log[c]["status"] == "out" and text in log[c]["why"]
-    assert log["K11"]["bucket"] == log["U11"]["bucket"] == aipicks.SEAT and "K11" in port["core"]
-    al = strategy.asset_allocation(kr, port, 20, None, CFG)
-    assert al[0]["pct"] == pytest.approx(sum(s["weight_pct"] for s in kr))
+
+
+def test_dropped_again_without_a_new_study(tmp_path):
+    """지난 추천을 새로 뽑을 때 뺐으면, 다시 조사하지 못했어도 옛 추천 점수를 쓰지 않는다"""
+    f = write(tmp_path / "r", picks("2027-01-05", [pick("U1")], stocks=dossiers("U1")), picks("2027-01-10", [], previous=[{"code": "U1", "verdict": "drop", "why": "U1 이유"}]))
+    ai = load(f)
+    assert ai["scores"]["U1"]["act"] == "wait" and "지난 추천에서 뺌 — U1 이유" in ai["out"]["U1"]["why"]
 
 
 def test_ai_opinion_is_written_into_the_score_table(tmp_path):
-    """AI 가 고른 종목도 점수표 안에 점수 그대로 있다. 담은 종목이 '비쌈'으로, 빼기로 한 종목이 '매수 후보'로 보이지 않게 등급 자리에 AI 의 의견을 적는다"""
-    ai = aipicks.load(write(tmp_path / "r", picks("2027-01-10", [pick("K11"), pick("K1", "wait")], dropped=why("U0"))), CFG["strategy"], 80, TODAY)
+    """담은 종목이 '관망'으로, 빼기로 한 종목이 '매수 후보'로 보이지 않게 등급 자리에 AI 의 의견을 적는다"""
+    ai = load(write(tmp_path / "r", picks("2027-01-10", [pick("K11"), pick("K3"), pick("K1", "wait")], dropped=why("U0"), stocks=dossiers("K11", "K3", "K1", "U0")), study("2027-01-11", "K4", "buy")))
     kr, us = market("K"), market("U")
-    kr[11]["score"].update(grade="red", why="비싼 편(가치 20점) −20점", reason="비싼 편(가치 20점) −20점 / 성장 90점")
-    _, _, _, kr, us = run(ai, kr, us)
+    kr[11]["score"].update(grade="white", why="55점이 안 됨")
+    for s in kr + us:
+        s["pick"]["ai"] = ai["scores"].get(s["code"])
+    w, _, _, kr, us = run(ai, kr, us)
+    seen = {p["code"]: (p["weight"], p["off"]) for p in aipicks.settle(ai, kr + us)["picks"]}
     aipicks.mark(ai, kr + us)
     by = {s["code"]: s["score"] for s in kr + us}
-    assert {c: (by[c]["grade"], by[c].get("grade_label")) for c in ("K11", "K1", "U0", "K2")} == {"K11": ("green", "AI 추천"), "K1": ("white", "AI 기다리기"), "U0": ("white", "AI가 뺌"), "K2": ("green", None)}
-    assert by["K11"]["total"] == 69 and by["U0"]["total"] == 80                                     # 점수는 바꾸지 않는다
-    assert by["K11"]["why"] == "AI가 조사해서 고름" and by["K11"]["reason"] == "AI가 조사해서 고름 / 비싼 편(가치 20점) −20점 / 성장 90점"
-    aipicks.mark(None, kr)                                                                          # 추천이 없으면 아무것도 적지 않는다
-
-
-def test_same_group_as_a_pick_is_left_out(tmp_path):
-    kr = market("K")
-    kr[0]["group"] = kr[11]["group"] = "한그룹"
-    w, log, *_ = run(aipicks.load(write(tmp_path / "r", picks("2027-01-10", [pick("K11")])), CFG["strategy"], 80, TODAY), kr)
-    assert "K11" in w and "K0" not in w and "한그룹" in log["K0"]["why"] and len(w) == 8
-
-
-def test_pick_without_data_gives_its_seat_back(tmp_path):
-    ai = aipicks.load(write(tmp_path / "r", picks("2027-01-10", [pick("U99"), pick("K11"), pick("K5", "wait")])), CFG["strategy"], 80, TODAY)
-    w, _, _, kr, us = run(ai)
-    assert len(w) == 8 and w["K11"] == 10 and "U99" not in w
-    seen = {p["code"]: (p["weight"], p["off"]) for p in aipicks.settle(ai, kr + us)["picks"]}
-    assert seen["K11"] == (10, None) and seen["U99"][0] == 0 and "받지 못해" in seen["U99"][1] and seen["K5"] == (0, None)
-
-
-def test_company_below_the_floor_gets_in_only_as_a_pick(tmp_path):
-    us = [*market("U"), rec("U50", 99, extra=True), rec("U51", 98, extra=True)]
-    w, *_ = run(aipicks.load(write(tmp_path / "r", picks("2027-01-10", [pick("U51")])), CFG["strategy"], 80, TODAY), us=us)
-    assert w["U51"] == 10 and "U50" not in w
-
-
-def test_too_many_picks_are_scaled_down_and_leave_no_score_seat(tmp_path):
-    L = [pick(f"{t}{i}", conviction="high") for t in "KU" for i in (3, 4, 5)]
-    w, log, *_ = run(aipicks.load(write(tmp_path / "r", picks("2027-01-10", L)), CFG["strategy"], 80, TODAY))
-    assert sorted(w) == ["K3", "K4", "K5", "U3", "U4", "U5"] and max(w.values()) - min(w.values()) < 0.2
-    assert log["K0"]["why"] == "AI 추천으로 자리가 다 참"
+    assert {c: by[c].get("grade_label") for c in ("K11", "K3", "K4", "K1", "U0", "K2")} == {"K11": None, "K3": "AI 추천", "K4": "AI 사도 됨", "K1": "AI 기다리기", "U0": "AI가 뺌", "K2": None}
+    assert by["K1"]["grade"] == by["U0"]["grade"] == by["K11"]["grade"] == "white" and by["U0"]["total"] == 80      # 점수는 바꾸지 않는다
+    assert seen["K3"] == (w["K3"], None) and seen["K11"] == (0, "55점이 안 됨") and seen["K1"] == (0, None)
+    assert next(s for s in kr if s["code"] == "K3")["bucket"] == aipicks.SEAT
+    aipicks.mark(None, kr)
 
 
 def test_later_opinion_wins(tmp_path):
-    f = write(tmp_path / "r", study("2027-01-05", "K11", "avoid"), study("2027-01-05", "K1", "avoid"), picks("2027-01-10", [pick("K11"), pick("U11"), pick("K0", "wait")]),
+    f = write(tmp_path / "r", study("2027-01-05", "K11", "avoid"), study("2027-01-05", "K1", "avoid"), picks("2027-01-10", [pick("K11"), pick("U11"), pick("K0", "wait")], stocks=dossiers("K11", "U11", "K0")),
               study("2027-01-12", "U11", "buy"), study("2027-01-15", "U11", "wait"), study("2027-01-15", "K0", "buy"))
-    ai = aipicks.load(f, CFG["strategy"], 80, TODAY)
+    ai = load(f)
+    assert {c: x["act"] for c, x in ai["scores"].items()} == {"K11": "mid", "K1": "avoid", "U11": "wait", "K0": "buy"} and sorted(ai["out"]) == ["K1", "U11"]
     w, log, *_ = run(ai)
-    assert w["K11"] == 10                                              # 추천보다 먼저 한 조사는 추천을 뒤집지 못한다
-    assert "U11" not in w and "결론" in log["U11"]["why"] and ai["picks"][1]["off"] == log["U11"]["why"]    # 추천한 뒤의 조사가 기다리라고 하면 뺀다
-    assert "K0" in w                                                   # 기다리던 종목을 나중 조사가 괜찮다고 하면 점수로 들어올 수 있다
-    assert "K1" not in w and "피하기로 함 — K1 결론" in log["K1"]["why"]   # 추천에 없던 종목은 따로 한 조사를 따른다
+    assert "K0" in w and "K1" not in w and "피하기로 함 — K1 결론" in log["K1"]["why"]
 
 
-def test_when_picks_are_not_used(tmp_path):
-    base = run(None)[0]
-    ed = picks("2027-01-10", [pick("K11")], dropped=why("K0"))
-    assert aipicks.load(tmp_path / "없는폴더", CFG["strategy"], 80, TODAY) is None and aipicks.seats(None) == {} and aipicks.settle(None, []) is None
-    assert aipicks.load(write(tmp_path / "theme", {**ed, "ask": "배당주"}), CFG["strategy"], 80, TODAY) is None
+def test_grades_come_with_the_review_or_from_the_later_file(tmp_path):
+    a, b = study("2027-01-10", "K0", "buy"), study("2027-01-11", "K1", "buy")
+    b["stocks"]["K1"]["review"] = {"stance": "support", "reliability": 3, "grades": g4(5, 3, 3, 3)}
+    f = write(tmp_path / "r", a, b)
+    assert load(f)["scores"]["K0"]["score"] == 70
+    (f / "grades.json").write_text(json.dumps({"stocks": {a["id"]: {"K0": g4(3, 4, 1, 3)}, b["id"]: {"K1": g4(1, 1, 1, 1)}}}), encoding="utf-8")
+    s = load(f)["scores"]
+    assert s["K0"]["score"] == 67 and s["K0"]["add"]["parts"] == -3 and s["K1"]["score"] == 81
+
+
+def test_when_reports_are_not_used(tmp_path):
+    ed = picks("2027-01-10", [pick("K11")], dropped=why("K0"), stocks=dossiers("K11", "K0"))
+    assert load(tmp_path / "없는폴더") is None and aipicks.settle(None, []) is None
+    assert load(write(tmp_path / "theme", {**ed, "ask": "배당주"})) is None
     off = copy.deepcopy(CFG["strategy"])
     off["ai_picks"]["enabled"] = False
-    f = write(tmp_path / "r", ed, {**picks("2027-01-11", [pick("K9")]), "ask": "배당주"})
-    assert aipicks.load(f, off, 80, TODAY) is None
-    assert aipicks.seats(aipicks.load(f, CFG["strategy"], 80, TODAY)) == {"K11": 10}
-    old = aipicks.load(f, CFG["strategy"], 80, datetime(2027, 4, 20))
-    assert old["old"] and old["picks"] == [] and run(old)[0] == base and len(base) == 8
+    f = write(tmp_path / "r", ed, {**picks("2027-01-11", [pick("K9")], stocks=dossiers("K9")), "ask": "배당주"})
+    assert load(f, st=off) is None and sorted(load(f)["scores"]) == ["K0", "K11"]
+    old = load(f, datetime(2027, 4, 20))
+    assert old["old"] and old["picks"] == [] and not old["scores"] and run(old)[0] == run(None)[0]
 
 
-def test_pipeline_seats_the_pick(tmp_path, monkeypatch):
-    """회차 파일 → latest.json·portfolio.json 까지. 등급이 나빠도 담기고, 화면에 쓸 값이 함께 나간다"""
+def test_saved_reports_all_have_grades():
+    """실제로 올라간 조사: 지금 쓰는 의견마다 네 항목 점수가 있다"""
+    f = M.ROOT / "site" / "data" / "research"
+    last = datetime.strptime(json.loads((f / "index.json").read_text(encoding="utf-8"))["editions"][0]["at"][:10], "%Y-%m-%d")
+    ai = aipicks.load(f, yaml.safe_load((M.ROOT / "config" / "scoring.yaml").read_text(encoding="utf-8"))["strategy"], last)
+    assert ai["scores"] and all(len(x["grades"]) == 4 and 0 <= x["score"] <= 100 for x in ai["scores"].values())
+
+
+def test_pipeline_mixes_the_report_into_the_score(tmp_path, monkeypatch):
+    """회차 파일 → latest.json·portfolio.json 까지. 점수 = 기본점수와 AI 점수의 평균이고, 화면에 쓸 값이 함께 나간다"""
     monkeypatch.undo()
     install(monkeypatch, club=False)
     day = M.now_kst().strftime("%Y-%m-%d")
-    write(tmp_path / "research", picks(day, [pick("005930", conviction="high"), pick("ZZZZ")]))
+    write(tmp_path / "research", picks(day, [pick("005930", conviction="high"), pick("ZZZZ")], stocks=dossiers("005930", "ZZZZ")))
     assert M.main(["--out", str(tmp_path), "--limit", "12"]) == 0
     L, P = (json.loads((tmp_path / f).read_text(encoding="utf-8")) for f in ("latest.json", "portfolio.json"))
+    for s in L["stocks"]:
+        k = s["pick"]
+        assert k["score"] == s["score"]["total"] and k["score"] == pytest.approx((k["base"] + (k["ai"]["score"] if "ai" in k else 50)) / 2, abs=0.11)
     s = next(s for s in L["stocks"] if s["code"] == "005930")
-    assert s["bucket"] == aipicks.SEAT and s["weight_pct"] > 0 and next(x for x in P["stocks"] if x["code"] == "005930")["weight_pct"] == s["weight_pct"]
-    steps = json.loads((tmp_path / "stock" / "005930.json").read_text(encoding="utf-8"))["process"]
-    assert (s["score"]["grade_label"], s["score"]["total"]) == ("AI 추천", s["pick"]["score"]) and steps[-1]["name"].startswith("점수 ")
+    assert s["pick"]["ai"]["score"] == 90 and s["pick"]["ai"]["id"] == day and sum("ai" in x["pick"] for x in L["stocks"]) == 1
+    assert (s["weight_pct"] > 0) == (s["bucket"] == aipicks.SEAT) and (s["score"]["grade_label"] == "AI 추천") == (s["pick"]["score"] >= 55)
     ai = L["meta"]["portfolio"]["ai"]
-    assert P["ai"] == ai and ai["id"] == day and [(p["code"], p["weight"]) for p in ai["picks"]] == [("005930", s["weight_pct"]), ("ZZZZ", 0)] and "out" not in ai
+    assert P["ai"] == ai and ai["id"] == day and [(p["code"], p["weight"]) for p in ai["picks"]] == [("005930", s["weight_pct"]), ("ZZZZ", 0)] and "out" not in ai and "scores" not in ai
     assert sum(a["pct"] for a in P["allocation"]) == pytest.approx(100, abs=0.3)

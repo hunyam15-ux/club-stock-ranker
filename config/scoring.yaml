@@ -141,25 +141,29 @@ strategy:
     boost_max_weight_pct: 15        #   한 종목 15%까지 허용
     # 비중 상한 때문에 못 쓴 주식 몫은 지수 ETF(코스피200)로 채움
   selection:                        # 종목 점수·등급·포트폴리오 선정 (화면과 포트폴리오, AI 조사 순서가 이것 하나를 쓴다)
-    version: "2027-01-01-one-table" # 고르는 규칙을 바꾸면 이 값도 바꾼다 → 그날은 어제 담은 종목에 주는 가산점 없이 새로 고른다
+    version: "2027-01-02-half-ai" # 고르는 규칙을 바꾸면 이 값도 바꾼다 → 그날은 어제 담은 종목에 주는 가산점 없이 새로 고른다
     mode: pool                      # pool = 아래 점수 순서 | grade = 이전 방식(전 종목 저평가 점수 🟢·🟡)
     min_mcap_eok: 10000             # 큰 회사의 기준(1조 원). 큰 회사끼리 줄을 세운 순위가 점수이고, 작은 회사는 그 줄에 끼워 넣었을 때의 자리로 잰다. 해외는 overseas.big_mcap_busd
-    # 조건에 안 맞아도 빼지 않고 벗어난 만큼만 점수를 깎는다(2027-01-01, 사용자 결정: 시총·200일 평균·목표가 때문에 AI가 고른 종목이 점수표에서 빠지지 않게, 작은 회사도 들어오게)
+    # 작은 회사만 점수를 깎는다(2027-01-02, 사용자 결정). 비싼 가격·목표가·200일 평균으로 깎던 것은 기본점수의 가치·주가 흐름과 겹쳐 없앴다.
+    # 200일 평균에서 많이 내려간 종목에 점수를 더하는 것도 시험했다: 20% 넘게 내려간 종목에 10점을 더하면 국내 연 8.5% → 7.9%, 미국 15.1% → 17.9%로 엇갈려 넣지 않았다
+    # 예전 기준(과거 성적을 견줄 때 backtest.variants 가 쓴다): value {need: 40, per: 1, max: 40} · target {need: 10, per: 0.5, max: 20} · trend {per: 1, max: 10}
     minus:
-      size: {big: 10000, per: 10, max: 20}  # 시총이 1조 원(10000억)에서 절반으로 작아질 때마다 10점(5,000억 원이면 10점). 과거 자료에서 깎지 않고 섞으면 국내 연 11.3% → 8.1%, 미국 12.2% → 9.0%로 나빠졌고 10점이면 9.0%·13.4%
-      value: {need: 40, per: 1, max: 40}    # 가치 점수(이익·자산·현금흐름 수익률·목표가 여력의 상대 순위)가 40점에서 모자란 1점마다 1점
-      target: {need: 10, per: 0.5, max: 20} # 10% 깎은 목표가까지 남은 폭이 10%에서 모자란 1%마다 0.5점(과거 목표가 기록이 없어 검증은 못 함)
-      trend: {per: 1, max: 10}              # 200일 평균보다 1% 낮을 때마다 1점
+      size: {big: 10000, per: 10, max: 20}  # 시총이 1조 원(10000억)에서 절반으로 작아질 때마다 10점(5,000억 원이면 10점). 과거 자료에서 크기를 안 보면 국내 연 11.3% → 8.1%, 미국 12.2% → 9.0%로 나빠졌다
+    ai: {weight: 0.5, blank: 50}    # 점수 = 기본점수와 AI 점수(ai_picks)를 반반(2027-01-02, 사용자 결정). blank = 조사하지 않은 종목의 AI 점수
     value_slots: null               # (2026-12-30~31에 쓰던 가치주 자리. 점수가 낮은 종목이 10%씩 담겨 없앰)
     require_quality: false          # ROE 등 퀄리티 필수 조건 끔
     focus: {temperature: 5, min_pct: 2}   # 비중 = 점수 집중형: 5점 앞설 때마다 약 2.7배, 상한 없음 · 2% 미만은 버림
-    min_score: 55                   # 55점 미만은 ⚪관망(비싸서 깎인 탓이면 🔴비쌈). 자리가 남아도 담지 않음(남는 몫은 지수 ETF)
+    min_score: 55                   # 55점 미만은 ⚪관망. 자리가 남아도 담지 않음(남는 몫은 지수 ETF). 조사하지 않은 종목은 기본점수가 60점이어야 55점이 된다
     green_score: 65                 # 65점 이상이면 🟢매수 후보, 그 아래는 🟡관심
-    weights: {quality: 15, value: 10, growth: 45, trend: 25, low_vol: 5}   # 성장 중심(2026-12-29, 사용자 요청)
-  ai_picks:                         # AI 추천(site/data/research/)을 기본형에 먼저 담는 규칙(2027-01-01, 사용자 요청). 자세한 설명은 collector/aipicks.py
-    enabled: true                   # false 면 모든 자리를 점수로 채운다
-    seats: {high: 1.5, mid: 1, low: 0.5}   # 확신(높음·보통·낮음)에 따라 차지하는 자리 수. 한 자리 = 주식 몫 ÷ core_size(지금 10%)
-    max_age_days: 90                # 조사한 지 이보다 오래된 추천은 담지 않음(그 사이 분기 실적이 새로 나온다)
+    weights: {quality: 15, value: 10, growth: 45, flow: 30}   # 기본점수의 비중. 성장 중심(2026-12-29, 사용자 요청)
+    flow: {trend: 25, low_vol: 5}   # 주가 흐름 = 추세와 안정성을 이 비율로 합친 것(2027-01-02, 사용자 요청으로 한 항목으로)
+  ai_picks:                         # AI 조사(site/data/research/)를 점수로 바꾸는 규칙(2027-01-02, 사용자 요청). 자세한 설명은 collector/aipicks.py
+    enabled: true                   # false 면 조사를 쓰지 않는다(모든 종목의 AI 점수가 selection.ai.blank)
+    base: {high: 90, mid: 80, buy: 70, low: 60, wait: 35, avoid: 15}   # 결론의 점수: 추천(확신 높음·보통·낮음) · 사도 됨 · 기다리기와 추천에서 뺌 · 피하기
+    part_step: 3                    # 실적 전망·가격 부담·위험·앞으로의 일정(1~5점)이 3점에서 1점 벗어날 때마다 더하거나 빼는 점수
+    review: {support: 5, conditional: 0, oppose: -10}   # 독립 검토 의견
+    evidence: {good: 5, weak: -5}   # 근거의 질(1~5점): 4점 이상이면 good, 2점 이하면 weak
+    max_age_days: 90                # 조사한 지 이보다 오래되면 쓰지 않음(그 사이 분기 실적이 새로 나온다)
   diversification:
     one_per_group: true             # 같은 그룹은 1종목만 (예: HD현대·HD건설기계, SK스퀘어·SK하이닉스)
     max_per_sector: 99              # 섹터 제한 없음
@@ -222,7 +226,6 @@ overseas:
   big_mcap_busd: 50            # 큰 회사의 기준(500억 달러). 이보다 작으면 큰 회사 줄에 끼워 넣었을 때의 자리로 점수를 잰다
   minus:                       # strategy.selection.minus 에서 해외만 다른 것
     size: {big: 500, per: 10, max: 20}     # 시총이 500억 달러에서 절반으로 작아질 때마다 10점(국내와 같은 규칙)
-    value: null                # 해외는 '지금 이익'으로 본 가격은 깎지 않음(과거 자료에서 40점 기준은 연 17% → 9%로 나빠짐). 목표가까지 남은 폭은 국내와 똑같이 본다
 
 # ---- 백테스트 (collector/backtest.py, 매주 토요일 + 수동 실행) ----
 backtest:
@@ -232,13 +235,12 @@ backtest:
   cost: {commission: 0.00015, slippage: 0.001}
   weights: {value: 35, quality: 30, growth: 15, price_risk: 20}
   variants:
-    - {id: now, name: "지금 방식", desc: "매달 말 점수 상위 8종목. 비싸거나, 200일 평균 아래로 꺾였거나, 작은 회사면 빼지 않고 벗어난 만큼 점수를 깎음"}
-    - {id: before, name: "직전 방식", desc: "2027-01-01까지의 방식: 작은 회사, 비싼 종목(가치 40점 미만), 200일 평균 아래로 꺾인 종목은 아예 빼고, 싸고 튼튼하면 꺾였어도 5점만 깎음", set: {strategy.selection.minus: {trend: {per: 100, max: 5}}, strategy.selection.cut: {small: true, value: 40, trend: true, exempt: {value: 70, quality: 50}}}}
-    - {id: big, name: "큰 회사만", desc: "지금 방식에서 작은 회사만 뺌", set: {strategy.selection.cut: {small: true}}}
+    - {id: now, name: "지금 방식", desc: "매달 말 점수 상위 8종목. 작은 회사만 점수를 깎음. AI 점수는 과거에 없어 모두 가운데 값(50점)으로 둠"}
+    - {id: before, name: "직전 방식", desc: "2027-01-02까지의 방식: AI 점수를 섞지 않고, 작은 회사에 더해 비싼 종목, 200일 평균 아래인 종목도 벗어난 만큼 점수를 깎음", set: {strategy.selection.ai: null, strategy.selection.minus: {size: {big: 10000, per: 10, max: 20}, value: {need: 40, per: 1, max: 40}, target: {need: 10, per: 0.5, max: 20}, trend: {per: 1, max: 10}}}}
+    - {id: big, name: "큰 회사만", desc: "지금 방식에서 작은 회사를 아예 뺌", set: {strategy.selection.cut: {small: true}}}
     - {id: nosize, name: "작은 회사도 안 깎음", desc: "지금 방식에서 회사 크기를 보지 않음", set: {strategy.selection.minus.size: null}}
-    - {id: noma, name: "200일선은 안 봄", desc: "지금 방식에서 200일 평균을 보지 않음", set: {strategy.selection.minus.trend: null}}
-    - {id: noprice, name: "비싸도 안 깎음", desc: "지금 방식에서 가격(가치 점수)을 따로 보지 않음", set: {strategy.selection.minus.value: null}}
-    - {id: nocut, name: "아무것도 안 깎음", desc: "점수 순서 그대로", set: {strategy.selection.minus: null}}
+    - {id: ma, name: "200일선 아래면 깎음", desc: "지금 방식에 더해 200일 평균보다 1% 낮을 때마다 1점(최대 10점)을 깎음", set: {strategy.selection.minus.trend: {per: 1, max: 10}}}
+    - {id: dear, name: "비싸면 깎음", desc: "지금 방식에 더해 가치가 40점에서 모자란 만큼 깎음", set: {strategy.selection.minus.value: {need: 40, per: 1, max: 40}}}
     - {id: quarterly, name: "분기마다 교체", desc: "지금 방식을 3개월마다만(시작 달 3가지의 가운데 값)", rebalance_months: 3}
     - {id: yearly, name: "1년마다 교체", desc: "지금 방식을 12개월마다만(시작 달 12가지의 가운데 값)", rebalance_months: 12}
     - {id: hold, name: "안 바꾸고 보유", desc: "처음 고른 종목을 끝까지 보유", rebalance_months: 9999}
