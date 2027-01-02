@@ -187,6 +187,67 @@
      "w": 11.9
     }
    ]
+  },
+  {
+   "at": "2027-01-02T19:36:32+09:00",
+   "w": [
+    {
+     "code": "029460",
+     "m": "KR",
+     "rcode": null,
+     "name": "케이씨",
+     "w": 18.3
+    },
+    {
+     "code": "294870",
+     "m": "KR",
+     "rcode": null,
+     "name": "IPARK현대산업개발",
+     "w": 8.9
+    },
+    {
+     "code": "000660",
+     "m": "KR",
+     "rcode": null,
+     "name": "SK하이닉스",
+     "w": 4.0
+    },
+    {
+     "code": "LLY",
+     "m": "US",
+     "rcode": "LLY",
+     "name": "일라이 릴리",
+     "w": 8.9
+    },
+    {
+     "code": "MU",
+     "m": "US",
+     "rcode": "MU.O",
+     "name": "마이크론 테크놀로지",
+     "w": 7.6
+    },
+    {
+     "code": "SAN",
+     "m": "US",
+     "rcode": "SAN",
+     "name": "방코 산탄데르 ADR",
+     "w": 9.6
+    },
+    {
+     "code": "STX",
+     "m": "US",
+     "rcode": "STX.O",
+     "name": "씨게이트",
+     "w": 10.4
+    },
+    {
+     "code": "WDC",
+     "m": "US",
+     "rcode": "WDC.O",
+     "name": "웨스턴 디지털",
+     "w": 12.3
+    }
+   ]
   }
  ],
  "base": {},

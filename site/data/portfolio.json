@@ -11,9 +11,9 @@
   {
    "key": "stocks",
    "label": "국내 주식",
-   "pct": 32.7,
+   "pct": 31.2,
    "color": "#3182f6",
-   "note": "코어(대형) 32.7% · 새틀라이트(중소형) 0.0%"
+   "note": "코어(대형) 31.2% · 새틀라이트(중소형) 0.0%"
   },
   {
    "key": "etf",
@@ -25,7 +25,7 @@
   {
    "key": "us_stocks",
    "label": "해외 주식",
-   "pct": 47.3,
+   "pct": 48.8,
    "color": "#8b7cf6",
    "note": "미국 상장 주식(달러)"
   },
@@ -55,42 +55,36 @@
    "label": "현금성 (CMA·파킹통장)",
    "pct": 4.0,
    "color": "#6b7280",
-   "note": "바로 꺼낼 수 있는 자금 · 분할매수 2·3차 미체결분(최대 23%p)도 체결 전까지 여기서 대기"
+   "note": "바로 꺼낼 수 있는 자금 · 분할매수 2·3차 미체결분(최대 22%p)도 체결 전까지 여기서 대기"
   }
  ],
  "sectors": [
   {
    "sector": "반도체와반도체장비",
-   "pct": 17.7,
+   "pct": 22.3,
    "stocks": [
     {
      "code": "029460",
      "name": "케이씨",
-     "pct": 17.7,
+     "pct": 18.3,
      "bucket": "AI 추천"
+    },
+    {
+     "code": "000660",
+     "name": "SK하이닉스",
+     "pct": 4.0,
+     "bucket": "코어"
     }
    ]
   },
   {
    "sector": "건설",
-   "pct": 8.6,
+   "pct": 8.9,
    "stocks": [
     {
      "code": "294870",
      "name": "IPARK현대산업개발",
-     "pct": 8.6,
-     "bucket": "AI 추천"
-    }
-   ]
-  },
-  {
-   "sector": "포장재",
-   "pct": 6.4,
-   "stocks": [
-    {
-     "code": "251970",
-     "name": "펌텍코리아",
-     "pct": 6.4,
+     "pct": 8.9,
      "bucket": "AI 추천"
     }
    ]
@@ -137,7 +131,7 @@
      "id": "2027-01-02"
     }
    },
-   "held": true,
+   "held": false,
    "masters": 12,
    "masters_known": 18,
    "fscore": 5,
@@ -146,8 +140,8 @@
    "holdco": true,
    "bucket": "코어",
    "status": "in",
-   "why": "후보 중 1위 (보유 유지 가산 +5)",
-   "weight_pct": 17.7
+   "why": "후보 중 1위",
+   "weight_pct": 18.3
   },
   {
    "code": "294870",
@@ -182,7 +176,7 @@
      "id": "2027-01-02"
     }
    },
-   "held": true,
+   "held": false,
    "masters": 7,
    "masters_known": 18,
    "fscore": 3,
@@ -191,60 +185,8 @@
    "holdco": false,
    "bucket": "코어",
    "status": "in",
-   "why": "후보 중 2위 (보유 유지 가산 +5)",
-   "weight_pct": 8.6
-  },
-  {
-   "code": "251970",
-   "name": "펌텍코리아",
-   "sector": "포장재",
-   "group": "펌텍코리아",
-   "total": 68.1,
-   "pick": {
-    "score": 68.1,
-    "base": 76.1,
-    "quality": 62,
-    "value": 41,
-    "growth": 86,
-    "trend": 87,
-    "low_vol": 57,
-    "flow": 82,
-    "minus": [
-     {
-      "k": "size",
-      "pts": 0.6,
-      "note": "시총 9,598억 원(1조 원 미만)"
-     }
-    ],
-    "ai": {
-     "score": 60,
-     "act": "mid",
-     "base": 60,
-     "add": {
-      "parts": 0,
-      "review": 0,
-      "evidence": 0
-     },
-     "grades": {
-      "earn": 4,
-      "price": 2,
-      "risk": 3,
-      "plan": 3
-     },
-     "id": "2027-01-02"
-    }
-   },
-   "held": true,
-   "masters": 10,
-   "masters_known": 20,
-   "fscore": 5,
-   "grade": "green",
-   "mcap_eok": 9598.0,
-   "holdco": false,
-   "bucket": "코어",
-   "status": "in",
-   "why": "후보 중 3위 (보유 유지 가산 +5)",
-   "weight_pct": 6.4
+   "why": "후보 중 2위",
+   "weight_pct": 8.9
   },
   {
    "code": "000660",
@@ -287,48 +229,56 @@
    "mcap_eok": 7979762.0,
    "holdco": false,
    "bucket": "코어",
-   "status": "out",
-   "why": "국내·해외를 합친 상위 8종목에 들지 못함"
+   "status": "in",
+   "why": "후보 중 3위",
+   "weight_pct": 4.0
   },
   {
-   "code": "028670",
-   "name": "팬오션",
-   "sector": "해운사",
-   "group": "하림",
-   "total": 62.2,
+   "code": "251970",
+   "name": "펌텍코리아",
+   "sector": "포장재",
+   "group": "펌텍코리아",
+   "total": 68.1,
    "pick": {
-    "score": 62.2,
-    "base": 69.4,
-    "quality": 53,
-    "value": 79,
-    "growth": 72,
-    "trend": 73,
+    "score": 68.1,
+    "base": 76.1,
+    "quality": 62,
+    "value": 41,
+    "growth": 86,
+    "trend": 87,
     "low_vol": 57,
-    "flow": 70,
+    "flow": 82,
+    "minus": [
+     {
+      "k": "size",
+      "pts": 0.6,
+      "note": "시총 9,598억 원(1조 원 미만)"
+     }
+    ],
     "ai": {
-     "score": 55,
-     "act": "buy",
-     "base": 55,
+     "score": 60,
+     "act": "mid",
+     "base": 60,
      "add": {
       "parts": 0,
       "review": 0,
       "evidence": 0
      },
      "grades": {
-      "earn": 3,
-      "price": 4,
-      "risk": 2,
+      "earn": 4,
+      "price": 2,
+      "risk": 3,
       "plan": 3
      },
-     "id": "2027-01-02-028670-VIK"
+     "id": "2027-01-02"
     }
    },
-   "held": true,
-   "masters": 12,
+   "held": false,
+   "masters": 10,
    "masters_known": 20,
-   "fscore": 4,
-   "grade": "yellow",
-   "mcap_eok": 31326.0,
+   "fscore": 5,
+   "grade": "green",
+   "mcap_eok": 9598.0,
    "holdco": false,
    "bucket": "코어",
    "status": "out",
@@ -494,6 +444,50 @@
    "why": "같은 삼성 그룹(삼성전자)이 이미 들어감 — 그룹 중복 방지"
   },
   {
+   "code": "028670",
+   "name": "팬오션",
+   "sector": "해운사",
+   "group": "하림",
+   "total": 62.2,
+   "pick": {
+    "score": 62.2,
+    "base": 69.4,
+    "quality": 53,
+    "value": 79,
+    "growth": 72,
+    "trend": 73,
+    "low_vol": 57,
+    "flow": 70,
+    "ai": {
+     "score": 55,
+     "act": "buy",
+     "base": 55,
+     "add": {
+      "parts": 0,
+      "review": 0,
+      "evidence": 0
+     },
+     "grades": {
+      "earn": 3,
+      "price": 4,
+      "risk": 2,
+      "plan": 3
+     },
+     "id": "2027-01-02-028670-VIK"
+    }
+   },
+   "held": false,
+   "masters": 12,
+   "masters_known": 20,
+   "fscore": 4,
+   "grade": "yellow",
+   "mcap_eok": 31326.0,
+   "holdco": false,
+   "bucket": "코어",
+   "status": "out",
+   "why": "국내·해외를 합친 상위 8종목에 들지 못함"
+  },
+  {
    "code": "457190",
    "name": "이수스페셜티케미컬",
    "sector": "화학",
@@ -634,31 +628,32 @@
  },
  "concentration": {
   "theme": "반도체·하드웨어",
-  "pct": 47.1,
-  "of_equity": 59,
+  "pct": 52.6,
+  "of_equity": 66,
   "names": [
    "케이씨",
+   "SK하이닉스",
    "마이크론 테크놀로지",
    "씨게이트",
    "웨스턴 디지털"
   ],
   "top": "케이씨",
-  "top_pct": 17.7
+  "top_pct": 18.3
  },
  "risk": {
   "method": "점수 집중형(상한 없음)",
-  "vol_pct_total": 28.6,
-  "vol_pct_equity": 35.8,
-  "div_ratio": 1.83,
+  "vol_pct_total": 31.0,
+  "vol_pct_equity": 38.7,
+  "div_ratio": 1.74,
   "contrib": {
-   "029460": 27.1,
-   "294870": 3.5,
-   "251970": 2.6,
-   "LLY": 0.8,
-   "MU": 14.5,
-   "SAN": 4.0,
-   "STX": 20.7,
-   "WDC": 26.9
+   "029460": 26.1,
+   "294870": 3.2,
+   "000660": 6.8,
+   "LLY": 0.6,
+   "MU": 14.0,
+   "SAN": 3.7,
+   "STX": 19.7,
+   "WDC": 25.8
   }
  },
  "ai": {
@@ -681,7 +676,7 @@
     "price": 11.2,
     "price_text": "$11.20",
     "shares": 14321000000.0,
-    "weight": 9.3,
+    "weight": 9.6,
     "off": null
    },
    {
@@ -698,7 +693,7 @@
     "price": 53600.0,
     "price_text": "53,600원",
     "shares": 11020522.3881,
-    "weight": 17.7,
+    "weight": 18.3,
     "off": null
    },
    {
@@ -715,8 +710,8 @@
     "price": 77400.0,
     "price_text": "77,400원",
     "shares": 12400516.7959,
-    "weight": 6.4,
-    "off": null
+    "weight": 0,
+    "off": "국내·해외를 합친 상위 8종목에 들지 못함"
    },
    {
     "code": "ARGX",
@@ -766,7 +761,7 @@
     "price": 27500.0,
     "price_text": "27,500원",
     "shares": 65909090.9091,
-    "weight": 8.6,
+    "weight": 8.9,
     "off": null
    }
   ]
@@ -1493,8 +1488,8 @@
    "name": "케이씨",
    "sector": "반도체와반도체장비",
    "bucket": "AI 추천",
-   "weight_pct": 17.7,
-   "weight_why": "AI 추천 · 점수 73 · 안전마진 +21% · 변동성 73% → 17.7% ",
+   "weight_pct": 18.3,
+   "weight_why": "AI 추천 · 점수 73 · 안전마진 +21% · 변동성 73% → 18.3% ",
    "price": 53600.0,
    "target": 64634.7513,
    "target_source": "자산가치",
@@ -1577,8 +1572,8 @@
    "name": "IPARK현대산업개발",
    "sector": "건설",
    "bucket": "AI 추천",
-   "weight_pct": 8.6,
-   "weight_why": "AI 추천 · 점수 70 · 안전마진 +6% · 변동성 40% → 8.6% ",
+   "weight_pct": 8.9,
+   "weight_why": "AI 추천 · 점수 70 · 안전마진 +6% · 변동성 40% → 8.9% ",
    "price": 27500.0,
    "target": 28413.9,
    "target_source": "보수적 목표가",
@@ -1650,85 +1645,77 @@
    }
   },
   {
-   "code": "251970",
-   "name": "펌텍코리아",
-   "sector": "포장재",
-   "bucket": "AI 추천",
-   "weight_pct": 6.4,
-   "weight_why": "AI 추천 · 점수 68 · 안전마진 -27% · 변동성 57% → 6.4% ",
-   "price": 77400.0,
-   "target": 87872.4,
+   "code": "000660",
+   "name": "SK하이닉스",
+   "sector": "반도체와반도체장비",
+   "bucket": "코어",
+   "weight_pct": 4.0,
+   "weight_why": "점수 69 · 안전마진 +281% · 변동성 88% → 4.0% ",
+   "price": 1129000.0,
+   "target": 2581713.9,
    "target_source": "보수적 목표가",
-   "total": 68.1,
+   "total": 69.0,
    "pick": {
-    "score": 68.1,
+    "score": 69.0,
     "base": 76.1,
-    "quality": 62,
-    "value": 41,
-    "growth": 86,
-    "trend": 87,
-    "low_vol": 57,
-    "flow": 82,
-    "minus": [
-     {
-      "k": "size",
-      "pts": 0.6,
-      "note": "시총 9,598억 원(1조 원 미만)"
-     }
-    ],
+    "quality": 79,
+    "value": 71,
+    "growth": 96,
+    "trend": 50,
+    "low_vol": 30,
+    "flow": 47,
     "ai": {
-     "score": 60,
-     "act": "mid",
-     "base": 60,
+     "score": 62,
+     "act": "wait",
+     "base": 45,
      "add": {
-      "parts": 0,
+      "parts": 12,
       "review": 0,
-      "evidence": 0
+      "evidence": 5
      },
      "grades": {
       "earn": 4,
-      "price": 2,
+      "price": 4,
       "risk": 3,
       "plan": 3
      },
-     "id": "2027-01-02"
+     "id": "2027-01-02-005930-000660-MU-SNDK"
     }
    },
-   "grade": "green",
-   "grade_label": "AI 추천",
-   "reason": "AI가 조사해서 고름 / 시총 9,598억 원(1조 원 미만) −0.6점 / 성장 86점 · 주가 흐름 82점",
+   "grade": "yellow",
+   "grade_label": "AI 기다리기",
+   "reason": "AI가 조사하고 기다리기로 함 — 4분기 이익은 더 늘 것으로 보이지만 PC용 D램 칩의 계약 가격까지 내리기 시작해, 1월 말 실적에서 서버용 D램 가격이 버티는지 확인하고 판단하는 편이 낫습니다. / 성장 96점 · 퀄리티 79점",
    "is_holdco": false,
    "plan": {
     "entries": [
      {
       "step": 1,
-      "price": 77400,
+      "price": 1129000,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 73500,
+      "price": 1072000,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 69600,
+      "price": 1008000,
       "fraction": 0.4,
-      "basis": "현재가 -10%"
+      "basis": "60일 저점(지지선) 부근"
      }
     ],
-    "avg_entry": 73100,
-    "stop": 67200,
-    "stop_basis": "평균 진입가 -8%",
+    "avg_entry": 1064000,
+    "stop": 982000,
+    "stop_basis": "지지선(1,003,000원) -2% 이탈",
     "supports": [
-     60100,
-     37600
+     1003000
     ],
-    "tp1": 82600,
+    "tp1": 1855000,
     "tp1_fraction": 0.333,
-    "tp2": 87900,
+    "tp2": 2582000,
     "trailing_pct": -10,
     "note": null
    }
@@ -1738,8 +1725,8 @@
    "name": "웨스턴 디지털",
    "sector": "반도체·하드웨어",
    "bucket": "코어",
-   "weight_pct": 11.9,
-   "weight_why": "점수 71 · 목표가까지 +51% · 변동성 87% → 11.9% ",
+   "weight_pct": 12.3,
+   "weight_why": "점수 71 · 목표가까지 +51% · 변동성 87% → 12.3% ",
    "price": 346.05,
    "target": 520.956,
    "pick": {
@@ -1801,8 +1788,8 @@
    "name": "씨게이트",
    "sector": "반도체·하드웨어",
    "bucket": "코어",
-   "weight_pct": 10.1,
-   "weight_why": "점수 70 · 목표가까지 +45% · 변동성 82% → 10.1% ",
+   "weight_pct": 10.4,
+   "weight_why": "점수 70 · 목표가까지 +45% · 변동성 82% → 10.4% ",
    "price": 599.93,
    "target": 872.145,
    "pick": {
@@ -1864,8 +1851,8 @@
    "name": "방코 산탄데르 ADR",
    "sector": "금융",
    "bucket": "AI 추천",
-   "weight_pct": 9.3,
-   "weight_why": "AI 추천 · 점수 70 · 목표가까지 +27% · 변동성 37% → 9.3% ",
+   "weight_pct": 9.6,
+   "weight_why": "AI 추천 · 점수 70 · 목표가까지 +27% · 변동성 37% → 9.6% ",
    "price": 11.2,
    "target": 14.256,
    "pick": {
@@ -1927,8 +1914,8 @@
    "name": "일라이 릴리",
    "sector": "헬스케어",
    "bucket": "코어",
-   "weight_pct": 8.6,
-   "weight_why": "점수 70 · 목표가까지 -22% · 변동성 35% → 8.6% ",
+   "weight_pct": 8.9,
+   "weight_why": "점수 70 · 목표가까지 -22% · 변동성 35% → 8.9% ",
    "price": 1326.73,
    "target": 1040.4,
    "pick": {
@@ -1990,8 +1977,8 @@
    "name": "마이크론 테크놀로지",
    "sector": "반도체·하드웨어",
    "bucket": "코어",
-   "weight_pct": 7.4,
-   "weight_why": "점수 72 · 목표가까지 +69% · 변동성 89% → 7.4% ",
+   "weight_pct": 7.6,
+   "weight_why": "점수 72 · 목표가까지 +69% · 변동성 89% → 7.6% ",
    "price": 680.03,
    "target": 1150.119,
    "pick": {
@@ -2059,24 +2046,24 @@
   "sectors": [
    {
     "sector": "반도체·하드웨어",
-    "pct": 29.4,
+    "pct": 30.3,
     "stocks": [
      {
       "code": "WDC",
       "name": "웨스턴 디지털",
-      "pct": 11.9,
+      "pct": 12.3,
       "bucket": "코어"
      },
      {
       "code": "STX",
       "name": "씨게이트",
-      "pct": 10.1,
+      "pct": 10.4,
       "bucket": "코어"
      },
      {
       "code": "MU",
       "name": "마이크론 테크놀로지",
-      "pct": 7.4,
+      "pct": 7.6,
       "bucket": "코어"
      }
     ],
@@ -2084,12 +2071,12 @@
    },
    {
     "sector": "금융",
-    "pct": 9.3,
+    "pct": 9.6,
     "stocks": [
      {
       "code": "SAN",
       "name": "방코 산탄데르 ADR",
-      "pct": 9.3,
+      "pct": 9.6,
       "bucket": "AI 추천"
      }
     ],
@@ -2097,12 +2084,12 @@
    },
    {
     "sector": "헬스케어",
-    "pct": 8.6,
+    "pct": 8.9,
     "stocks": [
      {
       "code": "LLY",
       "name": "일라이 릴리",
-      "pct": 8.6,
+      "pct": 8.9,
       "bucket": "코어"
      }
     ],
@@ -2110,186 +2097,6 @@
    }
   ],
   "log": [
-   {
-    "code": "WDC",
-    "name": "웨스턴 디지털",
-    "sector": "반도체·하드웨어",
-    "group": "westerndigitalcorporation",
-    "total": 71.2,
-    "pick": {
-     "score": 71.2,
-     "base": 75.4,
-     "quality": 83,
-     "value": 54,
-     "growth": 97,
-     "trend": 54,
-     "low_vol": 3,
-     "flow": 46,
-     "ai": {
-      "score": 67,
-      "act": "buy",
-      "base": 55,
-      "add": {
-       "parts": 12,
-       "review": 0,
-       "evidence": 0
-      },
-      "grades": {
-       "earn": 5,
-       "price": 3,
-       "risk": 3,
-       "plan": 3
-      },
-      "id": "2027-01-02-SNDK-MU-WDC"
-     }
-    },
-    "held": true,
-    "masters": 9,
-    "masters_known": 18,
-    "fscore": 7,
-    "grade": "green",
-    "mcap_eok": 1730581.8183,
-    "holdco": false,
-    "bucket": "코어",
-    "status": "in",
-    "why": "해외 후보 중 1위 (보유 유지 가산 +5)",
-    "weight_pct": 11.9
-   },
-   {
-    "code": "STX",
-    "name": "씨게이트",
-    "sector": "반도체·하드웨어",
-    "group": "seagatetechnologyholdingsplc",
-    "total": 70.4,
-    "pick": {
-     "score": 70.4,
-     "base": 73.9,
-     "quality": 85,
-     "value": 39,
-     "growth": 98,
-     "trend": 51,
-     "low_vol": 3,
-     "flow": 43,
-     "ai": {
-      "score": 67,
-      "act": "buy",
-      "base": 55,
-      "add": {
-       "parts": 12,
-       "review": 0,
-       "evidence": 0
-      },
-      "grades": {
-       "earn": 5,
-       "price": 4,
-       "risk": 2,
-       "plan": 3
-      },
-      "id": "2027-01-02-STX-LLY"
-     }
-    },
-    "held": true,
-    "masters": 9,
-    "masters_known": 18,
-    "fscore": 7,
-    "grade": "green",
-    "mcap_eok": 1839947.1642,
-    "holdco": false,
-    "bucket": "코어",
-    "status": "in",
-    "why": "해외 후보 중 2위 (보유 유지 가산 +5)",
-    "weight_pct": 10.1
-   },
-   {
-    "code": "SAN",
-    "name": "방코 산탄데르 ADR",
-    "sector": "금융",
-    "group": "bancosantandersa",
-    "total": 70.0,
-    "pick": {
-     "score": 70.0,
-     "base": 58.1,
-     "quality": 33,
-     "value": 91,
-     "growth": 82,
-     "trend": 22,
-     "low_vol": 32,
-     "flow": 23,
-     "ai": {
-      "score": 82,
-      "act": "mid",
-      "base": 60,
-      "add": {
-       "parts": 12,
-       "review": 5,
-       "evidence": 5
-      },
-      "grades": {
-       "earn": 4,
-       "price": 4,
-       "risk": 3,
-       "plan": 3
-      },
-      "id": "2027-01-02"
-     }
-    },
-    "held": true,
-    "masters": 4,
-    "masters_known": 10,
-    "fscore": 2,
-    "grade": "green",
-    "mcap_eok": 2142879.872,
-    "holdco": false,
-    "bucket": "코어",
-    "status": "in",
-    "why": "해외 후보 중 3위 (보유 유지 가산 +5)",
-    "weight_pct": 9.3
-   },
-   {
-    "code": "LLY",
-    "name": "일라이 릴리",
-    "sector": "헬스케어",
-    "group": "elilillyandcompany",
-    "total": 69.6,
-    "pick": {
-     "score": 69.6,
-     "base": 73.2,
-     "quality": 79,
-     "value": 9,
-     "growth": 86,
-     "trend": 79,
-     "low_vol": 37,
-     "flow": 72,
-     "ai": {
-      "score": 66,
-      "act": "buy",
-      "base": 55,
-      "add": {
-       "parts": 6,
-       "review": 0,
-       "evidence": 5
-      },
-      "grades": {
-       "earn": 5,
-       "price": 2,
-       "risk": 3,
-       "plan": 3
-      },
-      "id": "2027-01-02-STX-LLY"
-     }
-    },
-    "held": true,
-    "masters": 5,
-    "masters_known": 16,
-    "fscore": 6,
-    "grade": "green",
-    "mcap_eok": 16674811.7905,
-    "holdco": false,
-    "bucket": "코어",
-    "status": "in",
-    "why": "해외 후보 중 4위 (보유 유지 가산 +5)",
-    "weight_pct": 8.6
-   },
    {
     "code": "MU",
     "name": "마이크론 테크놀로지",
@@ -2332,8 +2139,188 @@
     "holdco": false,
     "bucket": "코어",
     "status": "in",
+    "why": "해외 후보 중 1위",
+    "weight_pct": 7.6
+   },
+   {
+    "code": "WDC",
+    "name": "웨스턴 디지털",
+    "sector": "반도체·하드웨어",
+    "group": "westerndigitalcorporation",
+    "total": 71.2,
+    "pick": {
+     "score": 71.2,
+     "base": 75.4,
+     "quality": 83,
+     "value": 54,
+     "growth": 97,
+     "trend": 54,
+     "low_vol": 3,
+     "flow": 46,
+     "ai": {
+      "score": 67,
+      "act": "buy",
+      "base": 55,
+      "add": {
+       "parts": 12,
+       "review": 0,
+       "evidence": 0
+      },
+      "grades": {
+       "earn": 5,
+       "price": 3,
+       "risk": 3,
+       "plan": 3
+      },
+      "id": "2027-01-02-SNDK-MU-WDC"
+     }
+    },
+    "held": false,
+    "masters": 9,
+    "masters_known": 18,
+    "fscore": 7,
+    "grade": "green",
+    "mcap_eok": 1730581.8183,
+    "holdco": false,
+    "bucket": "코어",
+    "status": "in",
+    "why": "해외 후보 중 2위",
+    "weight_pct": 12.3
+   },
+   {
+    "code": "STX",
+    "name": "씨게이트",
+    "sector": "반도체·하드웨어",
+    "group": "seagatetechnologyholdingsplc",
+    "total": 70.4,
+    "pick": {
+     "score": 70.4,
+     "base": 73.9,
+     "quality": 85,
+     "value": 39,
+     "growth": 98,
+     "trend": 51,
+     "low_vol": 3,
+     "flow": 43,
+     "ai": {
+      "score": 67,
+      "act": "buy",
+      "base": 55,
+      "add": {
+       "parts": 12,
+       "review": 0,
+       "evidence": 0
+      },
+      "grades": {
+       "earn": 5,
+       "price": 4,
+       "risk": 2,
+       "plan": 3
+      },
+      "id": "2027-01-02-STX-LLY"
+     }
+    },
+    "held": false,
+    "masters": 9,
+    "masters_known": 18,
+    "fscore": 7,
+    "grade": "green",
+    "mcap_eok": 1839947.1642,
+    "holdco": false,
+    "bucket": "코어",
+    "status": "in",
+    "why": "해외 후보 중 3위",
+    "weight_pct": 10.4
+   },
+   {
+    "code": "SAN",
+    "name": "방코 산탄데르 ADR",
+    "sector": "금융",
+    "group": "bancosantandersa",
+    "total": 70.0,
+    "pick": {
+     "score": 70.0,
+     "base": 58.1,
+     "quality": 33,
+     "value": 91,
+     "growth": 82,
+     "trend": 22,
+     "low_vol": 32,
+     "flow": 23,
+     "ai": {
+      "score": 82,
+      "act": "mid",
+      "base": 60,
+      "add": {
+       "parts": 12,
+       "review": 5,
+       "evidence": 5
+      },
+      "grades": {
+       "earn": 4,
+       "price": 4,
+       "risk": 3,
+       "plan": 3
+      },
+      "id": "2027-01-02"
+     }
+    },
+    "held": false,
+    "masters": 4,
+    "masters_known": 10,
+    "fscore": 2,
+    "grade": "green",
+    "mcap_eok": 2142879.872,
+    "holdco": false,
+    "bucket": "코어",
+    "status": "in",
+    "why": "해외 후보 중 4위",
+    "weight_pct": 9.6
+   },
+   {
+    "code": "LLY",
+    "name": "일라이 릴리",
+    "sector": "헬스케어",
+    "group": "elilillyandcompany",
+    "total": 69.6,
+    "pick": {
+     "score": 69.6,
+     "base": 73.2,
+     "quality": 79,
+     "value": 9,
+     "growth": 86,
+     "trend": 79,
+     "low_vol": 37,
+     "flow": 72,
+     "ai": {
+      "score": 66,
+      "act": "buy",
+      "base": 55,
+      "add": {
+       "parts": 6,
+       "review": 0,
+       "evidence": 5
+      },
+      "grades": {
+       "earn": 5,
+       "price": 2,
+       "risk": 3,
+       "plan": 3
+      },
+      "id": "2027-01-02-STX-LLY"
+     }
+    },
+    "held": false,
+    "masters": 5,
+    "masters_known": 16,
+    "fscore": 6,
+    "grade": "green",
+    "mcap_eok": 16674811.7905,
+    "holdco": false,
+    "bucket": "코어",
+    "status": "in",
     "why": "해외 후보 중 5위",
-    "weight_pct": 7.4
+    "weight_pct": 8.9
    },
    {
     "code": "ANET",
