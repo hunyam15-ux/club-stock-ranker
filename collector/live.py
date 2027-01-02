@@ -13,7 +13,6 @@ from pathlib import Path
 from . import universe
 from .util import get, log, now_kst, session, to_num
 
-BASE_URL = "https://hunyam15-ux.github.io/antbot/data/day_base.json"
 INDEX_URL = "https://m.stock.naver.com/api/index/{sym}/basic"
 
 
@@ -38,16 +37,9 @@ def snapshot(sess) -> dict:
         usq = us.live_quotes()
     except Exception as e:  # noqa: BLE001
         log.warning("해외 시세 실패: %s", e)
-    day = None
-    try:
-        from . import daytrade
-        base = get(sess, BASE_URL, params={"t": now_kst().strftime("%Y%m%d%H")}, timeout=20).json()
-        day = daytrade.intraday(sess, lst, base)
-    except Exception as e:  # noqa: BLE001
-        log.warning("테마 실패: %s", e)
     times = sorted(t for t in (it.get("price_time") for it in lst) if t)
     return {"at": now_kst().strftime("%Y-%m-%dT%H:%M:%S+09:00"), "traded_at": times[-1] if times else None,
-            "status": (idx.get("KOSPI") or {}).get("status"), "n": len(q), "idx": idx, "q": q, "us": usq, "day": day}
+            "status": (idx.get("KOSPI") or {}).get("status"), "n": len(q), "idx": idx, "q": q, "us": usq}
 
 
 def next_wait(now, status: str | None = None) -> int:

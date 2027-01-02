@@ -23,7 +23,7 @@ import yaml
 from . import consensus, macro, market, scoring, strategy, thesis, universe
 from .dart import Dart
 from .groups import group_of, is_holdco, link_groups
-from . import aipicks, backtest_lev, daytrade, gurus, hot, masters, myport, sec_us, us, webcache, yahoo_us
+from . import aipicks, backtest_lev, follow, gurus, hot, masters, myport, sec_us, us, webcache, yahoo_us
 from .fin_history import Budget, FinHistory, rows_of, run_updates
 from .sheet import club_target, fetch_csv, parse_sheet
 from .util import first, log, median, now_kst, pct, session
@@ -519,10 +519,11 @@ def main(argv=None) -> int:
         r["rank"] = i
 
     idx = None
-    index_series = {}
+    index_series, index_daily = {}, {}
     for sym in ("KOSPI", "KOSDAQ"):
         try:
             dd = market.fetch_daily(sess, sym, 300)
+            index_daily[sym] = dd
             closes = [r[4] for r in dd]
             ma = lambda n, i: (sum(closes[i - n + 1:i + 1]) / n) if i >= n - 1 else None  # noqa: E731
             index_series[sym] = {"rows": [[r[0], r[4], ma(60, i), ma(120, i)] for i, r in enumerate(dd)][-250:],
@@ -647,7 +648,7 @@ def main(argv=None) -> int:
     except Exception as e:  # noqa: BLE001
         log.warning("13F 수집 실패: %s", e)
 
-    # 6-3) 고수익형(지수 2배 + 200일 규칙)의 지금 신호 · 테마·단타 --------------------
+    # 6-3) 고수익형(지수 2배 + 200일 규칙)의 지금 신호 --------------------
     aggr = None
     try:
         sigs = {"ndx": backtest_lev.current([(r[0], r[4]) for r in us.fetch_daily(".NDX", 700, index=True)]),
@@ -666,10 +667,16 @@ def main(argv=None) -> int:
             log.warning("실적 발표일: %s", e)
         hot.explain(hot_now, {r["code"]: r for r in (usd or {}).get("recs", [])}, cal, hot.load_notes(today.date()))
         hot_now["fx"] = ((usd or {}).get("fx") or {}).get("usdkrw")
+    # 6-4) 1억 원으로 기본형을 따라 샀다면(내 포트폴리오 탭) ------------------------
     try:
-        daytrade.build(sess, listing, {r["code"]: r["_daily"] for r in recs if r.get("_daily")}, out_dir, today, ucfg.get("workers", 8))
+        have = {r["code"]: r["_daily"] for r in both if r.get("_daily")}
+        want = [{"code": r["code"], "m": m, "rcode": r.get("rcode"), "name": r["name"], "w": r["weight_pct"]}
+                for m, rs in (("KR", recs), ("US", (usd or {}).get("recs") or [])) for r in rs if r["weight_pct"] > 0]
+        follow.update(out_dir / "follow.json", today, now_kst(), want if usd else None,
+                      lambda c, m, rc: have.get(c) or (us.fetch_daily(rc) if m == "US" else market.fetch_daily(sess, c, 300)),
+                      {**index_daily, "NASDAQ": (usd or {}).get("ndq") or []}, ((usd or {}).get("fx") or {}).get("usdkrw"))
     except Exception as e:  # noqa: BLE001
-        log.warning("테마·단타 실패: %s", e)
+        log.warning("따라 하기 장부 실패: %s", e)
 
     # 7) 저장 -------------------------------------------------------------
     sdir = out_dir / "stock"

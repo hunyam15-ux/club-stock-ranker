@@ -7,7 +7,7 @@
   const $status = document.getElementById("status");
   let DATA = null;
   const detailCache = {};
-  const state = { sort: "rank", dir: 1, sector: "", market: "", grades: new Set(), mcap: "", q: "", club: false, ai: false, shown: 30, open: new Set(["board"]), mode: "base", setup: "breakout", themes: 10 };
+  const state = { sort: "rank", dir: 1, sector: "", market: "", grades: new Set(), mcap: "", q: "", club: false, ai: false, shown: 30, open: new Set(["board"]), mode: "base" };
   try { state.mode = localStorage.getItem("mode") || "base"; } catch (e) { /* 저장이 막힌 브라우저 */ }
   
   // ------------------------------------------------------------ 포맷
@@ -170,8 +170,7 @@
             <div class="hbody"><div class="hcols"><div><div class="box-t">규칙</div><ul class="blist"><li>매달 마지막 거래일에 나스닥100이 200일 평균 위면 한 달 보유, 아래면 전부 현금</li><li>마지막 확인 ${esc(S.checked)} · 지금 지수 ${S.close.toLocaleString("en-US")} · 200일 평균 ${S.ma200.toLocaleString("en-US")}</li></ul></div>
               <div><div class="box-t">왜 이 몫이 큰가</div><ul class="blist"><li>닷컴 붕괴와 2008년이 들어간 40년 자료로 확인한 유일한 쪽입니다</li><li>종목 고르기는 과거에 지수를 못 이겨 ${ws.toFixed(0)}%로 묶었습니다</li></ul></div>
               <div><div class="box-t">상품 예시</div><ul class="blist"><li>미국 상장: QLD</li>${etf ? `<li>국내 상장: ${etf}</li>` : ""}<li>레버리지 상품은 처음 살 때 사전교육과 기본예탁금 1,000만 원이 필요합니다</li></ul></div></div></div></details>
-          ${rows || '<p class="muted small">오늘은 담을 종목이 없습니다.</p>'}</div></div>
-        <p class="tiny muted" style="margin:12px 4px 10px">단타 몫은 없습니다. 비용을 빼고도 남는 방법을 <a href="#/day">찾지 못했습니다</a>.</p></section>
+          ${rows || '<p class="muted small">오늘은 담을 종목이 없습니다.</p>'}</div></div></section>
       <div class="folds">
         ${LEV ? fold("lev", "더 올리면 어떻게 되나", "1배·2배·3배를 1986년부터 비교", levHtml(LEV)) : ""}
         ${mix ? fold("yr", "해마다 성적", `${y0}~ 기본형·나스닥100과 비교`, yearsHtml(mix)) : ""}
@@ -351,81 +350,6 @@
         <li>달러 기준이고 배당과 환율은 뺐습니다.</li></ul></details>`;
   }
 
-  // ------------------------------------------------------------ 테마·단타
-  let DAY = null, DAYBT = null, DAYLOG = null;
-  const SETUP_ORDER = ["breakout", "pullback", "bounce", "limitup"];
-  async function renderDay() {
-    if (DAY === null) [DAY, DAYBT, DAYLOG] = await Promise.all([getJ("data/day.json"), getJ("data/backtest_day.json"), getJ("data/day_log.json")]);
-    if (!location.hash.startsWith("#/day")) return;
-    if (!DAY) { $app.innerHTML = '<h1 class="page">테마·단타</h1><div class="card sec"><p class="muted">아직 자료가 없습니다. 다음 갱신 뒤에 표시됩니다.</p></div>'; return; }
-    const LD = LIVE.data && LIVE.data.day && LIVE.data.at.slice(0, 16).replace("T", " ") > DAY.at.slice(0, 16) ? LIVE.data.day : null;
-    const at = LD ? LIVE.data.at.slice(0, 16).replace("T", " ") : DAY.at.replace(" KST", "");
-    const fresh = LD && LIVE.data.at.slice(0, 10) !== DAY.date;      // 오늘 마감 목록이 이미 나왔으면 그쪽을 쓴다
-    const opened = LD && String(LIVE.data.status || "").toUpperCase() === "OPEN";
-    const byNo = Object.fromEntries(DAY.themes.map((t) => [t.no, t])), card0 = {};
-    DAY.themes.forEach((t) => t.top.forEach((c) => { card0[c.c] = c; }));
-    Object.values(DAY.cands).forEach((x) => x.list.forEach((c) => { card0[c.c] = { ...(card0[c.c] || {}), ...c }; }));
-    const arr = (r) => {      // 장중 값으로 바꾸고 5일 수익률도 지금 가격에 맞춘다
-      const o = card0[r[0]] || {}, r5 = isNum(o.r5) && o.p ? ((1 + o.r5 / 100) * r[2] / o.p - 1) * 100 : null;
-      return { ...o, c: r[0], n: r[1], p: r[2], chg: r[3], tv: r[4], vr: r[5], r5, hot: o.hot || (isNum(r5) && r5 >= 60) };
-    };
-    const T = LD ? LD.themes.map((t) => ({ ...t, r5: (byNo[t.no] || {}).r5, r20: (byNo[t.no] || {}).r20, top: t.top.map(arr) })) : DAY.themes;
-    const known = new Set(DATA.stocks.map((s) => s.code));
-    const lk = (c) => (known.has(c) ? `href="#/stock/${esc(c)}"` : `href="https://m.stock.naver.com/domestic/stock/${esc(c)}" target="_blank" rel="noopener"`);
-    const hot = `<i class="hot" data-tip="거래소 투자경고 지정 기준의 상승률(5일 60% 또는 15일 100%)에 닿은 종목. 실제 지정 여부는 증권사 앱에서 확인하세요.">과열</i>`;
-    const srow = (x, extra) => `<a class="drow" ${lk(x.c)}><span class="hn"><b>${esc(x.n)}${x.hot ? hot : ""}</b><em>${extra}</em></span>
-      <span class="hp"><b>${n0(x.p)}</b><em>${sgn(x.chg, 1)}</em></span></a>`;
-    const money = (x) => `거래대금 ${eok(x.tv)}${isNum(x.vr) ? ` · 거래량 평소 ${x.vr.toFixed(1)}배` : ""}${isNum(x.r5) ? ` · 5일 ${x.r5 > 0 ? "+" : ""}${x.r5.toFixed(0)}%` : ""}`;
-    const themes = T.slice(0, state.themes).map((t, i) => `<details class="hold th" data-c="t${t.no}" ${state.open.has("t" + t.no) ? "open" : ""}><summary>
-        <span class="un">${i + 1}</span><span class="hn"><b>${esc(t.name)}</b><em>${t.up}/${t.n}종목 상승${isNum(t.r5) ? ` · 5일 ${t.r5 > 0 ? "+" : ""}${t.r5.toFixed(0)}%` : ""}${isNum(t.r20) ? ` · 20일 ${t.r20 > 0 ? "+" : ""}${t.r20.toFixed(0)}%` : ""}</em></span>
-        <span class="hw">${t.top.slice(0, 2).map((x) => `<span>${esc(x.n)} ${sgn(x.chg, 1)}</span>`).join("")}</span><span class="hpct">${sgn(t.chg, 1)}</span></summary>
-        <div class="tbody">${t.top.map((x) => srow(x, money(x))).join("") || '<p class="muted small">오른 종목이 없습니다.</p>'}</div></details>`).join("");
-    const B = (DAYBT && DAYBT.setups) || {}, k = state.setup, bt = B[k], C = DAY.cands[k] || { list: [], total: 0 };
-    const liveList = fresh && LD[k] ? LD[k].map(arr) : null, list = liveList || C.list;
-    const pc = (v, d = 1) => (isNum(v) ? `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : ""}${v.toFixed(d)}%</span>` : "-");
-    const chips = SETUP_ORDER.map((s) => `<button class="chip ${s === k ? "on" : ""}" data-setup="${s}">${esc(DAY.setups[s].name)} ${fresh && LD[s] ? LD[s].length : (DAY.cands[s] || {}).total ?? 0}</button>`).join("");
-    const lost = SETUP_ORDER.filter((s) => B[s] && B[s].all.avg < 0).length, R = DAY.rules;
-    const S = (DAYLOG && DAYLOG.sum) || {}, done = S.all;
-    $app.innerHTML = `<div class="home-h" style="margin:22px 0 12px"><h1 class="page" style="margin:0">테마·단타</h1><span class="tmuted">${esc(at)}${opened ? " 장중" : " 기준"}</span></div>
-      ${DAYBT ? `<div class="conc"><b>구경만 하세요</b> 단타 매매법 ${SETUP_ORDER.length}가지를 ${DAYBT.from.slice(0, 4)}년부터 돌려 보니 ${lost === SETUP_ORDER.length ? "모두" : lost + "가지가"} 손실이었습니다.</div>` : ""}
-      <section class="home"><div class="home-h"><h1>오늘 강한 테마</h1><span class="tmuted">평균 등락률 순</span></div>${themes || '<p class="muted small">표시할 테마가 없습니다.</p>'}
-        ${T.length > state.themes ? '<div class="morebar"><button class="chip" id="tmore">10개 더 보기</button></div>' : ""}</section>
-      <section class="home"><div class="home-h"><h1>단타 관찰 목록</h1><span class="tmuted">${liveList ? "장중 조건 충족" : `${esc(DAY.date)} 마감 기준`}</span></div>
-        <div class="chips">${chips}</div>
-        <div class="sethead"><p>${esc(DAY.setups[k].desc)}</p>${bt && isNum(bt.all.win) ? `<div class="stat3">
-          <div><span>한 번 살 때마다</span><b>${pc(bt.all.avg)}</b><em>비용 뺀 평균</em></div>
-          <div><span>이긴 비율</span><b>${bt.all.win.toFixed(0)}%</b><em>${bt.all.n.toLocaleString("ko-KR")}번 중</em></div>
-          <div><span>2022년부터는</span><b>${pc(bt.valid.avg)}</b><em>한 번 평균</em></div></div>` : ""}</div>
-        ${list.map((x) => srow(x, `${x.theme ? esc(x.theme) + " · " : ""}${!liveList && isNum(x.day) ? `그날 ${x.day > 0 ? "+" : ""}${x.day.toFixed(1)}% · ` : ""}${money(x)}${!liveList && isNum(x.stop) ? `<br>손절 ${n0(x.stop)} · 익절 ${n0(x.tp)}` : ""}`)).join("") || '<p class="muted small" style="padding:10px 0">조건에 맞는 종목이 없습니다.</p>'}
-        <p class="tiny muted" style="margin:10px 2px 8px">다음 날 시가에 사서 −${R.stop}% 손절, +${R.target}% 익절, 아니면 ${R.days}일째 종가에 판 결과입니다.</p></section>
-      <div class="folds">${DAYBT ? fold("dbt", "단타로 벌 수 있었나", `${DAYBT.n_stocks.toLocaleString("ko-KR")}종목 · ${DAYBT.from.slice(0, 4)}~${DAYBT.to.slice(0, 4)}년`, dayBtHtml(DAYBT)) : ""}
-        ${fold("dlog", "이 목록의 실제 성적", done ? `${done.n}번 · 이긴 비율 ${done.win}% · 평균 ${done.avg > 0 ? "+" : ""}${done.avg}%` : `${esc((DAYLOG && DAYLOG.start) || DAY.date)}부터 기록 중`, dayLogHtml(DAYLOG))}</div>`;
-    $app.querySelectorAll("[data-setup]").forEach((b) => b.addEventListener("click", () => { state.setup = b.dataset.setup; const y = window.scrollY; renderDay().then(() => window.scrollTo(0, y)); }));
-    const mo = $app.querySelector("#tmore");
-    if (mo) mo.addEventListener("click", () => { state.themes += 10; const y = window.scrollY; renderDay().then(() => window.scrollTo(0, y)); });
-    $app.querySelectorAll("details[data-fold], details.hold").forEach((d) => d.addEventListener("toggle", () => { const q = d.dataset.fold || d.dataset.c; d.open ? state.open.add(q) : state.open.delete(q); }));
-  }
-  function dayBtHtml(D) {
-    const S = D.setups, R = D.rules, c = (v, d = 1) => (isNum(v) ? `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : ""}${v.toFixed(d)}%</span>` : "-");
-    return `<div class="tblwrap"><table class="mini bt fit"><thead><tr><th>매매법</th><th>한 번 평균</th><th>이긴 비율</th><th class="mh">~2021</th><th class="mh">2022~</th><th>수수료·세금만</th><th>계속했다면(연)</th></tr></thead><tbody>
-      ${[...SETUP_ORDER, "random"].filter((k) => S[k]).map((k) => { const x = S[k]; return `<tr class="${k === "random" ? "bm" : ""}"><td>${esc(x.name)}</td><td class="num">${c(x.all.avg, 2)}</td><td class="num">${isNum(x.all.win) ? x.all.win.toFixed(0) + "%" : "-"}</td><td class="num mh">${c(x.design.avg, 2)}</td><td class="num mh">${c(x.valid.avg, 2)}</td><td class="num">${c(x.no_slip, 2)}</td><td class="num">${c(x.sim.cagr, 0)}</td></tr>`; }).join("")}</tbody></table></div>
-      <ul class="blist small" style="margin-top:10px"><li>한 번 사고팔 때 약 ${R.cost}%가 비용으로 나갑니다(수수료·거래세·밀리는 가격). 며칠마다 반복하면 이것만으로 원금이 빠르게 줄어듭니다.</li>
-        <li>'수수료·세금만'은 원하는 가격에 그대로 체결됐다고 유리하게 가정한 값입니다.</li>
-        ${S.breakout && S.breakout.overnight ? `<li>종가에 사서 다음 날 시가에 파는 방식도 돌파 종목 기준 비용 전 ${S.breakout.overnight.gross > 0 ? "+" : ""}${S.breakout.overnight.gross}%, 비용을 빼면 ${S.breakout.overnight.net > 0 ? "+" : ""}${S.breakout.overnight.net}%였습니다.</li>` : ""}
-        <li>'계속했다면'은 돈을 ${R.slots}칸으로 나눠 신호가 나올 때마다 한 칸씩 산 결과입니다. 지금 상장된 종목만 써서 상장폐지된 종목이 빠졌으니 실제는 이보다 나빴을 수 있습니다.</li>
-        <li>테마 순위는 과거 기록을 구할 수 없어 검증하지 못했습니다. 그래서 ${esc((DAYLOG && DAYLOG.start) || DAY.date)}부터 이 목록의 성적을 그대로 쌓습니다.</li></ul>`;
-  }
-  function dayLogHtml(G) {
-    const L = ((G && G.trades) || []).slice().reverse(), S = (G && G.sum) || {};
-    if (!L.length) return '<p class="muted small">아직 기록이 없습니다.</p>';
-    const c = (v) => (isNum(v) ? `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>` : "-");
-    const nm = (k) => (DAY.setups[k] || {}).name || k;
-    return `${S.all ? `<div class="tblwrap"><table class="mini bt fit"><thead><tr><th>매매법</th><th>끝난 매매</th><th>이긴 비율</th><th>한 번 평균</th></tr></thead><tbody>${SETUP_ORDER.filter((k) => S[k]).map((k) => `<tr><td>${esc(nm(k))}</td><td class="num">${S[k].n}</td><td class="num">${S[k].win}%</td><td class="num">${c(S[k].avg)}</td></tr>`).join("")}</tbody></table></div>` : ""}
-      <div class="tblwrap"><table class="mini bt fit"><thead><tr><th>신호 난 날</th><th>종목</th><th>매매법</th><th>결과</th></tr></thead><tbody>
-      ${L.slice(0, 40).map((t) => `<tr><td>${esc(t.d.slice(5))}</td><td class="num">${esc(t.n)}</td><td class="num">${esc(nm(t.s))}</td><td class="num">${t.st === 0 ? c(t.r) : t.st === 1 ? "못 삼" : "진행 중"}</td></tr>`).join("")}</tbody></table></div>
-      <p class="tiny muted" style="margin:8px 2px 0">매매법마다 거래대금 큰 순으로 하루 5종목까지, 비용을 빼고 기록합니다. 지난 기록은 고치거나 지우지 않습니다.</p>`;
-  }
-
   function idxCard(sym, label) {
     const x = (DATA.meta.index_series || {})[sym] || {}, rows = x.rows || [], last = rows.length ? rows[rows.length - 1] : null;
     const y1 = rows.length ? (last[1] / rows[0][1] - 1) * 100 : null;
@@ -597,26 +521,62 @@
   const bindSeg = () => $app.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
   const aiChip = () => (BOARD.some((x) => byAI(x.s)) ? `<div class="chips"><button class="chip ${state.ai ? "on" : ""}" id="aichip">AI가 조사한 종목</button></div>` : "");
   const bindAiChip = (draw) => $app.querySelector("#aichip")?.addEventListener("click", (e) => { state.ai = !state.ai; e.target.classList.toggle("on"); draw(); });
+  const U = { q: "", sort: "rank", dir: 1, shown: 50 };
+  const usVal = {
+    rank: ({ i }) => i, name: ({ s }) => s.name, grade: ({ s }) => gOrder[s.grade] * 1000 - (s.pick?.score ?? 0), total: ({ s }) => s.pick?.score, price: ({ s }) => s.price,
+    ret_3m: ({ s }) => s.ret_3m, upside: ({ s }) => s.upside_pct, per: ({ s }) => s.per, pbr: ({ s }) => s.pbr, mcap: ({ s }) => s.mcap_usd,
+  };
   function renderUsRank() {
-    const L = (US && US.stocks) || [];
+    const L = ((US && US.stocks) || []).map((s, i) => ({ s, i: i + 1 }));
     $app.innerHTML = `<div class="sec-h"><h2>해외 순위</h2><span class="muted small" id="uc"></span></div>${seg("us")}
-      <div class="filters"><input id="uq" type="search" placeholder="종목명·티커·업종 검색">${aiChip()}</div>
-      <div class="card" id="ul"></div><div class="morebar"><button class="chip" id="um">50개 더 보기</button></div>`;
+      <div class="filters"><input id="uq" type="search" placeholder="종목명·티커·업종 검색" value="${esc(U.q)}">${aiChip()}</div>
+      <div class="card"><div class="tbl-wrap"><table class="rank"><thead><tr>
+        ${COLS.map(([k, l, a]) => `<th class="${a || ""}" data-k="${k}">${l} <span class="arr">${U.sort === k ? (U.dir > 0 ? "▲" : "▼") : ""}</span></th>`).join("")}
+      </tr></thead><tbody id="utb"></tbody></table></div><div class="mlist" id="uml"></div></div><div class="morebar"><button class="chip" id="um">50개 더 보기</button></div>
+      <p class="tiny muted">업사이드는 증권사 평균 목표가에서 10%를 깎은 값까지 남은 폭입니다.</p>`;
     bindSeg();
-    let q = "", n = 50;
     const draw = () => {
-      const V = L.map((s, i) => ({ s, i: i + 1 })).filter(({ s }) => (!state.ai || byAI(s)) && (!q || [s.name, s.eng, s.code, s.sector, s.industry].join(" ").toLowerCase().includes(q)));
+      const q = U.q.toLowerCase(), f = usVal[U.sort], no = (v) => v === null || v === undefined;
+      const V = L.filter(({ s }) => (!state.ai || byAI(s)) && (!q || [s.name, s.eng, s.code, s.sector, s.industry].join(" ").toLowerCase().includes(q)))
+        .sort((x, y) => { const a = f(x), b = f(y); return no(a) || no(b) ? no(a) - no(b) || x.i - y.i : (typeof a === "string" ? a.localeCompare(b, "ko") : a - b) * U.dir; });
+      const none = L.length ? "조건에 맞는 종목이 없습니다." : "해외 자료를 아직 받지 못했습니다.";
       document.getElementById("uc").textContent = L.length ? `${V.length}종목` : "";
-      document.getElementById("ul").innerHTML = V.slice(0, n).map(({ s, i }) => `<a class="urow" href="#/us/${esc(s.code)}"><span class="un">${i}</span>
-        <span class="hn"><b>${esc(s.name)}</b><em>${esc(s.code)} · ${esc(s.industry || s.sector)} · ${bigUsd(s.mcap_usd)}</em>${cutLine(s.pick).length ? `<em class="bw">${esc(cutLine(s.pick).join(" · "))}</em>` : ""}</span><span class="uw">${gradeBadge(s)}</span>
-        <span class="hp"><b>${usd(s.price)}</b><em>${sgn(s.change_pct, 2)}</em></span><span class="us">${isNum(s.pick?.score) ? s.pick.score.toFixed(0) : "-"}점</span></a>`).join("")
-        || `<p class="sec muted">${L.length ? "조건에 맞는 종목이 없습니다." : "해외 자료를 아직 받지 못했습니다."}</p>`;
-      document.getElementById("um").style.display = V.length > n ? "" : "none";
+      document.getElementById("utb").innerHTML = V.slice(0, U.shown).map(usRowHtml).join("") || `<tr><td colspan="10" class="l muted">${none}</td></tr>`;
+      document.getElementById("uml").innerHTML = V.slice(0, U.shown).map(usCardHtml).join("") || `<p class="sec muted">${none}</p>`;
+      document.getElementById("um").style.display = V.length > U.shown ? "" : "none";
     };
+    const reset = () => { U.shown = 50; draw(); };
     draw();
-    bindAiChip(() => { n = 50; draw(); });
-    $app.querySelector("#uq").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase(); n = 50; draw(); });
-    $app.querySelector("#um").addEventListener("click", () => { n += 50; draw(); });
+    bindAiChip(reset);
+    $app.querySelector("#uq").addEventListener("input", (e) => { U.q = e.target.value.trim(); reset(); });
+    $app.querySelector("#um").addEventListener("click", () => { U.shown += 50; draw(); });
+    $app.querySelectorAll("th").forEach((th) => th.addEventListener("click", () => {
+      const k = th.dataset.k;
+      if (U.sort === k) U.dir *= -1;
+      else { U.sort = k; U.dir = ["total", "upside", "mcap", "ret_3m"].includes(k) ? -1 : 1; }
+      const y = window.scrollY; renderUsRank(); window.scrollTo(0, y);
+    }));
+    $app.querySelector("#utb").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-code]"); if (tr) location.hash = `#/us/${tr.dataset.code}`; });
+  }
+  const usScore = (s) => (isNum(s.pick?.score) ? s.pick.score.toFixed(0) : "-");
+  function usRowHtml({ s, i }) {
+    return `<tr data-code="${esc(s.code)}">
+      <td class="l rk ${i <= 3 ? "rk1" : ""}">${i}</td>
+      <td class="l nm">${esc(s.name)}<small>${esc(s.code)} · ${esc(s.industry || s.sector)}</small>${cutLine(s.pick).map((t) => `<small class="bw">${esc(t)}</small>`).join("")}</td>
+      <td class="l">${gradeBadge(s)}</td>
+      <td><span class="score"><b>${usScore(s)}</b>${bar(s.pick?.score)}</span></td>
+      <td>${usd(s.price)}<div class="tiny">${sgn(s.change_pct, 2)}</div></td>
+      <td class="sp">${Viz.sparkline(s.spark, 72, 24)}<div class="tiny">${sgn(s.ret_3m, 0)}</div></td>
+      <td>${sgn(s.upside_pct, 0)}</td>
+      <td>${perf(s.per)}</td><td>${x1(s.pbr, "")}</td><td>${bigUsd(s.mcap_usd)}</td></tr>`;
+  }
+  function usCardHtml({ s, i }) {
+    return `<a class="mcard" href="#/us/${esc(s.code)}">
+      <div class="mrow"><div class="mname"><span class="rk ${i <= 3 ? "rk1" : ""}">${i}</span>
+          <div><b>${esc(s.name)}</b><span class="tiny">${esc(s.industry || s.sector)} · ${esc(s.code)}</span></div></div>
+        <div class="mprice">${Viz.sparkline(s.spark, 56, 22, { area: false })}<div><b>${usd(s.price)}</b><span class="tiny">${sgn(s.change_pct, 2)}</span></div></div></div>
+      <div class="mstats">${gradeBadge(s)}<span>점수 <b>${usScore(s)}</b></span>
+        <span>업사이드 ${sgn(s.upside_pct, 0)}</span><span>시총 <b>${bigUsd(s.mcap_usd)}</b></span></div>${cutLine(s.pick).length ? `<div class="tiny bw">${esc(cutLine(s.pick).join(" · "))}</div>` : ""}</a>`;
   }
   const CUR = { USD: "달러", EUR: "유로", TWD: "대만달러", JPY: "엔", GBP: "파운드", CHF: "스위스프랑", CNY: "위안", CAD: "캐나다달러", DKK: "덴마크크로네", BRL: "헤알", INR: "루피" };
   const bigCur = (v) => (isNum(v) ? (Math.abs(v) >= 1e12 ? (v / 1e12).toFixed(2) + "조" : Math.round(v / 1e8).toLocaleString("ko-KR") + "억") : NA);
@@ -1295,7 +1255,6 @@
     if (h.startsWith("#/ai")) AI.refresh();
     else if (onHome()) renderHome();
     else if (h.startsWith("#/rank")) $app.querySelector("#q") && $app.dispatchEvent(new Event("redraw"));
-    else if (h.startsWith("#/day")) { renderDay().then(() => window.scrollTo(0, y)); return; }
     else if (h.startsWith("#/map")) drawMap();
     else if (h.startsWith("#/my")) renderMy();
     else if (h.startsWith("#/sectors")) renderSectors();
@@ -1419,19 +1378,50 @@
     return sg + Math.round(a).toLocaleString("ko-KR") + "원";
   };
   const lvChip = { high: '<span class="lv high">높음</span>', mid: '<span class="lv mid">주의</span>', low: '<span class="lv low">참고</span>' };
+  // 1억 원으로 기본형을 따라 샀다면: 장부는 collector/follow.py 가 갱신 때마다 이어 쓴다
+  let FOLLOW = null;
+  const man = (v) => { const n = Math.round(Math.abs(v) / 1e4), e = Math.floor(n / 1e4), r = n % 1e4; return `${v < 0 && n ? "-" : ""}${e ? e + "억" : ""}${e && r ? " " : ""}${r || !e ? r.toLocaleString("ko-KR") + "만" : ""} 원`; };
+  const dayKo = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
+  function followHtml(F) {
+    const head = (at) => `<div class="home-h" style="flex-wrap:wrap"><h1>1월 1일에 1억 원으로 따라 샀다면</h1><span class="tmuted">${at}</span></div>`;
+    if (!F) return `<section class="home">${head("")}<p class="muted">아직 기록이 없습니다. 다음 갱신 뒤에 표시됩니다.</p></section>`;
+    const last = F.nav[F.nav.length - 1], ret = (last.v / F.capital - 1) * 100, on = F.nav.length > 1, now = F.targets[F.targets.length - 1];
+    const cmp = (l, v) => `<div><span>${l}</span><b>${sgn(v, 2)}</b><em>${on ? `기본형이 ${Math.abs(ret - v).toFixed(2)}%포인트 ${ret >= v ? "앞섬" : "뒤짐"}` : "첫 거래일부터 잼"}</em></div>`;
+    const lk = (c, m, name) => `<a href="${stockLink(m, c)}">${esc(name)}</a>`, px = (m, v) => (m === "US" ? usd(v) : won(v));
+    const P = Object.entries(F.pos).map(([c, p]) => { const v = p.qty * p.last * (p.m === "US" ? F.fx : 1); return { c, ...p, v, pnl: v - p.cost }; }).sort((a, b) => b.v - a.v);
+    const held = `<div class="tblwrap"><table class="mini bt fit"><thead><tr><th>종목</th><th>비중</th><th class="mh">평가액</th><th>손익</th></tr></thead><tbody>
+      ${P.map((p) => `<tr><td>${lk(p.c, p.m, p.name)}<div class="tiny muted">${p.qty.toLocaleString("ko-KR", { maximumFractionDigits: 1 })}주 · ${px(p.m, p.last)}</div></td><td class="num">${(p.v / last.v * 100).toFixed(1)}%</td><td class="num mh">${man(p.v)}</td><td class="num">${sgn(p.pnl / p.cost * 100, 1)}<div class="tiny">${man(p.pnl)}</div></td></tr>`).join("")}
+      <tr><td>채권·현금</td><td class="num">${(F.cash / last.v * 100).toFixed(1)}%</td><td class="num mh">${man(F.cash)}</td><td class="num">-</td></tr></tbody></table></div>`;
+    const W = now ? [...now.w].sort((a, b) => b.w - a.w) : [], plan = `<div class="tblwrap"><table class="mini bt fit"><thead><tr><th>살 종목</th><th>비중</th><th>금액</th></tr></thead><tbody>
+      ${W.map((x) => `<tr><td>${flag(x.m)}${lk(x.code, x.m, x.name)}</td><td class="num">${x.w.toFixed(1)}%</td><td class="num">${man(F.capital * x.w / 100)}</td></tr>`).join("")}
+      <tr><td>채권·현금</td><td class="num">${(100 - W.reduce((a, x) => a + x.w, 0)).toFixed(1)}%</td><td class="num">${man(F.capital * (1 - W.reduce((a, x) => a + x.w, 0) / 100))}</td></tr></tbody></table></div>`;
+    const T = F.trades.slice().reverse(), log = `<div class="tblwrap"><table class="mini bt fit"><thead><tr><th>날짜</th><th>종목</th><th>금액</th><th>번 돈</th></tr></thead><tbody>
+      ${T.slice(0, 60).map((t) => `<tr><td>${esc(t.d.slice(5))}</td><td class="num">${esc(t.name)} ${t.side === "buy" ? "삼" : "팖"}<div class="tiny muted">${t.qty.toLocaleString("ko-KR", { maximumFractionDigits: 1 })}주 · ${px(t.m, t.price)}</div></td><td class="num">${man(t.won)}</td><td class="num">${isNum(t.pnl) ? `<span class="${t.pnl >= 0 ? "up" : "down"}">${man(t.pnl)}</span>` : "-"}</td></tr>`).join("")}</tbody></table></div>`;
+    return `<section class="home">${head(on ? `${dayKo(last.d)} 종가 기준` : "")}
+      <div class="fnow"><b>${Math.round(last.v).toLocaleString("ko-KR")}원</b><span>${sgn(ret, 2)}</span></div>
+      <div class="stat3 two">${cmp("코스피", last.kospi)}${cmp("나스닥", last.nasdaq)}</div>
+      ${on ? `<div id="fch"></div><div class="tiny muted" style="margin:6px 2px 18px">${[["기본형", "#f4efe2"], ["코스피", "#4f93ff"], ["나스닥", "#a394ff"]].map(([n, c]) => `<span style="margin-right:14px"><i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:5px"></i>${n}</span>`).join("")}</div>${held}`
+        : `<p class="small" style="margin:0 2px 14px">아직 장이 열리지 않아 1억 원 그대로입니다. 1월 4일 월요일에 국내 종목은 오전 9시, 미국 종목은 밤 11시 30분에 아래대로 삽니다.</p>${plan}`}</section>
+      <div class="folds">${T.length ? fold("ftr", "사고판 기록", `${T.length}번`, log) : ""}
+        ${fold("fhow", "어떻게 계산하나", "실제로 살 수 있는 가격으로만", `<ul class="blist small"><li>종목이나 비중이 바뀌면, 바뀐 것이 사이트에 나온 뒤 처음 열리는 장의 시작 가격으로 사고팝니다.</li>
+          <li>담긴 종목이 바뀌거나 비중이 5%포인트 넘게 벌어질 때만 다시 맞춥니다.</li><li>수수료와 세금(국내 거래세), 주문이 밀리는 만큼을 뺍니다. 해외 주식 양도세는 빼지 않았습니다.</li>
+          <li>미국 종목은 원화로 바꿔 셉니다. 배당과 채권·현금의 이자는 넣지 않았습니다.</li><li>코스피와 나스닥도 첫 거래일 시작 가격에서 잰 지수의 등락입니다. 나스닥에는 환율을 넣지 않았습니다.</li>
+          <li>나눠 사기와 손절은 따르지 않고 한 번에 산 것으로 셉니다.</li></ul>`)}</div>`;
+  }
+  function drawFollow(F) {
+    const b = document.getElementById("fch");
+    if (!b) return;
+    Viz.lines(b, [["코스피", "#4f93ff", 1.5, (r) => 1 + r.kospi / 100], ["나스닥", "#a394ff", 1.5, (r) => 1 + r.nasdaq / 100], ["기본형", "#f4efe2", 2.4, (r) => r.v / F.capital]]
+      .map(([name, color, width, f]) => ({ name, color, width, x: F.nav.map((r) => r.d), y: F.nav.map(f) })), { height: window.innerWidth < 720 ? 200 : 250, days: true });
+  }
   async function renderMy() {
     const M = DATA.meta.my, port = DATA.meta.portfolio || {};
     const byCode = Object.fromEntries(DATA.stocks.map((s) => [s.code, s]));
     const L = LIVE.data && genTime() && new Date(LIVE.data.at) > genTime() ? LIVE.data.q : null;
-    let body;
-    if (!M || !M.holdings || !M.holdings.length) {
-      body = `<div class="card sec"><h2 style="margin-top:0">아직 등록한 종목이 없습니다</h2>
-        <p class="muted">종목과 수량, 산 가격을 등록하면 손익과 위험을 보여 줍니다. 공개 사이트라 누구나 볼 수 있으니 주의하세요.</p>
-        <details class="smore"><summary class="small muted">등록 방법</summary><p class="small muted">저장소의 <code>site/data/my_portfolio.json</code>에 아래처럼 적습니다.</p>
-        <pre class="code">{ "updated": "2026-12-25", "cash_krw": 5000000,
-  "holdings": [ {"code": "005930", "qty": 10, "avg_price": 71000},
-                {"name": "KODEX 200", "qty": 20, "avg_price": 35000} ] }</pre></details></div>`;
-    } else {
+    if (FOLLOW === null) FOLLOW = await getJ("data/follow.json");
+    if (!/^#\/(my|rules)/.test(location.hash)) return;
+    let body = "";
+    if (M && M.holdings && M.holdings.length) {
       const H = M.holdings.map((h) => {
         const q = L && L[h.code], price = q ? q[0] : h.price, val = isNum(price) ? price * h.qty : null;
         return { ...h, price, chg: q ? q[1] : (byCode[h.code] || {}).change_pct, value: val,
@@ -1489,11 +1479,13 @@
           <div><div class="memo-t">기본형에는 있는데 내게 없는 종목</div>${(M.missing || []).length ? `<ul class="blist">${M.missing.map((x) => `<li><a href="#/stock/${esc(x.code)}">${esc(x.name)}</a> <span class="tiny muted">${esc(x.sector)} · ${(x.rec_weight || 0).toFixed(1)}%</span></li>`).join("")}</ul>` : '<p class="muted small">기본형 종목을 모두 들고 있습니다.</p>'}
             <div class="memo-t" style="margin-top:10px">겹치는 종목</div><p class="small">${(M.overlap || []).map((c) => esc((byCode[c] || {}).name || c)).join(", ") || '<span class="muted">없음</span>'}</p></div></div></div>`;
     }
-    $app.innerHTML = `<h1 class="page">내 포트폴리오</h1>${body}
+    $app.innerHTML = `${followHtml(FOLLOW)}${body ? `<h2 class="page">내 종목</h2>${body}` : ""}
       <div class="card sec" style="margin-top:12px"><h2>키움증권으로 따라 사기</h2>
         <p class="small muted" style="margin:0 0 10px">PC 프로그램이 기본형의 국내 종목을 모의투자로 사고팝니다. 실제 돈은 직접 승인할 때만 나갑니다.</p>
         <a class="chip" href="https://github.com/hunyam15-ux/antbot/tree/main/trader#readme" target="_blank" rel="noopener">설치 방법 보기</a></div><div id="gurubox"></div>`;
     Viz.bindRing($app);
+    drawFollow(FOLLOW);
+    $app.querySelectorAll("details[data-fold]").forEach((d) => d.addEventListener("toggle", () => { d.open ? state.open.add(d.dataset.fold) : state.open.delete(d.dataset.fold); }));
     const g = await loadGurus();
     const gb = document.getElementById("gurubox");
     if (gb) gb.innerHTML = gurusHtml(g, M);
@@ -1550,7 +1542,6 @@
     if (AI.route(h)) { setNav("ai"); return; }
     if (m) { setNav("rank"); renderStock(m[1]); return; }
     if (h.startsWith("#/sectors")) { setNav("sectors"); renderSectors(); return; }
-    if (h.startsWith("#/day")) { setNav("day"); renderDay(); return; }
     if (h.startsWith("#/map")) { setNav("map"); renderMap(); return; }
     if (h.startsWith("#/my") || h.startsWith("#/rules")) { setNav("my"); renderMy(); return; }
     const u = h.match(/^#\/us\/([A-Z0-9.]+)/i);
