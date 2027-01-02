@@ -1,7 +1,8 @@
 """AI 조사를 점수로 바꾸는 규칙: research/ 가 저장한 회차를 읽어 종목마다 AI 점수(0~100)를 매기고, 담지 않을 종목을 가려낸다. 기본점수와 섞는 것은 strategy.pick_scores.
 
 - AI 점수 = 결론의 점수 + 네 항목(실적 전망·가격 부담·위험·앞으로의 일정, 1~5점이고 3점이 보통) + 독립 검토 의견 + 근거의 질. 숫자는 config 의 strategy.ai_picks.
-- 네 항목은 독립 검토자가 매긴다(회차의 review.grades). 그 전에 나온 회차는 나중에 따로 채점한 grades.json 을 쓴다(지난 회차 파일은 고치지 않는다).
+- 네 항목은 독립 검토자가 매긴다(회차의 review.grades). 그 전에 나온 회차는 나중에 따로 채점한 grades.json 의 stocks 를 쓴다(지난 회차 파일은 고치지 않는다).
+- 같은 보고서를 한 기준으로 다시 채점했으면(grades.json 의 again) 그것이 먼저다.
 - 2027-01-02 사용자 결정: AI 추천에 자리를 먼저 떼어 주지 않는다. AI 점수와 기본점수를 반반 섞은 점수 순서 하나로 담는다.
 - 결론이 '기다리기'나 '피하기'인 종목과 조사하고 추천에서 뺀 종목은 섞은 점수가 높아도 담지 않는다.
 - 같은 종목의 의견이 여럿이면 가장 최근 것을 따른다. 지난 추천을 새로 뽑을 때 뺐으면, 다시 조사하지 못했어도 뺀 것으로 본다.
@@ -50,7 +51,8 @@ def load(folder: Path, st: dict, today: datetime) -> dict | None:
     if not eds:
         return None
     top = next((e for e in eds if e["kind"] == "picks"), None)
-    later = read("grades")["stocks"] if (folder / "grades.json").exists() else {}
+    gr = read("grades") if (folder / "grades.json").exists() else {}
+    later, again = gr.get("stocks") or {}, gr.get("again") or {}
     scores, out, gone, picks = {}, {}, {}, []
     for e in eds:
         if not fresh(e):
@@ -73,7 +75,7 @@ def load(folder: Path, st: dict, today: datetime) -> dict | None:
                 act, no = "avoid" if stance == "avoid" else "wait", (DROP, f"AI가 조사하고 뺌 — {dropped.get(c) or d}")
             else:
                 act, no = stance, (NO[stance][0], f"AI가 조사하고 {NO[stance][1]} 함 — {d}") if stance in NO else None
-            scores[c] = {**points(act, x.get("review"), (x.get("review") or {}).get("grades") or later.get(e["id"], {}).get(c), rule), "id": e["id"]}
+            scores[c] = {**points(act, x.get("review"), again.get(e["id"], {}).get(c) or (x.get("review") or {}).get("grades") or later.get(e["id"], {}).get(c), rule), "id": e["id"]}
             if no:
                 out[c] = {"label": no[0], "why": no[1]}
         for x in ed.get("previous") or []:

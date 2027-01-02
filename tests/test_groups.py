@@ -67,3 +67,17 @@ def test_dart_outage_does_not_retry_for_every_stock(tmp_path, monkeypatch):
         with pytest.raises(Exception):
             Dart(Down(), tmp_path)._call("list")
     assert len(calls) == 2 * Dart.MAX_BAD        # 여섯 번 잇따라 실패하면 그만 부른다
+
+
+def test_target_from_what_the_holding_company_owns():
+    from pathlib import Path
+
+    import yaml
+
+    from collector import thesis
+    cfg = yaml.safe_load((Path(__file__).parent.parent / "config" / "scoring.yaml").read_text(encoding="utf-8"))
+    r, px = {"code": "029460", "price": 53600.0, "mcap_eok": 5907.0}, {"281820": 103700, "064760": 175400}
+    target, txt, each = thesis.nav_target(r, px, cfg)
+    assert round(each, -2) == 117500 and round(target, -2) == 64600 and "케이씨텍 지분 3,685억" in txt      # 발표자료와 같은 값
+    assert thesis.nav_target(r, {**px, "281820": 51850}, cfg)[0] < target      # 자회사 주가가 내리면 목표가도 내린다
+    assert thesis.nav_target(r, {"281820": 103700}, cfg) is None and thesis.nav_target({**r, "code": "005930"}, px, cfg) is None

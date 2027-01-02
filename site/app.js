@@ -36,7 +36,7 @@
   const gradeText = (s) => { const c = scoreOf(s); return esc(c.grade_label || GRADE[c.grade] || ""); };
   const gradeBadge = (s) => `<span class="g g-${scoreOf(s).grade}">${gradeText(s)}</span>`;
   const bar = (v) => `<span class="bar"><i style="width:${isNum(v) ? Math.max(0, Math.min(100, v)) : 0}%"></i></span>`;
-  const tlabel = (src) => ({ "컨센서스": "컨센서스 목표가", "보수적 목표가": "목표가(10% 깎음)", "내재가치": "내재가치", "모델 적정가": "모델 적정가", "모임": "모임 목표가" }[src] || "목표가");
+  const tlabel = (src) => ({ "컨센서스": "컨센서스 목표가", "보수적 목표가": "목표가(10% 깎음)", "내재가치": "내재가치", "자산가치": "목표가(자산가치에서 지주사 할인을 뺌)", "모델 적정가": "모델 적정가", "모임": "모임 목표가" }[src] || "목표가");
   const li = (arr, empty) => (arr && arr.length ? `<ul class="blist">${arr.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p class="muted small">${empty}</p>`);
   const clubTag = (s) => (s.club ? `<span class="tag club">모임 발표</span>` : "");
 
@@ -917,7 +917,7 @@
     const pts = [
       { v: s.low52, label: "52주 저가", color: "#6b7280" }, { v: pl.stop, label: "손절가", color: "#8fb8ff" },
       ...ent.map((e) => ({ v: e.price, label: `${e.step}차 매수`, color: "#d1d6db" })),
-      { v: s.price, label: "현재가", color: "#ffffff", main: true }, { v: s.intrinsic, label: "내재가치", color: "#a78bfa" },
+      { v: s.price, label: "현재가", color: "#ffffff", main: true }, { v: s.nav_each || (s.intrinsic === s.target ? null : s.intrinsic), label: s.nav_each ? "자산가치" : "내재가치", color: "#a78bfa" },
       { v: s.target, label: "목표가", color: "#2fca73" }, { v: s.target_cons, label: "컨센서스", color: "#5fdc97" },
       { v: s.high52, label: "52주 고가", color: "#6b7280" }].filter((p) => isNum(p.v));
     if (pts.length < 3) return "";

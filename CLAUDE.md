@@ -16,7 +16,7 @@
 
 1. 시작할 때 `git fetch origin main` 하고 `origin/main`에 맞춘다. 사이트가 하루에 몇 번씩 스스로 커밋한다.
 2. 코드를 고쳤으면 `.venv`의 파이썬으로 `python -m pytest -q`를 돌린다. 시험이 실패한 채로 올리면 매일 하는 자료 갱신이 멈춘다(`update.yml`이 시험부터 돌린다).
-3. `site/`의 html·js·css, `config/`, `collector/`, `site/data/research/`를 올리면 자료를 새로 모아 배포한다. 30분쯤 걸린다. 조사 보고서는 그 전에도 몇 분이면 보이지만 기본형은 배포가 끝나야 바뀐다.
+3. `site/`의 html·js·css, `config/`, `collector/`, `site/data/research/`를 올리면 마지막 갱신이 받아 둔 자료로 다시 계산해 배포한다. 몇 분 걸린다(받아 둔 자료가 없거나 62시간이 지났으면 새로 받아 30분쯤). 새 시세는 정해진 시각의 갱신이 받는다. 조사 보고서는 그 전에도 몇 분이면 보이지만 기본형은 배포가 끝나야 바뀐다.
 4. 배포가 도는 변경을 올렸으면 '데이터 갱신 및 배포'가 성공했는지 끝까지 본다(https://github.com/hunyam15-ux/antbot/actions, 로그인 없이 보인다). GitHub는 리눅스와 파이썬 3.12로 시험을 다시 돌려서, 윈도우에서 통과한 시험도 실패할 수 있다(폴더 안 파일 순서가 다르다). `tests/`만 고쳐 올리면 바로 돌지 않고 다음 갱신 때 돈다.
 5. 커밋 글쓴이는 `Claude <noreply@anthropic.com>`, 제목은 한국어로 쓴다.
 

@@ -143,6 +143,8 @@ def test_grades_come_with_the_review_or_from_the_later_file(tmp_path):
     (f / "grades.json").write_text(json.dumps({"stocks": {a["id"]: {"K0": g4(3, 4, 1, 3)}, b["id"]: {"K1": g4(1, 1, 1, 1)}}}), encoding="utf-8")
     s = load(f)["scores"]
     assert s["K0"]["score"] == 67 and s["K0"]["add"]["parts"] == -3 and s["K1"]["score"] == 81
+    (f / "grades.json").write_text(json.dumps({"stocks": {}, "again": {b["id"]: {"K1": g4(3, 3, 3, 3)}}}), encoding="utf-8")       # 다시 채점한 것이 먼저다
+    assert load(f)["scores"]["K1"]["score"] == 75
 
 
 def test_when_reports_are_not_used(tmp_path):

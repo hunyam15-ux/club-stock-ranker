@@ -7,7 +7,7 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
   const seg = location.pathname.split("/").filter(Boolean)[0], deployed = location.hostname.endsWith("github.io") && seg;
   const repo = deployed ? `${location.hostname.split(".")[0]}/${seg}` : "hunyam15-ux/antbot";
   const EDS = {}, PICK = {};
-  let INDEX = [], GRADES = {};
+  let INDEX = [], GRADES = {}, AGAIN = {};
   const PARTS = [["earn", "실적 전망"], ["price", "가격 부담"], ["risk", "위험"], ["plan", "앞으로의 일정"]];      // collector/aipicks.py 의 PARTS
 
   // ------------------------------------------------------------ 데이터
@@ -17,7 +17,7 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
   }
   // 조사가 끝나면 main 브랜치에 바로 올라간다. 거기서 먼저 읽어 사이트를 다시 배포하지 않아도 보이게 하고, 못 읽으면 배포된 파일을 쓴다
   const get = async (name) => (deployed && await read(`https://raw.githubusercontent.com/${repo}/main/site/data/research/${name}`, 5000)) || read(`data/research/${name}`, 20000);
-  async function init() { const [a, b] = await Promise.all([get("index.json"), get("grades.json")]); INDEX = (a || {}).editions || []; GRADES = (b || {}).stocks || {}; }      // grades.json: 네 항목을 보고서에 함께 적기 전의 조사를 나중에 채점한 것
+  async function init() { const [a, b] = await Promise.all([get("index.json"), get("grades.json")]); INDEX = (a || {}).editions || []; GRADES = (b || {}).stocks || {}; AGAIN = (b || {}).again || {}; }      // grades.json: 네 항목을 보고서에 함께 적기 전의 조사를 나중에 채점한 것
   const edition = async (id) => EDS[id] || (EDS[id] = await get(`${id}.json`));
 
   // ------------------------------------------------------------ 표기
@@ -186,7 +186,7 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
         <div class="ai-verdict"><div class="ai-tags">${verdict}</div><p class="ai-one">${esc(d.conclusion)}</p>
           ${pick ? `<dl class="ai-dl"><dt>고른 이유</dt><dd>${esc(pick.why)}</dd><dt>걱정</dt><dd>${esc(pick.worry)}</dd><dt>${pick.action === "split" ? "사는 방법" : "살 조건"}</dt><dd>${esc(pick.entry)}</dd></dl>` : no ? `<dl class="ai-dl"><dt>뺀 이유</dt><dd>${esc(no.why)}</dd></dl>` : ""}${loose([...new Set([...(d.unchecked || []), ...((pick || {}).unchecked || [])])])}</div></div>
       ${s.conflict ? '<div class="banner">알려 드립니다. 이 회사는 앤트로픽의 지분이 있거나 사기로 한 회사입니다. 앤트로픽은 이 조사를 쓴 Claude를 만든 회사라서, 좋은 평가가 나와도 그 점을 감안해서 보세요.</div>' : ""}
-      ${gradesHtml((r || {}).grades, (GRADES[id] || {})[code])}
+      ${gradesHtml((AGAIN[id] || {})[code] ? null : (r || {}).grades, (AGAIN[id] || {})[code] || (GRADES[id] || {})[code])}
       <div class="card sec ai-gap"><h2>어떤 회사인가</h2><p class="ai-p">${esc(d.business)}</p></div>
       <div class="grid2"><div class="card sec"><h2 class="good">살 이유</h2>${claims(d.bull, "확인된 근거가 없습니다.")}</div><div class="card sec"><h2 class="bad">사지 않을 이유</h2>${claims(d.bear, "확인된 근거가 없습니다.")}</div></div>
       <div class="grid2"><div class="card sec"><h2>지금 값은 싼가</h2>${d.valuation ? `<p class="ai-p">${esc(d.valuation.text)}</p>${refs(d.valuation, s.facts)}` : '<p class="muted small">확인된 근거가 없습니다.</p>'}</div>

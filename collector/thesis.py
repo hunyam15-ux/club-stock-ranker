@@ -35,6 +35,18 @@ def intrinsic_value(r: dict, cfg: dict) -> tuple[float | None, str | None]:
     return val, basis
 
 
+def nav_target(r: dict, prices: dict, cfg: dict) -> tuple[float, str, float] | None:
+    """가진 것을 더해 목표가를 정하는 지주사 → (목표가, 설명, 할인 전 한 주 값). 설정(target.nav)에 없거나 자회사 주가를 못 받았으면 None → 평소 방식"""
+    n = (cfg["target"].get("nav") or {}).get(r["code"])
+    if not n or not r.get("price") or not r.get("mcap_eok") or any(not prices.get(x["code"]) for x in n["stakes"]):
+        return None
+    parts = {f"{x['name']} 지분": x["shares"] * prices[x["code"]] / 1e8 * x["count"] for x in n["stakes"]} | n["fixed"]
+    each = sum(parts.values()) / (r["mcap_eok"] / r["price"])
+    txt = " + ".join(f"{k} {v:,.0f}억" for k, v in sorted(parts.items(), key=lambda x: -x[1]))
+    return each * (1 - n["discount"]), (f"가진 것을 더한 값 {sum(parts.values()):,.0f}억 원({txt}) → 한 주에 {each:,.0f}원, 지주사 할인 {n['discount'] * 100:.0f}%를 뺌. "
+                                       f"자회사 주가는 갱신할 때 값, 나머지는 {n['as_of']} 기준"), each
+
+
 def conservative_target(r: dict, cfg: dict) -> tuple[float | None, str | None]:
     tc = cfg["target"]
     cons = r.get("target_cons")
@@ -142,7 +154,8 @@ def build(r: dict, macro_notes: list[str] | None = None) -> dict:
     for f in sc.get("quality_fails") or []:
         risks.append((60, f))
     if r.get("is_holdco"):
-        risks.append((58, "지주사 — 자회사 지분가치로 움직이고 '지주 할인'이 잘 안 풀림 (목표가를 20% 더 깎아 반영)"))
+        how = f"목표가는 지금 {(1 - r['price'] / r['nav_each']) * 100:.0f}%인 할인이 줄어든다고 본 값" if r.get("nav_each") else "목표가를 20% 더 깎아 반영"
+        risks.append((58, f"지주사 — 자회사 지분가치로 움직이고 '지주 할인'이 잘 안 풀림 ({how})"))
     if sc.get("falling_knife"):
         risks.append((50, f"하락 추세 — 3개월 {_p(r.get('ret_3m') or 0)}, 200일선 아래"))
     if up is not None and up <= 0:
@@ -187,7 +200,9 @@ def build(r: dict, macro_notes: list[str] | None = None) -> dict:
     tbasis = []
     if r.get("target_source") == "보수적 목표가":
         tbasis.append(f"보수적 목표가 = 증권사 평균 {_w(r['target_cons'])}에서 10%{'와 지주사 할인 20%를' if r.get('is_holdco') else '를'} 깎은 값")
-    if r.get("intrinsic"):
+    if r.get("nav_each"):
+        tbasis.append(f"목표가 {_w(r['target'])} = {r['intrinsic_basis']}")
+    elif r.get("intrinsic"):
         tbasis.append(f"내재가치 {_w(r['intrinsic'])} = {r.get('intrinsic_basis')}")
     if r.get("target_cons"):
         tbasis.append(f"증권사 컨센서스 평균 {_w(r['target_cons'])}" + (f" ({r['cons_date']})" if r.get("cons_date") else ""))

@@ -390,6 +390,7 @@ def main(argv=None) -> int:
     h_per = median([r["per"] for r in hold if r.get("per") and 0 < r["per"] < 200])
     h_pbr = median([r["pbr"] for r in hold if r.get("pbr") and 0 < r["pbr"] < 30])
     log.info("지주사 %d종목 · PER 중앙 %s · PBR 중앙 %s", len(hold), h_per, h_pbr)
+    nav_codes = {x["code"] for n in (cfg_sc["target"].get("nav") or {}).values() for x in n["stakes"]}
     for r in recs:
         ss = secstats[r["sector"]]
         if r["is_holdco"] and len(hold) >= min_n and h_per and h_pbr:
@@ -412,6 +413,11 @@ def main(argv=None) -> int:
             # 내재가치가 현재가의 4배 초과 → 이익 급변·일회성 가능성: 보수적으로 내재가치를 쓰지 않는다
             r["intrinsic_outlier"], r["intrinsic"], r["mos_pct"] = True, None, None
         r["target"], r["target_source"] = thesis.conservative_target(r, cfg_sc)
+        nav = thesis.nav_target(r, {c: (by_code.get(c) or {}).get("price") for c in nav_codes}, cfg_sc)
+        if nav:        # 내재가치 자리에도 할인을 뺀 값을 둔다 → 안전마진이 부풀지 않는다
+            r["target"], r["intrinsic_basis"], r["nav_each"] = nav
+            r["target_source"], r["intrinsic"], r["intrinsic_outlier"] = "자산가치", r["target"], False
+            r["mos_pct"] = (r["target"] / r["price"] - 1) * 100
         r["surprise_pct"], r["surprise_q"] = surprise(r["code"], r["quarters"], history)
         r["orders"] = None
         est = r["est"]
