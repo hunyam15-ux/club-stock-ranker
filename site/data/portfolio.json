@@ -279,7 +279,7 @@
      "id": "2027-01-02-028670-VIK"
     }
    },
-   "held": true,
+   "held": false,
    "masters": 12,
    "masters_known": 20,
    "fscore": 4,
@@ -2068,6 +2068,51 @@
   ],
   "log": [
    {
+    "code": "MU",
+    "name": "마이크론 테크놀로지",
+    "sector": "반도체·하드웨어",
+    "group": "microntechnologyinc",
+    "total": 80.3,
+    "pick": {
+     "score": 80.3,
+     "base": 76.5,
+     "quality": 93,
+     "value": 73,
+     "growth": 94,
+     "trend": 51,
+     "low_vol": 2,
+     "flow": 43,
+     "ai": {
+      "score": 84,
+      "act": "buy",
+      "base": 70,
+      "add": {
+       "parts": 9,
+       "review": 0,
+       "evidence": 5
+      },
+      "grades": {
+       "earn": 5,
+       "price": 4,
+       "risk": 3,
+       "plan": 3
+      },
+      "id": "2027-01-02-SNDK-MU-WDC"
+     }
+    },
+    "held": true,
+    "masters": 13,
+    "masters_known": 18,
+    "fscore": 8,
+    "grade": "green",
+    "mcap_eok": 10272228.401,
+    "holdco": false,
+    "bucket": "코어",
+    "status": "in",
+    "why": "해외 후보 중 1위 (보유 유지 가산 +5)",
+    "weight_pct": 16.7
+   },
+   {
     "code": "SAN",
     "name": "방코 산탄데르 ADR",
     "sector": "금융",
@@ -2109,53 +2154,8 @@
     "holdco": false,
     "bucket": "코어",
     "status": "in",
-    "why": "해외 후보 중 1위 (보유 유지 가산 +5)",
+    "why": "해외 후보 중 2위 (보유 유지 가산 +5)",
     "weight_pct": 8.6
-   },
-   {
-    "code": "MU",
-    "name": "마이크론 테크놀로지",
-    "sector": "반도체·하드웨어",
-    "group": "microntechnologyinc",
-    "total": 80.3,
-    "pick": {
-     "score": 80.3,
-     "base": 76.5,
-     "quality": 93,
-     "value": 73,
-     "growth": 94,
-     "trend": 51,
-     "low_vol": 2,
-     "flow": 43,
-     "ai": {
-      "score": 84,
-      "act": "buy",
-      "base": 70,
-      "add": {
-       "parts": 9,
-       "review": 0,
-       "evidence": 5
-      },
-      "grades": {
-       "earn": 5,
-       "price": 4,
-       "risk": 3,
-       "plan": 3
-      },
-      "id": "2027-01-02-SNDK-MU-WDC"
-     }
-    },
-    "held": false,
-    "masters": 13,
-    "masters_known": 18,
-    "fscore": 8,
-    "grade": "green",
-    "mcap_eok": 10272228.401,
-    "holdco": false,
-    "bucket": "코어",
-    "status": "in",
-    "why": "해외 후보 중 2위",
-    "weight_pct": 16.7
    },
    {
     "code": "WDC",
@@ -2190,7 +2190,7 @@
       "id": "2027-01-02-SNDK-MU-WDC"
      }
     },
-    "held": false,
+    "held": true,
     "masters": 9,
     "masters_known": 18,
     "fscore": 7,
@@ -2199,7 +2199,7 @@
     "holdco": false,
     "bucket": "코어",
     "status": "in",
-    "why": "해외 후보 중 3위",
+    "why": "해외 후보 중 3위 (보유 유지 가산 +5)",
     "weight_pct": 6.6
    },
    {
@@ -2235,7 +2235,7 @@
       "id": "2027-01-02-STX-LLY"
      }
     },
-    "held": false,
+    "held": true,
     "masters": 5,
     "masters_known": 16,
     "fscore": 6,
@@ -2244,7 +2244,7 @@
     "holdco": false,
     "bucket": "코어",
     "status": "in",
-    "why": "해외 후보 중 4위",
+    "why": "해외 후보 중 4위 (보유 유지 가산 +5)",
     "weight_pct": 6.5
    },
    {
@@ -2280,7 +2280,7 @@
       "id": "2027-01-02-STX-LLY"
      }
     },
-    "held": false,
+    "held": true,
     "masters": 9,
     "masters_known": 18,
     "fscore": 7,
@@ -2289,7 +2289,7 @@
     "holdco": false,
     "bucket": "코어",
     "status": "in",
-    "why": "해외 후보 중 5위",
+    "why": "해외 후보 중 5위 (보유 유지 가산 +5)",
     "weight_pct": 5.7
    },
    {
@@ -2325,7 +2325,7 @@
       "id": "2027-01-02-ABNB-APH-HPE"
      }
     },
-    "held": true,
+    "held": false,
     "masters": 13,
     "masters_known": 20,
     "fscore": 6,
@@ -2369,7 +2369,7 @@
       "id": "2027-01-02"
      }
     },
-    "held": true,
+    "held": false,
     "masters": 10,
     "masters_known": 18,
     "fscore": 5,
@@ -2463,33 +2463,6 @@
     "fscore": 4,
     "grade": "yellow",
     "mcap_eok": 25231612.5,
-    "holdco": false,
-    "bucket": "코어",
-    "status": "out",
-    "why": "해외에서 점수가 더 높은 8종목으로 이미 참"
-   },
-   {
-    "code": "REGN",
-    "name": "리제네론 파마슈티컬스",
-    "sector": "헬스케어",
-    "group": "regeneronpharmaceuticalsinc",
-    "total": 61.5,
-    "pick": {
-     "score": 61.5,
-     "base": 73.0,
-     "quality": 55,
-     "value": 47,
-     "growth": 81,
-     "trend": 86,
-     "low_vol": 44,
-     "flow": 79
-    },
-    "held": false,
-    "masters": 11,
-    "masters_known": 20,
-    "fscore": 3,
-    "grade": "yellow",
-    "mcap_eok": 1419005.9508,
     "holdco": false,
     "bucket": "코어",
     "status": "out",
@@ -2598,6 +2571,40 @@
     "fscore": 8,
     "grade": "yellow",
     "mcap_eok": 23495979.8639,
+    "holdco": false,
+    "bucket": "코어",
+    "status": "out",
+    "why": "해외에서 점수가 더 높은 8종목으로 이미 참"
+   },
+   {
+    "code": "KDP",
+    "name": "큐리그 닥터 페퍼",
+    "sector": "필수소비재",
+    "group": "keurigdrpepperinc",
+    "total": 60.1,
+    "pick": {
+     "score": 60.1,
+     "base": 70.1,
+     "quality": 43,
+     "value": 56,
+     "growth": 87,
+     "trend": 67,
+     "low_vol": 63,
+     "flow": 66,
+     "minus": [
+      {
+       "k": "size",
+       "pts": 0.9,
+       "note": "시총 471억 달러(500억 달러 미만)"
+      }
+     ]
+    },
+    "held": false,
+    "masters": 9,
+    "masters_known": 20,
+    "fscore": 6,
+    "grade": "yellow",
+    "mcap_eok": 629597.6381,
     "holdco": false,
     "bucket": "코어",
     "status": "out",
