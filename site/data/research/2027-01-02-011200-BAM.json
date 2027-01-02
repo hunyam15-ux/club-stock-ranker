@@ -1,0 +1,793 @@
+{
+ "id": "2027-01-02-011200-BAM",
+ "at": "2027-01-02 10:40 KST",
+ "ask": "",
+ "made_by": {
+  "models": [
+   "claude-opus-5-6"
+  ],
+  "searches": 10,
+  "separate_review": true
+ },
+ "kind": "stock",
+ "headline": "4분기까지 이익은 좋아 보이지만 2027년에는 새 배가 쏟아져 이익이 38.6% 줄 것으로 예상되고, 이란 공습 재개로 운임이 어느 쪽으로 튈지 알 수 없어 기다리는 편이 낫습니다.",
+ "overlap": "두 종목 모두 1월 1일 다시 시작된 이란 공습에 함께 흔들릴 수 있습니다. HMM은 연료비가 오르고 짐이 줄면 이익이 깎이고, 브룩필드 애셋 매니지먼트(BAM)는 유가를 따라 금리가 오르면 주가가 눌립니다. 다만 방향이 늘 같지는 않습니다. 배들이 길을 돌아가 운임이 오르면 HMM에는 오히려 도움이 될 수 있습니다.",
+ "picks": [],
+ "dropped": [],
+ "data_at": "2027-01-02 09:54 KST",
+ "bench": {
+  "KR": {
+   "name": "코스피",
+   "date": "2026-12-30",
+   "value": 5177.8
+  },
+  "US": {
+   "name": "S&P500",
+   "date": "2026-12-31",
+   "value": 7265.61
+  }
+ },
+ "market": {
+  "kospi": {
+   "label": "코스피(2026-12-30)",
+   "text": "5,177.8, 1개월 -0.8%, 3개월 -25%, 1년 +26%, 120일 평균보다 -15%"
+  },
+  "spx": {
+   "label": "S&P500(2026-12-31)",
+   "text": "7,265.6, 1개월 -1.9%, 3개월 -5.2%, 1년 +5.3%, 120일 평균보다 -3.6%"
+  },
+  "hy_spread": {
+   "label": "미국 하이일드 스프레드(2026-12-30)",
+   "text": "3.56%, 3개월 동안 +0.44%p"
+  },
+  "us10y": {
+   "label": "미국 10년물 금리(2026-12-30)",
+   "text": "5.06%, 3개월 동안 -0.23%p"
+  },
+  "kr10y": {
+   "label": "한국 국고채 10년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.627%, 3개월 동안 -0.38%p"
+  },
+  "kr3y": {
+   "label": "한국 국고채 3년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.47%"
+  },
+  "base_rate": {
+   "label": "한국은행 기준금리(한국은행 ECOS)(2026-09-13)",
+   "text": "3.0%"
+  },
+  "usdkrw": {
+   "label": "원/달러 환율",
+   "text": "1,334원"
+  }
+ },
+ "stocks": {
+  "011200": {
+   "code": "011200",
+   "name": "HMM",
+   "market": "KR",
+   "sector": "해운사",
+   "price": 24550.0,
+   "shares": 943238289.2057027,
+   "rank": 9,
+   "score": 70.7,
+   "price_text": "24,550원",
+   "exchange": "코스피",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-30)",
+     "text": "24,550원"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "23.2조원"
+    },
+    "fper": {
+     "label": "2026년 예상 이익 기준 PER",
+     "text": "7.4배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "8.7배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "0.9배"
+    },
+    "roe": {
+     "label": "ROE(최근 사업연도)",
+     "text": "6.9%"
+    },
+    "div": {
+     "label": "배당수익률",
+     "text": "3.0%"
+    },
+    "op_q": {
+     "label": "영업이익(2026.09 분기) 1년 전 대비",
+     "text": "+370%"
+    },
+    "rev": {
+     "label": "2026년 이익 추정치 30일 변화",
+     "text": "+0.5%"
+    },
+    "ret_1m": {
+     "label": "주가 1개월",
+     "text": "+7.9%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "+17%"
+    },
+    "ret_6m": {
+     "label": "주가 6개월",
+     "text": "+34%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+21%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 41%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 3개 통과"
+    },
+    "range": {
+     "label": "1년 최저~최고 사이 위치",
+     "text": "아래에서 73% 지점"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-30)",
+     "text": "26,167원, 현재가 대비 +6.6%"
+    },
+    "ma200": {
+     "label": "200일 평균 주가 대비",
+     "text": "+16%"
+    },
+    "debt": {
+     "label": "부채비율(네이버 연간 재무)",
+     "text": "26%"
+    },
+    "fy2023": {
+     "label": "2023년",
+     "text": "매출 8.4조원, 영업이익 5,848억원, 순이익 9,686억원"
+    },
+    "fy2024": {
+     "label": "2024년",
+     "text": "매출 11.7조원, 영업이익 3.5조원, 순이익 3.8조원"
+    },
+    "fy2025": {
+     "label": "2025년",
+     "text": "매출 10.9조원, 영업이익 1.5조원, 순이익 1.9조원"
+    },
+    "fy2026e": {
+     "label": "2026년 증권사 전망",
+     "text": "매출 13.9조원, 영업이익 2.8조원, 순이익 3.2조원"
+    },
+    "q2509": {
+     "label": "2025.09 분기",
+     "text": "매출 2.7조원, 영업이익 2,968억원, 순이익 3,035억원"
+    },
+    "q2512": {
+     "label": "2025.12 분기",
+     "text": "매출 2.7조원, 영업이익 3,173억원, 순이익 3,640억원"
+    },
+    "q2603": {
+     "label": "2026.03 분기",
+     "text": "매출 2.7조원, 영업이익 2,691억원, 순이익 3,537억원"
+    },
+    "q2606": {
+     "label": "2026.06 분기",
+     "text": "매출 3.4조원, 영업이익 3,541억원, 순이익 4,112억원"
+    },
+    "q2609": {
+     "label": "2026.09 분기",
+     "text": "매출 4.1조원, 영업이익 1.4조원, 순이익 1.5조원"
+    },
+    "q2612e": {
+     "label": "2026.12 분기 증권사 전망",
+     "text": "매출 3.8조원, 영업이익 9,345억원, 순이익 9,882억원"
+    }
+   },
+   "dossier": {
+    "business": "컨테이너에 담은 짐을 배로 실어 나르고 운임을 받는 국내 최대 컨테이너 해운사입니다. 원유와 곡물, 석탄 같은 짐을 나르는 배도 함께 굴립니다.",
+    "conclusion": "4분기까지 이익은 좋아 보이지만 2027년에는 새 배가 쏟아져 이익이 38.6% 줄 것으로 예상되고, 이란 공습 재개로 운임이 어느 쪽으로 튈지 알 수 없어 기다리는 편이 낫습니다.",
+    "bull": [
+     {
+      "title": "3분기 이익이 증권사 예상을 크게 넘었습니다",
+      "text": "2026년 3분기 영업이익은 1조3946억원으로 1년 전보다 369.8% 늘었습니다. 매출에서 영업이익이 차지하는 몫은 11.0%에서 33.8%로 높아졌습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.smartbizn.com/news/articleView.html?idxno=159267",
+        "title": "HMM, 3분기 영업익 1조3946억원···전년비 369.8% 증가",
+        "age": "2026-11-12"
+       },
+       {
+        "url": "https://m.stock.naver.com/research/company/98175",
+        "title": "하나증권 HMM: 3Q26 Re: 험난한 시장에서도 잘 견뎌요",
+        "age": "2026-11-13"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "비수기인 연말에도 운임이 올랐습니다",
+      "text": "컨테이너 운임을 나타내는 상하이컨테이너운임지수(SCFI)는 12월 25일 3881.2로 5주 연속 올라 약 4년 5개월 만에 가장 높았습니다. 증권사들은 4분기 영업이익을 평균 9345억원으로 보고, 한국투자증권은 1조2780억원까지 봅니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://n.news.naver.com/mnews/article/366/0001214467",
+        "title": "해상운임, 비수기에도 순항 중인데… 해운업계 안심 못 하는 이유",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "컨테이너 말고 다른 배에서도 돈을 벌기 시작했습니다",
+      "text": "원유와 곡물 등을 나르는 벌크 부문의 3분기 영업이익은 1년 전 45억원에서 1391억원으로 늘었습니다. 회사는 긴 기간의 운송계약을 늘린 것을 이유로 꼽았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.smartbizn.com/news/articleView.html?idxno=159267",
+        "title": "HMM, 3분기 영업익 1조3946억원···전년비 369.8% 증가",
+        "age": "2026-11-12"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "배당 약속이 더 좋아졌습니다",
+      "text": "순이익의 30% 이상을 배당하겠다고 하면서, 배당을 묶어 두던 주가 대비 5% 조건을 없앴습니다. iM증권은 2026년 배당을 한 주에 1,050원으로 봅니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://m.stock.naver.com/research/company/98159",
+        "title": "iM증권 HMM: 실적은 기대 이상, 관건은 내년 운임",
+        "age": "2026-11-13"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "2027년 이익은 크게 줄 것으로 예상됩니다",
+      "text": "증권사들이 평균으로 본 2027년 영업이익은 1조 7485억원으로 2026년 예상보다 38.6% 적습니다. 지금의 낮은 PER(주가가 1년 이익의 몇 배인지)은 이익이 크게 늘어난 2026년을 기준으로 한 값입니다.",
+      "data": [
+       "fper"
+      ],
+      "web": [
+       {
+        "url": "https://n.news.naver.com/mnews/article/082/0001414057",
+        "title": "올해 호황, 내년은 공급과잉… 컨테이너선 운임 30% 급락 전망",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "새 배가 짐보다 훨씬 빨리 늘어납니다",
+      "text": "한국해양진흥공사는 컨테이너선이 실을 수 있는 양이 2027년 9.6%, 2028년 12.7% 늘지만 실어 나를 짐은 4.2%, 3.8% 느는 데 그친다고 봅니다. 해운 분석업체 드류리는 2027년 운임이 21.5% 내릴 것으로 예상했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://n.news.naver.com/mnews/article/008/0005461729",
+        "title": "올해 75% 뛴 컨테이너 운임…내년 새 배 쏟아지면 벌어질 일",
+        "age": "2026-12-30"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "운임이 내릴 때 유럽 회사보다 더 아플 수 있습니다",
+      "text": "블룸버그 인텔리전스는 HMM 같은 아시아 회사가 그때그때 정하는 운임에 더 많이 기대고 있어, 운임이 내리면 수익성이 더 크게 나빠질 것으로 봤습니다. 분석업체 제네타는 2027년 이런 단기 운임이 30% 내릴 것으로 예상합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://n.news.naver.com/mnews/article/082/0001414057",
+        "title": "올해 호황, 내년은 공급과잉… 컨테이너선 운임 30% 급락 전망",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "정부 쪽 지분 약 70%를 어떻게 할지 정해지지 않았습니다",
+      "text": "산업은행은 11월에 지분을 팔지, 언제 어떻게 팔지 아직 정하지 않았다고 답했습니다. 11월 보도에서 업계는 이 지분을 모두 사려면 13조원이 넘게 든다고 봤고, 살 만한 회사가 마땅치 않습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.fnnews.com/news/202611241553188580",
+        "title": "[단독]산은 \"HMM 매각 여부 미정\"..국영선사 굳어질 우려",
+        "age": "2026-11-26"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "주가는 2026년 예상 이익의 7.4배, 순자산의 0.9배입니다. 싸 보이지만 2027년 이익이 크게 준다는 예상을 생각하면 그만큼 싸지는 않습니다. 주가가 6개월 동안 34% 올라 지금의 높은 운임은 상당히 반영됐고, 현재가 24,550원은 11월에 실적을 본 iM증권과 하나증권이 낸 목표가 23,000원과 24,000원보다 높습니다. 증권사 평균 목표가는 26,167원으로 지금보다 조금 높습니다.",
+     "data": [
+      "fper",
+      "pbr",
+      "ret_6m",
+      "price",
+      "target"
+     ],
+     "web": [
+      {
+       "url": "https://m.stock.naver.com/research/company/98159",
+       "title": "iM증권 HMM: 실적은 기대 이상, 관건은 내년 운임",
+       "age": "2026-11-13"
+      },
+      {
+       "url": "https://m.stock.naver.com/research/company/98175",
+       "title": "하나증권 HMM: 3Q26 Re: 험난한 시장에서도 잘 견뎌요",
+       "age": "2026-11-13"
+      }
+     ],
+     "check": "page"
+    },
+    "catalysts": [
+     {
+      "when": "2027년 1월 초부터",
+      "what": "미국과 이스라엘이 1월 1일(현지시간) 이란 공습을 다시 시작했습니다. 배가 길을 돌아가면 운임이 오를 수 있지만, 연료비가 오르고 짐이 줄면 이익을 깎을 수도 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://m.news.nate.com/view/20270102n03315",
+        "title": "미, 이란 대규모 공습 재개…유가 월요일 급등 주가 급락 예고",
+        "age": "2027-01-02"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027-01-10",
+      "what": "미국과 중국이 미뤄 둔 무역 휴전이 끝나는 날입니다. 그 전에 짐을 서둘러 보내던 수요가 줄면 운임이 내릴 수 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://n.news.naver.com/mnews/article/366/0001212185",
+        "title": "수에즈 운하 다시 열렸는데… 글로벌 해상운임 꺾이지 않는 이유는",
+        "age": "2026-12-17"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 1분기",
+      "what": "수에즈 운하로 돌아오는 배가 얼마나 늘지 확인됩니다. 발틱국제해운협의회(BIMCO)는 1분기에 복귀가 끝날 것으로 봤는데, 이란 공습 전의 예상입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://n.news.naver.com/mnews/article/082/0001414057",
+        "title": "올해 호황, 내년은 공급과잉… 컨테이너선 운임 30% 급락 전망",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 2월 무렵(날짜 미정)",
+      "what": "2026년 4분기 실적 발표입니다. 증권사 평균 예상은 영업이익 9,345억원입니다.",
+      "data": [
+       "q2612e"
+      ],
+      "web": [],
+      "check": "data"
+     }
+    ],
+    "breakers": [
+     "좋아지는 쪽: 2027년 3월 말에도 SCFI가 3000을 넘고, 증권사들의 2027년 영업이익 예상이 지금의 1조 7485억원보다 뚜렷하게 높아지면 사는 쪽으로 다시 봅니다.",
+     "나빠지는 쪽: SCFI가 2100 아래로 내려가면 이익이 예상보다 더 줄 수 있어 피하는 쪽으로 바꿉니다.",
+     "나빠지는 쪽: 산업은행이나 해양진흥공사가 시장에서 지분을 나눠 팔겠다고 발표하면 주식 물량 부담을 다시 따져야 합니다."
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "아직은 아니라고 봅니다. 4분기까지 실적은 좋겠지만 주가가 이미 6개월 동안 34% 올랐고, 2027년 영업이익은 38.6% 줄 것으로 예상됩니다. 이란 공습으로 운임이 더 오를 수도 있지만, 그것을 기대하고 사는 것은 전쟁의 방향에 거는 셈입니다.",
+      "data": [
+       "ret_6m"
+      ],
+      "web": [
+       {
+        "url": "https://n.news.naver.com/mnews/article/082/0001414057",
+        "title": "올해 호황, 내년은 공급과잉… 컨테이너선 운임 30% 급락 전망",
+        "age": "2026-12-29"
+       },
+       {
+        "url": "https://m.news.nate.com/view/20270102n03315",
+        "title": "미, 이란 대규모 공습 재개…유가 월요일 급등 주가 급락 예고",
+        "age": "2027-01-02"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "운임의 방향이 가장 큽니다. 올리는 쪽은 이란 공습으로 배들이 다시 길을 돌아가는 일이고, 내리는 쪽은 수에즈 운하 복귀와 새 배의 투입입니다. 드류리는 뱃길이 2월까지 대부분 정상으로 돌아온다고 보고 운임 하락을 예상했는데, 이 가정이 깨지면 하락도 미뤄질 수 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://n.news.naver.com/mnews/article/008/0005461729",
+        "title": "올해 75% 뛴 컨테이너 운임…내년 새 배 쏟아지면 벌어질 일",
+        "age": "2026-12-30"
+       },
+       {
+        "url": "https://m.news.nate.com/view/20270102n03315",
+        "title": "미, 이란 대규모 공습 재개…유가 월요일 급등 주가 급락 예고",
+        "age": "2027-01-02"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "unknown": [
+     "1월 1일 이란 공습 뒤 운임과 수에즈 운하 운항이 어떻게 바뀌었는지. 새해 연휴라 아직 숫자가 나오지 않았습니다.",
+     "HMM 매출에서 단기 운임과 장기 계약이 각각 얼마를 차지하는지",
+     "회사가 확정한 4분기 실적 발표 날짜와, 산업은행이 지분을 팔 시기"
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "011200",
+    "hole": "판단을 바꾸는 기준이 가장 약합니다. 조사서는 상하이컨테이너운임지수(SCFI, 컨테이너 운임을 나타내는 지수)가 2100 아래로 내려가야 피하는 쪽으로 바꾼다고 했습니다. 하지만 12월 25일 지수는 3881.2여서 2100은 아주 먼 숫자입니다. 왜 2100과 3000을 골랐는지 근거도 없고, 지수가 그 사이에 머물면 어떻게 볼지도 적지 않았습니다. 운임이 크게 내린 뒤에도 '기다림'에 머물 수 있습니다.",
+    "missed": "이익이 2027년이 되기 전에 이미 꺾일 수 있다는 점을 짚지 않았습니다. 영업이익은 2026년 3분기 1.4조원이었는데, 증권사들은 4분기를 9,345억원으로 봅니다. 매출도 4.1조원에서 3.8조원으로 줄 것으로 봅니다. 조사서는 4분기까지 이익이 좋아 보인다고만 했습니다. 2월 무렵 발표에서 바로 앞 분기보다 줄어든 이익이 나오면 주가가 흔들릴 수 있습니다.",
+    "reliability": 3,
+    "stance": "oppose",
+    "condition": "지금 사는 것에는 반대합니다. 2027년 영업이익이 38.6% 줄 것으로 예상되는데, 현재가 24,550원은 11월에 나온 iM증권과 하나증권의 목표가 23,000원과 24,000원보다 이미 높기 때문입니다."
+   }
+  },
+  "BAM": {
+   "code": "BAM",
+   "name": "브룩필드 애셋 매니지먼트",
+   "market": "US",
+   "sector": "금융",
+   "price": 50.65,
+   "shares": 1638563018.005923,
+   "rank": 10,
+   "score": 70.2,
+   "price_text": "$50.65",
+   "exchange": "NYSE",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$50.65"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "830억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "23.5배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "15.4배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "9.3배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "49.7%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+72%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+265%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 11명)",
+     "text": "+14%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+17%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "-0.7%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$57.65, 현재가 대비 +14%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "+13%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "-3.3%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 32%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "5개 항목 중 3개 통과"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-12-31 마감)",
+     "text": "매출 41억 달러, 순이익 4.5억 달러, 영업현금흐름 5.1억 달러, 설비투자 0.2억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-12-31 마감)",
+     "text": "매출 40억 달러, 순이익 5.4억 달러, 영업현금흐름 6.3억 달러, 설비투자 0.1억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-12-31 마감)",
+     "text": "매출 48억 달러, 순이익 24억 달러, 영업현금흐름 21억 달러, 설비투자 0.1억 달러"
+    }
+   },
+   "dossier": {
+    "business": "연기금과 보험사, 개인의 돈을 맡아 발전소, 데이터센터, 도로, 부동산, 대출 등에 대신 투자하고 수수료를 받는 캐나다계 회사입니다. 맡은 돈이 늘수록 해마다 받는 수수료도 늘어납니다.",
+    "conclusion": "수수료 이익은 꾸준히 늘지만, 예상 이익의 23.5배인 값이 싸지 않고 배당이 버는 돈보다 많아, 2월 초 실적과 금리를 확인할 때까지 기다리는 편이 낫습니다.",
+    "bull": [
+     {
+      "title": "수수료로 버는 이익이 꾸준히 늘고 있습니다",
+      "text": "3분기에 수수료에서 번 이익은 8억6400만 달러로 1년 전보다 15% 늘었습니다. 수수료를 받는 돈의 규모도 6820억 달러로 13% 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://qz.com/brookfield-earnings-fee-related-fundraising-ai-infrastructure-110626",
+        "title": "Brookfield Asset Management Q3 2026 fee-related earnings rise 15%",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "2027년 1월부터 큰 펀드에서 새 수수료가 들어옵니다",
+      "text": "여섯 번째 대표 인프라 펀드가 2027년 1월 1일부터 수수료를 받기 시작합니다. 이 펀드는 이미 260억 달러를 약속받았고, 회사는 2027년 초에 목표인 300억 달러를 넘길 것으로 봅니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.tradingkey.com/news/transcripts/262292920-",
+        "title": "Brookfield Asset Management (BAM) Q3 2026 Earnings Call: FRE and DE Rise 15%",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "받아 놓고 아직 쓰지 않은 돈이 많습니다",
+      "text": "아직 투자하지 않은 돈 가운데 680억 달러는 투자하는 순간부터 수수료가 붙습니다. 모두 투자하면 해마다 약 6억8000만 달러의 수수료가 더 생깁니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.stocktitan.net/news/BAM/brookfield-asset-management-announces-strong-third-quarter-3w38rpocs1d4.html",
+        "title": "Brookfield Asset Management Announces Strong Third Quarter Results",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "같은 업종이 크게 내릴 때 덜 내렸습니다",
+      "text": "2026년에 블랙스톤은 25%, KKR은 28.2% 내렸는데 이 회사 주가는 1년 동안 3.3% 내리는 데 그쳤습니다.",
+      "data": [
+       "ret_12m"
+      ],
+      "web": [
+       {
+        "url": "https://invezz.com/news/2026/12/29/will-private-equity-stocks-like-blackstone-apollo-kkr-ares-blue-owl-rebound/",
+        "title": "Will private equity stocks like Blackstone, Apollo, KKR, Ares, Blue Owl rebound?",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "배당이 실제로 버는 돈보다 많습니다",
+      "text": "3분기에 주주에게 나눠 줄 수 있는 이익은 한 주에 0.47달러였는데, 같은 분기에 정한 배당은 0.5025달러였습니다. 회사 빚도 2025년 말 24억7800만 달러에서 2026년 9월 말 34억6600만 달러로 늘었습니다. 이 빚이 오크트리 인수 때문인지는 확인하지 못했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.stocktitan.net/news/BAM/brookfield-asset-management-announces-strong-third-quarter-3w38rpocs1d4.html",
+        "title": "Brookfield Asset Management Announces Strong Third Quarter Results",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "2026년 이익은 회사가 처음 기대한 것보다 조금 적습니다",
+      "text": "새 펀드의 수수료가 늦게 시작되고, 관계 회사(BBU)의 주가가 내려 2026년 성과 수수료도 받지 못할 것으로 봅니다. 증권사들의 다음 사업연도 이익 추정치도 3개월 동안 0.7% 낮아졌습니다.",
+      "data": [
+       "rev"
+      ],
+      "web": [
+       {
+        "url": "https://www.tradingkey.com/news/transcripts/262292920-",
+        "title": "Brookfield Asset Management (BAM) Q3 2026 Earnings Call: FRE and DE Rise 15%",
+        "age": null
+       }
+      ],
+      "check": "data"
+     },
+     {
+      "title": "금리가 오르면 주가가 눌립니다",
+      "text": "2026년 9월 말 미국 30년물 국채 금리가 5.63% 안팎까지 오르자 이 회사 주가도 1년 중 가장 낮은 수준에 가까워졌습니다. 1월 1일 이란 공습이 다시 시작돼 유가와 물가, 금리가 함께 오를 걱정이 커졌습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.tradingview.com/news/baystreet:c0d96a587094b:0-how-risky-are-private-credit-stocks/",
+        "title": "How Risky Are Private Credit Stocks?",
+        "age": "2026-10-01"
+       },
+       {
+        "url": "https://m.news.nate.com/view/20270102n03315",
+        "title": "미, 이란 대규모 공습 재개…유가 월요일 급등 주가 급락 예고",
+        "age": "2027-01-02"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "개인 대출 펀드에서 돈을 빼는 흐름이 업종을 눌렀습니다",
+      "text": "2026년에는 은행을 거치지 않고 회사에 돈을 빌려주는 펀드(사모대출)에서 돈을 빼겠다는 요청이 늘어 같은 업종 주가가 크게 내렸습니다. 이 회사도 7월에 대출 전문 회사 오크트리의 남은 지분을 모두 사들여 이 사업의 몫이 커졌습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://invezz.com/news/2026/12/29/will-private-equity-stocks-like-blackstone-apollo-kkr-ares-blue-owl-rebound/",
+        "title": "Will private equity stocks like Blackstone, Apollo, KKR, Ares, Blue Owl rebound?",
+        "age": "2026-12-29"
+       },
+       {
+        "url": "https://www.stocktitan.net/news/BAM/brookfield-asset-management-announces-strong-third-quarter-3w38rpocs1d4.html",
+        "title": "Brookfield Asset Management Announces Strong Third Quarter Results",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "valuation": {
+     "text": "최근 실적으로 계산한 PER(주가가 1년 이익의 몇 배인지) 15.4배는 실제보다 싸 보이는 숫자입니다. 오크트리를 사들이며 장부에만 잡힌 이익 20억 달러가 들어 있기 때문입니다. 다음 사업연도 예상 이익으로 보면 23.5배로, 주당순이익이 17% 늘어난다는 전망이 이미 들어 있는 값입니다.",
+     "data": [
+      "per",
+      "fper",
+      "eps_next"
+     ],
+     "web": [
+      {
+       "url": "https://www.stocktitan.net/news/BAM/brookfield-asset-management-announces-strong-third-quarter-3w38rpocs1d4.html",
+       "title": "Brookfield Asset Management Announces Strong Third Quarter Results",
+       "age": "2026-11-06"
+      }
+     ],
+     "check": "page"
+    },
+    "catalysts": [
+     {
+      "when": "2027년 2월 초(날짜 미정)",
+      "what": "2026년 4분기 실적 발표입니다. 지난해에는 2월 4일이었습니다. 2027년 이익 전망과 배당을 올릴지가 함께 나올 수 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.manilatimes.net/2026/01/08/tmt-newswire/globenewswire/brookfield-asset-management-to-host-fourth-quarter-and-full-year-2025-results-conference-call/2255232",
+        "title": "Brookfield Asset Management to Host Fourth Quarter and Full Year 2025 Results Conference Call",
+        "age": "2026-01-08"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 초",
+      "what": "여섯 번째 대표 인프라 펀드가 300억 달러 목표를 넘기는지 확인됩니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.tradingkey.com/news/transcripts/262292920-",
+        "title": "Brookfield Asset Management (BAM) Q3 2026 Earnings Call: FRE and DE Rise 15%",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "when": "2027년 5월 무렵(날짜 미정)",
+      "what": "1분기 실적 발표입니다. 새 펀드의 수수료가 처음 들어간 숫자가 나옵니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.tradingkey.com/news/transcripts/262292920-",
+        "title": "Brookfield Asset Management (BAM) Q3 2026 Earnings Call: FRE and DE Rise 15%",
+        "age": null
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "좋아지는 쪽: 2월 발표에서 4분기 수수료 이익이 3분기의 8억6400만 달러보다 늘고, 나눠 줄 수 있는 이익이 분기 배당(한 주 0.5025달러)을 넘으면 사는 쪽으로 바꿉니다.",
+     "나빠지는 쪽: 수수료를 받는 돈의 규모가 3분기의 6820억 달러보다 줄면 피하는 쪽으로 다시 봅니다.",
+     "나빠지는 쪽: 대표 인프라 펀드가 2027년 6월 말까지 목표 300억 달러를 채우지 못하면 성장 이야기가 약해진 것으로 봅니다."
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "나쁜 회사는 아니지만 지금 값은 싸지 않습니다. 예상 이익의 23.5배에 17% 이익 증가가 이미 들어 있고, 배당은 버는 돈보다 많습니다. 2월 초 실적에서 이익이 배당을 따라잡는지 보고 판단하는 편이 낫습니다.",
+      "data": [
+       "fper",
+       "eps_next"
+      ],
+      "web": [
+       {
+        "url": "https://www.stocktitan.net/news/BAM/brookfield-asset-management-announces-strong-third-quarter-3w38rpocs1d4.html",
+        "title": "Brookfield Asset Management Announces Strong Third Quarter Results",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "data"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "2월 초 4분기 실적과 미국 장기 금리입니다. 새 인프라 펀드의 수수료가 1분기부터 들어오는 것은 올리는 쪽이고, 이란 공습으로 유가와 금리가 오르는 것은 내리는 쪽입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.tradingkey.com/news/transcripts/262292920-",
+        "title": "Brookfield Asset Management (BAM) Q3 2026 Earnings Call: FRE and DE Rise 15%",
+        "age": null
+       },
+       {
+        "url": "https://m.news.nate.com/view/20270102n03315",
+        "title": "미, 이란 대규모 공습 재개…유가 월요일 급등 주가 급락 예고",
+        "age": "2027-01-02"
+       },
+       {
+        "url": "https://www.tradingview.com/news/baystreet:c0d96a587094b:0-how-risky-are-private-credit-stocks/",
+        "title": "How Risky Are Private Credit Stocks?",
+        "age": "2026-10-01"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "unknown": [
+     "이 회사의 개인 대출 펀드에서 돈을 빼겠다는 요청이 얼마나 되는지 따로 밝힌 숫자를 찾지 못했습니다.",
+     "4분기 실적 발표 날짜. 아직 회사 공지를 찾지 못했습니다.",
+     "배당이 이익보다 많은 상태를 회사가 언제까지 이어 갈 계획인지 확인하지 못했습니다."
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "BAM",
+    "hole": "사는 쪽으로 바꾸는 기준의 시점이 맞지 않습니다. 조사서는 2월에 나올 4분기 실적에서 나눠 줄 수 있는 이익이 분기 배당 0.5025달러를 넘는지 보자고 했습니다. 그런데 새 인프라 펀드의 수수료는 2027년 1월 1일부터 들어오므로 4분기 실적에는 들어가지 않습니다. 조사서도 이 수수료가 처음 보이는 때를 5월 무렵으로 적었습니다. 3분기 이익이 한 주에 0.47달러였으니, 2월 숫자만으로는 배당을 감당할 힘이 생겼는지 알기 어렵습니다.",
+    "missed": "수수료 이익 증가 가운데 원래 사업이 늘린 몫과 회사를 사들여 늘어난 몫을 나누지 않았습니다. 3분기 수수료 이익은 15% 늘었는데, 회사는 7월에 오크트리의 남은 지분을 모두 사들였습니다. 인수 효과가 얼마인지는 조사서에 없습니다. 그 몫이 크다면 수수료가 꾸준히 는다는 첫 번째 찬성 이유가 약해집니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "5월 무렵 나올 1분기 실적에서 새 인프라 펀드의 수수료가 들어오고, 나눠 줄 수 있는 이익이 한 주에 0.5025달러를 넘는 것이 확인되어야 합니다."
+   }
+  }
+ },
+ "checks": {
+  "data": 3,
+  "page": 18,
+  "link": 8,
+  "nofind": 0,
+  "dropped": []
+ }
+}
