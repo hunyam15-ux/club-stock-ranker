@@ -583,11 +583,14 @@ def main(argv=None) -> int:
         if port["us"]["index_etf_pct"] > 0:
             port["us"]["sectors"].append({"sector": "S&P500 ETF", "pct": port["us"]["index_etf_pct"], "stocks": [], "etf": True,
                                           "market": "US"})
-        if usd and usd["spx"]:
-            c_ = [r[4] for r in usd["spx"]]
-            index_series["SPX"] = {"rows": [[r[0], r[4], *(sum(c_[i - n + 1:i + 1]) / n if i >= n - 1 else None for n in (60, 120))]
-                                            for i, r in enumerate(usd["spx"])][-250:],
-                                   "change_pct": (c_[-1] / c_[-2] - 1) * 100}
+        for sym, key in (("SPX", "spx"), ("NASDAQ", "ndq")):
+            dd = (usd or {}).get(key) or []
+            if len(dd) < 2:
+                continue
+            c_ = [r[4] for r in dd]
+            index_series[sym] = {"rows": [[r[0], r[4], *(sum(c_[i - n + 1:i + 1]) / n if i >= n - 1 else None for n in (60, 120))]
+                                          for i, r in enumerate(dd)][-250:],
+                                 "change_pct": (c_[-1] / c_[-2] - 1) * 100}
     for r in recs:
         r["_gate"] = strategy.quality_gate(r, qcfg)
         r["gate"] = r["_gate"]

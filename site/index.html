@@ -3,19 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101013">
+  <meta name="theme-color" content="#141210">
   <meta name="color-scheme" content="dark">
   <title>개미봇 · 국내·미국 주식</title>
-  <meta name="description" content="AI가 조사해서 고른 종목과 점수로 고른 종목으로 짠 국내·미국 주식 포트폴리오 (투자 참고용)">
+  <meta name="description" content="AI가 조사하고 점수로 고르는 국내·미국 주식 (투자 참고용)">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 2l6 11H2z%22 fill=%22%23e5322d%22/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="img/logo.svg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
     <div class="wrap top-in">
-      <a class="brand" href="#/"><span class="brand-mark">▲</span> 개미봇</a>
+      <a class="brand" href="#/"><img src="img/logo.svg" alt="" width="34" height="34">개미봇</a>
       <nav class="nav">
         <a href="#/" data-nav="home">오늘</a>
         <a href="#/ai" data-nav="ai">리서치</a>
@@ -29,25 +31,19 @@
     </div>
   </header>
   <nav class="tabbar">
-    <a href="#/" data-nav="home"><span class="ic">🏠</span>오늘</a>
-    <a href="#/ai" data-nav="ai"><span class="ic">🔎</span>리서치</a>
-    <a href="#/day" data-nav="day"><span class="ic">⚡️</span>단타</a>
-    <a href="#/rank" data-nav="rank"><span class="ic">📈</span>순위</a>
-    <a href="#/map" data-nav="map"><span class="ic">🗺️</span>마켓맵</a>
-    <a href="#/my" data-nav="my"><span class="ic">💼</span>내 자산</a>
+    <a href="#/" data-nav="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>오늘</a>
+    <a href="#/ai" data-nav="ai"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg>리서치</a>
+    <a href="#/day" data-nav="day"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>단타</a>
+    <a href="#/rank" data-nav="rank"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg>순위</a>
+    <a href="#/map" data-nav="map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h9v16H4zM13 4h7v7h-7zM13 11h7v9h-7z"/></svg>마켓맵</a>
+    <a href="#/my" data-nav="my"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16"/></svg>내 자산</a>
   </nav>
   <div id="status" class="wrap"></div>
   <main id="app" class="wrap"><p class="loading">데이터를 불러오는 중…</p></main>
   <footer class="foot">
     <div class="wrap">
-      <p class="disclaimer">⚠️ 본 사이트의 모든 내용은 <b>투자 참고용이며 투자 권유가 아닙니다.</b> 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다. AI가 쓴 글에는 틀린 내용이 있을 수 있으니 출처를 함께 확인하세요.</p>
-      <p class="src" id="foot-src">AI 리서치: Anthropic Claude (토론·검토·결정으로 나눈 구조는 <a href="https://github.com/HKUDS/Vibe-Trading" target="_blank" rel="noopener">Vibe-Trading</a>을 참고)<br>
-        데이터: 네이버 증권(장중 약 10분) · DART OpenAPI · KRX Open API · 한국은행 ECOS · FRED · SEC EDGAR(공시·13F) · 야후 파이낸스(애널리스트 추정치)<br>
-        연동: <a href="https://github.com/jjlabsio/korea-stock-mcp" target="_blank" rel="noopener">korea-stock-mcp</a>(KRX·DART 호출 방식) ·
-        <a href="https://github.com/NomaDamas/k-skill" target="_blank" rel="noopener">k-skill</a>(ECOS 금리) ·
-        <a href="https://github.com/sinkytiger/day-trader-skill-kr" target="_blank" rel="noopener">day-trader-skill-kr</a>(대가 점검표·재무 이력·백테스트 방법)<br>
-        미국 주식: <a href="https://github.com/stefanoamorelli/sec-edgar-mcp" target="_blank" rel="noopener">sec-edgar-mcp</a> ·
-        <a href="https://github.com/Alex2Yang97/yahoo-finance-mcp" target="_blank" rel="noopener">yahoo-finance-mcp</a> 와 같은 원자료를 매일 직접 받습니다</p>
+      <p class="disclaimer"><b>투자 참고용입니다.</b> 사고파는 결정과 책임은 본인에게 있습니다. AI가 쓴 글은 틀릴 수 있으니 출처를 함께 보세요.</p>
+      <p class="src" id="foot-src">자료: 네이버 증권 · DART · KRX · 한국은행 · FRED · SEC · 야후 파이낸스 · <a href="https://github.com/hunyam15-ux/antbot" target="_blank" rel="noopener">GitHub</a></p>
     </div>
   </footer>
   <script src="viz.js"></script>

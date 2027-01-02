@@ -28,6 +28,7 @@
 - 공개 저장소다. 키, 비밀번호, 이메일은 올리지 않는다(키는 GitHub Secrets에만 둔다). 보유 종목과 수량은 누구나 볼 수 있게 된다는 것을 먼저 알리고, 주인이 좋다고 할 때만 `site/data/my_portfolio.json`에 적는다.
 - 모임 시트 기능은 꺼 둔다(`config/settings.yaml`의 `sheet.enabled: false`). 주인이 말하기 전에는 켜지 않는다.
 - `site/data/research/`의 지난 회차와 `site/data/history/`, `day_log.json`의 지난 기록은 고치지 않는다.
-- 화면의 글은 짧은 존댓말로 쓰고 전문용어는 풀어 쓴다.
+- 화면의 글은 짧은 존댓말로 쓰고 전문용어는 풀어 쓴다. 방법 설명은 접힌 칸에 한 번만 적고, 이모지 대신 개미 그림(`site/img/`)과 선 아이콘을 쓴다.
+- `README.md`는 무슨 봇인지만 짧게 적는다(2027-01-02 결정). 자세한 것은 `docs/GUIDE.md`에 적는다.
 
 구조와 지난 결정은 `docs/HANDOFF.md`, AI 조사의 흐름은 `docs/RESEARCH.md`에 있다.

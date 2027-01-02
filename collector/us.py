@@ -389,7 +389,12 @@ def collect(cfg: dict, workers: int = 8, extra: list[str] = ()) -> dict:
     enrich(recs, today.strftime("%Y-%m-%d"), sec_us.FX(session()), est)
     add_growth_and_quality(recs)
     spx = fetch_daily(".INX", 420, index=True)
-    return {"recs": recs, "fx": fx, "spx": spx}
+    try:
+        ndq = fetch_daily(".IXIC", 420, index=True)
+    except Exception as e:  # noqa: BLE001
+        log.warning("나스닥 지수 실패: %s", e)
+        ndq = []
+    return {"recs": recs, "fx": fx, "spx": spx, "ndq": ndq}
 
 
 FIELDS = ("code", "rcode", "name", "eng", "exchange", "sector", "industry", "price", "change_pct", "price_time", "mcap_usd", "per", "pbr", "roe",

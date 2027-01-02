@@ -123,7 +123,7 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
       <div class="folds" style="margin-top:20px">
         ${top ? recordFold() : ""}
         ${fold("ai-how", "어떻게 골랐나", C.path, how)}
-        ${fold("ai-mkt", "시장은 이렇게 봤습니다", M.kospi ? esc(M.kospi.text.split(", ").slice(2, 3).map((t) => "코스피 " + t).join("")) : "", `<p class="ai-p">${esc(e.market_read)}</p><p class="ai-p"><b>함께 흔들리는 종목</b> ${esc(e.overlap)}</p>
+        ${fold("ai-mkt", "그날의 시장", M.kospi ? esc(M.kospi.text.split(", ").slice(2, 3).map((t) => "코스피 " + t).join("")) : "", `<p class="ai-p">${esc(e.market_read)}</p><p class="ai-p"><b>함께 흔들리는 종목</b> ${esc(e.overlap)}</p>
           <dl class="ai-dl wide">${Object.values(M).map((x) => `<dt>${esc(x.label)}</dt><dd>${esc(x.text)}</dd>`).join("")}</dl>`)}
         ${(e.gaps || []).length ? fold("ai-gap", "확인하지 못한 것", `${e.gaps.length}가지`, list(e.gaps)) : ""}
         ${out.length ? fold("ai-out", C.out, `${out.length}종목과 이유`, `<div class="ai-rows in">${out.map((x) => row(stockHref(x), x.name, x.why)).join("")}</div>`) : ""}
@@ -192,8 +192,8 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
       <div class="grid2"><div class="card sec"><h2>지금 값은 싼가</h2>${d.valuation ? `<p class="ai-p">${esc(d.valuation.text)}</p>${refs(d.valuation, s.facts)}` : '<p class="muted small">확인된 근거가 없습니다.</p>'}</div>
         <div class="card sec"><h2>조사하며 답한 질문</h2><div class="ai-claims">${d.answers.map((a) => `<div><h3>${esc(a.q)}</h3><p>${esc(a.a)}</p>${refs(a, s.facts)}</div>`).join("")}</div></div></div>
       <div class="grid2"><div class="card sec"><h2>앞으로 볼 일정</h2>${d.catalysts.length ? `<div class="ai-claims">${d.catalysts.map((c) => `<div><h3>${esc(c.when)}</h3><p>${esc(c.what)}</p>${refs(c, s.facts)}</div>`).join("")}</div>` : '<p class="muted small">날짜가 정해진 일정을 찾지 못했습니다.</p>'}</div>
-        <div class="card sec"><h2>이렇게 되면 생각을 바꿉니다</h2>${list(d.breakers)}${d.unknown.length ? `<h2 style="margin-top:22px">확인하지 못한 것</h2>${list(d.unknown)}` : ""}</div></div>
-      ${r ? `<div class="card sec ai-gap"><h2>독립 검토 <span class="muted">조사와 다른 역할을 맡은 Claude의 지적</span></h2><div class="ai-tags" style="margin-top:0">${badge(VOTE[r.stance] || VOTE.conditional)}<span class="tag">조사 신뢰도 ${Number(r.reliability) || "-"} / 5</span></div>
+        <div class="card sec"><h2>생각을 바꿀 때</h2>${list(d.breakers)}${d.unknown.length ? `<h2 style="margin-top:22px">확인하지 못한 것</h2>${list(d.unknown)}` : ""}</div></div>
+      ${r ? `<div class="card sec ai-gap"><h2>독립 검토</h2><div class="ai-tags" style="margin-top:0">${badge(VOTE[r.stance] || VOTE.conditional)}<span class="tag">조사 신뢰도 ${Number(r.reliability) || "-"} / 5</span></div>
         <dl class="ai-dl wide"><dt>가장 약한 근거</dt><dd>${esc(r.hole)}</dd><dt>빠뜨린 위험</dt><dd>${esc(r.missed)}</dd><dt>${r.stance === "conditional" ? "찬성 조건" : "의견"}</dt><dd>${esc(r.condition)}</dd></dl></div>` : ""}
       <div class="folds" style="margin-top:12px">${fold("ai-facts", "Claude가 받은 숫자 자료", `${Object.keys(s.facts).length}가지 · ${esc(e.data_at)}`, `<dl class="ai-dl wide">${Object.values(s.facts).map((f) => `<dt>${esc(f.label)}</dt><dd>${esc(f.text)}</dd>`).join("")}</dl>`)}
         ${fold("ai-made", "이 보고서를 만든 방법", esc(models(e)), madeBy(e))}</div>
@@ -211,14 +211,13 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
   // 주제 없이 새로 뽑으면 조사할 종목을 미리 보여 준다
   function nextHtml() {
     const N = upNext((newest() || {}).picks || []), name = (x) => `<a href="${esc(stockHref(x))}">${esc(x.name)}${isNum(x.score) ? ` <span class="muted">${x.score.toFixed(0)}점</span>` : ""}</a>`;
-    return !N || !N.top.length ? "" : `<div class="ai-names next"><small>지금 새로 뽑으면 조사할 종목: 아직 조사하지 않은 종목 가운데 점수가 높은 ${N.top.length}종목</small>${N.top.map(name).join("")}</div>
-      ${N.again.length ? `<div class="ai-names next"><small>그리고 지난 추천을 다시 봅니다</small>${N.again.map(name).join("")}</div>` : ""}`;
+    return !N || !N.top.length ? "" : `<div class="ai-names next"><small>다음에 조사할 ${N.top.length}종목</small>${N.top.map(name).join("")}</div>
+      ${N.again.length ? `<div class="ai-names next"><small>다시 볼 지난 추천</small>${N.again.map(name).join("")}</div>` : ""}`;
   }
   async function page(pre) {       // pre: 미리 골라 둘 종목코드, 또는 new(새로 뽑기)
     const first = pre && (stockOf("KR", pre) || stockOf("US", pre)), sel = first ? [{ code: first.code, name: first.name }] : [];
     let theme = pre === "new";
-    $app.innerHTML = `<section class="ai-top"><div class="kick">리서치</div><h1>궁금한 종목을 Claude에게 물어보세요</h1>
-        <p>추천과 같은 방식으로 실적 발표와 뉴스를 찾아 읽고, 살 이유와 사지 않을 이유를 출처와 함께 정리해 여기에 올립니다.</p></section>
+    $app.innerHTML = `<section class="ai-top"><h1>어떤 종목이 궁금하세요?</h1></section>
       <div class="card sec ai-form"><div class="chips seg"><button class="chip" data-t="0">종목 조사</button><button class="chip" data-t="1">새로 뽑기</button></div><div id="aif"></div></div>
       <div class="sec-h"><h2>지난 조사</h2><span class="muted small">${INDEX.length}건</span></div>
       <div class="ai-hist">${INDEX.map((e) => `<div class="card sec"><div class="ai-tags" style="margin-top:0"><span class="ac bk">${e.kind === "picks" ? (e.ask ? "주제 추천" : "추천") : "종목 조사"}</span><span class="tag">${day(e.at)}</span></div>
@@ -227,18 +226,15 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     const box = document.getElementById("aif");
     const draw = () => {
       $app.querySelectorAll("[data-t]").forEach((b) => b.classList.toggle("on", !!+b.dataset.t === theme));
-      box.innerHTML = (theme ? `<label>주제 <span class="muted">적지 않으면 점수에 반영할 추천을 새로 뽑습니다</span><input id="aiw" maxlength="200" placeholder="예: 배당을 많이 주는 국내 종목"></label>${nextHtml()}<p class="small muted">주제를 적으면 점수표 위에서부터 주제에 맞는 종목을 골라 조사합니다.</p>`
+      box.innerHTML = (theme ? `<label>주제 <span class="muted">비워 두면 점수 높은 순으로 조사합니다</span><input id="aiw" maxlength="200" placeholder="예: 배당을 많이 주는 국내 종목"></label>${nextHtml()}`
         : `<label>종목 이름이나 코드 <span class="muted">최대 3개</span><input id="aiq" type="search" autocomplete="off" placeholder="예: SK하이닉스, MU"></label><div id="ais"></div><div class="ai-names" id="aic"></div>
            <label>궁금한 점 <span class="muted">적지 않아도 됩니다</span><input id="aiw" maxlength="300" placeholder="예: 메모리 가격이 꺾였나?"></label>`)
         + `<div class="ai-say"><small>Claude에게 보낼 문장</small><p id="aisay"></p></div><button class="chip on" id="aigo"></button>
-          <ol class="steps4 six"><li><b>1. 문장 복사</b><span>문장을 고치거나 직접 말로 물어봐도 됩니다.</span></li>
-            <li><b>2. Claude에 붙여 넣기</b><span>PC의 Claude 앱에서 Code 탭을 누르고, club-stock-ranker 폴더를 골라 보냅니다.</span></li>
-            <li><b>3. 결과 보기</b><span>Claude가 조사해서 GitHub에 올리면, 몇 분 뒤 아래 목록에 나타납니다. ${theme ? "주제 없이 뽑은 추천은 30분쯤 뒤 첫 화면의 점수와 포트폴리오에도 반영됩니다." : "결론은 30분쯤 뒤 점수와 포트폴리오에도 반영됩니다."}</span></li></ol>
-          <p class="small muted">${theme ? "새로 뽑기는 여러 종목을 조사하므로 오래 걸리고 Claude 사용량도 많이 씁니다. " : ""}API 요금은 없고, 쓰고 있는 Claude 요금제의 사용량을 씁니다. 결과는 사이트 주인의 Claude에서만 올라가고, ${theme ? "주제" : "궁금한 점"}에 쓴 글도 함께 공개됩니다.</p>`;
+          <p class="small muted ai-how">복사한 문장을 PC의 Claude 앱 <b>Code 탭</b>에서 club-stock-ranker 폴더를 고르고 보내세요. 조사가 끝나면 아래 목록에 올라옵니다.${theme ? " 여러 종목을 조사해 오래 걸립니다." : ""} 여기에 쓴 글은 공개됩니다.</p>`;
       const go = document.getElementById("aigo"), say = document.getElementById("aisay"), w = document.getElementById("aiw"), q = document.getElementById("aiq"), hits = document.getElementById("ais");
       const update = () => {
         const ok = theme || sel.length > 0;
-        say.textContent = ok ? sentence(theme, sel, w.value.trim()) : "종목을 고르면 여기에 문장이 나타납니다.";
+        say.textContent = ok ? sentence(theme, sel, w.value.trim()) : "종목을 고르면 문장이 나옵니다.";
         say.classList.toggle("muted", !ok);
         go.disabled = !ok;
         go.textContent = "문장 복사";
@@ -275,10 +271,10 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
   // 종목 화면에 붙는 안내: 조사한 적이 있으면 AI 의 결론과 보고서로, 없으면 물어볼 문장을 만드는 화면으로
   function badgeFor(code) {
     const e = INDEX.find((x) => x.studied.some((s) => s.code === code));
-    if (!e) return `<a class="ai-link" href="#/ai?${esc(code)}"><b>Claude에게 물어보기</b> 실적 발표와 뉴스를 찾아 보고서를 만듭니다</a>`;
+    if (!e) return `<a class="ai-link" href="#/ai?${esc(code)}"><b>Claude에게 물어보기</b> 실적과 뉴스를 조사합니다</a>`;
     const p = e.picks.find((x) => x.code === code), v = p ? ACT[p.action] || ACT.wait : e.kind === "picks" ? ["no", "고르지 않음"] : null;
     return `<a class="ai-link" href="#/ai/${esc(e.id)}/${esc(code)}"><b>AI 조사 보고서</b> ${v ? badge(v) : ""} ${day(e.at)}</a>
-      <p class="tiny muted" style="margin:6px 0 0">점수에는 이 조사의 결론이 절반 들어 있습니다. 좋은 점과 조심할 점은 숫자로만 쓴 글이라 보고서와 다를 수 있습니다.</p>`;
+      <p class="tiny muted" style="margin:6px 0 0">이 조사가 점수의 절반입니다. 아래 좋은 점과 조심할 점은 숫자로만 쓴 글입니다.</p>`;
   }
   function route(hash) {        // 이 파일이 맡는 주소면 그리고 true
     const m = /^#\/ai(?:\/([0-9A-Za-z.-]+))?(?:\/([0-9A-Za-z.-]+))?(?:\?([0-9A-Za-z.-]+))?$/.exec(hash);
