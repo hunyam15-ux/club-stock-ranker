@@ -260,7 +260,7 @@
     };
     const tips = [];
     const dear = buy.filter((x) => x.dear);
-    if (dear.length) tips.push(`값이 아니라 오르는 힘만 보고 고릅니다. <b>${dear.map((x) => esc(x.name)).join(" · ")}</b>는 증권사 목표가보다 이미 비쌉니다.${nxt ? ` 부담되면 빼고 다음 순위 <b>${esc(nxt.name)}</b>${eul(nxt.name)} 사면 됩니다.` : ""}`);
+    if (dear.length) tips.push(`값이 아니라 오르는 힘만 보고 고릅니다. <b>${dear.map((x) => esc(x.name)).join(" · ")}</b>는 증권사 목표가보다 이미 비쌉니다.${nxt && nxt.ai ? ` 다음 순위 <b>${esc(nxt.name)}</b>도 AI가 조사해 기다리기로 한 종목입니다.` : nxt ? ` 부담되면 빼고 다음 순위 <b>${esc(nxt.name)}</b>${eul(nxt.name)} 사면 됩니다.` : ""}`);
     if (h.same) tips.push(`${h.same[1].map(esc).join(" · ")}는 같은 ${esc(h.same[0])}라 함께 오르내리기 쉽습니다.`);
     if (B && isNum(h.spx_gap200)) {
       const k = B.cases.mkt[h.spx_gap200 < 0 ? "down" : "up"], o = B.cases.mkt[h.spx_gap200 < 0 ? "up" : "down"];
