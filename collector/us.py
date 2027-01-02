@@ -354,7 +354,7 @@ def fetch_fx(sess=None) -> dict:
 
 
 def collect(cfg: dict, workers: int = 8, extra: list[str] = ()) -> dict:
-    """extra: 시총이 기준보다 작아도 자료를 받아 둘 종목(초고위험형 순위표, AI 추천). 점수는 매기지만 점수로 담지는 않는다(extra=True)"""
+    """extra: 시총이 기준보다 작아도 자료를 받아 둘 종목(초고수익형 순위표, AI 추천). 점수는 매기지만 점수로 담지는 않는다(extra=True)"""
     o = cfg["overseas"]
     L = fetch_listing(min_busd=o["min_mcap_busd"])
     uni = pick_universe(L, o["min_mcap_busd"])
@@ -416,7 +416,7 @@ def detail(r: dict) -> dict:
 
 
 def live_quotes(min_busd: float = 10) -> dict:
-    """장중 시세용: {심볼: [가격, 등락률]} + 장 상태. 시총 기준(설정의 overseas.min_mcap_busd 와 같게)을 넘는 회사와, 작아도 초고위험형 후보에 든 적 있는 종목"""
+    """장중 시세용: {심볼: [가격, 등락률]} + 장 상태. 시총 기준(설정의 overseas.min_mcap_busd 와 같게)을 넘는 회사와, 작아도 초고수익형 후보에 든 적 있는 종목"""
     from . import hot
     L, busy = fetch_listing(min_busd=min_busd), set(hot.load_codes())
     big = pick_universe(L, min_busd)

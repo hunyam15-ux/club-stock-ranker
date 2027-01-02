@@ -196,7 +196,7 @@ def load(src: Source) -> tuple[dict[str, dict], dict]:
     latest, us = src.read("latest.json"), src.read("us.json")
     m = latest["meta"]
     stocks = {s["code"]: kr_stock(s, m["price_as_of"]) for s in latest["stocks"] if s["price"]}
-    stocks.update({s["code"]: us_stock(s) for s in us["stocks"] if s["price"] and not s.get("extra")})   # extra = 초고위험형 표 때문에 받아 둔 작은 회사
+    stocks.update({s["code"]: us_stock(s) for s in us["stocks"] if s["price"] and not s.get("extra")})   # extra = 초고수익형 표 때문에 받아 둔 작은 회사
     for i, s in enumerate(sorted(stocks.values(), key=lambda s: (-s["pick"]["score"], s["code"])), 1):
         s["rank"] = i
     bench = {}

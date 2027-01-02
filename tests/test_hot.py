@@ -1,4 +1,4 @@
-"""초고위험형(거래대금 50위 안에서 1년 가까이 가장 많이 오른 3종목) 규칙과 백테스트"""
+"""초고수익형(거래대금 50위 안에서 1년 가까이 가장 많이 오른 3종목) 규칙과 백테스트"""
 import json
 from datetime import datetime, timedelta, timezone
 
@@ -229,3 +229,26 @@ def test_cases_match_a_direct_count():
     s = hot.situations(R, idx, D, 300)["all"]
     x = [P[i, t + 22] / P[i, t + 1] - 1 for t in range(300, 700 - 22) for i in hot.buys(R.rank(t))]
     assert s["med1"] == round(float(np.median(x)) * 100, 1) and s["win1"] == round(np.mean(np.array(x) > 0) * 100)
+
+
+def test_ai_opinion_skips_or_halves():
+    rk = [(i, i != 1) for i in range(14)]                                  # 1번은 200일 평균 아래
+    assert hot.buys(rk) == [0, 2, 3] == hot.buys(rk, no={1, 5})            # 사는 종목이 안 걸리면 그대로
+    assert hot.buys(rk, no={0, 3}) == [2, 4, 5]
+    assert hot.buys(rk, no=set(range(9))) == [9]                           # 10위 밖까지 내려가지 않고 현금으로 둔다
+    from . import fake_sources as F
+    L = F.fake_hot_listing()
+    data = F.fake_hot_prices([x["code"] for x in L], "")
+    a = hot.current(L, data=data)
+    c, why = a["buy"][0], {"label": "AI가 뺌", "why": "경쟁에서 밀림"}
+    b = hot.current(L, data=data, ai_out={c: why, "없는종목": why})
+    assert b["buy"] == [*a["buy"][1:], a["next"][0]] and c not in b["next"]
+    row = {x["code"]: x for x in b["rows"]}
+    assert row[c]["act"] == "skip" and row[c]["w"] == 0 and row[c]["ai"] == why and row[b["buy"][0]]["ai"] is None
+    assert [row[x]["seat"] for x in b["buy"]] == [50, 30, 20] and b["cash_pct"] == 100 - sum(x["w"] for x in b["rows"])
+    hot.explain(b, {})
+    json.dumps(b, allow_nan=False)
+    wait = {"label": "AI 기다리기", "why": "실적을 보고"}                     # 기다리기는 순서를 그대로 두고 절반만 산다
+    d = hot.current(L, data=data, ai_out={c: wait})
+    top = {x["code"]: x for x in d["rows"]}[c]
+    assert d["buy"] == a["buy"] and top["act"] == "buy" and top["half"] and (top["seat"], top["w"]) == (50, 25) and d["cash_pct"] == a["cash_pct"] + 25

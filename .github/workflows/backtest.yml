@@ -12,7 +12,7 @@ on:
         default: "300"
 
       only:
-        description: "비우면 전부, day 면 단타·고수익형·초고위험형, hot 이면 초고위험형만"
+        description: "비우면 전부, day 면 단타·고수익형·초고수익형, hot 이면 초고수익형만"
         default: ""
 
 permissions:
@@ -57,7 +57,7 @@ jobs:
         if: ${{ github.event.inputs.only != 'hot' }}
         run: python -m collector.backtest_day
       # 야후 일봉을 1998년부터 받는다(약 460종목). 막히면 지난번 결과가 그대로 남는다
-      - name: 초고위험형 백테스트
+      - name: 초고수익형 백테스트
         continue-on-error: true
         run: python -m collector.hot
       - name: 결과 커밋

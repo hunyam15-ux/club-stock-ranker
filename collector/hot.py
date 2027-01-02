@@ -1,4 +1,4 @@
-"""초고위험형: 거래가 가장 많은 미국 50종목 가운데 1년 가까이 가장 많이 오른 3종목. 아무 날에나 시작할 수 있다.
+"""초고수익형(2027-01-02 전 이름: 초고위험형): 거래가 가장 많은 미국 50종목 가운데 1년 가까이 가장 많이 오른 3종목. 아무 날에나 시작할 수 있다.
 
 규칙(2027-01-01 개편, 사용자 요청 '지금 사야 할 종목을 알려 달라 · 살 수 있게 이유도 · 수익률도 더')
 - 후보: 60일 거래대금 상위 50종목(한 회사 한 종목)
@@ -6,6 +6,9 @@
 - 사기: 순위대로 훑으며 200일 평균 위에 있는 3종목을 50·30·20. 250일 변동성이 연 100%를 넘는 종목은 넘는 만큼 덜 사고 남는 돈은 현금
 - 매주 한 번 확인: 5위 밖으로 밀리고 '사는 3종목'에도 못 들면 팔고 다음 종목으로. 종목이 바뀔 때만 비중을 다시 맞춘다
 - 손절: 산 값보다 20% 낮은 종가가 나오면 다음 거래일에 팔고, 빈자리는 다음 확인 날에 채운다
+- AI 조사(2027-01-02, 사용자 요청): 조사해서 '기다리기'로 한 종목은 정해진 비중의 절반(HALF)만 사고 나머지는 현금, '피하기'나 '뺌'으로 한 종목은 새로 사지 않고 다음 순위로 채운다. 10위 안에 더 없으면 그 자리도 현금
+  '기다리기'까지 빼면 거의 늘 현금 100%가 된다. 많이 오른 종목만 모은 순위라 값을 보는 조사에서는 대부분 기다리기가 나온다(2027-01-02 조사한 다섯 종목 모두)
+  백테스트에는 이 줄이 없다(AI의 의견은 과거로 돌아가 시험할 수 없다). 화면에도 과거 성적은 순위대로만 샀을 때의 값이라고 적는다
 
 어떻게 골랐나(docs/HANDOFF.md, SEARCH)
 - 예전 규칙(12개월 상승률 1~3위, 매달)은 월말에 바꿨을 때만 연 44%였다. 바꾸는 날·후보 수·기간을 조금씩 바꾼 198가지의 가운데 값은 연 32%.
@@ -26,6 +29,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
+from . import aipicks
 from .util import log, now_kst
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +40,7 @@ POOL, KEEP, WEIGHTS, STOP = 50, 5, (0.5, 0.3, 0.2), 0.20
 VCAP, VN = 1.0, 250                               # 250일 변동성이 연 100%를 넘는 종목은 넘는 만큼 덜 사고, 남는 돈은 현금
 LOOKS, SKIP, LISTED = (189, 210, 231, 251, 273), 20, 251      # 9~13개월, 최근 한 달 제외, 1년은 상장돼 있어야 후보
 MA, DVN = 200, 60
+REACH, HALF = 10, 0.5                                        # AI 가 뺀 자리는 이 순위 안에서만 채운다. 더 내려가면 많이 오른 종목이라고 하기 어렵다
 COST, RF, TAX = 0.0015, 0.025, 0.22
 DAYS = ("월", "화", "수", "목", "금")
 DROP = {"KDP"}                                    # 2018년 특별배당(주당 103.75달러) 때문에 가격만 보면 하루 -82%로 보인다
@@ -155,9 +160,10 @@ class Ranker:
         return self.memo[k]
 
 
-def buys(rk: list[tuple[int, bool]], k: int = len(WEIGHTS)) -> list[int]:
-    """지금 새로 산다면: 순위대로 훑으며 200일 평균 위인 k종목"""
-    return [i for i, up in rk if up][:k]
+def buys(rk: list[tuple[int, bool]], k: int = len(WEIGHTS), no=()) -> list[int]:
+    """지금 새로 산다면: 순위대로 훑으며 200일 평균 위인 k종목. no: AI 가 조사하고 담지 않기로 한 종목. 하나라도 걸리면 나머지는 REACH 위 안에서만 채운다"""
+    out = [i for i, up in rk if up][:k]
+    return out if not set(out) & set(no) else [i for i, up in rk[:REACH] if up and i not in no][:k]
 
 
 def check_days(dates: list[str], wd: int) -> list[int]:
@@ -275,8 +281,8 @@ def cut(nav: np.ndarray, D: list[str], a: str, b: str):
 
 
 # ------------------------------------------------------------------ 지금 살 종목
-def current(listing: list[dict], now: datetime | None = None, data=None) -> dict:
-    """마지막으로 끝난 장의 종가로 매긴 순위와 할 일(buy 새로 사기 · keep 갖고 있으면 보유 · sell 팔기). 장중에는 목록이 흔들리지 않게 어제 종가를 쓰고
+def current(listing: list[dict], now: datetime | None = None, data=None, ai_out: dict[str, dict] | None = None) -> dict:
+    """마지막으로 끝난 장의 종가로 매긴 순위와 할 일(buy 새로 사기 · keep 갖고 있으면 보유 · sell 팔기 · skip AI 가 조사하고 담지 않기로 함). ai_out: aipicks.load 의 out. 장중에는 목록이 흔들리지 않게 어제 종가를 쓰고
     가격만 지금 값을 보여 준다. 매수 이유는 explain()이 재무 자료와 함께 붙인다. listing: us.fetch_listing 결과(오늘 거래대금이 큰 순으로 추린다)"""
     from . import us
     now = now or now_kst()
@@ -307,8 +313,10 @@ def current(listing: list[dict], now: datetime | None = None, data=None) -> dict
             P[i, -1] = x["price"]
     R, t = Ranker(P, V), len(dates) - 1
     rk, week = R.rank(t), R.rank(t - 5)
-    b, wb = buys(rk), buys(week)
-    w = [round(x * 100) for x in R.weights(b, t)]
+    op = {i: ai_out[c] for i, c in enumerate(codes) if c in (ai_out or {})}
+    no = {i for i, x in op.items() if x["label"] != aipicks.WAIT}
+    b, wb = buys(rk, no=no), buys(week, no=no)
+    w = [round(x * 100 * (HALF if i in op else 1)) for i, x in zip(b, R.weights(b, t))]
     was, busy, pos = {i: k + 1 for k, (i, _) in enumerate(week)}, {int(i): k + 1 for k, i in enumerate(R.pool(t))}, {i: k for k, (i, _) in enumerate(rk)}
 
     def row(i: int) -> dict:
@@ -320,13 +328,13 @@ def current(listing: list[dict], now: datetime | None = None, data=None) -> dict
         pc = lambda v: round(float(v) * 100, 1)  # noqa: E731
         ma = float(p[t - MA + 1:t + 1].mean())
         return {"rank": k + 1, "code": c, "rcode": x.get("rcode"), "name": short(x.get("name")) or c, "eng": x.get("eng"), "industry": x.get("sector"), "sector": us.broad_sector(x.get("sector")),
-                "price": round(px, 2), "change_pct": x.get("change_pct"), "close": round(float(p[t]), 2), "act": "buy" if i in b else "keep" if k < KEEP else "sell",
+                "price": round(px, 2), "change_pct": x.get("change_pct"), "close": round(float(p[t]), 2), "act": "buy" if i in b else "skip" if i in no else "keep" if k < KEEP else "sell", "ai": op.get(i), "half": i in b and i in op,
                 "w": w[b.index(i)] if i in b else 0, "seat": round(WEIGHTS[b.index(i)] * 100) if i in b else 0, "up": rk[k][1], "was": was.get(i), "new": i in b and i not in wb,
                 "mom": round(sum(g) / len(g)), "r1w": pc(p[t] / p[t - 5] - 1), "r1m": pc(p[t] / p[t - 21] - 1), "r3m": pc(p[t] / p[t - 63] - 1), "r12m": pc(p[t] / p[t - 251] - 1),
                 "ma200": round(ma, 2), "gap200": pc(p[t] / ma - 1), "gap50": pc(p[t] / p[t - 49:t + 1].mean() - 1), "high": pc(p[t] / np.nanmax(p[t - 251:t + 1]) - 1),
                 "vol": round(R.vol(i, t) * 100), "day": pc(np.nanmedian(np.abs(d[-60:]))), "dv": round(float(R.dv[i, t] - R.dv[i, t - DVN]) / DVN), "dv_rank": busy[i],
                 "jump": [dates[t - VN + 1 + j], pc(d[j])], "stop": round(px * (1 - STOP), 2)}
-    more = [i for i in buys(rk, 5) if i not in b]                  # 다음 후보 둘
+    more = [i for i in buys(rk, 5, no) if i not in b]                  # 다음 후보 둘
     show = sorted({i for i, _ in rk[:10]} | set(b) | set(more) | set(wb), key=lambda i: pos.get(i, 999))
     rows = [row(i) for i in show if i in pos]
     ret = {i: P[i, t - 59:t + 1] / P[i, t - 60:t] - 1 for i in b}
@@ -336,7 +344,7 @@ def current(listing: list[dict], now: datetime | None = None, data=None) -> dict
            "rows": rows, "buy": [codes[i] for i in b], "next": [codes[i] for i in more], "gone": [short((info.get(codes[i]) or {}).get("name")) or codes[i] for i in wb if i not in b and pos.get(i, 999) >= KEEP],
            "cash_pct": 100 - sum(w), "corr": round(sum(cor) / len(cor), 2) if cor else None, "spx_gap200": round(float(idx[t] / idx[t - MA + 1:t + 1].mean() - 1) * 100, 1),
            "at": max(tick) if tick else None, "holidays": holidays(ny.year) + holidays(ny.year + 1)}
-    log.info("초고위험형 %s 종가: 지금 살 종목 %s · 현금 %d · 순위 %s", dates[t], [(x["code"], x["w"]) for x in rows if x["act"] == "buy"], out["cash_pct"], [(x["code"], x["act"], x["gap200"]) for x in rows])
+    log.info("초고수익형 %s 종가: 지금 살 종목 %s · 현금 %d · 순위 %s", dates[t], [(x["code"], x["w"]) for x in rows if x["act"] == "buy"], out["cash_pct"], [(x["code"], x["act"], x["gap200"]) for x in rows])
     return out
 
 
@@ -476,7 +484,7 @@ def run(out: Path | None, data=None, names: dict[str, str] | None = None) -> dic
     r0 = next(i for i in range(len(dates)) if dates[i] >= RECENT and i >= t0)
     D = dates[t0:]
     CH = [check_days(dates, w) for w in range(5)]
-    log.info("초고위험형 백테스트: %d종목 · %s~%s", len(codes), D[0], D[-1])
+    log.info("초고수익형 백테스트: %d종목 · %s~%s", len(codes), D[0], D[-1])
 
     def cells(checks=None, pools=(40, 50, 60), **k) -> dict:
         """후보 수 40·50·60 × 확인 요일 5가지로 돌려: 2017년부터 연수익(가운데·최저·최고), 1999~2017 가운데, 2017년부터 최대 손실 가운데"""

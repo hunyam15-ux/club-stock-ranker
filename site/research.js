@@ -278,5 +278,6 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
     if (m[2]) report(m[1], m[2]); else if (m[1]) old(m[1]); else page(m[3]);
     return true;
   }
-  return { init, route, refresh, badgeFor, notice, recordFold, CONV };
+  const studied = (code) => INDEX.some((x) => x.studied.some((s) => s.code === code));
+  return { init, route, refresh, badgeFor, studied, notice, recordFold, CONV };
 };

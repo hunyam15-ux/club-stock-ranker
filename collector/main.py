@@ -534,11 +534,11 @@ def main(argv=None) -> int:
     port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes, prev_value=prev_value, ai=ai)
     ov = cfg_sc.get("overseas") or {}
     usd = None
-    hot_now = None              # 초고위험형: 지금 살 미국 3종목과 순위표
+    hot_now = None              # 초고수익형: 지금 살 미국 3종목과 순위표
     try:
-        hot_now = hot.current(us.fetch_listing(12))
+        hot_now = hot.current(us.fetch_listing(12), ai_out=(ai or {}).get("out"))
     except Exception as e:  # noqa: BLE001
-        log.warning("초고위험형 신호 실패: %s", e)
+        log.warning("초고수익형 신호 실패: %s", e)
     if ov.get("enabled"):
         eq_total = 100 - cash["cash_pct"]
         try:

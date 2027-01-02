@@ -52,7 +52,7 @@
     // 상장 주식 수(추천 뒤 액면분할이 있었는지 볼 때 쓴다). 장중 시세가 가격을 덮어쓰기 전에 계산한다
     DATA.stocks.forEach((s) => { s._sh = isNum(s.mcap_eok) && s.price ? s.mcap_eok * 1e8 / s.price : null; });
     ((US && US.stocks) || []).forEach((s) => { s._sh = isNum(s.mcap_usd) && s.price ? s.mcap_usd / s.price : null; });
-    // 국내와 미국을 한 줄로 세운 점수 순위. AI 가 조사하러 들어가는 순서(research/facts.py 의 rank)와 같게 센다. extra: 초고위험형 표 때문에 받아 둔 작은 회사
+    // 국내와 미국을 한 줄로 세운 점수 순위. AI 가 조사하러 들어가는 순서(research/facts.py 의 rank)와 같게 센다. extra: 초고수익형 표 때문에 받아 둔 작은 회사
     BOARD = [...DATA.stocks.map((s) => ({ s, market: "KR" })), ...((US && US.stocks) || []).filter((s) => !s.extra).map((s) => ({ s, market: "US" }))].filter((x) => x.s.price && x.s.pick)
       .sort((a, b) => b.s.pick.score - a.s.pick.score || (a.s.code < b.s.code ? -1 : 1));
     BOARD.forEach((x, i) => { x.s._all = i + 1; });
@@ -77,7 +77,7 @@
   // ------------------------------------------------------------ 상단 요약
   const fold = (id, title, sub, body) => `<details class="fold" data-fold="${id}" ${state.open.has(id) ? "open" : ""}><summary><span class="ft">${title}</span><span class="fs">${sub}</span></summary><div class="fb">${body}</div></details>`;
 
-  // ------------------------------------------------------------ 첫 화면: 기본형·고수익형·초고위험형 포트폴리오
+  // ------------------------------------------------------------ 첫 화면: 기본형·고수익형·초고수익형 포트폴리오
   const onHome = () => ["", "#", "#/"].includes(location.hash);
   function renderHome() {
     const m = DATA.meta, c = m.cash || {}, port = m.portfolio || {}, IS = m.index_series || {};
@@ -88,7 +88,7 @@
       return `<span class="ixs">${label} <b>${last ? last[1].toLocaleString("ko-KR", { maximumFractionDigits: 0 }) : "N/A"}</b> ${sgn(x.change_pct, 2)}</span>`;
     };
     const mk = m.market || {}, steps = (c.steps || []).map((x) => x.label.split(":")[0]).slice(1);
-    const MODES = [["base", "기본형", true], ["aggr", "고수익형", !!m.aggr], ["hot", "초고위험형", "hot" in m]].filter((x) => x[2]);
+    const MODES = [["base", "기본형", true], ["aggr", "고수익형", !!m.aggr], ["hot", "초고수익형", "hot" in m]].filter((x) => x[2]);
     const mode = MODES.some((x) => x[0] === state.mode) ? state.mode : "base";
     const modeSeg = MODES.length > 1 ? `<div class="chips seg mode">${MODES.map(([k, n]) => `<button class="chip ${mode === k ? "on" : ""}" data-mode="${k}">${n}</button>`).join("")}</div>` : "";
     if (mode === "aggr") { renderAggr(warn + modeSeg); return; }
@@ -146,6 +146,7 @@
     }).join("");
     const etf = (A.etf || []).map((e) => `${esc(e.name)} ${won(e.price)}`).join(" · ");
     $app.innerHTML = `${top}<section class="home"><div class="home-h"><h1>고수익형 포트폴리오</h1><span class="tmuted">${esc(String(m.generated_at || "").replace(" KST", ""))} 기준</span></div>
+      <p class="small muted" style="margin:-4px 4px 14px">${ws.toFixed(0)}%는 AI 조사를 반영한 기본형 종목입니다. ${wn.toFixed(0)}%는 미국 대형 기술주 100곳에 하루 움직임의 2배로 투자하는 상품(나스닥100 2배 ETF) 몫입니다. 종목 고르기만으로는 과거에 나스닥100을 이기지 못해 이쪽을 크게 잡았습니다.${S.hold ? "" : " 지금은 지수가 약해서 이 몫을 사지 않고 현금으로 둡니다."}</p>
       ${L2 ? `<div class="conc"><b>크게 잃을 수 있는 구성</b> 나스닥 2배 몫은 1986년 이후 가장 나빴을 때 ${p1(L2.usd.mdd)}까지 빠졌고, 고점을 되찾는 데 ${L2.usd.under_years.toFixed(0)}년 걸린 적이 있습니다.</div>` : ""}
       ${mix ? `<div class="stat3">${stat("과거 연수익", sgn(mix.aggr.cagr, 1), `기본형 ${mix.base.cagr > 0 ? "+" : ""}${mix.base.cagr.toFixed(1)}%`)}
         ${stat("1,000만 원이", man(last), `${y0}년부터 · 기본형 ${man(lastB)}`)}
@@ -202,7 +203,7 @@
       <p class="tiny muted" style="margin:8px 2px 0">이 10년은 나스닥이 유난히 좋았던 때입니다. 위의 1986년부터 비교한 표를 함께 보세요. 배당·세금·환율은 뺐습니다.</p>`;
   }
 
-  // ------------------------------------------------------------ 초고위험형
+  // ------------------------------------------------------------ 초고수익형
   let HOT = null;
   const WD = "일월화수목금토";
   function usSession(hol) {      // 뉴욕 정규장: 지금 열려 있나, 아니면 다음에 언제(한국 시간) 여나
@@ -226,10 +227,10 @@
     const ym = (x) => `${x.slice(0, 4)}년 ${+x.slice(5, 7)}월`, md = (x) => `${+x.slice(5, 7)}월 ${+x.slice(8, 10)}일`;
     const stat = (k, v, s) => `<div><span>${k}</span><b>${v}</b><em>${s}</em></div>`;
     if (!h) {
-      $app.innerHTML = `${top}<section class="home"><div class="home-h"><h1>초고위험형</h1></div><p class="muted small" style="margin:6px 4px 14px">이번 갱신에서 미국 시세를 받지 못했습니다. 다음 갱신 때 다시 표시합니다.</p></section>`;
+      $app.innerHTML = `${top}<section class="home"><div class="home-h"><h1>초고수익형</h1></div><p class="muted small" style="margin:6px 4px 14px">이번 갱신에서 미국 시세를 받지 못했습니다. 다음 갱신 때 다시 표시합니다.</p></section>`;
       bindModes(); return;
     }
-    const C = ["#ff8f6b", "#ffc342", "#8b7cf6"], R = h.rows, buy = R.filter((x) => x.act === "buy"), nxt = R.find((x) => x.code === h.next[0]);
+    const C = ["#ff8f6b", "#ffc342", "#8b7cf6"], R = h.rows, buy = R.filter((x) => x.act === "buy"), skip = R.filter((x) => x.act === "skip" && x.up), nxt = R.find((x) => x.code === h.next[0]);
     const q = (x) => { const s = usStock(x.code); return s && isNum(s.price) ? { p: s.price, c: s.change_pct } : { p: x.price, c: x.change_pct }; };
     const S = usSession(h.holidays), fx = (US && US.fx && US.fx.usdkrw) || h.fx;
     let amt = 1000;
@@ -242,7 +243,7 @@
       const y = q(x), g = caseOf(x), s = usStock(x.code);
       return `<details class="hold hb" data-c="h${esc(x.code)}" ${state.open.has("h" + x.code) ? "open" : ""}><summary data-k="h${esc(x.code)}">
           <i class="dot" style="background:${C[i % 3]}"></i>
-          <span class="hn"><b>${esc(x.name)}${x.new ? '<i class="mk val">새로</i>' : ""}</b><em>${usd(y.p)} ${sgn(y.c, 2)} · ${esc(x.sector)}</em></span>
+          <span class="hn"><b>${esc(x.name)}${x.new ? '<i class="mk val">새로</i>' : ""}${x.half ? '<i class="mk val">AI 기다리기 · 절반만</i>' : AI.studied(x.code) ? '<i class="mk ai">AI 조사함</i>' : ""}</b><em>${usd(y.p)} ${sgn(y.c, 2)} · ${esc(x.sector)}</em></span>
           <span class="hpct">${x.w}%<em data-won="${x.w}">${wonMan(money(x.w))}</em></span>
           <span class="hs1"><i>이유</i>${esc(x.tag)}</span>
           ${x.care && x.care[0] ? `<span class="hs1 no"><i>조심</i>${esc(x.care[0].split(". ")[0])}</span>` : ""}</summary>
@@ -251,8 +252,10 @@
           ${x.note ? `<div class="hnote"><div class="box-t">왜 올랐나 <span class="muted tiny">${md(x.note.at)} 조사</span></div><p>${esc(x.note.why)}</p><p><b>지켜볼 것</b> ${esc(x.note.watch)}</p><p class="tiny muted">${x.note.src.map((n) => `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.name)}</a>`).join(" · ")}</p></div>` : ""}
           <div class="hcols two"><div><div class="box-t">${x.note ? "숫자로 본 이유" : "왜 사나"}</div>${li(x.why, "")}</div><div><div class="box-t">조심할 점</div>${li(x.care, "데이터상 큰 신호 없음")}</div></div>
           ${x.about && !x.note ? `<p class="small muted" style="margin:0 0 14px">${esc(x.about)}</p>` : ""}
-          ${x.w < x.seat ? `<p class="small" style="margin:12px 0 0">원래 ${x.seat}% 자리인데 1년 변동성이 ${x.vol}%라 ${x.w}%만 삽니다. 남는 돈은 현금으로 둡니다.</p>` : ""}
+          ${x.half ? `<p class="small" style="margin:12px 0 0">${esc(x.ai.why)}</p>` : ""}
+          ${x.w < x.seat ? `<p class="small" style="margin:12px 0 0">원래 ${x.seat}% 자리인데 ${[x.vol > h.vcap ? `1년 변동성이 ${x.vol}%` : "", x.half ? "AI의 의견이 기다리기" : ""].filter(Boolean).join("이고 ")}라서 ${x.w}%만 삽니다. 남는 돈은 현금으로 둡니다.</p>` : ""}
           ${g ? `<p class="small" style="margin:12px 0 0">과거에 지금처럼 200일 평균보다 ${g.hi == null ? g.lo + "% 넘게" : `${g.lo}~${g.hi}%`} 높을 때 산 ${g.n.toLocaleString("ko-KR")}번은 석 달 뒤 ${g.win3}%가 올랐습니다. 가운데는 ${sgn(g.med3, 0)}, 잘된 10%는 ${sgn(g.hi3, 0)} 이상, 나빴던 10%는 ${sgn(g.lo3, 0)} 이하였습니다.</p>` : ""}
+          ${AI.badgeFor(x.code)}
           <p class="hlinks">${s ? `<a href="#/us/${esc(x.code)}">실적·차트</a>` : ""}<a href="https://m.stock.naver.com/worldstock/stock/${encodeURIComponent(x.rcode || x.code)}/total" target="_blank" rel="noopener">네이버 증권 뉴스</a>${Math.abs(x.jump[1]) >= 25 ? `<a href="${jumpNews(x)}" target="_blank" rel="noopener">${md(x.jump[0])} ${x.jump[1] > 0 ? "+" : ""}${x.jump[1].toFixed(0)}% 때 기사 찾기</a>` : ""}</p></div></details>`;
     };
     const tips = [];
@@ -263,9 +266,9 @@
       const k = B.cases.mkt[h.spx_gap200 < 0 ? "down" : "up"], o = B.cases.mkt[h.spx_gap200 < 0 ? "up" : "down"];
       if (k && o) tips.push(`지금은 시장이 ${h.spx_gap200 < 0 ? "약한" : "좋은"} 때입니다. S&P500이 200일 평균보다 ${Math.abs(h.spx_gap200).toFixed(1)}% ${h.spx_gap200 < 0 ? "아래" : "위"}인데, 과거 이런 때 산 종목은 석 달 뒤 ${k.win3}%가 올랐고 가운데는 ${sgn(k.med3, 0)}였습니다. 반대인 때는 ${o.win3}%, ${sgn(o.med3, 0)}였습니다.`);
     }
-    if (aiHeld(m.portfolio || {}).length) tips.push("AI 추천은 이 유형에 섞지 않습니다. 정해진 규칙대로만 골라야 아래 과거 성적과 견줄 수 있습니다.");
+    if (skip.length || buy.some((x) => x.half)) tips.push("아래 과거 성적은 순위대로만 샀을 때의 값입니다. AI 의견으로 줄이거나 뺀 지금 목록의 성적은 아닙니다.");
     if (h.gone.length) tips.push(`지난주 목록에 있던 ${h.gone.map(esc).join(" · ")}는 순위가 밀려 팔 차례입니다.`);
-    const act = { buy: '<b class="up">사기·보유</b>', keep: "보유만", sell: '<span class="down">팔기</span>' };
+    const act = { buy: '<b class="up">사기·보유</b>', keep: "보유만", sell: '<span class="down">팔기</span>', skip: "새로 사지 않음" };
     const held = `<p class="small muted" style="margin:0 2px 10px">산 값보다 ${h.stop_pct}% 넘게 떨어졌으면 순위와 상관없이 팝니다. 이 표에 없는 종목도 팝니다.</p>
       <div class="tblwrap"><table class="mini bt fit"><thead><tr><th>순위</th><th>9~13개월</th><th>200일 평균보다</th><th>갖고 있다면</th></tr></thead><tbody>
       ${R.map((x) => `<tr class="${x.act === "buy" ? "hl" : ""}"><td>${x.rank}. ${usStock(x.code) ? `<a href="#/us/${esc(x.code)}">${esc(x.name)}</a>` : esc(x.name)}</td><td class="num">+${x.mom}%</td><td class="num">${sgn(x.gap200, 0)}</td><td class="num">${act[x.act]}</td></tr>`).join("")}</tbody></table></div>
@@ -275,9 +278,11 @@
       <li><b>매주 한 번</b><span>요일을 하나 정해 이 화면을 봅니다. 갖고 있는 종목이 '팔기'면 팔고, '지금 살 종목' 중 없는 것을 삽니다. 그때만 비중을 다시 맞춥니다.</span></li>
       <li><b>세금</b><span>한 해에 번 돈에서 250만 원을 뺀 금액의 22%를 이듬해 5월에 냅니다.</span></li></ol>`;
     $app.innerHTML = `${top}<section class="home"><div class="home-h"><h1>지금 살 종목</h1><span class="tmuted">${md(h.last)} 미국 종가로 고름</span></div>
+      <p class="small muted" style="margin:-4px 4px 14px">미국에서 가장 많이 거래되는 ${h.pool}종목 가운데 1년 가까이 가장 많이 오른 순서로 고릅니다. 회사의 값이나 실적은 보지 않는 순서라서, AI가 조사해 '기다리기'로 한 종목은 절반만 담고 '피하기'로 한 종목은 뺍니다.</p>
       <div class="hotbar"><label>넣을 돈 <input id="hamt" type="number" inputmode="numeric" min="10" step="100" value="${amt}"> 만 원</label><span>${S.open ? `<b class="pg">지금 장이 열려 있음</b> ${S.close}까지` : `다음 장 ${S.text}`}</span></div>
       ${buy.length ? buy.map(row).join("") : '<p class="muted small" style="margin:12px 4px">200일 평균 위에 있는 종목이 없어 지금은 사지 않습니다.</p>'}
-      ${h.cash_pct > 0 ? `<div class="hold etf"><i class="dot" style="background:#4a4f5b"></i><span class="hn"><b>현금</b><em>${buy.length < h.k ? "조건에 맞는 종목이 모자람" : "크게 흔들리는 종목을 덜 사고 남긴 돈"}</em></span><span class="hpct">${h.cash_pct}%<em data-won="${h.cash_pct}">${wonMan(money(h.cash_pct))}</em></span></div>` : ""}
+      ${h.cash_pct > 0 ? `<div class="hold etf"><i class="dot" style="background:#4a4f5b"></i><span class="hn"><b>현금</b><em>${buy.length < h.k ? (skip.length ? "AI가 뺀 자리를 채울 종목이 10위 안에 없음" : "조건에 맞는 종목이 모자람") : buy.some((x) => x.half) ? "AI가 기다리자고 하거나 크게 흔들려 덜 산 몫" : "크게 흔들리는 종목을 덜 사고 남긴 돈"}</em></span><span class="hpct">${h.cash_pct}%<em data-won="${h.cash_pct}">${wonMan(money(h.cash_pct))}</em></span></div>` : ""}
+      ${skip.length ? `<div class="hnote"><div class="box-t">순위에는 들었지만 AI가 조사하고 뺀 종목</div>${skip.map((x) => `<p><a href="#/us/${esc(x.code)}"><b>${esc(x.name)}</b></a> ${x.rank}위 · ${esc(x.ai.why)}</p>`).join("")}</div>` : ""}
       ${tips.length ? `<ul class="blist small tips">${tips.map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}
       ${B ? `<div class="conc"><b>원금 대부분을 잃을 수 있습니다</b> 고점에 넣은 1,000만 원이 ${ym(B.recent.mdd_at)}에는 ${Math.round(1000 * (1 + B.recent.mdd / 100)).toLocaleString("ko-KR")}만 원, ${ym(B.all.mdd_at)}에는 ${Math.round(1000 * (1 + B.all.mdd / 100)).toLocaleString("ko-KR")}만 원까지 줄었습니다.</div>
       <div class="stat3">${stat(`${B.recent.from.slice(0, 4)}년부터`, "연 " + sgn(B.recent.cagr, 1), `S&P500 ${sgn(B.recent.spx.cagr, 0)}`)}
@@ -298,7 +303,7 @@
     });
     const draw = () => {
       const b = $app.querySelector("#hotch");
-      if (b && state.open.has("hyr")) Viz.lines(b, [["S&P500", "#8b8f98", 1.4, B.spx_nav], ["초고위험형", "#ff8f6b", 2.2, B.nav]].map(([n, c, w, y]) => ({ name: n, color: c, x: B.months, y, width: w })), { height: window.innerWidth < 720 ? 220 : 280 });
+      if (b && state.open.has("hyr")) Viz.lines(b, [["S&P500", "#8b8f98", 1.4, B.spx_nav], ["초고수익형", "#ff8f6b", 2.2, B.nav]].map(([n, c, w, y]) => ({ name: n, color: c, x: B.months, y, width: w })), { height: window.innerWidth < 720 ? 220 : 280 });
     };
     $app.querySelectorAll("details[data-fold], details.hold").forEach((d) => d.addEventListener("toggle", () => { const k = d.dataset.fold || d.dataset.c; d.open ? state.open.add(k) : state.open.delete(k); if (d.dataset.fold) draw(); }));
     draw();
@@ -308,7 +313,7 @@
   }
   function hotYears(B) {
     const ys = Object.keys(B.years), T = B.trades, d = (x) => (x ? x.slice(2).replace(/-/g, ".") : "보유 중");
-    return `<div id="hotch"></div><div class="btleg"><span><i style="background:#ff8f6b"></i>초고위험형</span><span><i style="background:#8b8f98"></i>S&P500</span></div>
+    return `<div id="hotch"></div><div class="btleg"><span><i style="background:#ff8f6b"></i>초고수익형</span><span><i style="background:#8b8f98"></i>S&P500</span></div>
       <div class="tblwrap"><table class="mini bt fit"><thead><tr><th>기간</th><th>연수익</th><th>최대 손실</th><th>S&P500</th></tr></thead><tbody>
       ${B.eras.map((e) => `<tr><td>${esc(e.name)}</td><td class="num">${sgnPlain(e.cagr)}</td><td class="num">${p1(e.mdd)}</td><td class="num">${sgnPlain(e.spx)}</td></tr>`).join("")}
       <tr class="hl"><td>전체</td><td class="num">${sgnPlain(B.all.cagr)}</td><td class="num">${p1(B.all.mdd)}</td><td class="num">${sgnPlain(B.all.spx.cagr)}</td></tr></tbody></table></div>
@@ -317,7 +322,7 @@
         <li>아무 날에나 시작해 3년을 채웠다면 ${B.roll.y3.win}%가 이익이었고, 가운데는 ${sgn(B.roll.y3.mid, 0)}입니다.</li></ul>
       <details class="smore"><summary>최근 매매</summary><div class="tblwrap"><table class="mini bt fit wr"><thead><tr><th>종목</th><th>산 날</th><th>판 날</th><th>수익</th></tr></thead><tbody>
       ${B.log.slice().reverse().map((x) => `<tr><td>${esc(x.name.split("(")[0])}</td><td class="num">${d(x.in)}</td><td class="num">${d(x.out)}${x.stop ? ' <span class="tiny muted">손절</span>' : ""}</td><td class="num">${sgnPlain(x.r)}</td></tr>`).join("")}</tbody></table></div><p class="tiny muted" style="margin:8px 2px 0">매주 ${esc(B.rule.day)}요일 종가로 확인했을 때의 기록입니다. 손절은 다음 날 종가에 판 것으로 계산해 20%보다 더 잃을 수 있습니다.</p></details>
-      <details class="smore"><summary>해마다 보기</summary><div class="tblwrap"><table class="mini bt fit"><thead><tr><th>해</th><th>초고위험형</th><th>S&P500</th></tr></thead><tbody>
+      <details class="smore"><summary>해마다 보기</summary><div class="tblwrap"><table class="mini bt fit"><thead><tr><th>해</th><th>초고수익형</th><th>S&P500</th></tr></thead><tbody>
       ${ys.map((y, i) => `<tr><td>${y}${i ? "" : " (하반기)"}</td><td class="num">${sgnPlain(B.years[y])}</td><td class="num">${sgnPlain(B.spx_years[y])}</td></tr>`).reverse().join("")}</tbody></table></div></details>`;
   }
   function hotTrust(B) {
@@ -608,7 +613,7 @@
         ${s.summary ? `<p class="small muted" style="margin:10px 0 0">${esc(s.summary)}</p>` : ""}
         <p class="small" style="margin:12px 0 0">${gradeBadge(s)} <b style="margin-left:4px">${isNum(s.pick?.score) ? s.pick.score.toFixed(0) + "점" : ""}</b>${s._all ? ` · 점수표 ${n0(s._all)}위` : ""}${s.weight_pct > 0 ? ` · 기본형 <b>${s.weight_pct.toFixed(1)}%</b>` : ""}${s.why ? `<span class="muted" style="display:block;margin-top:6px">${esc(s.why)}</span>` : ""}</p>
         ${AI.badgeFor(s.code)}
-        ${hx ? `<p class="small" style="margin:10px 0 0">초고위험형에서는 <b>${hx.act === "buy" ? `지금 사는 종목(${hx.w}%)` : hx.act === "keep" ? "갖고 있으면 보유" : "팔 종목"}</b>입니다(순위 ${hx.rank}위).${hx.act === "buy" && s.grade === "red" ? " 초고위험형은 값이 아니라 오르는 힘만 보기 때문에 기본형 등급과 다를 수 있습니다." : ""}</p>` : ""}
+        ${hx ? `<p class="small" style="margin:10px 0 0">초고수익형에서는 <b>${hx.act === "buy" ? `지금 사는 종목(${hx.w}%)` : hx.act === "keep" ? "갖고 있으면 보유" : hx.act === "skip" ? "AI가 조사하고 담지 않는 종목" : "팔 종목"}</b>입니다(순위 ${hx.rank}위).${hx.act === "buy" && s.grade === "red" ? " 초고수익형은 값이 아니라 오르는 힘만 보기 때문에 기본형 등급과 다를 수 있습니다." : ""}</p>` : ""}
         <div class="ich" id="uch" style="margin-top:14px"></div><div class="tiny muted" id="uchl">최근 3개월 가격</div></div>
       <div class="card sec hcols"><div><div class="box-t">좋은 점</div>${li(t.ideas, "뚜렷한 근거가 데이터상 부족합니다.")}</div><div><div class="box-t">조심할 점</div>${li(t.risks, "")}</div>
         <div><div class="box-t">점수 ${isNum(s.pick?.score) ? s.pick.score.toFixed(0) + "점" : ""}</div>${pickBars(s.pick)}</div></div>
