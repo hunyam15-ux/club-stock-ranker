@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-02 16:19 KST",
+ "generated_at": "2027-01-02 16:40 KST",
  "cash_pct": 20,
  "cash_steps": [
   {
@@ -2151,6 +2151,50 @@
     "weight_pct": 2.2
    },
    {
+    "code": "GOOGL",
+    "name": "알파벳 Class A",
+    "sector": "소프트웨어·인터넷",
+    "group": "alphabetinc",
+    "total": 67.6,
+    "pick": {
+     "score": 67.6,
+     "base": 59.2,
+     "quality": 79,
+     "value": 76,
+     "growth": 76,
+     "trend": 15,
+     "low_vol": 38,
+     "flow": 19,
+     "ai": {
+      "score": 76,
+      "act": "buy",
+      "base": 70,
+      "add": {
+       "parts": 6,
+       "review": 0,
+       "evidence": 0
+      },
+      "grades": {
+       "earn": 4,
+       "price": 4,
+       "risk": 3,
+       "plan": 3
+      },
+      "id": "2027-01-02-TTWO-GOOGL-CRDO"
+     }
+    },
+    "held": false,
+    "masters": 15,
+    "masters_known": 19,
+    "fscore": 4,
+    "grade": "green",
+    "mcap_eok": 25231612.5,
+    "holdco": false,
+    "bucket": "코어",
+    "status": "out",
+    "why": "점수 차이로 비중이 2% 미만"
+   },
+   {
     "code": "SNDK",
     "name": "샌디스크",
     "sector": "반도체·하드웨어",
@@ -2175,7 +2219,7 @@
     "holdco": false,
     "bucket": "코어",
     "status": "out",
-    "why": "점수 차이로 비중이 2% 미만"
+    "why": "국내·해외를 합친 상위 8종목에 들지 못함"
    },
    {
     "code": "VRT",
@@ -2300,7 +2344,7 @@
     "holdco": false,
     "bucket": "코어",
     "status": "out",
-    "why": "국내·해외를 합친 상위 8종목에 들지 못함"
+    "why": "해외에서 점수가 더 높은 8종목으로 이미 참"
    },
    {
     "code": "LLY",
@@ -2432,33 +2476,6 @@
     "fscore": 3,
     "grade": "yellow",
     "mcap_eok": 1774261.7996,
-    "holdco": false,
-    "bucket": "코어",
-    "status": "out",
-    "why": "해외에서 점수가 더 높은 8종목으로 이미 참"
-   },
-   {
-    "code": "TSM",
-    "name": "TSMC ADR",
-    "sector": "반도체·하드웨어",
-    "group": "taiwansemiconductormanufacturingcompanylimited",
-    "total": 60.4,
-    "pick": {
-     "score": 60.4,
-     "base": 70.9,
-     "quality": 89,
-     "value": 49,
-     "growth": 95,
-     "trend": 35,
-     "low_vol": 21,
-     "flow": 32
-    },
-    "held": false,
-    "masters": 11,
-    "masters_known": 15,
-    "fscore": 8,
-    "grade": "yellow",
-    "mcap_eok": 23495979.8639,
     "holdco": false,
     "bucket": "코어",
     "status": "out",
