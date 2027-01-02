@@ -1,4 +1,4 @@
-<p align="center"><a href="https://hunyam15-ux.github.io/antbot/"><img src="docs/antbot.svg" alt="신문 1면에서 우는 개미들" width="820"></a></p>
+<p align="center"><a href="https://hunyam15-ux.github.io/antbot/"><img src="docs/antbot.svg" alt="태극 머리띠를 두르고 주먹을 든 개미들" width="820"></a></p>
 
 # 개미봇
 

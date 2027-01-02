@@ -79,13 +79,11 @@
 
   // ------------------------------------------------------------ 첫 화면: 기본형·고수익형·초고수익형 포트폴리오
   const onHome = () => ["", "#", "#/"].includes(location.hash);
-  // 개미 머리기사: 마지막 코스피 등락으로 표정과 제목이 바뀐다
+  // 첫 화면 맨 위: 개미와 지수 네 개의 마지막 값
   function antHtml() {
-    const IS = DATA.meta.index_series || {}, x = IS.KOSPI || {}, v = x.change_pct;
-    if (!isNum(v)) return "";
-    const [face, t] = v <= -1 ? ["cry", "개미가 울었습니다"] : v < 0 ? ["sad", "시무룩한 개미"] : v < 1 ? ["smile", "한숨 돌린 개미"] : ["smile", "개미가 웃었습니다"];
-    const one = (sym, l) => { const y = IS[sym] || {}, r = (y.rows || []).slice(-1)[0]; return r ? `<span>${l} <b>${r[1].toLocaleString("ko-KR", { maximumFractionDigits: 0 })}</b> ${sgn(y.change_pct, 2)}</span>` : ""; };
-    return `<section class="ant"><img src="img/ant-${face}.svg" alt="" width="104" height="121"><div><h1>${t}</h1><p>${one("KOSPI", "코스피")}${one("KOSDAQ", "코스닥")}${one("SPX", "S&P500")}</p></div></section>`;
+    const IS = DATA.meta.index_series || {};
+    const one = ([sym, l]) => { const y = IS[sym] || {}, r = (y.rows || []).slice(-1)[0]; return r ? `<span>${l} <b>${r[1].toLocaleString("ko-KR", { maximumFractionDigits: 0 })}</b> ${sgn(y.change_pct, 2)}</span>` : ""; };
+    return `<section class="ant"><img src="img/ant.svg" alt="" width="142" height="170"><div><h1>AI가 조사하고 점수로 고른 주식</h1><p>${[["KOSPI", "코스피"], ["KOSDAQ", "코스닥"], ["SPX", "S&P500"], ["NASDAQ", "나스닥"]].map(one).join("")}</p></div></section>`;
   }
   function renderHome() {
     const m = DATA.meta, c = m.cash || {}, port = m.portfolio || {}, IS = m.index_series || {};
