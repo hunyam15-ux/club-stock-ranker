@@ -4,7 +4,7 @@ import pytest
 
 from collector import strategy
 from collector.dart import Dart
-from collector.groups import corp_name, group_of, link_groups
+from collector.groups import corp_name, group_of, is_holdco, link_groups
 
 
 def test_renamed_and_nested_groups():
@@ -20,6 +20,13 @@ def test_largest_shareholder_links_groups():
         return {"name": n, "group": group_of(n), "dart": {"holder": {"name": h}} if h else {}}
     L = [r("가나"), r("새이름산업", "(주)가나"), r("손자회사", "새이름산업"), r("남남", "홍길동")]
     assert link_groups(L) == 2 and {x["group"] for x in L[:3]} == {"가나"} and L[3]["group"] == "남남"
+
+
+def test_de_facto_holding_company():
+    about = ["반도체/디스플레이 공정에 사용되는 유틸리티 장비 및 계열회사 관리 사업을 영위하고 있음."]      # '지주회사'라는 말이 없다
+    assert is_holdco({"code": "029460", "name": "케이씨", "summary": about})
+    assert not is_holdco({"code": "281820", "name": "케이씨텍", "summary": about})                       # 자회사는 그대로
+    assert is_holdco({"code": "1", "name": "가나홀딩스"}) and not is_holdco({"code": "1", "name": "가나지주", "is_financial": True})
 
 
 def test_value_seat_skips_holding_companies():
