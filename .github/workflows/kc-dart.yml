@@ -1,0 +1,29 @@
+name: (임시) 케이씨 그룹 DART 원문 모으기
+
+on:
+  push:
+    branches: [kc-dart]   # 이 브랜치에서만 돈다. main과 사이트 배포에는 영향 없음
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests
+      - name: DART 조회
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python kc_dart.py
+      - name: 같은 브랜치에 결과 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kc_dart
+          git commit -qm "케이씨 그룹 DART 원문"
+          git push origin HEAD:kc-dart
