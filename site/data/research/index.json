@@ -1,6 +1,187 @@
 {
  "editions": [
   {
+   "id": "2027-01-02",
+   "kind": "picks",
+   "at": "2027-01-02 09:50 KST",
+   "ask": "",
+   "headline": "AI 투자에 기대는 종목은 두 개로 줄이고, 은행·화장품 용기·건설·신약에서 이익이 실제로 는 회사로 여섯 종목을 나눠 골랐습니다.",
+   "bench": {
+    "KR": {
+     "name": "코스피",
+     "date": "2026-12-30",
+     "value": 5177.8
+    },
+    "US": {
+     "name": "S&P500",
+     "date": "2026-12-31",
+     "value": 7265.61
+    }
+   },
+   "picks": [
+    {
+     "code": "SAN",
+     "name": "방코 산탄데르 ADR",
+     "market": "US",
+     "sector": "금융",
+     "price": 11.2,
+     "price_text": "$11.20",
+     "shares": 14321000000.0,
+     "conviction": "mid",
+     "action": "split",
+     "one_line": "브라질 걱정으로 주가가 내려 예상 이익의 8.0배 값이 됐는데, 회사는 올해 이익이 목표를 넘을 것이라고 밝힌 은행입니다."
+    },
+    {
+     "code": "029460",
+     "name": "케이씨",
+     "market": "KR",
+     "sector": "반도체와반도체장비",
+     "price": 53600.0,
+     "price_text": "53,600원",
+     "shares": 11020522.388059702,
+     "conviction": "mid",
+     "action": "split",
+     "one_line": "반도체 공장에 가스와 화학약품을 대는 설비 회사로, 회사 전체 값이 가지고 있는 케이씨텍 지분 값보다 작습니다."
+    },
+    {
+     "code": "251970",
+     "name": "펌텍코리아",
+     "market": "KR",
+     "sector": "포장재",
+     "price": 77400.0,
+     "price_text": "77,400원",
+     "shares": 12400516.795865633,
+     "conviction": "mid",
+     "action": "split",
+     "one_line": "화장품 펌프와 튜브 용기를 만드는 회사로, 화장품 수출이 늘고 새 공장이 돌기 시작해 이익이 커지고 있습니다."
+    },
+    {
+     "code": "ARGX",
+     "name": "아겐스 ADR",
+     "market": "US",
+     "sector": "헬스케어",
+     "price": 1149.43,
+     "price_text": "$1,149.43",
+     "shares": 62537923.000095695,
+     "conviction": "low",
+     "action": "split",
+     "one_line": "몸을 공격하는 항체를 줄이는 주사약 비브가르트의 판매가 54% 늘고 두 번째 약도 마지막 단계 임상을 통과한 신약 회사입니다."
+    },
+    {
+     "code": "VRT",
+     "name": "버티브 홀딩스",
+     "market": "US",
+     "sector": "산업재",
+     "price": 176.13,
+     "price_text": "$176.13",
+     "shares": 385060421.001533,
+     "conviction": "low",
+     "action": "split",
+     "one_line": "데이터센터의 전원과 냉각 장비를 만드는 회사로, 주문은 1년 전의 두 배가 넘는데 주가는 3개월 동안 30% 내렸습니다."
+    },
+    {
+     "code": "294870",
+     "name": "IPARK현대산업개발",
+     "market": "KR",
+     "sector": "건설",
+     "price": 27500.0,
+     "price_text": "27,500원",
+     "shares": 65909090.90909091,
+     "conviction": "low",
+     "action": "split",
+     "one_line": "아이파크를 짓는 건설사로, 집 짓는 이익률이 4.9%에서 19.9%로 올랐는데 주가는 예상 이익의 4.8배입니다."
+    }
+   ],
+   "previous": [
+    {
+     "code": "SAN",
+     "verdict": "keep",
+     "price": 11.2,
+     "shares": 14321000000.0
+    },
+    {
+     "code": "VRT",
+     "verdict": "keep",
+     "price": 176.13,
+     "shares": 385060421.001533
+    },
+    {
+     "code": "ARGX",
+     "verdict": "keep",
+     "price": 1149.43,
+     "shares": 62537923.000095695
+    },
+    {
+     "code": "000660",
+     "verdict": "drop",
+     "price": 1129000.0,
+     "shares": 706799114.2604074
+    }
+   ],
+   "studied": [
+    {
+     "code": "009450",
+     "name": "경동나비엔",
+     "market": "KR"
+    },
+    {
+     "code": "029460",
+     "name": "케이씨",
+     "market": "KR"
+    },
+    {
+     "code": "251970",
+     "name": "펌텍코리아",
+     "market": "KR"
+    },
+    {
+     "code": "294870",
+     "name": "IPARK현대산업개발",
+     "market": "KR"
+    },
+    {
+     "code": "028050",
+     "name": "삼성E&A",
+     "market": "KR"
+    },
+    {
+     "code": "MPWR",
+     "name": "모놀리식 파워 시스템즈",
+     "market": "US"
+    },
+    {
+     "code": "290550",
+     "name": "디케이티",
+     "market": "KR"
+    },
+    {
+     "code": "AVGO",
+     "name": "브로드컴",
+     "market": "US"
+    },
+    {
+     "code": "SAN",
+     "name": "방코 산탄데르 ADR",
+     "market": "US"
+    },
+    {
+     "code": "VRT",
+     "name": "버티브 홀딩스",
+     "market": "US"
+    },
+    {
+     "code": "ARGX",
+     "name": "아겐스 ADR",
+     "market": "US"
+    },
+    {
+     "code": "000660",
+     "name": "SK하이닉스",
+     "market": "KR"
+    }
+   ]
+  },
+  {
    "id": "2027-01-01-005930",
    "kind": "stock",
    "at": "2027-01-01 22:00 KST",
