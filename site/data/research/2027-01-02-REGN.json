@@ -1,0 +1,454 @@
+{
+ "id": "2027-01-02-REGN",
+ "at": "2027-01-02 21:53 KST",
+ "ask": "",
+ "made_by": {
+  "models": [
+   "claude-opus-5-6"
+  ],
+  "searches": 6,
+  "separate_review": true
+ },
+ "kind": "stock",
+ "headline": "듀피젠트 덕에 이익이 크게 늘었지만 주가가 석 달 만에 40% 올라 증권사 평균 목표가에 거의 닿았고 다음 해 이익은 줄 것으로 예상돼, 1월 29일 실적에서 2027년 모습을 보고 판단하는 편이 낫습니다.",
+ "overlap": "이번 후보는 리제네론 한 종목뿐이라 함께 흔들리는 다른 후보는 없습니다.",
+ "picks": [],
+ "dropped": [],
+ "data_at": "2027-01-02 19:36 KST",
+ "bench": {
+  "KR": {
+   "name": "코스피",
+   "date": "2026-12-30",
+   "value": 5177.8
+  },
+  "US": {
+   "name": "S&P500",
+   "date": "2026-12-31",
+   "value": 7265.61
+  }
+ },
+ "market": {
+  "kospi": {
+   "label": "코스피(2026-12-30)",
+   "text": "5,177.8, 1개월 -0.8%, 3개월 -25%, 1년 +26%, 120일 평균보다 -15%"
+  },
+  "spx": {
+   "label": "S&P500(2026-12-31)",
+   "text": "7,265.6, 1개월 -1.9%, 3개월 -5.2%, 1년 +5.3%, 120일 평균보다 -3.6%"
+  },
+  "hy_spread": {
+   "label": "미국 하이일드 스프레드(2026-12-30)",
+   "text": "3.56%, 3개월 동안 +0.44%p"
+  },
+  "us10y": {
+   "label": "미국 10년물 금리(2026-12-30)",
+   "text": "5.06%, 3개월 동안 -0.23%p"
+  },
+  "kr10y": {
+   "label": "한국 국고채 10년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.627%, 3개월 동안 -0.38%p"
+  },
+  "kr3y": {
+   "label": "한국 국고채 3년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.47%"
+  },
+  "base_rate": {
+   "label": "한국은행 기준금리(한국은행 ECOS)(2026-09-13)",
+   "text": "3.0%"
+  },
+  "usdkrw": {
+   "label": "원/달러 환율",
+   "text": "1,336원"
+  }
+ },
+ "stocks": {
+  "REGN": {
+   "code": "REGN",
+   "name": "리제네론 파마슈티컬스",
+   "market": "US",
+   "sector": "헬스케어",
+   "price": 1026.73,
+   "shares": 103447858.99993183,
+   "rank": 22,
+   "score": 61.5,
+   "price_text": "$1,026.73",
+   "exchange": "NASDAQ",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$1,026.73"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "1,062억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "16.2배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "22.0배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "3.4배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "15.6%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "27.0%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+36%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+86%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 26명)",
+     "text": "+8.4%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "-8.2%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+24.9%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "3.6%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "30%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$1,042.10, 현재가 대비 +1.5%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "+40%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+33%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 33%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "7개 항목 중 3개 통과"
+    },
+    "fy2022": {
+     "label": "2022 사업연도(2022-12-31 마감)",
+     "text": "매출 122억 달러, 영업이익 47억 달러, 순이익 43억 달러, 영업현금흐름 50억 달러, 설비투자 5.9억 달러"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-12-31 마감)",
+     "text": "매출 131억 달러, 영업이익 40억 달러, 순이익 40억 달러, 영업현금흐름 46억 달러, 설비투자 7.2억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-12-31 마감)",
+     "text": "매출 142억 달러, 영업이익 40억 달러, 순이익 44억 달러, 영업현금흐름 44억 달러, 설비투자 7.6억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-12-31 마감)",
+     "text": "매출 143억 달러, 영업이익 36억 달러, 순이익 45억 달러, 영업현금흐름 50억 달러, 설비투자 9.0억 달러"
+    }
+   },
+   "dossier": {
+    "business": "아토피와 천식에 쓰는 주사약 듀피젠트를 프랑스 제약회사 사노피와 함께 팔고 이익을 나눠 받는 미국 제약회사입니다. 눈 질환 약 아일리아와 항암제 리브타요도 팝니다.",
+    "conclusion": "듀피젠트 덕에 이익이 크게 늘었지만 주가가 석 달 만에 40% 올라 증권사 평균 목표가에 거의 닿았고 다음 해 이익은 줄 것으로 예상돼, 1월 29일 실적에서 2027년 모습을 보고 판단하는 편이 낫습니다.",
+    "bull": [
+     {
+      "title": "듀피젠트가 계속 크게 늘고 있습니다",
+      "text": "2026년 3분기 듀피젠트의 세계 매출은 65억 달러로 1년 전보다 35% 늘었습니다. 리제네론이 나눠 받은 이익은 25억 7,500만 달러로, 1년 전 14억 5,600만 달러에서 크게 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.manilatimes.net/2026/10/30/tmt-newswire/globenewswire/regeneron-reports-third-quarter-2026-financial-and-operating-results/2458161/amp",
+        "title": "Regeneron Reports Third Quarter 2026 Financial and Operating Results",
+        "age": "2026-10-30"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "갚던 돈이 끝나 이익 몫을 온전히 받습니다",
+      "text": "사노피에 갚아 오던 개발비를 2분기 말에 모두 갚았습니다. 3분기부터는 이 돈이 빠지지 않아 사노피에서 받는 수익이 68% 늘어난 27억 2,400만 달러가 됐습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.manilatimes.net/2026/10/30/tmt-newswire/globenewswire/regeneron-reports-third-quarter-2026-financial-and-operating-results/2458161/amp",
+        "title": "Regeneron Reports Third Quarter 2026 Financial and Operating Results",
+        "age": "2026-10-30"
+       }
+      ],
+      "check": "nofind"
+     },
+     {
+      "title": "새 눈 약과 항암제도 잘 팔립니다",
+      "text": "약효가 더 오래가는 아일리아 HD의 3분기 미국 매출은 6억 9,900만 달러로 62% 늘었습니다. 항암제 리브타요의 세계 매출도 5억 5,000만 달러로 51% 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.manilatimes.net/2026/10/30/tmt-newswire/globenewswire/regeneron-reports-third-quarter-2026-financial-and-operating-results/2458161/amp",
+        "title": "Regeneron Reports Third Quarter 2026 Financial and Operating Results",
+        "age": "2026-10-30"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "새 약 허가와 새 계약이 이어졌습니다",
+      "text": "11월에 근육이 약해지는 병인 중증근무력증 약 리브세이스가 미국에서 허가를 받았습니다. 10월에는 사노피와 새 계약을 맺어 먼저 10억 달러를 받고, 개발과 판매 성과에 따라 최대 70억 달러를 더 받을 수 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.biospace.com/fda/regeneron-racks-up-another-first-as-fda-greenlights-generalized-myasthenia-gravis-rna-drug",
+        "title": "Regeneron racks up another first as FDA greenlights generalized myasthenia gravis RNA drug",
+        "age": "2026-11-19"
+       },
+       {
+        "url": "https://www.manilatimes.net/2026/10/30/tmt-newswire/globenewswire/regeneron-reports-third-quarter-2026-financial-and-operating-results/2458161/amp",
+        "title": "Regeneron Reports Third Quarter 2026 Financial and Operating Results",
+        "age": "2026-10-30"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "좋은 소식이 주가에 많이 들어 있습니다",
+      "text": "주가는 석 달 동안 40% 올랐고, 증권사 평균 목표가까지 1.5%만 남았습니다. 실적을 발표한 10월 30일 하루에만 13.33% 올랐습니다.",
+      "data": [
+       "ret_3m",
+       "target"
+      ],
+      "web": [
+       {
+        "url": "https://www.ibtimes.com.au/regeneron-shares-surge-after-earnings-beat-1877748",
+        "title": "Regeneron Stock Jumps 13% to 52-Week High as Sanofi Dupixent Windfall Powers a Blockbuster Third Quarter",
+        "age": "2026-11-03"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "다음 해 이익은 줄 것으로 예상됩니다",
+      "text": "애널리스트들은 다음 사업연도 매출이 8.4% 늘지만 주당순이익은 8.2% 줄 것으로 봅니다. 회사도 2027년 연구개발비가 10%대 중반으로 늘 것이라고 했습니다. 4분기에 한 번 들어오는 사노피 계약금 10억 달러도 2027년과 비교할 때 불리합니다.",
+      "data": [
+       "sales_next",
+       "eps_next"
+      ],
+      "web": [
+       {
+        "url": "https://www.fool.com/earnings/call-transcripts/2026/10/30/regeneron-regn-q3-2026-earnings-call-transcript/",
+        "title": "Regeneron (REGN) Q3 2026 Earnings Call Transcript",
+        "age": "2026-10-30"
+       },
+       {
+        "url": "https://www.manilatimes.net/2026/10/30/tmt-newswire/globenewswire/regeneron-reports-third-quarter-2026-financial-and-operating-results/2458161/amp",
+        "title": "Regeneron Reports Third Quarter 2026 Financial and Operating Results",
+        "age": "2026-10-30"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "옛 아일리아가 빠르게 줄고 있습니다",
+      "text": "값싼 복제약과의 경쟁으로 기존 아일리아의 3분기 미국 매출은 4억 달러로 41% 줄었습니다. 아일리아 HD가 크게 늘었는데도 둘을 합친 매출은 1% 줄었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.manilatimes.net/2026/10/30/tmt-newswire/globenewswire/regeneron-reports-third-quarter-2026-financial-and-operating-results/2458161/amp",
+        "title": "Regeneron Reports Third Quarter 2026 Financial and Operating Results",
+        "age": "2026-10-30"
+       },
+       {
+        "url": "https://www.ibtimes.com.au/regeneron-shares-surge-after-earnings-beat-1877748",
+        "title": "Regeneron Stock Jumps 13% to 52-Week High as Sanofi Dupixent Windfall Powers a Blockbuster Third Quarter",
+        "age": "2026-11-03"
+       }
+      ],
+      "check": "nofind"
+     },
+     {
+      "title": "듀피젠트 하나에 크게 기댑니다",
+      "text": "3분기 매출 51억 1,600만 달러 가운데 사노피에서 받은 수익이 27억 2,400만 달러로 절반이 넘습니다. 듀피젠트의 독점 판매 기간은 미국에서 2031년 3월에 끝날 것으로 모건스탠리는 봤습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.manilatimes.net/2026/10/30/tmt-newswire/globenewswire/regeneron-reports-third-quarter-2026-financial-and-operating-results/2458161/amp",
+        "title": "Regeneron Reports Third Quarter 2026 Financial and Operating Results",
+        "age": "2026-10-30"
+       },
+       {
+        "url": "https://uk.investing.com/news/analyst-ratings/morgan-stanley-downgrades-regeneron-stock-to-equalweight-on-balanced-riskreward-93CH-4398371",
+        "title": "Morgan Stanley downgrades Regeneron stock to Equalweight on balanced risk/reward",
+        "age": "2025-12-03"
+       }
+      ],
+      "check": "nofind"
+     }
+    ],
+    "valuation": {
+     "text": "주가는 최근 1년 이익의 22.0배, 다음 사업연도 예상 이익의 16.2배입니다. 이익 규모만 보면 비싸지 않지만, 다음 해 주당순이익이 8.2% 줄 것으로 예상되고 평균 목표가와의 차이도 1.5%뿐입니다. 설비투자까지 쓰고 남는 현금은 시가총액의 3.6%입니다.",
+     "data": [
+      "per",
+      "fper",
+      "eps_next",
+      "target",
+      "fcf"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027년 1월 29일",
+      "what": "2026년 4분기 실적 발표가 예정돼 있습니다. 2027년 비용 전망과 아일리아 판매 흐름이 중요합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finance.yahoo.com/quote/REGN/",
+        "title": "Regeneron Pharmaceuticals, Inc. (REGN)",
+        "age": null
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 2월",
+      "what": "혈액암 약 오드스포노를 다른 종류의 림프종에도 쓸 수 있을지 미국 식품의약국(FDA)이 결정할 예정입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.manilatimes.net/2026/10/30/tmt-newswire/globenewswire/regeneron-reports-third-quarter-2026-financial-and-operating-results/2458161/amp",
+        "title": "Regeneron Reports Third Quarter 2026 Financial and Operating Results",
+        "age": "2026-10-30"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 3월",
+      "what": "항암제 리브타요의 투여 간격을 바꾸는 신청에 대한 FDA 결정이 예정돼 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.manilatimes.net/2026/10/30/tmt-newswire/globenewswire/regeneron-reports-third-quarter-2026-financial-and-operating-results/2458161/amp",
+        "title": "Regeneron Reports Third Quarter 2026 Financial and Operating Results",
+        "age": "2026-10-30"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "기다리자는 판단은 1월 29일 발표 뒤 애널리스트들의 2027년 주당순이익 전망이 2026년보다 늘어나는 쪽으로 바뀌면 사도 되는 쪽으로 바뀝니다.",
+     "4분기 실적에서 아일리아 HD와 기존 아일리아를 합친 미국 매출이 1년 전보다 10% 넘게 줄면 피하는 쪽으로 다시 봐야 합니다.",
+     "듀피젠트의 분기 세계 매출 증가율이 20% 아래로 떨어지면 이익이 계속 는다는 전제가 약해집니다."
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "조금 기다리는 쪽이 낫습니다. 예상 이익의 16.2배라 아주 비싸지는 않지만, 석 달 만에 40% 올라 평균 목표가까지 1.5%만 남았고 다음 해 주당순이익은 줄 것으로 예상됩니다. 2027년 전망이 나오는 1월 29일까지는 한 달이 채 남지 않았습니다.",
+      "data": [
+       "fper",
+       "ret_3m",
+       "target",
+       "eps_next"
+      ],
+      "web": [
+       {
+        "url": "https://finance.yahoo.com/quote/REGN/",
+        "title": "Regeneron Pharmaceuticals, Inc. (REGN)",
+        "age": null
+       }
+      ],
+      "check": "data"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "1월 29일 4분기 실적 발표입니다. 지난 3분기 발표일에는 조정 주당순이익이 20.07달러로 예상치 16.06달러를 크게 넘어 주가가 13.33% 올랐습니다. 2월과 3월의 FDA 결정도 있지만, 지금 이익을 크게 좌우하는 것은 듀피젠트와 아일리아입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finance.yahoo.com/quote/REGN/",
+        "title": "Regeneron Pharmaceuticals, Inc. (REGN)",
+        "age": null
+       },
+       {
+        "url": "https://www.ibtimes.com.au/regeneron-shares-surge-after-earnings-beat-1877748",
+        "title": "Regeneron Stock Jumps 13% to 52-Week High as Sanofi Dupixent Windfall Powers a Blockbuster Third Quarter",
+        "age": "2026-11-03"
+       },
+       {
+        "url": "https://www.manilatimes.net/2026/10/30/tmt-newswire/globenewswire/regeneron-reports-third-quarter-2026-financial-and-operating-results/2458161/amp",
+        "title": "Regeneron Reports Third Quarter 2026 Financial and Operating Results",
+        "age": "2026-10-30"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "회사가 2027년 매출이나 주당순이익을 숫자로 전망한 내용을 찾지 못했습니다.",
+     "다음 해 주당순이익이 준다는 전망에서 한 번뿐인 계약금의 영향이 얼마인지 확인하지 못했습니다.",
+     "연말까지 나올 예정이던 아일리아 HD 새 주사기의 FDA 허가 결과를 확인하지 못했습니다.",
+     "11월 이후 주가가 더 오른 이유를 믿을 만한 자료로 확인하지 못했습니다."
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "REGN",
+    "hole": "기다리자는 결론은 다음 해 주당순이익(주식 한 주에 돌아가는 이익)이 8.2% 준다는 전망에 크게 기댑니다. 그런데 이것이 사업이 나빠져서인지, 4분기에 한 번 들어오는 사노피 계약금 10억 달러 때문에 비교 기준이 높아져서인지 가려내지 못했습니다. 조사서도 계약금의 영향을 확인하지 못했다고 적었습니다. 같은 이익 전망치가 석 달 사이 24.9% 올랐다는 자료도 본문에 나오지 않아, 이익 전망이 실제보다 어둡게 보일 수 있습니다.",
+    "missed": "매출이 늘어도 본업 이익은 줄어 온 흐름을 다루지 않았습니다. 매출은 2022년 122억 달러에서 2025년 143억 달러로 늘었지만, 영업이익은 47억 달러에서 36억 달러로 줄었습니다. 2027년 연구개발비가 10%대 중반으로 늘면 듀피젠트가 잘 팔려도 이익이 덜 남는 일이 되풀이될 수 있습니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "1월 29일 실적 발표에서 사노피 계약금을 빼고도 2027년 이익이 늘 수 있다는 근거가 나오고, 아일리아 HD와 기존 아일리아를 합친 미국 매출이 크게 줄지 않아야 합니다.",
+    "grades": {
+     "earn": {
+      "n": 3,
+      "why": "최근 분기 이익은 1년 전보다 86% 늘었고 다음 해 이익 전망치도 석 달 사이 24.9% 올랐지만, 다음 해 주당순이익은 8.2% 줄 것으로 예상돼 좋고 나쁜 것이 섞여 있습니다."
+     },
+     "price": {
+      "n": 3,
+      "why": "주가가 다음 해 예상 이익의 16.2배라 아주 비싸지는 않지만, 석 달 동안 40% 올라 증권사 평균 목표가까지 1.5%만 남았습니다."
+     },
+     "risk": {
+      "n": 3,
+      "why": "3분기 매출의 절반이 넘는 돈이 사노피에서 나오고 기존 아일리아의 미국 매출은 41% 줄었지만, 듀피젠트 판매가 35% 늘고 있고 부채비율도 30%라 견딜 만합니다."
+     },
+     "plan": {
+      "n": 3,
+      "why": "1월 29일 실적 발표와 2월, 3월의 미국 식품의약국(FDA) 결정이 예정돼 있지만, 모두 결과에 따라 주가에 좋을 수도 나쁠 수도 있습니다."
+     }
+    }
+   }
+  }
+ },
+ "checks": {
+  "data": 2,
+  "page": 6,
+  "link": 3,
+  "nofind": 3,
+  "dropped": []
+ }
+}
