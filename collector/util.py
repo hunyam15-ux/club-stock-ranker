@@ -10,6 +10,8 @@ from typing import Any, Iterable
 
 import requests
 
+from . import webcache
+
 KST = timezone(timedelta(hours=9))
 log = logging.getLogger("collector")
 
@@ -20,7 +22,12 @@ UA = (
 
 
 def now_kst() -> datetime:
-    return datetime.now(KST)
+    return webcache.at() or datetime.now(KST)      # 받아 둔 자료로 다시 계산할 때는 그 자료를 모은 시각
+
+
+def now_local() -> datetime:
+    """날짜가 든 주소를 만들 때 쓰는 이 컴퓨터의 시각(시간대 표시 없음)"""
+    return webcache.at().astimezone().replace(tzinfo=None) if webcache.at() else datetime.now()
 
 
 def session() -> requests.Session:
@@ -32,10 +39,16 @@ def session() -> requests.Session:
 def get(sess: requests.Session, url: str, *, params=None, retries: int = 2,
         timeout: int = 20, sleep: float = 0.3, **kw) -> requests.Response:
     """재시도 포함 GET. 실패하면 마지막 예외를 그대로 올린다."""
+    old = webcache.load(url, params)      # 다시 계산하는 중이면 받아 둔 응답(없으면 None)
+    if old is not None:
+        old.raise_for_status()
+        return old
     last: Exception | None = None
     for i in range(retries + 1):
         try:
             r = sess.get(url, params=params, timeout=timeout, **kw)
+            if r.ok or i == retries:      # 끝내 실패한 응답도 적어 둔다 → 다시 계산할 때 또 기다리지 않는다
+                webcache.keep(url, params, r)
             r.raise_for_status()
             time.sleep(sleep)  # 상대 서버 배려
             return r

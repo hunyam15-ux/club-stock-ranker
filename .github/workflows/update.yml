@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "40 7 * * 1-5"   # 평일 16:40 KST (장 마감 15:30 + 컨센서스 반영 여유)
     - cron: "23 21 * * 1-5"  # 화~토 06:23 KST (미국 장 마감 뒤: 초고수익형 '지금 살 종목'과 해외 점수)
-  workflow_dispatch:          # Actions 탭에서 수동 실행
+  workflow_dispatch:          # Actions 탭에서 수동 실행(자료를 처음부터 새로 받는다)
   push:
     branches: [main]
     paths: ["site/*.html", "site/*.js", "site/*.css", "site/data/my_portfolio.json", "site/data/research/**", "config/**", "collector/**",
@@ -37,15 +37,38 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 테스트
-        run: python -m pytest -q
+        run: python -m pytest -q -n auto
 
-      # 코스피·코스닥 전 종목 분석 (국내와 미국 합쳐 20~30분). 결과(latest.json, stock/*.json)는 커밋하지 않고 바로 배포한다.
+      # 고친 것을 올렸을 때(push)는 마지막 갱신이 받아 둔 자료로 계산만 다시 한다(몇 분). 시세는 정해진 시각의 갱신이 새로 받는다.
+      # 받아 둔 자료가 없거나 오래됐으면 처음부터 받는다(collector/webcache.py)
+      - name: 받아 둔 자료 꺼내기
+        if: github.event_name == 'push'
+        uses: actions/cache/restore@v4
+        with:
+          path: .web
+          key: web-none
+          restore-keys: web-
+
+      # 코스피·코스닥 전 종목 분석 (새로 받으면 국내와 미국 합쳐 20~30분). 결과(latest.json, stock/*.json)는 커밋하지 않고 바로 배포한다.
       - name: 데이터 수집 (전 종목 → 점수·투자논리)
+        id: collect
         env:
+          WEB_REUSE: ${{ github.event_name == 'push' && '.web/web.zip' || '' }}
+          WEB_SAVE: .web/web.zip
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
-        run: python -m collector.main
+        run: |
+          mkdir -p .web && touch .web/mark
+          python -m collector.main
+          if [ .web/web.zip -nt .web/mark ]; then echo "fresh=1" >> "$GITHUB_OUTPUT"; ls -lh .web/web.zip; fi
+
+      - name: 받은 자료 남기기 (다음에 빠르게 다시 계산할 때 쓴다)
+        if: steps.collect.outputs.fresh == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: .web
+          key: web-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: 스냅샷 커밋
         if: always()   # 수집이 중간에 실패해도 받아 둔 DART 재무 이력은 남긴다

@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 from . import aipicks, sec_us, strategy, thesis, yahoo_us
-from .util import get, log, now_kst, session, to_num
+from .util import get, log, now_kst, now_local, session, to_num
 
 A = "https://api.stock.naver.com"
 KOREAN = re.compile(r"하이닉스|신한금융|KB금융|우리금융|SK텔레콤|한국전력|포스코|LG디스플레이|^KT\b|케이티")
@@ -110,7 +110,7 @@ def parse_finance(js: dict) -> dict[str, list]:
 
 
 def fetch_daily(rcode: str, days: int = 420, index: bool = False) -> list[list]:
-    end = datetime.now() + timedelta(days=1)
+    end = now_local() + timedelta(days=1)
     js = _js(f"/chart/foreign/{'index' if index else 'item'}/{rcode}/day",
              params={"startDateTime": f"{end - timedelta(days=days):%Y%m%d}0000", "endDateTime": f"{end:%Y%m%d}0000"})
     out = []

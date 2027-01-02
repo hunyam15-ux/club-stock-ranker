@@ -8,7 +8,7 @@ import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 
-from .util import get, log, parse_korean_amount, to_num
+from .util import get, log, now_local, parse_korean_amount, to_num
 
 NAVER_BASIC = "https://m.stock.naver.com/api/stock/{code}/basic"
 NAVER_INTEGRATION = "https://m.stock.naver.com/api/stock/{code}/integration"
@@ -43,7 +43,7 @@ def fetch_daily(sess, symbol: str, count: int = 300) -> list[list]:
 def fetch_daily_pykrx(code: str, days: int = 400) -> list[list]:
     from pykrx import stock  # 선택 의존성
 
-    end = datetime.now()
+    end = now_local()
     start = end - timedelta(days=days)
     df = stock.get_market_ohlcv(start.strftime("%Y%m%d"), end.strftime("%Y%m%d"), code)
     out = []
@@ -137,7 +137,7 @@ def fetch_per(sess, code: str) -> float | None:
 def fetch_pykrx_fundamental(code: str) -> dict:
     from pykrx import stock
 
-    d = datetime.now()
+    d = now_local()
     for _ in range(7):
         ds = d.strftime("%Y%m%d")
         try:

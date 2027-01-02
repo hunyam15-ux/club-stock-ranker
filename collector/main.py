@@ -23,7 +23,7 @@ import yaml
 from . import consensus, macro, market, scoring, strategy, thesis, universe
 from .dart import Dart
 from .groups import group_of, is_holdco, link_groups
-from . import aipicks, backtest_lev, daytrade, gurus, hot, masters, myport, sec_us, us, yahoo_us
+from . import aipicks, backtest_lev, daytrade, gurus, hot, masters, myport, sec_us, us, webcache, yahoo_us
 from .fin_history import Budget, FinHistory, rows_of, run_updates
 from .sheet import club_target, fetch_csv, parse_sheet
 from .util import first, log, median, now_kst, pct, session
@@ -305,7 +305,9 @@ def main(argv=None) -> int:
     ucfg = cfg_set["universe"]
     out_dir = Path(args.out)
     sess = session()
-    today = now_kst()
+    today = webcache.start(now_kst())
+    if webcache.reusing():
+        log.info("받아 둔 자료로 다시 계산: %s 기준", today.strftime("%Y-%m-%d %H:%M"))
 
     # 1) 모임 시트(켰을 때만) ------------------------------------------------
     club, sheet_stats = {}, None
@@ -769,8 +771,9 @@ def main(argv=None) -> int:
                                         "q": {k: v.get("op_income") for k, v in (r.get("quarters") or {}).items()
                                               if v.get("estimate") and v.get("op_income") is not None},
                                         "target_cons": r["target_cons"]} for r in recs}}
-    (hist_dir / f"{snap_today['date']}.json").write_text(
-        json.dumps(clean(snap_today), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    hp = hist_dir / f"{snap_today['date']}.json"
+    if not (webcache.reusing() and hp.exists()):      # 다시 계산할 때는 그날의 기록을 고치지 않는다
+        hp.write_text(json.dumps(clean(snap_today), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     keep = today.replace(tzinfo=None) - timedelta(days=cfg_set["collect"]["history_keep_days"])
     for p in hist_dir.glob("*.json"):
         try:
@@ -781,6 +784,13 @@ def main(argv=None) -> int:
 
     log.info("완료: 분석 %d종목, 🟢%d 🟡%d ⚪%d 🔴%d, 권장 현금 %.0f%%", len(recs), *meta["grade_counts"].values(),
              cash["cash_pct"])
+    if webcache.reusing():
+        log.info("받아 둔 응답 %d건을 다시 씀 · 새로 받은 주소 %d건", webcache.hits, webcache.misses)
+    else:
+        n = webcache.save()
+        if n:
+            log.info("다음에 다시 계산할 때 쓸 응답 %d건을 남김", n)
+    webcache.stop()
     return 0
 
 

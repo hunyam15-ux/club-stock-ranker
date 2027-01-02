@@ -16,7 +16,7 @@ import csv
 import io
 from datetime import datetime, timedelta
 
-from .util import get, log, to_num
+from .util import get, log, now_local, to_num
 
 FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 SERIES = {
@@ -27,7 +27,7 @@ SERIES = {
 
 
 def fetch_series(sess, sid: str, days: int = 400) -> list[tuple[str, float]]:
-    start = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
+    start = (now_local() - timedelta(days=days)).strftime("%Y-%m-%d")
     # FRED는 브라우저형 User-Agent 요청을 막는다(2026-11 확인) → 일반 클라이언트 UA로 요청
     r = get(sess, FRED, params={"id": sid, "cosd": start}, timeout=60, headers={"User-Agent": "curl/8.5.0"})
     rows = []
@@ -53,7 +53,7 @@ ECOS_SERIES = {
 def fetch_ecos(sess, stat: str, item: str, days: int = 20) -> list[tuple[str, float]]:
     import os
     key = os.environ.get("ECOS_API_KEY", "").strip() or "sample"
-    end = datetime.now()
+    end = now_local()
     start = end - timedelta(days=days)
     n = 10 if key == "sample" else 400
     url = f"{ECOS}/{key}/json/kr/1/{n}/{stat}/D/{start:%Y%m%d}/{end:%Y%m%d}/{item}"
