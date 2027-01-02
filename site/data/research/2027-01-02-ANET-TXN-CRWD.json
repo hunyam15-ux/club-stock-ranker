@@ -1,0 +1,1163 @@
+{
+ "id": "2027-01-02-ANET-TXN-CRWD",
+ "at": "2027-01-02 11:51 KST",
+ "ask": "",
+ "made_by": {
+  "models": [
+   "claude-opus-5-6"
+  ],
+  "searches": 18,
+  "separate_review": true
+ },
+ "kind": "stock",
+ "headline": "실적과 2027년 전망은 매우 강하지만, 12월에 회사 소식 없이 주가가 급등해 좋은 전망이 상당히 반영됐으므로 2월 실적에서 전망이 유지되는지 확인하고 들어가는 편이 낫습니다.",
+ "overlap": "세 종목 모두 앞으로의 빠른 성장을 미리 담은 미국 기술주라, 시장이 비싼 주식을 피하기 시작하면 함께 떨어질 수 있습니다. 1년 변동성(주가가 출렁이는 정도)도 아리스타 60%, 텍사스 인스트루먼트 50%, 크라우드스트라이크 62%로 모두 큽니다. 1월 1일 보도된 이란 공습에 대한 미국 증시의 반응은 세 종목 모두 아직 주가에 없습니다. 아리스타와 텍사스 인스트루먼트는 데이터센터 투자가 줄어드는 위험도 함께 집니다. 다만 텍사스 인스트루먼트는 데이터센터가 매출의 약 13%라 영향이 더 작을 수 있습니다. 세 종목 모두 달러 자산이라 원화 가치가 오르면 함께 환손실을 봅니다.",
+ "picks": [],
+ "dropped": [],
+ "data_at": "2027-01-02 11:06 KST",
+ "bench": {
+  "KR": {
+   "name": "코스피",
+   "date": "2026-12-30",
+   "value": 5177.8
+  },
+  "US": {
+   "name": "S&P500",
+   "date": "2026-12-31",
+   "value": 7265.61
+  }
+ },
+ "market": {
+  "kospi": {
+   "label": "코스피(2026-12-30)",
+   "text": "5,177.8, 1개월 -0.8%, 3개월 -25%, 1년 +26%, 120일 평균보다 -15%"
+  },
+  "spx": {
+   "label": "S&P500(2026-12-31)",
+   "text": "7,265.6, 1개월 -1.9%, 3개월 -5.2%, 1년 +5.3%, 120일 평균보다 -3.6%"
+  },
+  "hy_spread": {
+   "label": "미국 하이일드 스프레드(2026-12-30)",
+   "text": "3.56%, 3개월 동안 +0.44%p"
+  },
+  "us10y": {
+   "label": "미국 10년물 금리(2026-12-30)",
+   "text": "5.06%, 3개월 동안 -0.23%p"
+  },
+  "kr10y": {
+   "label": "한국 국고채 10년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.627%, 3개월 동안 -0.38%p"
+  },
+  "kr3y": {
+   "label": "한국 국고채 3년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.47%"
+  },
+  "base_rate": {
+   "label": "한국은행 기준금리(한국은행 ECOS)(2026-09-13)",
+   "text": "3.0%"
+  },
+  "usdkrw": {
+   "label": "원/달러 환율",
+   "text": "1,335원"
+  }
+ },
+ "stocks": {
+  "ANET": {
+   "code": "ANET",
+   "name": "아리스타 네트웍스",
+   "market": "US",
+   "sector": "반도체·하드웨어",
+   "price": 228.02,
+   "shares": 1263402335.0013156,
+   "rank": 14,
+   "score": 69.3,
+   "price_text": "$228.02",
+   "exchange": "NYSE",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$228.02"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "2,881억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "37.6배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "60.6배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "23.3배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "28.6%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "42.8%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+58%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+68%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 28명)",
+     "text": "+40%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+39%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+16.9%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "1.1%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "57%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$247.97, 현재가 대비 +8.7%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "+10.0%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+74%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 60%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 4개 통과"
+    },
+    "fy2022": {
+     "label": "2022 사업연도(2022-12-31 마감)",
+     "text": "매출 44억 달러, 영업이익 15억 달러, 순이익 14억 달러, 영업현금흐름 4.9억 달러, 설비투자 0.4억 달러"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-12-31 마감)",
+     "text": "매출 59억 달러, 영업이익 23억 달러, 순이익 21억 달러, 영업현금흐름 20억 달러, 설비투자 0.3억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-12-31 마감)",
+     "text": "매출 70억 달러, 영업이익 29억 달러, 순이익 29억 달러, 영업현금흐름 37억 달러, 설비투자 0.3억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-12-31 마감)",
+     "text": "매출 90억 달러, 영업이익 39억 달러, 순이익 35억 달러, 영업현금흐름 44억 달러, 설비투자 1.2억 달러"
+    }
+   },
+   "dossier": {
+    "business": "대형 데이터센터에서 수많은 서버를 서로 잇는 고속 네트워크 장비(스위치)와 이를 움직이는 소프트웨어를 팝니다. 마이크로소프트, 메타 같은 대형 클라우드 회사가 큰 고객이고, 기업 사무실용 네트워크 장비도 키우고 있습니다.",
+    "conclusion": "실적과 2027년 전망은 매우 강하지만, 12월에 회사 소식 없이 주가가 급등해 좋은 전망이 상당히 반영됐으므로 2월 실적에서 전망이 유지되는지 확인하고 들어가는 편이 낫습니다.",
+    "bull": [
+     {
+      "title": "매출 성장이 상장 이후 가장 빨라졌습니다",
+      "text": "2026년 3분기 매출은 약 36.6억 달러로 1년 전보다 58.5% 늘었고, 회사가 미리 제시한 33억 달러를 넘었습니다. 회사는 상장 이후 가장 높은 증가율이라고 밝혔습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15866284470803456",
+        "title": "Arista (ANET) Q3 2026 Earnings Call Transcript",
+        "age": "2026-11-03"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "2027년에도 38~40% 성장을 내다봅니다",
+      "text": "회사는 2027년 매출을 가운데 값 기준 약 185억 달러로 제시했습니다. 그중 AI용 네트워크 매출은 2026년 목표 35억 달러에서 약 70억 달러로 두 배가 된다고 봅니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15866284470803456",
+        "title": "Arista (ANET) Q3 2026 Earnings Call Transcript",
+        "age": "2026-11-03"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "많이 팔면서 이익도 많이 남깁니다",
+      "text": "3분기 영업이익률은 주식 보상 비용 등을 뺀 회사 기준으로 49.1%였습니다. 회사는 2027년에도 약 49%를 예상합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.sec.gov/Archives/edgar/data/0001596532/000159653226000252/ex991q326-earningsrelease.htm",
+        "title": "Arista Networks, Inc. Reports Third Quarter 2026 Financial Results (Form 8-K)",
+        "age": "2026-11-03"
+       },
+       {
+        "url": "https://www.webull.com/news/15866284470803456",
+        "title": "Arista (ANET) Q3 2026 Earnings Call Transcript",
+        "age": "2026-11-03"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "큰 고객이 늘어날 가능성이 있습니다",
+      "text": "경영진은 매출의 10%를 넘는 고객이 적어도 3곳, 많으면 4곳이 될 것으로 봅니다. 2025년에는 마이크로소프트와 메타 두 곳이 매출의 42%를 차지했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15866284470803456",
+        "title": "Arista (ANET) Q3 2026 Earnings Call Transcript",
+        "age": "2026-11-03"
+       },
+       {
+        "url": "https://247wallst.com/investing/2026/12/21/arista-networks-stock-just-had-its-best-week-since-2023-time-to-take-profits/",
+        "title": "Arista Networks Stock Just Had Its Best Week Since 2023. Time to Take Profits?",
+        "age": "2026-12-21"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "12월 급등을 설명할 회사 소식이 없었습니다",
+      "text": "주가는 12월 11일부터 18일까지 한 주에 19.3% 올랐지만, 새 계약이나 공시는 없었습니다. AI 주식 전반의 상승과 한 대형 은행의 추천이 겹친 결과여서, 분위기가 식으면 되돌려질 수 있습니다. 12월 3일에는 최고경영자 쪽 신탁이 미리 정해 둔 계획에 따라 약 2억 6,560만 달러어치를 팔았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://247wallst.com/investing/2026/12/21/arista-networks-stock-just-had-its-best-week-since-2023-time-to-take-profits/",
+        "title": "Arista Networks Stock Just Had Its Best Week Since 2023. Time to Take Profits?",
+        "age": "2026-12-21"
+       },
+       {
+        "url": "https://247wallst.com/investing/2026/12/08/arista-stock-insiders-dumped-325-million-of-shares-in-a-single-day/",
+        "title": "Arista Stock: Insiders Dumped $325 Million of Shares in a Single Day",
+        "age": "2026-12-08"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "좋은 실적에도 주가가 크게 빠진 적이 있습니다",
+      "text": "2026년 5월 6일에는 1분기 실적을 발표한 다음 날 주가가 13.6% 넘게 떨어졌습니다. 부품 부족으로 매출총이익률(매출에서 제품 원가를 뺀 비율)이 눌린다는 경고가 나왔기 때문입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finance.yahoo.com/markets/stocks/articles/ignore-sell-off-arista-networks-170000241.html",
+        "title": "Ignore the Sell-Off in Arista Networks Stock. Analysts Still Think ANET Can Gain 36% from Here.",
+        "age": "2026-05-08"
+       },
+       {
+        "url": "https://finance.yahoo.com/markets/stocks/articles/arista-networks-stock-buy-dip-180500752.html",
+        "title": "Is Arista Networks Stock a Buy on the Dip?",
+        "age": "2026-05-08"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "부품을 미리 사느라 현금이 묶이고 있습니다",
+      "text": "앞으로 사기로 약속한 부품 금액은 한 분기 만에 97억 달러에서 114억 달러로 늘었습니다. 3분기에 실제로 남은 현금(잉여현금흐름)은 11.1% 줄어든 11억 달러였고, 주문이 꺾이면 쌓인 재고가 부담이 됩니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15866284470803456",
+        "title": "Arista (ANET) Q3 2026 Earnings Call Transcript",
+        "age": "2026-11-03"
+       },
+       {
+        "url": "https://247wallst.com/investing/2026/12/21/arista-networks-stock-just-had-its-best-week-since-2023-time-to-take-profits/",
+        "title": "Arista Networks Stock Just Had Its Best Week Since 2023. Time to Take Profits?",
+        "age": "2026-12-21"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "소수 고객 의존에 경쟁도 거셉니다",
+      "text": "2025년 매출의 42%가 마이크로소프트와 메타에서 나와, 한 곳만 주문을 미뤄도 타격이 큽니다. 경쟁사 시스코는 2027 회계연도에 대형 클라우드 회사에서 AI 장비 매출 90억 달러를 기대합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://247wallst.com/investing/2026/12/21/arista-networks-stock-just-had-its-best-week-since-2023-time-to-take-profits/",
+        "title": "Arista Networks Stock Just Had Its Best Week Since 2023. Time to Take Profits?",
+        "age": "2026-12-21"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "다음 사업연도 예상 이익의 37.6배, 최근 실적의 60.6배입니다. 12월 21일 기사 기준으로 예상 이익 배수는 최근 20개 분기의 중간값 38배와 비슷하지만, 매출과 견준 주가는 지난 10년의 중간값을 크게 웃돕니다. 지금 가격은 2027년 38~40% 성장과 높은 이익률이 계획대로 나온다는 기대를 이미 담고 있습니다.",
+     "data": [
+      "fper",
+      "per"
+     ],
+     "web": [
+      {
+       "url": "https://247wallst.com/investing/2026/12/21/arista-networks-stock-just-had-its-best-week-since-2023-time-to-take-profits/",
+       "title": "Arista Networks Stock Just Had Its Best Week Since 2023. Time to Take Profits?",
+       "age": "2026-12-21"
+      },
+      {
+       "url": "https://www.webull.com/news/15866284470803456",
+       "title": "Arista (ANET) Q3 2026 Earnings Call Transcript",
+       "age": "2026-11-03"
+      }
+     ],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027-02-09 (언론 예상일, 회사 확정 발표는 확인 못 함)",
+      "what": "2026년 4분기 실적 발표입니다. 회사 전망은 매출 39억~40억 달러, 매출총이익률 63~64%입니다. 2027년 성장 전망 38~40%를 유지하거나 올리는지가 핵심입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://247wallst.com/investing/2026/12/21/arista-networks-stock-just-had-its-best-week-since-2023-time-to-take-profits/",
+        "title": "Arista Networks Stock Just Had Its Best Week Since 2023. Time to Take Profits?",
+        "age": "2026-12-21"
+       },
+       {
+        "url": "https://www.webull.com/news/15866284470803456",
+        "title": "Arista (ANET) Q3 2026 Earnings Call Transcript",
+        "age": "2026-11-03"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "when": "2027년 중 (정확한 시기는 미공개)",
+      "what": "AI 서버 장비 한 대 안의 칩들을 잇는 새 제품의 시험이 시작될 예정입니다. 양산은 2028년으로 예상해, 6개월 안에 큰 매출이 되기는 어렵습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15866284470803456",
+        "title": "Arista (ANET) Q3 2026 Earnings Call Transcript",
+        "age": "2026-11-03"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "2026년 4분기 매출이 회사 전망 하단인 39억 달러에 못 미치면 사지 않는 쪽으로 바꿉니다.",
+     "회사가 2027년 매출 성장 전망을 38% 아래로 낮추거나 AI 네트워크 매출 목표 70억 달러를 줄이면 사지 않는 쪽으로 바꿉니다.",
+     "4분기 실적에서 2027년 성장 전망을 40% 위로 올리고 매출총이익률 전망 62~64%를 지키면 사는 쪽으로 바꿉니다."
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "서두를 가격은 아닙니다. 사업은 강하지만 예상 이익의 37.6배이고, 12월 18일 주가는 11월 5일보다 42.1% 높았는데 12월 급등에는 회사 소식이 없었습니다. 4분기 실적에서 2027년 전망이 유지되는지 보고 판단하는 편이 낫습니다.",
+      "data": [
+       "fper"
+      ],
+      "web": [
+       {
+        "url": "https://247wallst.com/investing/2026/12/21/arista-networks-stock-just-had-its-best-week-since-2023-time-to-take-profits/",
+        "title": "Arista Networks Stock Just Had Its Best Week Since 2023. Time to Take Profits?",
+        "age": "2026-12-21"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "가장 큰 일은 2월 9일쯤으로 예상되는 4분기 실적과 2027년 전망입니다. 부품 부족으로 이익률이 눌리는지, 대형 클라우드 고객이 주문을 이어 가는지도 중요합니다. 바깥 변수로는 이란 문제가 있습니다. 1월 1일 저녁 미국과 이스라엘이 이란을 공습했다는 보도가 있고, 그 전날 이미 브렌트유가 7% 올라 배럴당 90달러를 넘었습니다. 아리스타 사업에 직접 피해가 있다는 내용은 찾지 못했지만, 시장이 흔들리면 많이 오른 주식이 함께 떨어질 수 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://247wallst.com/investing/2026/12/21/arista-networks-stock-just-had-its-best-week-since-2023-time-to-take-profits/",
+        "title": "Arista Networks Stock Just Had Its Best Week Since 2023. Time to Take Profits?",
+        "age": "2026-12-21"
+       },
+       {
+        "url": "https://www.webull.com/news/15866284470803456",
+        "title": "Arista (ANET) Q3 2026 Earnings Call Transcript",
+        "age": "2026-11-03"
+       },
+       {
+        "url": "https://finance.yahoo.com/markets/stocks/articles/arista-networks-stock-buy-dip-180500752.html",
+        "title": "Is Arista Networks Stock a Buy on the Dip?",
+        "age": "2026-05-08"
+       },
+       {
+        "url": "https://conservativedailynews.com/2027/01/oil-prices-jump-after-iran-strikes-regular-markets-stay-closed-until-sunday/",
+        "title": "Oil Prices Jump After Iran Strikes; Markets Reopen Sunday",
+        "age": "2027-01-01"
+       },
+       {
+        "url": "https://www.cnbc.com/2027/01/01/iran-war-uk-embassy-trump-strait-hormuz-oil.html",
+        "title": "UK withdraws embassy staff from Iran as Trump weighs major military strikes",
+        "age": "2027-01-01"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "4분기 실적 발표일을 회사가 확정했는지 확인하지 못했습니다. 2월 9일은 언론의 예상입니다.",
+     "1월 1일 이란 공습은 다른 언론을 옮겨 적은 매체 한 곳에서만 읽었습니다. 휴일이라 미국 주식시장의 반응도 아직 알 수 없습니다.",
+     "엔비디아의 네트워크 장비에 고객을 얼마나 빼앗기고 있는지 보여 주는 숫자는 찾지 못했습니다.",
+     "최고경영자 쪽 신탁이 미리 정해 둔 계획에 따라 앞으로 주식을 얼마나 더 팔지는 확인하지 못했습니다."
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "ANET",
+    "hole": "기다리자는 결론이 '12월에 회사 소식 없이 급등했다'는 기사 한 편에 크게 기대고 있습니다. 조사서는 12월 18일 주가가 11월 5일보다 42.1% 높았다고 적었지만, 자료의 3개월 상승률은 10.0%입니다. 11월 5일이 주가가 낮았던 때라 상승 폭이 커 보였을 수 있는데, 조사서는 이 차이를 설명하지 않았습니다. 급등 뒤 12월 31일까지 주가가 어떻게 움직였는지도 없습니다.",
+    "missed": "대형 클라우드 회사들이 AI 투자를 한꺼번에 줄이는 경우를 따로 다루지 않았습니다. 회사는 AI용 네트워크 매출이 2026년 목표 35억 달러에서 2027년 약 70억 달러로 늘어난다고 봅니다. 조사서는 고객 한 곳이 주문을 미루는 위험만 말했습니다. 여러 고객이 함께 줄이면 2027년 38~40% 성장 전망 자체가 흔들립니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "4분기 매출이 회사 전망 하단인 39억 달러 이상이고, 2027년 성장 전망 38~40%와 매출총이익률(매출에서 제품 원가를 뺀 비율) 전망 62~64%가 유지될 때만 찬성합니다."
+   }
+  },
+  "TXN": {
+   "code": "TXN",
+   "name": "텍사스 인스트루먼트",
+   "market": "US",
+   "sector": "반도체·하드웨어",
+   "price": 283.62,
+   "shares": 913770316.000282,
+   "rank": 15,
+   "score": 69.3,
+   "price_text": "$283.62",
+   "exchange": "NASDAQ",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$283.62"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "2,592억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "24.5배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "36.4배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "15.9배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "34.1%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "34.7%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+28%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 30명)",
+     "text": "+17%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+28%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+14.8%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "0.7%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "113%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$329.67, 현재가 대비 +16%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-3.5%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+63%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 50%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 6개 통과"
+    },
+    "fy2022": {
+     "label": "2022 사업연도(2022-12-31 마감)",
+     "text": "매출 200억 달러, 영업이익 101억 달러, 순이익 87억 달러, 영업현금흐름 87억 달러, 설비투자 28억 달러"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-12-31 마감)",
+     "text": "매출 175억 달러, 영업이익 73억 달러, 순이익 65억 달러, 영업현금흐름 64억 달러, 설비투자 51억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-12-31 마감)",
+     "text": "매출 156억 달러, 영업이익 55억 달러, 순이익 48억 달러, 영업현금흐름 63억 달러, 설비투자 48억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-12-31 마감)",
+     "text": "매출 177억 달러, 영업이익 60억 달러, 순이익 50억 달러, 영업현금흐름 72억 달러, 설비투자 46억 달러"
+    }
+   },
+   "dossier": {
+    "business": "전압, 온도, 소리 같은 현실의 신호를 다루는 아날로그 반도체와, 기계를 제어하는 작은 연산 칩을 만들어 팝니다. 공장 설비, 자동차, 데이터센터, 전자제품 회사가 주요 고객입니다.",
+    "conclusion": "실적 회복은 뚜렷하지만 주가가 내년 이익 증가를 상당히 반영했고, 1월 실적 발표에서 2027년 칩 가격과 수요를 확인할 수 있어 그때까지 기다리는 쪽입니다.",
+    "bull": [
+     {
+      "title": "매출과 이익이 함께 크게 늘었습니다",
+      "text": "2026년 3분기 매출은 60.6억 달러로 1년 전보다 28% 늘었고, 주당순이익은 2.62달러로 77% 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://investingnews.com/ti-reports-third-quarter-2026-financial-results-and-shareholder-returns/",
+        "title": "TI reports third quarter 2026 financial results and shareholder returns",
+        "age": "2026-10-21"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "공장과 데이터센터 수요가 회복을 이끕니다",
+      "text": "3분기에 공장 설비용 매출은 1년 전보다 40% 넘게 늘어 2022년의 고점을 넘었습니다. 데이터센터 매출은 약 95% 늘어 전체의 약 13%가 됐습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15789174635930624",
+        "title": "Texas Instruments (TXN) Q3 2026 Earnings Call Transcript",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "큰 공장 투자가 줄면서 현금이 남기 시작했습니다",
+      "text": "최근 1년 잉여현금흐름(영업으로 번 현금에서 설비투자를 뺀 돈)은 84억 달러로 1년 전보다 249% 늘었습니다. 다만 이 안에는 미국 정부의 반도체 지원금 16억 달러가 들어 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://investingnews.com/ti-reports-third-quarter-2026-financial-results-and-shareholder-returns/",
+        "title": "TI reports third quarter 2026 financial results and shareholder returns",
+        "age": "2026-10-21"
+       },
+       {
+        "url": "https://www.webull.com/news/15789174635930624",
+        "title": "Texas Instruments (TXN) Q3 2026 Earnings Call Transcript",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "4분기 전망도 평소 계절 흐름보다 좋습니다",
+      "text": "회사는 4분기 매출을 58억~63억 달러, 주당순이익을 2.45~2.79달러로 내다봤고, 평소 이맘때보다 강한 수준이라고 설명했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15789174635930624",
+        "title": "Texas Instruments (TXN) Q3 2026 Earnings Call Transcript",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "좋은 소식이 이미 가격에 많이 들어 있습니다",
+      "text": "주가는 최근 실적 기준 이익의 36.4배입니다. 2022년 실적 고점 때는 약 16배였습니다.",
+      "data": [
+       "per"
+      ],
+      "web": [
+       {
+        "url": "https://www.trefis.com/stock/txn/articles/640236/the-worry-for-texas-instruments-holders-is-the-price/2026-12-30",
+        "title": "The Worry For Texas Instruments Holders Is The Price",
+        "age": "2026-12-30"
+       }
+      ],
+      "check": "data"
+     },
+     {
+      "title": "지난번 호황 뒤에는 매출이 두 해 연속 줄었습니다",
+      "text": "2022년 200억 달러였던 매출은 2023년 175억 달러, 2024년 156억 달러로 줄었습니다. 이번에도 부품을 서둘러 확보하려는 주문이 섞였다면 재고가 찬 뒤 성장이 느려질 수 있습니다.",
+      "data": [
+       "fy2022",
+       "fy2023",
+       "fy2024"
+      ],
+      "web": [
+       {
+        "url": "https://www.trefis.com/stock/txn/articles/640236/the-worry-for-texas-instruments-holders-is-the-price/2026-12-30",
+        "title": "The Worry For Texas Instruments Holders Is The Price",
+        "age": "2026-12-30"
+       }
+      ],
+      "check": "data"
+     },
+     {
+      "title": "실적이 좋을 때도 주가가 크게 빠졌습니다",
+      "text": "2026년 6월 22일부터 9월 1일까지 매출이 빠르게 늘던 중에도 주가는 약 24% 내렸습니다. 12월 중순에도 반도체주가 함께 팔리며 한 달 동안 7.12% 내렸습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.trefis.com/stock/txn/articles/632436/what-will-decide-txn-stock-over-the-next-six-months/2026-12-09",
+        "title": "What Will Decide TXN Stock Over The Next Six Months?",
+        "age": "2026-12-09"
+       },
+       {
+        "url": "https://www.webull.ca/news-detail/16110274677097472",
+        "title": "One Analog Recovery Clue Points to $385 for Texas Instruments in 2027",
+        "age": "2026-12-17"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "이란 전쟁 재개는 아직 주가에 반영되지 않았습니다",
+      "text": "미국과 이스라엘의 새 이란 공습 소식은 2026년 마지막 거래가 끝난 뒤 나왔습니다. 공습 검토 보도만 나온 12월 31일에도 S&P500은 0.90% 내리고 브렌트유는 약 7% 올랐습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.aljazeera.com/news/2027/1/1/explosions-heard-in-tehran-mashhad-and-other-iranian-cities",
+        "title": "US and Israel launch joint attack on Iran, Tehran retaliates with missiles",
+        "age": "2027-01-01"
+       },
+       {
+        "url": "https://www.cnbc.com/2026/12/30/stock-market-today-live-updates.html",
+        "title": "Stocks end 2026 on 4-day losing streak, cutting S&P 500's gain for the year to 6%",
+        "age": "2026-12-31"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "주가는 다음 사업연도 예상 이익의 24.5배입니다. 이 계산에는 매출이 17%, 주당순이익이 28% 늘어난다는 전망이 이미 들어 있습니다. 이익 추정치도 3개월 동안 14.8% 올라, 1월 발표가 무난한 정도라면 주가를 더 올릴 힘이 약할 수 있습니다.",
+     "data": [
+      "fper",
+      "sales_next",
+      "eps_next",
+      "rev"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027-01-26 (야후 파이낸스 추정, 회사 확정 아님)",
+      "what": "2026년 4분기 실적 발표입니다. 2027년 칩 가격 협상 결과와 다음 분기 전망이 핵심입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finance.yahoo.com/quote/TXN/",
+        "title": "Texas Instruments Incorporated (TXN) Stock Price, News, Quote & History - Yahoo Finance",
+        "age": null
+       },
+       {
+        "url": "https://www.webull.com/news/15789174635930624",
+        "title": "Texas Instruments (TXN) Q3 2026 Earnings Call Transcript",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 2월",
+      "what": "2027년 설비투자 규모와 현금 사용 계획을 설명합니다. 2026년 설비투자 전망은 20억~30억 달러였습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15789174635930624",
+        "title": "Texas Instruments (TXN) Q3 2026 Earnings Call Transcript",
+        "age": "2026-10-22"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "when": "2027년 상반기",
+      "what": "무선 칩 회사 실리콘랩스를 약 75억 달러에 사들이는 거래가 끝날 예정입니다. 중국 경쟁 당국은 2026년 8월 초 정식 심사를 시작했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://news.silabs.com/2026-02-04-Texas-Instruments-to-acquire-Silicon-Labs",
+        "title": "Texas Instruments to acquire Silicon Labs",
+        "age": "2026-02-04"
+       },
+       {
+        "url": "https://ionanalytics.com/insights/mergermarket/parr/samr-formally-accepts-slab-ti-for-review/",
+        "title": "SAMR formally accepts SLAB/TI for review",
+        "age": "2026-08-20"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "breakers": [
+     "좋은 쪽: 1월 발표에서 4분기 매출이 63억 달러를 넘고, 회사가 2027년 칩 가격 인상을 확인하면 기다리자는 의견을 바꿔야 합니다.",
+     "나쁜 쪽: 4분기 매출이 58억 달러에 못 미치거나 매출총이익률(매출에서 제조 원가를 뺀 비율)이 60% 아래로 내려가면 회복이 이어진다는 판단을 버려야 합니다.",
+     "나쁜 쪽: 중국 당국이 실리콘랩스 인수를 막거나, 2027년 6월 30일까지 인수가 끝나지 않으면 인수 효과에 대한 기대를 빼야 합니다."
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "서두를 가격은 아니라고 봅니다. 예상 이익의 24.5배는 내년 이익이 28% 늘어난다는 전망을 이미 담은 가격입니다. 2027년 칩 가격을 확인할 실적 발표가 1월로 예정돼 있고, 새 이란 공습에 대한 미국 증시의 반응도 아직 나오지 않았습니다.",
+      "data": [
+       "fper",
+       "eps_next"
+      ],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15789174635930624",
+        "title": "Texas Instruments (TXN) Q3 2026 Earnings Call Transcript",
+        "age": "2026-10-22"
+       },
+       {
+        "url": "https://www.aljazeera.com/news/2027/1/1/explosions-heard-in-tehran-mashhad-and-other-iranian-cities",
+        "title": "US and Israel launch joint attack on Iran, Tehran retaliates with missiles",
+        "age": "2027-01-01"
+       }
+      ],
+      "check": "data"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "가장 큰 일은 1월 실적 발표입니다. 회사는 2027년 가격 협상 내용을 이때 더 알리겠다고 했습니다. 이어 2월의 설비투자 계획, 상반기 실리콘랩스 인수 마무리, 이란 전쟁에 따른 유가와 반도체주 움직임이 중요합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15789174635930624",
+        "title": "Texas Instruments (TXN) Q3 2026 Earnings Call Transcript",
+        "age": "2026-10-22"
+       },
+       {
+        "url": "https://news.silabs.com/2026-02-04-Texas-Instruments-to-acquire-Silicon-Labs",
+        "title": "Texas Instruments to acquire Silicon Labs",
+        "age": "2026-02-04"
+       },
+       {
+        "url": "https://www.aljazeera.com/news/2027/1/1/explosions-heard-in-tehran-mashhad-and-other-iranian-cities",
+        "title": "US and Israel launch joint attack on Iran, Tehran retaliates with missiles",
+        "age": "2027-01-01"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "unknown": [
+     "2027년 칩 가격이 실제로 얼마나 오를지는 아직 공개되지 않았습니다.",
+     "고객이 필요보다 미리 주문한 물량이 얼마나 되는지 회사가 숫자로 밝히지 않았습니다.",
+     "새 이란 공습이 이 회사의 주문이나 생산에 직접 영향을 줬다는 보도는 찾지 못했습니다. 공습 뒤 첫 거래의 주가 반응도 아직 모릅니다.",
+     "중국 당국의 실리콘랩스 인수 심사가 8월 이후 어디까지 왔는지 확인하지 못했습니다.",
+     "사이트 자료의 잉여현금흐름 수익률은 회사가 발표한 잉여현금흐름에 비해 낮아 보입니다. 계산 방식이 어떻게 다른지 확인하지 못해 근거로 쓰지 않았습니다."
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "TXN",
+    "hole": "'현금이 남기 시작했다'는 주장이 가장 약합니다. 조사서는 최근 1년 잉여현금흐름(영업으로 번 현금에서 설비투자를 뺀 돈)을 84억 달러로 적었는데, 여기에는 정부 지원금 16억 달러가 들어 있습니다. 사이트 자료의 잉여현금흐름은 시가총액의 0.7%에 그쳐 회사 발표와 크게 어긋납니다. 조사서는 이 차이를 풀지 못했다고 마지막에만 적고, 찬성 근거에는 그대로 썼습니다.",
+    "missed": "실리콘랩스를 약 75억 달러에 사들이는 돈을 어떻게 마련하는지, 그 뒤 빚이 얼마나 늘 수 있는지를 다루지 않았습니다. 이 회사의 부채비율(자기 돈에 견준 빚의 비율)은 이미 113%입니다. 조사서는 인수가 막히거나 늦어지는 경우만 살폈습니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "1월로 예상되는 실적 발표에서 4분기 매출이 회사 전망 58억~63억 달러 안에 들고, 2027년 칩 가격이 오른다는 점을 회사가 확인할 때만 찬성합니다."
+   }
+  },
+  "CRWD": {
+   "code": "CRWD",
+   "name": "크라우드 스트라이크 홀딩스",
+   "market": "US",
+   "sector": "소프트웨어·인터넷",
+   "price": 269.57,
+   "shares": 1030596521.0001113,
+   "rank": 401,
+   "score": 45.6,
+   "price_text": "$269.57",
+   "exchange": "NASDAQ",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$269.57"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "2,778억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "162.4배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "2,368.2배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "62.7배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "2.1%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "-5.0%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+28%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 53명)",
+     "text": "+24%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+29%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+3.4%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "0.4%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "148%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$253.31, 현재가 대비 -6.0%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-0.2%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+130%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 62%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 4개 통과"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-01-31 마감)",
+     "text": "매출 22억 달러, 영업이익 -1.9억 달러, 순이익 -1.8억 달러, 영업현금흐름 9.4억 달러, 설비투자 2.4억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-01-31 마감)",
+     "text": "매출 31억 달러, 영업이익 -0.0억 달러, 순이익 0.9억 달러, 영업현금흐름 12억 달러, 설비투자 1.8억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-01-31 마감)",
+     "text": "매출 40억 달러, 영업이익 -1.2억 달러, 순이익 -0.2억 달러, 영업현금흐름 14억 달러, 설비투자 2.5억 달러"
+    },
+    "fy2026": {
+     "label": "2026 사업연도(2026-01-31 마감)",
+     "text": "매출 48억 달러, 영업이익 -2.9억 달러, 순이익 -1.6억 달러, 영업현금흐름 16억 달러, 설비투자 3.0억 달러"
+    }
+   },
+   "dossier": {
+    "business": "기업의 컴퓨터, 서버, 클라우드, 직원 계정을 해킹에서 지키는 보안 소프트웨어를 팝니다. 고객이 기간을 정해 내는 구독료가 매출의 대부분입니다.",
+    "conclusion": "구독 계약은 빠르게 늘고 있지만 주가가 이익에 비해 매우 비싸고 대형 인수의 승인 절차가 남아 있어, 3월 초로 예상되는 실적을 확인할 때까지 기다리는 쪽입니다.",
+    "bull": [
+     {
+      "title": "새 구독 계약이 분기 최대로 늘었습니다",
+      "text": "2026년 8~10월 분기에 새로 늘어난 연간 구독 계약액은 4억 1,920만 달러로 1년 전보다 58% 많았습니다. 전체 연간 구독 계약액은 27% 늘어난 62.6억 달러입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.sec.gov/Archives/edgar/data/0001535527/000153552726000035/crwd-20261123xex991.htm",
+        "title": "CrowdStrike Reports Third Quarter Fiscal Year 2027 Financial Results",
+        "age": "2026-11-23"
+       },
+       {
+        "url": "https://quartr.com/events/crowdstrike-holdings-inc-crwd-q3-2027-acquisition_3ggGr7EG",
+        "title": "CrowdStrike (CRWD) Q3 2027 & Acquisition earnings summary",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "회사가 올해 전망을 올렸습니다",
+      "text": "2027년 1월에 끝나는 사업연도의 신규 구독 계약액 증가율 전망을 44~45%로 높였습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://quartr.com/events/crowdstrike-holdings-inc-crwd-q3-2027-acquisition_3ggGr7EG",
+        "title": "CrowdStrike (CRWD) Q3 2027 & Acquisition earnings summary",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "장부상 이익은 작아도 현금은 많이 들어옵니다",
+      "text": "8~10월 분기 잉여현금흐름(영업으로 번 현금에서 투자비를 뺀 돈)은 4억 7,440만 달러로 회사 역사에서 가장 많았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://quartr.com/events/crowdstrike-holdings-inc-crwd-q3-2027-acquisition_3ggGr7EG",
+        "title": "CrowdStrike (CRWD) Q3 2027 & Acquisition earnings summary",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "지스케일러 인수가 끝나면 네트워크 보안까지 팔 수 있습니다",
+      "text": "지스케일러는 인터넷 접속 구간을 지키는 보안 회사입니다. 아직 크라우드스트라이크 고객이 아닌 지스케일러 고객 약 8,000곳에 제품을 팔 기회가 생깁니다. 아직은 계획일 뿐입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://fool.com/investing/2026/11/23/why-crowdstrike-stock-was-down-today",
+        "title": "Why CrowdStrike Stock Was Down Today",
+        "age": "2026-11-23"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "bear": [
+     {
+      "title": "이익에 비해 주가가 매우 비쌉니다",
+      "text": "주가는 다음 사업연도 예상 이익의 162.4배입니다. 시가총액과 견준 잉여현금흐름은 0.4%에 그칩니다.",
+      "data": [
+       "fper",
+       "fcf"
+      ],
+      "web": [],
+      "check": "data"
+     },
+     {
+      "title": "큰 인수를 새 주식으로 치러 기존 주주 몫이 줄어듭니다",
+      "text": "439억 달러 규모의 지스케일러 인수를 전부 주식으로 합니다. 끝나면 기존 주주의 몫은 합친 회사의 약 84.1%가 됩니다. 발표한 날 주가는 8.9% 떨어졌습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://quartr.com/events/crowdstrike-holdings-inc-crwd-q3-2027-acquisition_3ggGr7EG",
+        "title": "CrowdStrike (CRWD) Q3 2027 & Acquisition earnings summary",
+        "age": null
+       },
+       {
+        "url": "https://fool.com/investing/2026/11/23/why-crowdstrike-stock-was-down-today",
+        "title": "Why CrowdStrike Stock Was Down Today",
+        "age": "2026-11-23"
+       },
+       {
+        "url": "https://unusualwhales.com/news/why-is-crowdstrike-stock-down-today-2026-12-09",
+        "title": "Why is CrowdStrike stock down today",
+        "age": "2026-12-09"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "직원에게 주는 주식 보상을 빼야 이익이 커 보입니다",
+      "text": "8~10월 분기에 회사가 따로 조정한 영업이익은 4억 550만 달러였습니다. 회계 기준으로는 직원 주식 보상 같은 비용이 들어가 손익이 거의 0이었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://quartr.com/events/crowdstrike-holdings-inc-crwd-q3-2027-acquisition_3ggGr7EG",
+        "title": "CrowdStrike (CRWD) Q3 2027 & Acquisition earnings summary",
+        "age": null
+       },
+       {
+        "url": "https://www.sec.gov/Archives/edgar/data/0001535527/000153552726000035/crwd-20261123xex991.htm",
+        "title": "CrowdStrike Reports Third Quarter Fiscal Year 2027 Financial Results",
+        "age": "2026-11-23"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "AI가 보안 시장을 흔들 수 있다는 걱정에 약합니다",
+      "text": "2026년 4월 앤트로픽의 새 AI 모델이 보안 업계를 흔들 수 있다는 걱정에 주가가 하루 장중 5.7% 떨어졌습니다. 12월 9일에는 투자자 마이클 버리가 AI의 위협과 높은 가격을 이유로 주가 하락에 돈을 걸었다는 보도가 나왔습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finance.yahoo.com/markets/stocks/articles/why-crowdstrike-crwd-stock-trading-223844352.html",
+        "title": "Why CrowdStrike (CRWD) Stock Is Trading Lower Today",
+        "age": "2026-04-11"
+       },
+       {
+        "url": "https://www.tradingkey.com/news/market-movers/262342257-market-movers-crwd-20261209",
+        "title": "CrowdStrike (CRWD) market movers, December 9, 2026",
+        "age": "2026-12-09"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "현재가 269.57달러는 다음 사업연도 예상 이익의 162.4배입니다. 애널리스트들이 보는 다음 사업연도 매출 증가율은 24%, 주당순이익 증가율은 29%입니다. 빠른 성장이 여러 해 이어진다는 기대가 이미 들어 있어, 성장이 조금만 느려져도 주가가 크게 흔들릴 수 있습니다.",
+     "data": [
+      "price",
+      "fper",
+      "sales_next",
+      "eps_next"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027년 3월 2일쯤 (외부 매체 예상, 회사 확정 날짜는 못 찾음)",
+      "what": "2026년 11월~2027년 1월 분기 실적 발표입니다. 신규 구독 계약액 증가율이 회사 전망인 44~45%에 드는지와 새 사업연도 전망이 핵심입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://unusualwhales.com/news/crowdstrike-stock-falls-biggest-drop-since-zscaler-deal-2026-12-07",
+        "title": "CrowdStrike stock falls, biggest drop since Zscaler deal",
+        "age": "2026-12-07"
+       },
+       {
+        "url": "https://quartr.com/events/crowdstrike-holdings-inc-crwd-q3-2027-acquisition_3ggGr7EG",
+        "title": "CrowdStrike (CRWD) Q3 2027 & Acquisition earnings summary",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "when": "날짜 미정",
+      "what": "지스케일러 인수를 위한 증권신고서 심사, 지스케일러 주주 투표, 규제 당국 심사가 남아 있습니다. 투표 안내문은 신고서가 효력을 얻은 뒤에 나갑니다. 인수 완료 예상 시점은 2028년 1월에 끝나는 사업연도의 하반기라 6개월보다 뒤입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.crowdstrike.com/en-us/legal/crowdstrike-zscaler-transaction/",
+        "title": "CrowdStrike Zscaler Transaction",
+        "age": null
+       },
+       {
+        "url": "https://www.sec.gov/Archives/edgar/data/0001535527/000110465926130785/tm2630454d1_ex99-1.htm",
+        "title": "CrowdStrike to Acquire Zscaler, Bringing Network Security and Zero Trust to the Falcon Platform",
+        "age": "2026-11-23"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "좋은 쪽: 다음 실적에서 2027년 1월 말 연간 구독 계약액이 67.162억 달러를 넘고, 회계 기준 영업이익이 흑자로 나오면 더 긍정적으로 봅니다.",
+     "나쁜 쪽: 2027년 1월 말 연간 구독 계약액이 회사 전망의 아래쪽인 67.122억 달러에 못 미치면 피하는 쪽으로 바꿉니다.",
+     "나쁜 쪽: 미국이나 유럽 규제 당국이 지스케일러 인수를 막는 소송을 내거나, 회사가 1주당 1.135주인 교환 비율을 더 높이면 다시 판단합니다."
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "지금은 기다리는 쪽입니다. 사업은 잘되고 있지만 주가가 다음 사업연도 예상 이익의 162.4배라 실망을 받아 줄 여유가 작습니다. 12월 7일에도 장중 8.0% 떨어졌습니다. 3월 초로 예상되는 실적에서 구독 계약 증가와 새 사업연도 전망을 확인한 뒤 판단하는 편이 낫습니다.",
+      "data": [
+       "fper"
+      ],
+      "web": [
+       {
+        "url": "https://unusualwhales.com/news/crowdstrike-stock-falls-biggest-drop-since-zscaler-deal-2026-12-07",
+        "title": "CrowdStrike stock falls, biggest drop since Zscaler deal",
+        "age": "2026-12-07"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "가장 큰 일은 3월 초로 예상되는 실적과 새 사업연도 전망이고, 다음은 지스케일러 인수의 규제 심사와 주주 투표입니다. 2027년 1월 1일 보도된 미국·이스라엘의 이란 공습도 변수입니다. 2026년 3월에는 친이란 해커가 미국 의료기기 회사를 공격했다고 주장한 일이 있어 보안 수요에 관심이 쏠릴 수 있습니다. 다만 이번 공습이 이 회사의 계약을 늘린다는 근거는 찾지 못했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://unusualwhales.com/news/crowdstrike-stock-falls-biggest-drop-since-zscaler-deal-2026-12-07",
+        "title": "CrowdStrike stock falls, biggest drop since Zscaler deal",
+        "age": "2026-12-07"
+       },
+       {
+        "url": "https://www.crowdstrike.com/en-us/legal/crowdstrike-zscaler-transaction/",
+        "title": "CrowdStrike Zscaler Transaction",
+        "age": null
+       },
+       {
+        "url": "https://www.aljazeera.com/news/2027/1/1/explosions-heard-in-tehran-mashhad-and-other-iranian-cities",
+        "title": "Iran fires missiles after new joint US-Israeli attack",
+        "age": "2027-01-01"
+       },
+       {
+        "url": "https://www.pbs.org/newshour/amp/world/shaky-ceasefire-unlikely-to-stop-cyberattacks-from-iran-linked-hackers-for-long",
+        "title": "Shaky ceasefire unlikely to stop cyberattacks from Iran-linked hackers for long",
+        "age": "2026-04-08"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "unknown": [
+     "이번 이란 공습에 주가가 어떻게 반응할지 모릅니다. 자료의 현재가는 공습 보도 전인 2026년 12월 31일 가격입니다.",
+     "지스케일러 인수의 증권신고서가 제출됐는지, 주주 투표일이 언제인지, 규제 당국이 추가 자료를 요구했는지 확인하지 못했습니다.",
+     "2024년 7월 대규모 전산 장애와 관련한 소송의 현재 상태와 예상 비용을 확인하지 못했습니다.",
+     "기존 고객이 계약을 얼마나 유지하는지 보여 주는 최신 비율을 확인하지 못했습니다.",
+     "12월 중순 이후 주가가 다시 오른 이유를 설명하는 믿을 만한 기사를 찾지 못했습니다."
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "CRWD",
+    "hole": "'이익은 작아도 현금은 많이 들어온다'는 주장이 가장 약합니다. 8~10월 분기 잉여현금흐름(영업으로 번 현금에서 투자비를 뺀 돈) 4억 7,440만 달러를 장점으로 들었지만, 직원에게 현금 대신 주식을 주면 그만큼 현금이 덜 나간다는 점을 함께 적지 않았습니다. 같은 분기 회계 기준 손익은 거의 0이었습니다. 주식 보상 비용이 얼마인지도 조사서에 없어, 현금이 얼마나 좋아 보이게 됐는지 알 수 없습니다.",
+    "missed": "지스케일러를 사들인 뒤 두 회사를 합치는 과정의 위험을 다루지 않았습니다. 439억 달러 규모의 인수라 제품과 영업 조직을 합치는 동안 새 계약이 늦어지거나 고객이 떠날 수 있습니다. 조사서는 주주 몫이 줄어드는 것과 승인 절차만 말했습니다.",
+    "reliability": 3,
+    "stance": "oppose",
+    "condition": "주가가 다음 사업연도 예상 이익의 162.4배이고 증권사 평균 목표가 253.31달러보다 이미 높은데, 지난 사업연도는 적자였고 큰 인수까지 남아 있어 실망을 받아 줄 여유가 작다고 봤습니다."
+   }
+  }
+ },
+ "checks": {
+  "data": 7,
+  "page": 27,
+  "link": 6,
+  "nofind": 0,
+  "dropped": []
+ }
+}

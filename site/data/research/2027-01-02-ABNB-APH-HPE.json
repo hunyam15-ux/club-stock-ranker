@@ -1,0 +1,1222 @@
+{
+ "id": "2027-01-02-ABNB-APH-HPE",
+ "at": "2027-01-02 11:51 KST",
+ "ask": "",
+ "made_by": {
+  "models": [
+   "claude-opus-5-6"
+  ],
+  "searches": 18,
+  "separate_review": true
+ },
+ "kind": "stock",
+ "headline": "예약과 이익은 뚜렷하게 좋아졌지만, 예약 증가를 도운 '나중에 결제' 효과가 줄어드는 때에 이란 공습까지 다시 시작돼, 2월 실적에서 예약이 버티는지 보고 판단하는 편이 낫습니다.",
+ "overlap": "암페놀과 HPE는 AI 데이터센터 투자가 줄면 함께 흔들립니다. 암페놀은 데이터센터용 제품 매출의 약 4분의 3이 AI 관련이고, HPE는 아직 납품하지 않은 AI 관련 주문이 105억 달러입니다. 고객이 공사를 늦추면 두 회사의 매출이 같은 때에 밀릴 수 있어, 둘을 함께 담아도 위험이 잘 나뉘지 않습니다. 에어비앤비는 이 위험과 직접 이어진다는 근거가 없습니다. 다만 세 종목의 현재가는 모두 12월 31일 값이라 1월 1일 이란 공습이 반영되지 않았고, 모두 달러 자산이라 원화가 오르면 함께 환손실이 납니다.",
+ "picks": [],
+ "dropped": [],
+ "data_at": "2027-01-02 11:06 KST",
+ "bench": {
+  "KR": {
+   "name": "코스피",
+   "date": "2026-12-30",
+   "value": 5177.8
+  },
+  "US": {
+   "name": "S&P500",
+   "date": "2026-12-31",
+   "value": 7265.61
+  }
+ },
+ "market": {
+  "kospi": {
+   "label": "코스피(2026-12-30)",
+   "text": "5,177.8, 1개월 -0.8%, 3개월 -25%, 1년 +26%, 120일 평균보다 -15%"
+  },
+  "spx": {
+   "label": "S&P500(2026-12-31)",
+   "text": "7,265.6, 1개월 -1.9%, 3개월 -5.2%, 1년 +5.3%, 120일 평균보다 -3.6%"
+  },
+  "hy_spread": {
+   "label": "미국 하이일드 스프레드(2026-12-30)",
+   "text": "3.56%, 3개월 동안 +0.44%p"
+  },
+  "us10y": {
+   "label": "미국 10년물 금리(2026-12-30)",
+   "text": "5.06%, 3개월 동안 -0.23%p"
+  },
+  "kr10y": {
+   "label": "한국 국고채 10년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.627%, 3개월 동안 -0.38%p"
+  },
+  "kr3y": {
+   "label": "한국 국고채 3년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.47%"
+  },
+  "base_rate": {
+   "label": "한국은행 기준금리(한국은행 ECOS)(2026-09-13)",
+   "text": "3.0%"
+  },
+  "usdkrw": {
+   "label": "원/달러 환율",
+   "text": "1,335원"
+  }
+ },
+ "stocks": {
+  "ABNB": {
+   "code": "ABNB",
+   "name": "에어비앤비",
+   "market": "US",
+   "sector": "소프트웨어·인터넷",
+   "price": 178.1,
+   "shares": 596742197.0016844,
+   "rank": 16,
+   "score": 69.2,
+   "price_text": "$178.10",
+   "exchange": "NASDAQ",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$178.10"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "1,063억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "27.9배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "33.1배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "13.0배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "36.0%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "21.4%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+19%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+25%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 42명)",
+     "text": "+12%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+14%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+2.3%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "171%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$207.87, 현재가 대비 +17%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "+9.6%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+31%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 39%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "7개 항목 중 5개 통과"
+    },
+    "fy2022": {
+     "label": "2022 사업연도(2022-12-31 마감)",
+     "text": "매출 84억 달러, 영업이익 18억 달러, 순이익 19억 달러, 영업현금흐름 34억 달러, 설비투자 0.2억 달러"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-12-31 마감)",
+     "text": "매출 99억 달러, 영업이익 15억 달러, 순이익 48억 달러, 영업현금흐름 39억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-12-31 마감)",
+     "text": "매출 111억 달러, 영업이익 26억 달러, 순이익 26억 달러, 영업현금흐름 45억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-12-31 마감)",
+     "text": "매출 122억 달러, 영업이익 25억 달러, 순이익 25억 달러, 영업현금흐름 46억 달러"
+    }
+   },
+   "dossier": {
+    "business": "집주인과 여행자를 이어 주는 숙박 예약 사이트를 운영하고, 예약이 이뤄질 때 받는 수수료로 돈을 법니다. 호텔 예약과 현지 체험, 여행 서비스로도 넓히고 있습니다.",
+    "conclusion": "예약과 이익은 뚜렷하게 좋아졌지만, 예약 증가를 도운 '나중에 결제' 효과가 줄어드는 때에 이란 공습까지 다시 시작돼, 2월 실적에서 예약이 버티는지 보고 판단하는 편이 낫습니다.",
+    "bull": [
+     {
+      "title": "예약이 모든 지역에서 빠르게 늘었습니다",
+      "text": "2026년 3분기 매출은 1년 전보다 19%, 예약된 숙박·좌석 수는 16% 늘었습니다. 회사는 모든 지역에서 숙박 예약이 두 자릿수로 늘었다고 밝혔습니다.",
+      "data": [
+       "sales_q"
+      ],
+      "web": [
+       {
+        "url": "https://news.airbnb.com/airbnb-q3-2026-financial-results",
+        "title": "Airbnb Q3 2026 financial results",
+        "age": "2026-11-05"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "회사가 연간 전망을 다시 올렸습니다",
+      "text": "2026년 매출 증가율 전망을 10%대 중반 이상에서 10%대 후반으로 올렸습니다. 4분기 매출은 32.2억~32.8억 달러로 제시했는데, 당시 증권사 예상 31.6억 달러보다 높습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://news.airbnb.com/airbnb-q3-2026-financial-results",
+        "title": "Airbnb Q3 2026 financial results",
+        "age": "2026-11-05"
+       },
+       {
+        "url": "https://247wallst.com/investing/2026/11/06/airbnb-jumps-11-after-hours-on-its-fastest-growth-in-more-than-3-years",
+        "title": "Airbnb Jumps 11% After Hours on Its Fastest Growth in More Than 3 Years",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "현금을 많이 벌어 자기 주식을 사들입니다",
+      "text": "2025년 영업으로 들어온 현금은 46억 달러였습니다. 회사는 자기 주식을 최대 120억 달러어치 더 살 수 있는 새 한도를 정했고, 3분기에는 7억 달러어치를 샀습니다.",
+      "data": [
+       "fy2025"
+      ],
+      "web": [
+       {
+        "url": "https://news.airbnb.com/airbnb-q3-2026-financial-results",
+        "title": "Airbnb Q3 2026 financial results",
+        "age": "2026-11-05"
+       },
+       {
+        "url": "https://247wallst.com/investing/2026/11/06/airbnb-jumps-11-after-hours-on-its-fastest-growth-in-more-than-3-years",
+        "title": "Airbnb Jumps 11% After Hours on Its Fastest Growth in More Than 3 Years",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "AI가 고객 상담 비용을 줄이고 있습니다",
+      "text": "3분기 고객 문의의 약 40%가 상담원 없이 해결됐습니다. 예약 한 건당 고객 지원 비용은 1년 전보다 17% 넘게 줄었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://news.airbnb.com/airbnb-q3-2026-financial-results",
+        "title": "Airbnb Q3 2026 financial results",
+        "age": "2026-11-05"
+       },
+       {
+        "url": "https://www.valuethemarkets.com/news/airbnb-nasdaq-abnb-beats-estimates-raises-2026-outlook",
+        "title": "Airbnb (NASDAQ: ABNB) Beats Estimates, Raises 2026 Outlook",
+        "age": null
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "이란 공습이 다시 시작됐는데 회사 전망에는 큰 타격이 빠져 있습니다",
+      "text": "새해 들어 미국과 이스라엘이 이란을 함께 공격했고 이스라엘, 시리아, 이라크가 하늘길을 닫았습니다. 11월에 낸 4분기 전망은 중동 분쟁의 큰 영향이 이어지지 않는다고 본 것입니다. 회사는 2026년 2분기 전망을 낼 때 이 분쟁이 예약 증가를 깎는다고 봤습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.aljazeera.com/news/2027/1/1/explosions-heard-in-tehran-mashhad-and-other-iranian-cities",
+        "title": "US and Israel launch joint attack on Iran, Tehran retaliates with missiles",
+        "age": "2027-01-01"
+       },
+       {
+        "url": "https://stockanalysis.com/stocks/abnb/transcripts/726809-q3-2026/",
+        "title": "Airbnb Earnings Call Transcript: Q3 2026",
+        "age": "2026-11-05"
+       },
+       {
+        "url": "https://news.airbnb.com/airbnb-q1-2026-financial-results/",
+        "title": "Airbnb Q1 2026 financial results",
+        "age": null
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "예약 증가의 일부는 '나중에 결제' 덕분이고, 그 힘은 줄어듭니다",
+      "text": "지금 예약하고 나중에 돈을 내는 기능을 빼면 3분기 예약 증가율은 16%가 아니라 약 13%입니다. 회사는 이 효과가 3분기에 가장 컸고 4분기에는 작아진다고 말했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://stockanalysis.com/stocks/abnb/transcripts/726809-q3-2026/",
+        "title": "Airbnb Earnings Call Transcript: Q3 2026",
+        "age": "2026-11-05"
+       },
+       {
+        "url": "https://247wallst.com/investing/2026/11/06/airbnb-jumps-11-after-hours-on-its-fastest-growth-in-more-than-3-years",
+        "title": "Airbnb Jumps 11% After Hours on Its Fastest Growth in More Than 3 Years",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "예약 취소가 늘었습니다",
+      "text": "예약 취소율이 1년 전 약 16%에서 약 19%로 올랐습니다. 회사는 여행업에서는 건강한 수준이라고 설명했지만, 공습으로 여행을 미루는 사람이 늘면 더 오를 수 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://stockanalysis.com/stocks/abnb/transcripts/726809-q3-2026/",
+        "title": "Airbnb Earnings Call Transcript: Q3 2026",
+        "age": "2026-11-05"
+       },
+       {
+        "url": "https://247wallst.com/investing/2026/11/06/airbnb-jumps-11-after-hours-on-its-fastest-growth-in-more-than-3-years",
+        "title": "Airbnb Jumps 11% After Hours on Its Fastest Growth in More Than 3 Years",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "내년 성장은 느려질 것으로 보는데 가격은 싸지 않습니다",
+      "text": "증권사들은 다음 사업연도 매출이 12% 늘 것으로 봅니다. 최근 분기의 19%보다 낮습니다. 그런데도 주가는 다음 사업연도 예상 이익의 27.9배입니다.",
+      "data": [
+       "sales_next",
+       "sales_q",
+       "fper"
+      ],
+      "web": [],
+      "check": "data"
+     }
+    ],
+    "valuation": {
+     "text": "주가는 다음 사업연도 예상 이익의 27.9배(PER, 주가를 주당순이익으로 나눈 값)입니다. 같은 해 주당순이익 증가율 전망은 14%입니다. 좋은 3분기 실적과 올린 전망은 11월에 주가가 하루 10% 넘게 오르며 상당 부분 반영됐습니다. 반면 현재가는 12월 31일 종가라서, 그 뒤 시작된 공습은 아직 반영되지 않았습니다.",
+     "data": [
+      "fper",
+      "eps_next",
+      "price"
+     ],
+     "web": [
+      {
+       "url": "https://www.valuethemarkets.com/news/airbnb-nasdaq-abnb-beats-estimates-raises-2026-outlook",
+       "title": "Airbnb (NASDAQ: ABNB) Beats Estimates, Raises 2026 Outlook",
+       "age": null
+      },
+      {
+       "url": "https://www.aljazeera.com/news/2027/1/1/explosions-heard-in-tehran-mashhad-and-other-iranian-cities",
+       "title": "US and Israel launch joint attack on Iran, Tehran retaliates with missiles",
+       "age": "2027-01-01"
+      }
+     ],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027년 2월 11~12일 무렵 (회사 확정 공지는 확인 못 함)",
+      "what": "2026년 4분기 실적과 2027년 첫 전망이 나옵니다. 자료마다 예상 날짜가 2월 11일과 12일로 다릅니다. 예약 증가율과 중동 영향에 대한 설명이 핵심입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://stockanalysis.com/stocks/abnb/",
+        "title": "Airbnb (ABNB) Stock Price & Overview",
+        "age": null
+       },
+       {
+        "url": "https://longbridge.com/en/news/309255632",
+        "title": "Weekly Recap | Airbnb -2.76%, most brokers rate it buy",
+        "age": "2026-12-19"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 상반기",
+      "what": "여행 계획을 도와주는 AI 비서를 손님에게 내놓기 시작할 계획입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://news.airbnb.com/airbnb-q3-2026-financial-results",
+        "title": "Airbnb Q3 2026 financial results",
+        "age": "2026-11-05"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "좋게 바뀌는 경우: 4분기 매출이 회사 전망의 위쪽인 32.8억 달러를 넘고, 예약된 숙박·좌석 수 증가율도 두 자릿수를 지키면 기다릴 이유가 줄어듭니다.",
+     "나쁘게 바뀌는 경우: 4분기 매출이 회사 전망의 아래쪽인 32.2억 달러에 못 미치거나, 예약된 숙박·좌석 수 증가율이 한 자릿수로 떨어지면 피하는 쪽으로 바꿔야 합니다.",
+     "나쁘게 바뀌는 경우: 회사가 중동 분쟁을 이유로 전망을 낮추거나, 취소율이 3분기의 약 19%보다 더 올랐다고 밝히면 수요를 다시 봐야 합니다."
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "조금 기다리는 쪽이 낫다고 봅니다. 사업은 좋지만 다음 사업연도 예상 이익의 27.9배로 싸지 않고, 현재가에는 새해에 시작된 공습이 아직 반영되지 않았습니다. 2월 실적에서 예약이 두 자릿수로 늘었는지, 회사가 중동 영향을 어떻게 보는지 확인하고 판단해도 늦지 않습니다.",
+      "data": [
+       "fper",
+       "price"
+      ],
+      "web": [
+       {
+        "url": "https://www.aljazeera.com/news/2027/1/1/explosions-heard-in-tehran-mashhad-and-other-iranian-cities",
+        "title": "US and Israel launch joint attack on Iran, Tehran retaliates with missiles",
+        "age": "2027-01-01"
+       },
+       {
+        "url": "https://stockanalysis.com/stocks/abnb/transcripts/726809-q3-2026/",
+        "title": "Airbnb Earnings Call Transcript: Q3 2026",
+        "age": "2026-11-05"
+       }
+      ],
+      "check": "data"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "첫째는 2월 중순 무렵의 4분기 실적과 2027년 전망입니다. 둘째는 이란 전쟁입니다. 공습 직전에 이미 국제 유가(브렌트유)가 배럴당 87.87달러까지 올랐고, 2026년에는 전쟁 뒤 122달러를 넘은 적이 있습니다. 경쟁사인 부킹홀딩스와 익스피디아는 11월에 전쟁에 따른 비싼 항공료를 이유로 4분기를 조심스럽게 봤습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://longbridge.com/en/news/309255632",
+        "title": "Weekly Recap | Airbnb -2.76%, most brokers rate it buy",
+        "age": "2026-12-19"
+       },
+       {
+        "url": "https://www.aljazeera.com/economy/2026/12/31/oil-prices-spike-after-reports-trump-considering-new-strikes-on-iran",
+        "title": "Oil prices spike after reports Trump considering new strikes on Iran",
+        "age": "2026-12-31"
+       },
+       {
+        "url": "https://www.valuethemarkets.com/news/airbnb-nasdaq-abnb-beats-estimates-raises-2026-outlook",
+        "title": "Airbnb (NASDAQ: ABNB) Beats Estimates, Raises 2026 Outlook",
+        "age": null
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "다시 시작된 공습이 얼마나 이어질지, 에어비앤비 예약과 취소에 얼마나 영향을 줄지는 아직 나온 숫자가 없습니다.",
+     "회사는 2027년 매출과 이익률 전망을 아직 내놓지 않았습니다.",
+     "유럽과 미국 도시의 단기 임대 규제, 스페인 과징금의 최근 진행 상황은 이번 조사에서 확인하지 못했습니다."
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "ABNB",
+    "hole": "이란 공습을 기다릴 큰 이유로 들었지만, 예약이 얼마나 줄지 보여 주는 숫자가 없습니다. 조사서에 따르면 회사는 2026년 2분기 전망 때 이미 중동 분쟁이 예약 증가를 깎는다고 봤습니다. 그런데도 3분기 예약된 숙박·좌석 수는 16% 늘었고, 모든 지역에서 두 자릿수로 늘었습니다. 지난 충격을 어떻게 넘겼는지 따지지 않아 공습의 위험이 실제보다 크게 보일 수 있습니다.",
+    "missed": "매출이 늘어도 한 해 영업이익은 늘지 않은 점을 다루지 않았습니다. 매출은 2024년 111억 달러에서 2025년 122억 달러로 늘었지만, 영업이익은 26억 달러에서 25억 달러로 줄었습니다. 조사서는 이익이 뚜렷하게 좋아졌다고 했지만, 자료에 있는 근거는 최근 분기 이익이 25% 늘었다는 것입니다. 새 사업에 드는 비용이 다시 커지면 매출만큼 이익이 늘지 않을 수 있습니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "2월로 예상되는 실적에서 4분기 매출이 회사 전망의 아래쪽인 32.2억 달러 이상이고, 예약된 숙박·좌석 수가 두 자릿수로 늘어야 합니다. 2026년 한 해 영업이익이 2025년의 25억 달러보다 늘었는지도 확인해야 합니다."
+   }
+  },
+  "APH": {
+   "code": "APH",
+   "name": "암페놀",
+   "market": "US",
+   "sector": "반도체·하드웨어",
+   "price": 76.04,
+   "shares": 2469261188.0063124,
+   "rank": 17,
+   "score": 68.7,
+   "price_text": "$76.04",
+   "exchange": "NYSE",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$76.04"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "1,878억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "20.5배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "31.7배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "14.0배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "34.3%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "26.2%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+65%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+78%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 18명)",
+     "text": "+24%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+31%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+13.1%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "1.5%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "168%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$105.06, 현재가 대비 +38%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-13%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+13%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 51%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 6개 통과"
+    },
+    "fy2022": {
+     "label": "2022 사업연도(2022-12-31 마감)",
+     "text": "매출 126억 달러, 영업이익 26억 달러, 순이익 19억 달러, 영업현금흐름 22억 달러, 설비투자 3.8억 달러"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-12-31 마감)",
+     "text": "매출 126억 달러, 영업이익 26억 달러, 순이익 19억 달러, 영업현금흐름 25억 달러, 설비투자 3.7억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-12-31 마감)",
+     "text": "매출 152억 달러, 영업이익 32억 달러, 순이익 24억 달러, 영업현금흐름 28억 달러, 설비투자 6.7억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-12-31 마감)",
+     "text": "매출 231억 달러, 영업이익 59억 달러, 순이익 43억 달러, 영업현금흐름 54억 달러, 설비투자 10.0억 달러"
+    }
+   },
+   "dossier": {
+    "business": "전자기기 안팎에서 전기와 신호를 이어 주는 커넥터, 케이블, 센서, 안테나를 만들어 팝니다. AI 서버가 있는 데이터센터를 비롯해 자동차, 방산, 산업 설비, 휴대폰 회사가 고객입니다.",
+    "conclusion": "주문이 매출보다 많고 이익 전망도 올랐는데 주가는 3개월 동안 내려 사 볼 만한 쪽이지만, AI 데이터센터 투자에 크게 기대고 있고 이란 공습의 충격이 아직 가격에 없어 흔들림이 클 수 있습니다.",
+    "bull": [
+     {
+      "title": "들어온 주문이 판 금액보다 많습니다",
+      "text": "2026년 3분기 주문은 122억 달러로 매출 102억 달러를 웃돌았고, 회사는 분기 최대 주문이라고 밝혔습니다. 아직 매출로 잡히지 않은 일감이 늘었다는 뜻입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finviz.com/news/409950/amphenol-reports-record-third-quarter-2026-results-and-announces-dividend-increase-and-new-stock-repurchase-program",
+        "title": "Amphenol Reports Record Third Quarter 2026 Results and Announces Dividend Increase and New Stock Repurchase Program",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "인수한 회사를 빼고도 빠르게 컸습니다",
+      "text": "3분기 매출은 1년 전보다 65% 늘었고, 인수와 환율 효과를 뺀 성장률도 37%였습니다. 회사는 일곱 개 시장 가운데 다섯 곳에서 이런 자체 성장률이 20%를 넘었다고 설명했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finviz.com/news/409950/amphenol-reports-record-third-quarter-2026-results-and-announces-dividend-increase-and-new-stock-repurchase-program",
+        "title": "Amphenol Reports Record Third Quarter 2026 Results and Announces Dividend Increase and New Stock Repurchase Program",
+        "age": "2026-10-28"
+       },
+       {
+        "url": "https://stockstory.org/us/stocks/nyse/aph/news/earnings-call/5-insightful-analyst-questions-from-amphenols-q3-earnings-call",
+        "title": "5 Insightful Analyst Questions From Amphenol's Q3 Earnings Call",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "4분기 전망이 시장 예상보다 높았습니다",
+      "text": "회사가 내놓은 4분기 매출 전망의 가운데 값은 104억 달러로, 당시 증권사 예상 98억 달러보다 많았습니다. 다음 사업연도 이익 추정치도 3개월 동안 13.1% 올랐습니다.",
+      "data": [
+       "rev"
+      ],
+      "web": [
+       {
+        "url": "https://stockstory.org/us/stocks/nyse/aph/news/earnings/amphenol-nyseaph-reports-upbeat-q3-2026-stock-soars",
+        "title": "Amphenol (NYSE:APH) Reports Upbeat Q3 2026, Stock Soars",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "많이 팔면서 남기는 비율도 올랐습니다",
+      "text": "3분기 영업이익률은 29.5%로 1년 전 27.5%보다 높았습니다. 덩치를 키우는 동안 수익성을 지켰습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://stockstory.org/us/stocks/nyse/aph/news/earnings-call/5-insightful-analyst-questions-from-amphenols-q3-earnings-call",
+        "title": "5 Insightful Analyst Questions From Amphenol's Q3 Earnings Call",
+        "age": null
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "AI 데이터센터에 대한 의존이 커졌습니다",
+      "text": "데이터센터용 제품 매출의 약 4분의 3이 AI 관련입니다. 실적 설명회에서도 매출이 이 분야에 몰린다는 지적이 나왔고, 최고경영자도 비중이 옮겨 간 점을 인정했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://stockstory.org/us/stocks/nyse/aph/news/earnings-call/aph-q3-deep-dive-ai-demand-and-acquisitions-drive-exceptional-growth-and-outlook",
+        "title": "APH Q3 Deep Dive: AI Demand and Acquisitions Drive Exceptional Growth and Outlook",
+        "age": null
+       },
+       {
+        "url": "https://stockstory.org/us/stocks/nyse/aph/news/earnings-call/5-insightful-analyst-questions-from-amphenols-q3-earnings-call",
+        "title": "5 Insightful Analyst Questions From Amphenol's Q3 Earnings Call",
+        "age": null
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "고객 쪽에서 돈줄이 막힌 사례가 나왔습니다",
+      "text": "2026년 12월 데이터센터 개발사 엔스케일이 자금 조달 문제로 미국의 대형 AI 데이터센터 공사를 멈췄습니다. 이 회사가 암페놀의 고객인지는 확인하지 못했지만, 이런 일이 번지면 부품 주문도 줄 수 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/",
+        "title": "Nscale's Anthropic data center on hold as Nvidia's austerity bites",
+        "age": "2026-12-10"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "성장 속도는 느려질 전망입니다",
+      "text": "4분기 데이터센터 분야 매출은 3분기보다 한 자릿수 중반 늘고, 통신망 분야는 더 줄 것으로 회사는 봅니다. 전체 매출 증가율도 최근 분기 65%에서 다음 사업연도 24%로 낮아진다는 것이 증권사 전망입니다.",
+      "data": [
+       "sales_q",
+       "sales_next"
+      ],
+      "web": [
+       {
+        "url": "https://quartr.com/events/amphenol-corporation-aph-q3-2026_3gbj4Pqv",
+        "title": "Amphenol (APH) Q3 2026 earnings summary",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "data"
+     },
+     {
+      "title": "인수로 빚이 늘고 현금은 줄었습니다",
+      "text": "부채비율은 168%이고, 2026년 9월 말 현금은 작년 말의 절반에 못 미칩니다. 3분기 매출 가운데 투자까지 하고 남은 현금의 비율도 15.8%로 1년 전 19.6%보다 낮았습니다.",
+      "data": [
+       "debt"
+      ],
+      "web": [
+       {
+        "url": "https://last10k.com/sec-filings/aph/0001104659-26-119421.htm",
+        "title": "Amphenol 8-K: 2026년 3분기 실적 공시",
+        "age": "2026-10-28"
+       },
+       {
+        "url": "https://stockstory.org/us/stocks/nyse/aph/news/earnings/amphenol-nyseaph-reports-upbeat-q3-2026-stock-soars",
+        "title": "Amphenol (NYSE:APH) Reports Upbeat Q3 2026, Stock Soars",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "주가는 다음 사업연도 예상 이익의 20.5배입니다. 이익이 31% 늘어난다는 전망을 이미 담은 값이라, 그 전망이 낮아지면 싸 보이던 가격이 비싸집니다. 회사가 벌어 남기는 현금은 시가총액의 1.5%뿐이어서 현금만 보면 싸지 않습니다.",
+     "data": [
+      "fper",
+      "eps_next",
+      "fcf"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027-01-27",
+      "what": "2026년 4분기 실적 발표 예정일입니다. 주가 정보 사이트에서 본 날짜이고 회사 공지로는 확인하지 못했습니다. 주문 규모와 2027년 1분기 전망이 핵심입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://stockanalysis.com/stocks/aph/",
+        "title": "Amphenol (APH) Stock Price & Overview",
+        "age": null
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 1월 초",
+      "what": "1월 1일 미국과 이스라엘이 이란을 함께 공격했고 이란도 미사일로 맞섰습니다. 주어진 주가는 12월 31일 값이라 이 소식이 들어 있지 않습니다. 새해 첫 거래에서 주식시장 전체가 흔들리면 함께 움직일 수 있습니다.",
+      "data": [
+       "price"
+      ],
+      "web": [
+       {
+        "url": "https://www.aljazeera.com/news/2027/1/1/explosions-heard-in-tehran-mashhad-and-other-iranian-cities",
+        "title": "US and Israel launch joint attack on Iran, Tehran retaliates with missiles",
+        "age": "2027-01-01"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 1분기",
+      "what": "엔스케일이 멈춘 데이터센터의 자금 조달을 마치겠다고 한 때입니다. AI 데이터센터로 돈이 계속 들어가는지 볼 수 있는 일입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/",
+        "title": "Nscale's Anthropic data center on hold as Nvidia's austerity bites",
+        "age": "2026-12-10"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 1분기",
+      "what": "덱스그린 인수를 마칠 예정입니다. 회사의 4분기 전망에는 아직 끝나지 않은 인수의 매출이 들어 있지 않습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finviz.com/news/409950/amphenol-reports-record-third-quarter-2026-results-and-announces-dividend-increase-and-new-stock-repurchase-program",
+        "title": "Amphenol Reports Record Third Quarter 2026 Results and Announces Dividend Increase and New Stock Repurchase Program",
+        "age": "2026-10-28"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "2026년 4분기 실적에서 분기 주문이 분기 매출보다 적게 나올 때",
+     "회사가 내놓는 2027년 1분기 매출 전망이 103억 달러(2026년 4분기 전망의 아래쪽)보다 낮을 때",
+     "분기 영업이익률이 27.5%(2025년 3분기 수준) 아래로 내려갈 때"
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "조사만 놓고 보면 사도 되는 쪽입니다. 3개월 동안 주가는 13% 내렸는데 다음 사업연도 이익 추정치는 13.1% 올라, 이익에 견준 가격 부담이 줄었습니다. 다만 1년 변동성이 연 51%로 크고 이란 공습이 아직 주가에 들어 있지 않으며 1월 말에 실적 발표가 예정돼 있어, 한 번에 사면 짧은 기간에 크게 잃을 수 있습니다.",
+      "data": [
+       "ret_3m",
+       "rev",
+       "vol"
+      ],
+      "web": [
+       {
+        "url": "https://www.aljazeera.com/news/2027/1/1/explosions-heard-in-tehran-mashhad-and-other-iranian-cities",
+        "title": "US and Israel launch joint attack on Iran, Tehran retaliates with missiles",
+        "age": "2027-01-01"
+       },
+       {
+        "url": "https://stockanalysis.com/stocks/aph/",
+        "title": "Amphenol (APH) Stock Price & Overview",
+        "age": null
+       }
+      ],
+      "check": "data"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "가장 큰 일은 1월 27일로 예정된 4분기 실적입니다. 주문이 매출보다 계속 많은지와 1분기 전망을 봐야 합니다. 그다음은 AI 데이터센터 투자가 이어지는지입니다. 12월 15일에는 골드만삭스가 목표가를 122달러에서 109달러로 낮추자 하루에 3% 넘게 내렸습니다. 이란 전쟁도 변수입니다. 공습 전날인 12월 31일에 이미 국제 유가가 4.5% 넘게 올랐습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://stockanalysis.com/stocks/aph/",
+        "title": "Amphenol (APH) Stock Price & Overview",
+        "age": null
+       },
+       {
+        "url": "https://fool.com/investing/2026/12/15/why-amphenol-stock-tripped-on-tuesday",
+        "title": "Why Amphenol Stock Tripped on Tuesday",
+        "age": "2026-12-15"
+       },
+       {
+        "url": "https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/",
+        "title": "Nscale's Anthropic data center on hold as Nvidia's austerity bites",
+        "age": "2026-12-10"
+       },
+       {
+        "url": "https://www.aljazeera.com/economy/2026/12/31/oil-prices-spike-after-reports-trump-considering-new-strikes-on-iran",
+        "title": "Oil prices spike after reports Trump considering new strikes on Iran",
+        "age": "2026-12-31"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "이란 공습 뒤 미국 주식시장과 암페놀 주가의 반응은 아직 확인할 수 없었습니다. 이 회사의 중동 매출이나 공장이 직접 영향을 받는지도 찾지 못했습니다.",
+     "매출이 어느 고객에게 얼마나 몰려 있는지 확인하지 못했습니다. 큰 고객 한 곳이 주문을 줄일 때의 충격을 가늠하기 어렵습니다.",
+     "AI 서버 안의 구리 연결이 빛을 쓰는 연결로 바뀔 때 암페놀의 몫이 늘지 줄지 확인하지 못했습니다.",
+     "12월 주가 하락 가운데 엔스케일 공사 중단의 영향이 얼마나 되는지 원문으로 확인하지 못했습니다."
+    ],
+    "stance": "buy",
+    "unchecked": []
+   },
+   "review": {
+    "code": "APH",
+    "hole": "AI 의존을 가장 큰 위험으로 꼽고도 그 크기를 알려 주지 않습니다. 데이터센터용 제품 매출의 약 4분의 3이 AI 관련이라고 했지만, 데이터센터가 회사 전체 매출에서 차지하는 비중은 없습니다. 큰 고객에게 얼마나 몰려 있는지도 모른다고 적었습니다. 충격의 크기를 모르는 채 사도 되는 쪽이라고 한 결론은 근거보다 앞서 있습니다.",
+    "missed": "3분기 주문 122억 달러가 취소되거나 미뤄질 수 있는 주문인지 다루지 않았습니다. 조사서는 주문이 매출 102억 달러보다 많은 점을 첫 번째 장점으로 들었습니다. 하지만 고객이 물량을 미리 잡아 두려고 넉넉히 주문했다면, 나중에 주문이 줄면서 매출 전망도 낮아질 수 있습니다. 납품 시기와 취소 조건은 조사서에 없습니다.",
+    "reliability": 3,
+    "stance": "conditional",
+    "condition": "1월 27일로 예상되는 실적에서 주문이 매출보다 계속 많고, 2027년 1분기 매출 전망이 103억 달러 이상이어야 합니다. 데이터센터가 전체 매출에서 차지하는 비중도 확인해야 합니다."
+   }
+  },
+  "HPE": {
+   "code": "HPE",
+   "name": "휴렛패커드 엔터프라이즈",
+   "market": "US",
+   "sector": "반도체·하드웨어",
+   "price": 48.69,
+   "shares": 1313576840.994044,
+   "rank": 18,
+   "score": 68.7,
+   "price_text": "$48.69",
+   "exchange": "NYSE",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$48.69"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "640억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "8.1배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "14.4배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "2.3배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "14.9%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "11.2%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+50%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+306%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 19명)",
+     "text": "+9.9%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+14%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+20.5%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "3.4%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "220%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$63.52, 현재가 대비 +30%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-30%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+103%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 68%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "7개 항목 중 7개 통과"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-10-31 마감)",
+     "text": "매출 291억 달러, 영업이익 21억 달러, 순이익 20억 달러, 영업현금흐름 44억 달러, 설비투자 28억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-10-31 마감)",
+     "text": "매출 301억 달러, 영업이익 22억 달러, 순이익 26억 달러, 영업현금흐름 43억 달러, 설비투자 24억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-10-31 마감)",
+     "text": "매출 343억 달러, 영업이익 -4.4억 달러, 순이익 0.6억 달러, 영업현금흐름 29억 달러, 설비투자 23억 달러"
+    },
+    "fy2026": {
+     "label": "2026 사업연도(2026-10-31 마감)",
+     "text": "매출 467억 달러, 영업이익 46억 달러, 순이익 44억 달러, 영업현금흐름 66억 달러, 설비투자 27억 달러"
+    }
+   },
+   "dossier": {
+    "business": "기업과 정부, 클라우드 회사에 서버와 저장장치, AI용 컴퓨터 시스템을 팝니다. 주니퍼를 인수해 키운 네트워크 장비(컴퓨터끼리 잇는 장비)도 함께 팝니다.",
+    "conclusion": "주문과 이익 전망은 강하지만, 서버 사업의 이익률이 내려간다고 회사가 직접 예고했고 그 폭은 아직 실적으로 확인되지 않아 다음 실적을 보고 판단하는 편이 낫습니다.",
+    "bull": [
+     {
+      "title": "매출 전망을 크게 올렸습니다",
+      "text": "회사는 2027 사업연도(2026년 11월 시작) 매출 증가율 전망을 13~17%에서 27~35%로 올렸습니다. 일회성 비용 등을 뺀 주당순이익은 5.05~5.35달러로 내다봤습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://stockanalysis.com/news/hpe-stock-falls-margin-outlook/",
+        "title": "HPE falls 16% as a lower AI server margin outlook overshadows its raised forecast",
+        "age": "2026-11-24"
+       },
+       {
+        "url": "https://finviz.com/news/426451/hpe-reports-fiscal-2026-fourth-quarter-results",
+        "title": "HPE Reports Fiscal 2026 Fourth Quarter Results",
+        "age": "2026-11-23"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "받아 둔 AI 주문이 많습니다",
+      "text": "아직 납품하지 않은 AI 관련 주문이 105억 달러입니다. 지난 분기 AI 시스템 주문은 45억 달러로, 같은 기간 AI 시스템 매출 25억 달러보다 많았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://siliconangle.com/2026/11/24/key-insights-from-hpes-q4-earnings-report/",
+        "title": "Key insights from HPE's Q4 earnings report",
+        "age": "2026-11-24"
+       },
+       {
+        "url": "https://www.webull.com/news/15979490964169728",
+        "title": "HP Enterprise (HPE) Q4 2026 Earnings Call Transcript",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "현금이 늘고 주주에게 돌려줍니다",
+      "text": "회사는 2027 사업연도에 설비투자 등을 쓰고 남는 현금을 55억 달러 이상으로 봅니다. 자사주는 30억 달러어치를 살 계획이며, 2026 사업연도에는 12억 달러어치를 샀습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finviz.com/news/426451/hpe-reports-fiscal-2026-fourth-quarter-results",
+        "title": "HPE Reports Fiscal 2026 Fourth Quarter Results",
+        "age": "2026-11-23"
+       },
+       {
+        "url": "https://www.webull.com/news/15979490964169728",
+        "title": "HP Enterprise (HPE) Q4 2026 Earnings Call Transcript",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "이익률이 높은 네트워크 사업이 커집니다",
+      "text": "지난 분기 네트워크 사업의 영업이익률은 22.1%였고, 회사는 2027 사업연도에 20%대 중후반을 예상합니다. 2027 사업연도 4분기에는 회사 영업이익의 40% 이상을 이 사업이 낼 것으로 봅니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finviz.com/news/426451/hpe-reports-fiscal-2026-fourth-quarter-results",
+        "title": "HPE Reports Fiscal 2026 Fourth Quarter Results",
+        "age": "2026-11-23"
+       },
+       {
+        "url": "https://www.webull.com/news/15979490964169728",
+        "title": "HP Enterprise (HPE) Q4 2026 Earnings Call Transcript",
+        "age": null
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "서버 사업의 이익률이 내려갑니다",
+      "text": "클라우드·AI 사업의 영업이익률은 지난 분기 18.4%였지만, 회사는 2027 사업연도에 약 14%를 예상합니다. 이 전망이 나온 다음 날 주가는 16% 떨어져 2015년 상장 이후 가장 큰 하루 하락을 기록했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://thenextweb.com/news/hp-hpe-earnings-memory-costs-hpe-shares-fall",
+        "title": "HPE shares fall the most since 2015 as memory costs squeeze HP and HPE",
+        "age": "2026-11-25"
+       },
+       {
+        "url": "https://stockanalysis.com/news/hpe-stock-falls-margin-outlook/",
+        "title": "HPE falls 16% as a lower AI server margin outlook overshadows its raised forecast",
+        "age": "2026-11-24"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "매출 증가에는 가격 인상 몫이 섞여 있습니다",
+      "text": "바클레이즈는 10월 14일 투자의견을 낮추면서, 최근 하드웨어 매출 증가가 수요보다 메모리 값 상승 덕분일 수 있다고 봤습니다. 회사도 2026년의 가파른 가격 인상이 누그러지면서 판매 가격에 압박이 있을 것으로 봅니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://stocksdownunder.com/hpe-stock-worst-week-barclays-downgrade/",
+        "title": "HPE (NYSE:HPE) Stock Suffers Worst Week Ever as Barclays Warns on AI Growth",
+        "age": "2026-10-17"
+       },
+       {
+        "url": "https://www.webull.com/news/15979490964169728",
+        "title": "HP Enterprise (HPE) Q4 2026 Earnings Call Transcript",
+        "age": null
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "실적이 하반기에 몰려 있습니다",
+      "text": "회사는 2027 사업연도 매출의 54%가 하반기에 나올 것으로 봅니다. AMD의 AI 장비 '헬리오스' 출하와 오라클 계약이 하반기에 걸려 있어, 고객의 데이터센터 준비나 부품 공급이 늦으면 매출도 밀립니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15979490964169728",
+        "title": "HP Enterprise (HPE) Q4 2026 Earnings Call Transcript",
+        "age": null
+       },
+       {
+        "url": "https://siliconangle.com/2026/11/24/key-insights-from-hpes-q4-earnings-report/",
+        "title": "Key insights from HPE's Q4 earnings report",
+        "age": "2026-11-24"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "오라클 계약은 덜 남을 수 있습니다",
+      "text": "HPE는 오라클에 자사 주식을 주당 0.01달러에 최대 4,156,466주 살 수 있는 권리를 줬습니다. 레이먼드제임스의 분석가는 이 계약의 이익률이 처음 기대보다 낮다고 의심합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://futurumgroup.com/insights/why-hpe-gave-oracle-equity-instead-of-a-price-cut-on-ai-gear/",
+        "title": "Why HPE Gave Oracle Equity Instead of a Price Cut on AI Gear",
+        "age": "2026-09-09"
+       },
+       {
+        "url": "https://stockanalysis.com/news/hpe-stock-falls-margin-outlook/",
+        "title": "HPE falls 16% as a lower AI server margin outlook overshadows its raised forecast",
+        "age": "2026-11-24"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "주가는 다음 사업연도 예상 이익의 8.1배입니다. 낮은 배수에는 이익률이 지금보다 내려갈 것이라는 걱정이 이미 들어 있습니다. 다만 주가는 실적 발표 다음 날의 40.19달러에서 48.69달러로 올라와, 그때보다 여유는 줄었습니다.",
+     "data": [
+      "fper",
+      "price"
+     ],
+     "web": [
+      {
+       "url": "https://thenextweb.com/news/hp-hpe-earnings-memory-costs-hpe-shares-fall",
+       "title": "HPE shares fall the most since 2015 as memory costs squeeze HP and HPE",
+       "age": "2026-11-25"
+      }
+     ],
+     "check": "page"
+    },
+    "catalysts": [
+     {
+      "when": "2027-01-03",
+      "what": "미국 원유 시장이 현지시간 오후 6시에 다시 열립니다. 1월 1일 미국과 이스라엘의 이란 공습 재개 뒤 첫 거래이며, 휴장 중 거래된 선물에서는 브렌트유가 5% 넘게 올랐습니다. 유가와 금리가 뛰면 주가 변동이 큰 HPE도 흔들릴 수 있습니다.",
+      "data": [
+       "vol"
+      ],
+      "web": [
+       {
+        "url": "https://finance.yahoo.com/economy/article/us-and-israel-launch-major-new-round-of-strikes-on-iran-raising-prospect-of-renewed-market-disruption-234021853.html",
+        "title": "US and Israel launch major new round of strikes on Iran, raising prospect of renewed market disruption",
+        "age": "2027-01-02"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "when": "2027-03-02 (예상일, 회사 확정 전)",
+      "what": "2027 사업연도 1분기 실적 발표입니다. 회사 전망은 매출 140억~146억 달러, 일회성 비용 등을 뺀 주당순이익 1.30~1.40달러입니다. 클라우드·AI 사업의 이익률이 얼마나 내려왔는지가 핵심입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.earningswhispers.com/stocks/hpe",
+        "title": "Hewlett Packard Enterprise (HPE) Earnings Date, Estimate & Whisper Number",
+        "age": null
+       },
+       {
+        "url": "https://finviz.com/news/426451/hpe-reports-fiscal-2026-fourth-quarter-results",
+        "title": "HPE Reports Fiscal 2026 Fourth Quarter Results",
+        "age": "2026-11-23"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "when": "2027년 5월~10월 (회사의 사업연도 하반기)",
+      "what": "AMD 헬리오스 장비 출하와 오라클 계약 납품이 시작될 예정입니다. 정확한 날짜는 나오지 않았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15979490964169728",
+        "title": "HP Enterprise (HPE) Q4 2026 Earnings Call Transcript",
+        "age": null
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "좋은 쪽: 1분기 실적에서 주당순이익(일회성 비용 등 제외)이 1.40달러를 넘고, 회사가 클라우드·AI 사업의 연간 영업이익률 전망을 14% 이상으로 유지하면 사는 쪽으로 바꿉니다.",
+     "나쁜 쪽: 회사가 2027 사업연도 클라우드·AI 영업이익률 전망을 14% 아래로 낮추거나, 주당순이익 전망의 아래쪽 5.05달러를 내리면 피하는 쪽으로 바꿉니다.",
+     "나쁜 쪽: 헬리오스 출하나 오라클 계약 납품이 2027 사업연도 하반기를 넘겨 미뤄진다고 회사가 밝히면 매출 전망을 믿기 어렵습니다."
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "예상 이익의 8.1배라 비싼 가격은 아닙니다. 하지만 회사가 클라우드·AI 사업의 이익률이 18.4%에서 약 14%로 내려간다고 예고했습니다. 이란 공습 재개 뒤 미국 주식시장도 아직 열리지 않아, 3월 초로 예상되는 실적에서 이익률을 확인하고 정하는 편이 낫다고 봅니다.",
+      "data": [
+       "fper"
+      ],
+      "web": [
+       {
+        "url": "https://thenextweb.com/news/hp-hpe-earnings-memory-costs-hpe-shares-fall",
+        "title": "HPE shares fall the most since 2015 as memory costs squeeze HP and HPE",
+        "age": "2026-11-25"
+       },
+       {
+        "url": "https://www.earningswhispers.com/stocks/hpe",
+        "title": "Hewlett Packard Enterprise (HPE) Earnings Date, Estimate & Whisper Number",
+        "age": null
+       },
+       {
+        "url": "https://finance.yahoo.com/economy/article/us-and-israel-launch-major-new-round-of-strikes-on-iran-raising-prospect-of-renewed-market-disruption-234021853.html",
+        "title": "US and Israel launch major new round of strikes on Iran, raising prospect of renewed market disruption",
+        "age": "2027-01-02"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "가장 큰 일은 3월 2일로 예상되는 1분기 실적과 그때 나올 이익률 전망입니다. 그다음은 사업연도 하반기에 잡힌 헬리오스 출하와 오라클 납품입니다. 당장은 이란 전쟁이 다시 커지며 유가와 금리가 오르는지가 변수입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.earningswhispers.com/stocks/hpe",
+        "title": "Hewlett Packard Enterprise (HPE) Earnings Date, Estimate & Whisper Number",
+        "age": null
+       },
+       {
+        "url": "https://www.webull.com/news/15979490964169728",
+        "title": "HP Enterprise (HPE) Q4 2026 Earnings Call Transcript",
+        "age": null
+       },
+       {
+        "url": "https://finance.yahoo.com/economy/article/us-and-israel-launch-major-new-round-of-strikes-on-iran-raising-prospect-of-renewed-market-disruption-234021853.html",
+        "title": "US and Israel launch major new round of strikes on Iran, raising prospect of renewed market disruption",
+        "age": "2027-01-02"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "unknown": [
+     "1월 1일 이란 공습 재개에 HPE 주가가 어떻게 반응할지는 모릅니다. 미국 시장이 쉬는 동안 벌어진 일이고, HPE의 부품이나 매출에 직접 피해가 있다는 보도는 찾지 못했습니다.",
+     "지난 분기 매출 증가 가운데 가격 인상과 판매량 증가가 각각 얼마인지 나눈 숫자를 찾지 못했습니다.",
+     "오라클 계약의 금액과 이익률은 확인하지 못했습니다.",
+     "1월 1일 법이 될 예정이던 미국 AI 칩 수출 통제법이 HPE 매출에 주는 영향은 확인하지 못했습니다.",
+     "1분기 실적 발표일은 회사가 확정한 날짜를 찾지 못했습니다."
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "HPE",
+    "hole": "싸다는 근거인 '예상 이익의 8.1배'가 어느 해 이익으로 잰 값인지 밝히지 않았습니다. 회사가 내놓은 2027 사업연도 주당순이익 전망의 맨 위인 5.35달러를 넣어도 현재가 48.69달러는 8.1배보다 비쌉니다. 매출 증가율도 회사의 2027 사업연도 전망은 27~35%인데 자료의 다음 사업연도 전망은 9.9%라, 서로 다른 해를 가리킬 수 있습니다. 더 먼 해의 이익으로 잰 값이라면 가격이 실제보다 싸 보입니다.",
+    "missed": "빚 부담을 다루지 않았습니다. 부채비율(자기 돈에 견준 빚의 비율)은 220%이고, 미국 10년물 금리는 5.06%입니다. 회사는 2027 사업연도에 자사주 30억 달러어치를 살 계획입니다. 서버 사업의 이익률이 예고보다 더 내려가면 빚을 갚을 여력과 자사주 매입이 함께 줄 수 있습니다. 빚의 만기와 이자 비용은 조사서에 없습니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "3월 초로 예상되는 실적에서 회사가 클라우드·AI 사업의 연간 영업이익률 전망 약 14%와 주당순이익 전망의 아래쪽 5.05달러를 지켜야 합니다. 8.1배가 어느 해 이익 기준인지도 먼저 확인해야 합니다."
+   }
+  }
+ },
+ "checks": {
+  "data": 6,
+  "page": 24,
+  "link": 12,
+  "nofind": 0,
+  "dropped": []
+ }
+}

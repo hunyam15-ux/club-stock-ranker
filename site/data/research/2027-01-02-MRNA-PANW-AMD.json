@@ -1,0 +1,1194 @@
+{
+ "id": "2027-01-02-MRNA-PANW-AMD",
+ "at": "2027-01-02 11:51 KST",
+ "ask": "",
+ "made_by": {
+  "models": [
+   "claude-opus-5-6"
+  ],
+  "searches": 18,
+  "separate_review": true
+ },
+ "kind": "stock",
+ "headline": "암 백신의 효과는 큰 시험에서 확인됐지만, 주가가 아직 나오지 않은 성공까지 상당히 반영해 신장암 중간 결과와 미국 허가를 확인할 때까지 기다리는 편이 낫다고 봅니다.",
+ "overlap": "세 종목 모두 앞으로의 큰 성장을 미리 반영한 주가라서, 투자자들이 위험을 피하기 시작하면 함께 떨어질 수 있습니다. 미국 10년물 국채 금리는 5.06%로 3개월 전보다는 내렸습니다. 반면 신용이 낮은 기업이 돈을 빌릴 때 더 내는 금리는 3개월 동안 0.44%포인트 올랐습니다. 이란 공습으로 유가와 금리가 오르면 부담이 커지며, 예상 이익의 237.9배인 팔로알토와 적자인 모더나가 특히 취약해 보입니다. AMD는 예상 이익의 26.4배로 낮지만 이익이 118% 는다는 전망에 기대고 있습니다. 세 종목 모두 달러 자산이라 원화가 오르면 환손실도 함께 납니다. 다만 모더나의 암 백신 결과와 AMD의 중국 수출 제한은 각 회사에 따로 걸린 위험입니다.",
+ "picks": [],
+ "dropped": [],
+ "data_at": "2027-01-02 11:06 KST",
+ "bench": {
+  "KR": {
+   "name": "코스피",
+   "date": "2026-12-30",
+   "value": 5177.8
+  },
+  "US": {
+   "name": "S&P500",
+   "date": "2026-12-31",
+   "value": 7265.61
+  }
+ },
+ "market": {
+  "kospi": {
+   "label": "코스피(2026-12-30)",
+   "text": "5,177.8, 1개월 -0.8%, 3개월 -25%, 1년 +26%, 120일 평균보다 -15%"
+  },
+  "spx": {
+   "label": "S&P500(2026-12-31)",
+   "text": "7,265.6, 1개월 -1.9%, 3개월 -5.2%, 1년 +5.3%, 120일 평균보다 -3.6%"
+  },
+  "hy_spread": {
+   "label": "미국 하이일드 스프레드(2026-12-30)",
+   "text": "3.56%, 3개월 동안 +0.44%p"
+  },
+  "us10y": {
+   "label": "미국 10년물 금리(2026-12-30)",
+   "text": "5.06%, 3개월 동안 -0.23%p"
+  },
+  "kr10y": {
+   "label": "한국 국고채 10년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.627%, 3개월 동안 -0.38%p"
+  },
+  "kr3y": {
+   "label": "한국 국고채 3년(한국은행 ECOS)(2026-12-28)",
+   "text": "3.47%"
+  },
+  "base_rate": {
+   "label": "한국은행 기준금리(한국은행 ECOS)(2026-09-13)",
+   "text": "3.0%"
+  },
+  "usdkrw": {
+   "label": "원/달러 환율",
+   "text": "1,335원"
+  }
+ },
+ "stocks": {
+  "MRNA": {
+   "code": "MRNA",
+   "name": "모더나",
+   "market": "US",
+   "sector": "헬스케어",
+   "price": 255.01,
+   "shares": 404620975.0009804,
+   "rank": 523,
+   "score": 41.1,
+   "price_text": "$255.01",
+   "exchange": "NASDAQ",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$255.01"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "1,032억 달러"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "11.9배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "-39.1%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "-143.2%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+29%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 19명)",
+     "text": "+12%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "-3.2%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "43%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$163.69, 현재가 대비 -36%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "+34%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+765%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 195%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "7개 항목 중 2개 통과"
+    },
+    "fy2022": {
+     "label": "2022 사업연도(2022-12-31 마감)",
+     "text": "매출 193억 달러, 영업이익 94억 달러, 순이익 84억 달러, 영업현금흐름 50억 달러, 설비투자 4.0억 달러"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-12-31 마감)",
+     "text": "매출 68억 달러, 영업이익 -42억 달러, 순이익 -47억 달러, 영업현금흐름 -31억 달러, 설비투자 7.1억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-12-31 마감)",
+     "text": "매출 32억 달러, 영업이익 -39억 달러, 순이익 -36억 달러, 영업현금흐름 -30억 달러, 설비투자 11억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-12-31 마감)",
+     "text": "매출 19억 달러, 영업이익 -31억 달러, 순이익 -28억 달러, 영업현금흐름 -19억 달러, 설비투자 1.9억 달러"
+    }
+   },
+   "dossier": {
+    "business": "유전 정보 물질인 mRNA로 백신과 치료제를 만드는 회사입니다. 지금은 코로나 백신 판매가 매출의 대부분이고, 머크와 함께 환자 맞춤형 암 백신을 개발하고 있습니다.",
+    "conclusion": "암 백신의 효과는 큰 시험에서 확인됐지만, 주가가 아직 나오지 않은 성공까지 상당히 반영해 신장암 중간 결과와 미국 허가를 확인할 때까지 기다리는 편이 낫다고 봅니다.",
+    "bull": [
+     {
+      "title": "암 백신이 마지막 단계 시험에서 효과를 보였습니다",
+      "text": "맞춤형 암 백신 인티스메란을 면역항암제 키트루다와 함께 쓰자, 키트루다만 쓸 때보다 흑색종(피부암의 한 종류)이 재발하거나 환자가 사망할 위험이 42% 줄었습니다. 미국 식품의약국(FDA)은 허가 신청을 우선 심사하기로 했고 2027년 6월 28일까지 결정할 예정입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.sec.gov/Archives/edgar/data/0001682852/000168285226000194/exhibit9912026q3pressrelea.htm",
+        "title": "Moderna Reports Third Quarter 2026 Financial Results and Provides Business Updates",
+        "age": "2026-11-06"
+       },
+       {
+        "url": "https://financefeeds.com/moderna-stock-falls-still-up-700-percent-2026/",
+        "title": "Moderna Falls 6% in a Day but Is Still Up About 700% in 2026",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "회사가 올해 매출 전망을 올렸습니다",
+      "text": "회사는 2026년 매출 증가율 전망을 최대 10%에서 15~25%로 올렸습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.webull.com/news/15910800008266752",
+        "title": "Benzinga: 모더나 애널리스트 데이 재무 전망 기사 (Webull 게재)",
+        "age": "2026-11-12"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "당분간 쓸 현금을 확보했습니다",
+      "text": "회사는 2026년 말 현금과 투자자산을 81억~83억 달러로 예상합니다. 2027년에 쓸 현금 비용 전망은 약 40억 달러입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.tikr.com/blog/moderna-soared-765-in-2026-its-ceo-thinks-it-will-work-in-more-cancers-than-melanoma-too-late-to-buy",
+        "title": "Moderna Soared 765% in 2026. Its CEO Thinks It Will \"Work in More Cancers Than Melanoma.\" Too Late to Buy?",
+        "age": "2027-01-01"
+       },
+       {
+        "url": "https://www.trefis.com/stock/mrna/articles/640777/you-missed-moderna-s-cheap-price-not-its-proof/2026-12-31",
+        "title": "You Missed Moderna's Cheap Price, Not Its Proof",
+        "age": "2026-12-31"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "최대 13억 달러의 특허 비용 부담이 줄었습니다",
+      "text": "2026년 12월 29일 미국 항소법원이 정부에 판 코로나 백신의 특허 분쟁에서 모더나 손을 들어 줬습니다. 최대 13억 달러를 더 낼 위험이 크게 줄었지만, 상대방이 다시 판단을 요청할 수 있어 완전히 끝난 것은 아닙니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.biopharminternational.com/view/federal-circuit-says-section-1498-covers-moderna-s-contract-covid-19-vaccine-doses-in-arbutus-lnp-case",
+        "title": "Federal Circuit Says Section 1498 Covers Moderna's Contract COVID-19 Vaccine Doses in Arbutus LNP Case",
+        "age": "2026-12-30"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "지금 매출에 비해 주가가 매우 비쌉니다",
+      "text": "주가는 최근 네 분기 매출의 약 41배로, S&P500 기업의 보통 수준인 약 3배와 차이가 큽니다. 증권사들은 매출이 2029년에야 2023년 수준으로 돌아갈 것으로 봅니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.trefis.com/stock/mrna/articles/640777/you-missed-moderna-s-cheap-price-not-its-proof/2026-12-31",
+        "title": "You Missed Moderna's Cheap Price, Not Its Proof",
+        "age": "2026-12-31"
+       },
+       {
+        "url": "https://www.tikr.com/blog/moderna-soared-765-in-2026-its-ceo-thinks-it-will-work-in-more-cancers-than-melanoma-too-late-to-buy",
+        "title": "Moderna Soared 765% in 2026. Its CEO Thinks It Will \"Work in More Cancers Than Melanoma.\" Too Late to Buy?",
+        "age": "2027-01-01"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "4분기에는 다시 매출이 줄고 적자가 날 전망입니다",
+      "text": "증권사 평균 전망은 4분기 매출 5억 1,723만 달러로 1년 전보다 23.71% 적고, 주당 2.39달러 손실입니다. 3분기 흑자는 백신이 많이 팔리는 가을철에 나온 것이라 계속된다고 보기 어렵습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finance.yahoo.com/markets/stocks/articles/moderna-mrna-suffers-larger-drop-215004018.html",
+        "title": "Moderna (MRNA) Suffers a Larger Drop Than the General Market: Key Insights",
+        "age": "2026-12-31"
+       },
+       {
+        "url": "https://www.trefis.com/stock/mrna/articles/640777/you-missed-moderna-s-cheap-price-not-its-proof/2026-12-31",
+        "title": "You Missed Moderna's Cheap Price, Not Its Proof",
+        "age": "2026-12-31"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "아직 코로나 백신 한 제품군에 기대고 있습니다",
+      "text": "코로나 백신은 2025년 매출의 약 94%였습니다. 새 수입원으로 준비하던 노로바이러스(식중독을 일으키는 바이러스) 백신은 마지막 단계 시험의 중간 분석에서 조기 성공 기준을 넘지 못했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.trefis.com/stock/mrna/articles/640777/you-missed-moderna-s-cheap-price-not-its-proof/2026-12-31",
+        "title": "You Missed Moderna's Cheap Price, Not Its Proof",
+        "age": "2026-12-31"
+       },
+       {
+        "url": "https://www.sec.gov/Archives/edgar/data/0001682852/000168285226000194/exhibit9912026q3pressrelea.htm",
+        "title": "Moderna Reports Third Quarter 2026 Financial Results and Provides Business Updates",
+        "age": "2026-11-06"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "암 백신 소식 하나에 주가가 크게 흔들립니다",
+      "text": "2026년 10월 22일 흑색종 시험의 자세한 결과가 미리 알려지자 주가가 하루에 17.57% 떨어졌습니다. 12월 28일에도 6.39% 내렸습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://financefeeds.com/moderna-stock-falls-still-up-700-percent-2026/",
+        "title": "Moderna Falls 6% in a Day but Is Still Up About 700% in 2026",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "현재가 255.01달러는 흑색종 허가뿐 아니라 다른 암에서의 성공도 상당 부분 반영한 가격으로 보입니다. 뱅크오브아메리카는 암 백신의 한 해 최대 매출을 540억 달러로 보지만, 이익은 머크와 절반씩 나누고 더 낮게 보는 전망도 있습니다. 법원 판결 뒤에도 이 증권사의 목표가는 254달러, UBS는 225달러였습니다.",
+     "data": [
+      "price"
+     ],
+     "web": [
+      {
+       "url": "https://www.fool.com/investing/2026/12/31/boom-or-bubble-moderna-stock-has-soared-747-in-2026-here-s-what-its-valuation-says-now/",
+       "title": "Boom or Bubble? Moderna Stock Has Soared 747% in 2026. Here's What Its Valuation Says Now.",
+       "age": "2026-12-31"
+      },
+      {
+       "url": "https://finance.yahoo.com/healthcare/articles/moderna-stock-mrna-why-bofa-201914240.html",
+       "title": "Moderna Stock (MRNA): Here's Why BofA and UBS Remain Cautious",
+       "age": "2026-12-30"
+      },
+      {
+       "url": "https://www.tikr.com/blog/moderna-soared-765-in-2026-its-ceo-thinks-it-will-work-in-more-cancers-than-melanoma-too-late-to-buy",
+       "title": "Moderna Soared 765% in 2026. Its CEO Thinks It Will \"Work in More Cancers Than Melanoma.\" Too Late to Buy?",
+       "age": "2027-01-01"
+      }
+     ],
+     "check": "page"
+    },
+    "catalysts": [
+     {
+      "when": "2027-02-25 전후 (회사 확정 발표는 확인 못 함)",
+      "what": "4분기 실적 발표입니다. 회사는 이때 2027년 전망을 정식으로 내놓을 예정입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://financefeeds.com/moderna-stock-falls-still-up-700-percent-2026/",
+        "title": "Moderna Falls 6% in a Day but Is Still Up About 700% in 2026",
+        "age": "2026-12-29"
+       },
+       {
+        "url": "https://www.webull.com/news/15910800008266752",
+        "title": "Benzinga: 모더나 애널리스트 데이 재무 전망 기사 (Webull 게재)",
+        "age": "2026-11-12"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 1분기 또는 2분기 (UBS 예상)",
+      "what": "암 백신의 신장암 시험 중간 결과입니다. 흑색종 말고 다른 암에도 듣는지 보여 줄 자료입니다. 2027년 말이나 2028년 초로 보는 기사도 있어 늦어질 수 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finance.yahoo.com/healthcare/articles/moderna-stock-mrna-why-bofa-201914240.html",
+        "title": "Moderna Stock (MRNA): Here's Why BofA and UBS Remain Cautious",
+        "age": "2026-12-30"
+       },
+       {
+        "url": "https://www.fool.com/investing/2026/12/31/boom-or-bubble-moderna-stock-has-soared-747-in-2026-here-s-what-its-valuation-says-now/",
+        "title": "Boom or Bubble? Moderna Stock Has Soared 747% in 2026. Here's What Its Valuation Says Now.",
+        "age": "2026-12-31"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027-06-28까지",
+      "what": "FDA가 암 백신을 흑색종 수술 환자에게 쓰도록 허가할지 결정합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://financefeeds.com/moderna-stock-falls-still-up-700-percent-2026/",
+        "title": "Moderna Falls 6% in a Day but Is Still Up About 700% in 2026",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "breakers": [
+     "신장암 중간 결과에서 재발 위험이 통계적으로 뚜렷하게 줄면 기다리자는 의견을 다시 봅니다. 기준을 넘지 못하면 피하는 쪽으로 바꿉니다.",
+     "FDA가 2027년 6월 28일까지 흑색종 허가를 내주지 않거나 추가 자료를 요구하면 피하는 쪽으로 바꿉니다.",
+     "4분기 실적 발표에서 2026년 매출 증가율이 15%보다 낮거나 연말 현금과 투자자산이 81억 달러보다 적으면 더 나쁘게 봅니다."
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "서둘러 살 가격은 아니라고 봅니다. 암 백신의 흑색종 효과는 확인됐지만 주가는 최근 네 분기 매출의 약 41배이고, 다른 암에서의 성공까지 기대하는 가격입니다. 신장암 중간 결과나 FDA 결정을 보고 판단하는 편이 낫습니다. 다만 결과가 좋으면 기다리는 동안 주가가 먼저 오를 수 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.trefis.com/stock/mrna/articles/640777/you-missed-moderna-s-cheap-price-not-its-proof/2026-12-31",
+        "title": "You Missed Moderna's Cheap Price, Not Its Proof",
+        "age": "2026-12-31"
+       },
+       {
+        "url": "https://www.fool.com/investing/2026/12/31/boom-or-bubble-moderna-stock-has-soared-747-in-2026-here-s-what-its-valuation-says-now/",
+        "title": "Boom or Bubble? Moderna Stock Has Soared 747% in 2026. Here's What Its Valuation Says Now.",
+        "age": "2026-12-31"
+       },
+       {
+        "url": "https://www.tikr.com/blog/moderna-soared-765-in-2026-its-ceo-thinks-it-will-work-in-more-cancers-than-melanoma-too-late-to-buy",
+        "title": "Moderna Soared 765% in 2026. Its CEO Thinks It Will \"Work in More Cancers Than Melanoma.\" Too Late to Buy?",
+        "age": "2027-01-01"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "가장 큰 일은 암 백신의 신장암 중간 결과와 2027년 6월 28일까지 나올 FDA의 흑색종 허가 결정입니다. 신장암 결과는 UBS가 2027년 1분기나 2분기로 예상하지만 날짜가 정해진 것은 아닙니다. 2월 말쯤 나올 4분기 실적과 2027년 전망도 봐야 합니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finance.yahoo.com/healthcare/articles/moderna-stock-mrna-why-bofa-201914240.html",
+        "title": "Moderna Stock (MRNA): Here's Why BofA and UBS Remain Cautious",
+        "age": "2026-12-30"
+       },
+       {
+        "url": "https://financefeeds.com/moderna-stock-falls-still-up-700-percent-2026/",
+        "title": "Moderna Falls 6% in a Day but Is Still Up About 700% in 2026",
+        "age": "2026-12-29"
+       },
+       {
+        "url": "https://www.webull.com/news/15910800008266752",
+        "title": "Benzinga: 모더나 애널리스트 데이 재무 전망 기사 (Webull 게재)",
+        "age": "2026-11-12"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "unknown": [
+     "신장암 중간 결과가 나올 정확한 날짜를 찾지 못했습니다. 기사마다 시점이 다릅니다.",
+     "암 백신의 가격과 출시 첫해에 만들 수 있는 양을 확인하지 못했습니다.",
+     "경영진이 최근 주식을 얼마나 팔았는지 공시 원문으로 확인하지 못했습니다.",
+     "새해 첫날 전해진 미국과 이스라엘의 이란 공습이 모더나 사업에 직접 영향을 준다는 자료는 찾지 못했습니다. 공습 뒤 미국 증시가 아직 열리지 않아 주가 반응도 알 수 없습니다."
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "MRNA",
+    "hole": "암 백신의 효과가 '확인됐다'는 주장이 가장 약합니다. 조사서는 재발·사망 위험이 42% 줄었다고 적었습니다. 그런데 10월 22일 같은 흑색종(피부암의 한 종류) 시험의 자세한 결과가 알려지자 주가가 하루에 17.57% 떨어졌다고도 적었습니다. 자세한 결과의 어떤 점이 시장을 실망시켰는지는 설명하지 않았습니다. 가장 중요한 찬성 근거에 대한 의문을 풀지 않고 넘어간 셈입니다.",
+    "missed": "회사가 새 주식을 찍어 돈을 마련할 위험을 다루지 않았습니다. 영업으로 들어오고 나간 현금은 2023년 -31억 달러, 2024년 -30억 달러, 2025년 -19억 달러로 3년 내리 마이너스였습니다. 주가가 1년 새 765% 올라 회사로서는 주식을 팔아 돈을 마련하기 쉬워졌고, 그러면 기존 주주의 몫이 줄어듭니다. 실제 발행 계획이 있는지는 받은 자료로 알 수 없습니다.",
+    "reliability": 3,
+    "stance": "oppose",
+    "condition": "현재가 255.01달러가 증권사 평균 목표가 163.69달러보다 훨씬 높고 영업적자도 이어지고 있어, 지금 가격에는 반대합니다. 조사서는 이 평균을 빼고 현재가에 가까운 254달러와 225달러 목표가만 소개해, 가격 부담이 실제보다 작아 보입니다."
+   }
+  },
+  "PANW": {
+   "code": "PANW",
+   "name": "팔로 알토 네트웍스",
+   "market": "US",
+   "sector": "소프트웨어·인터넷",
+   "price": 514.17,
+   "shares": 821000000.0000001,
+   "rank": 650,
+   "score": 36.6,
+   "price_text": "$514.17",
+   "exchange": "NASDAQ",
+   "why_study": "",
+   "conflict": false,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$514.17"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "4,221억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "237.9배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "927.8배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "15.4배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "2.0%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "7.0%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+39%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "-68%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 54명)",
+     "text": "+15%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "-50%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "-2.2%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "0.8%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "76%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$430.56, 현재가 대비 -16%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "+28%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+179%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 56%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 4개 통과"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-07-31 마감)",
+     "text": "매출 69억 달러, 영업이익 3.9억 달러, 순이익 4.4억 달러, 영업현금흐름 28억 달러, 설비투자 1.5억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-07-31 마감)",
+     "text": "매출 80억 달러, 영업이익 6.8억 달러, 순이익 26억 달러, 영업현금흐름 33억 달러, 설비투자 1.6억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-07-31 마감)",
+     "text": "매출 92억 달러, 영업이익 12억 달러, 순이익 11억 달러, 영업현금흐름 37억 달러, 설비투자 2.5억 달러"
+    },
+    "fy2026": {
+     "label": "2026 사업연도(2026-07-31 마감)",
+     "text": "매출 115억 달러, 영업이익 7.0억 달러, 순이익 3.1억 달러, 영업현금흐름 46억 달러, 설비투자 4.4억 달러"
+    }
+   },
+   "dossier": {
+    "business": "기업과 정부의 컴퓨터망, 클라우드, 직원 계정을 해킹에서 지키는 보안 제품을 팝니다. 방화벽 장비도 팔지만, 매출의 대부분은 구독료와 기술 지원비에서 나옵니다.",
+    "conclusion": "수요와 전망은 분명히 좋아졌지만 주가가 증권사 평균 목표가를 넘을 만큼 먼저 올랐고 본업 이익은 오히려 줄어, 2월 실적을 보고 판단하는 편이 낫습니다.",
+    "bull": [
+     {
+      "title": "회사가 올해 전망을 크게 올렸습니다",
+      "text": "2026년 11월 18일 실적 발표에서 올해(2027년 7월에 끝나는 사업연도) 매출을 145.2억~145.7억 달러로 내다봤습니다. 1년 전보다 26~27% 많은 규모이고, 경영진은 전망을 크게 올린 것이라고 설명했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-reports-fiscal-first-quarter-2027-financial-results",
+        "title": "Palo Alto Networks Reports Fiscal First Quarter 2027 Financial Results",
+        "age": "2026-11-18"
+       },
+       {
+        "url": "https://www.tradingkey.com/news/transcripts/262311927",
+        "title": "Palo Alto Networks Q1 FY2027 Earnings Call Transcript (TradingKey)",
+        "age": "2026-11-18"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "핵심 제품은 인수 효과를 빼고도 두 자릿수로 큽니다",
+      "text": "네트워크 보안 매출은 20% 늘었습니다. 인수한 회사를 1년 전에도 갖고 있었다고 치고 비교해도 보안 관제 제품군(코어텍스)은 40%, 계정 보안은 23% 늘었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.tradingkey.com/news/transcripts/262311927",
+        "title": "Palo Alto Networks Q1 FY2027 Earnings Call Transcript (TradingKey)",
+        "age": "2026-11-18"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "이미 계약해 둔 일감이 쌓여 있습니다",
+      "text": "계약은 했지만 아직 매출로 잡지 않은 금액이 210억 달러로 1년 전보다 35% 늘었습니다. 최신 보안 제품의 연간 구독 규모도 97.3억 달러로 66% 커졌는데, 여기에는 인수한 회사 몫이 섞여 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-reports-fiscal-first-quarter-2027-financial-results",
+        "title": "Palo Alto Networks Reports Fiscal First Quarter 2027 Financial Results",
+        "age": "2026-11-18"
+       },
+       {
+        "url": "https://www.tradingkey.com/news/transcripts/262311927",
+        "title": "Palo Alto Networks Q1 FY2027 Earnings Call Transcript (TradingKey)",
+        "age": "2026-11-18"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "장부 이익보다 현금이 훨씬 많이 들어옵니다",
+      "text": "지난 사업연도 순이익은 3.1억 달러였지만 영업으로 번 현금은 46억 달러였습니다. 회사는 올해 매출의 38%가 잉여현금(투자하고 남는 현금, 회사 조정 기준)으로 남을 것으로 봅니다.",
+      "data": [
+       "fy2026"
+      ],
+      "web": [
+       {
+        "url": "https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-reports-fiscal-first-quarter-2027-financial-results",
+        "title": "Palo Alto Networks Reports Fiscal First Quarter 2027 Financial Results",
+        "age": "2026-11-18"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "bear": [
+     {
+      "title": "주가가 실적보다 훨씬 앞서갔습니다",
+      "text": "주가는 11월 17일 저점부터 12월 30일까지 69.1% 올랐고, 같은 기간 S&P500은 0.1% 내렸습니다. 12월 3일에는 회사 소식 없이 하루에 14.2% 뛰었습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.trefis.com/data/companies/PANW?from=FTNT-2026-05-07",
+        "title": "Palo Alto Networks (PANW) - Trefis",
+        "age": null
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "순이익은 세금 효과 덕분이었습니다",
+      "text": "최근 분기 영업이익은 9,600만 달러로, 1년 전 3억 900만 달러에서 크게 줄었습니다. 순이익이 4억 8,200만 달러로 늘어 보인 것은 세금에서 큰 이익이 한 번 잡혔기 때문입니다.",
+      "data": [
+       "op_q"
+      ],
+      "web": [
+       {
+        "url": "https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-reports-fiscal-first-quarter-2027-financial-results",
+        "title": "Palo Alto Networks Reports Fiscal First Quarter 2027 Financial Results",
+        "age": "2026-11-18"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "주식을 많이 찍어 기존 주주 몫이 줄어듭니다",
+      "text": "인수 대금을 주식으로 치르면서 1년 사이 평균 주식 수가 크게 늘었습니다. 45억 달러짜리 어플라이드 컴퓨트 인수도 전액 주식으로 치르고, 최근 분기에는 자사주를 사들이지 않았습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-reports-fiscal-first-quarter-2027-financial-results",
+        "title": "Palo Alto Networks Reports Fiscal First Quarter 2027 Financial Results",
+        "age": "2026-11-18"
+       },
+       {
+        "url": "https://www.tradingkey.com/news/transcripts/262311927",
+        "title": "Palo Alto Networks Q1 FY2027 Earnings Call Transcript (TradingKey)",
+        "age": "2026-11-18"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "성장 속도는 느려지고 마진은 눌립니다",
+      "text": "최근 분기 39%였던 매출 증가율을 회사는 올해 전체로는 26~27%로 봅니다. 매출에서 원가를 뺀 비율도 75.2%로 1년 전보다 1.7%포인트 낮아졌고, 회사는 장비 부품값이 비싸졌다고 밝혔습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-reports-fiscal-first-quarter-2027-financial-results",
+        "title": "Palo Alto Networks Reports Fiscal First Quarter 2027 Financial Results",
+        "age": "2026-11-18"
+       },
+       {
+        "url": "https://www.tradingkey.com/news/transcripts/262311927",
+        "title": "Palo Alto Networks Q1 FY2027 Earnings Call Transcript (TradingKey)",
+        "age": "2026-11-18"
+       },
+       {
+        "url": "https://journalarta.com/en/2026/12/29/palo-alto-networks-stock-pauses-near-500-after-39-2-revenue-jump-tests-steep-2027-valuation/",
+        "title": "Palo Alto Networks Stock Pauses Near $500 After 39.2% Revenue Jump Tests Steep 2027 Valuation",
+        "age": "2026-12-29"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "주가 514.17달러는 다음 사업연도 예상 이익의 237.9배입니다. 증권사들은 회계 기준 주당순이익이 다음 사업연도에 50% 줄 것으로 봅니다. 직원 주식 보상 같은 비용을 뺀 회사 조정 이익으로 따져도, 주가가 500.11달러일 때 이미 올해 예상치의 약 117배였습니다. 전망 상향과 AI 보안 수요는 상당 부분 가격에 들어 있어서, 전망을 맞추는 정도로는 더 오를 근거가 약합니다.",
+     "data": [
+      "price",
+      "fper",
+      "eps_next"
+     ],
+     "web": [
+      {
+       "url": "https://journalarta.com/en/2026/12/29/palo-alto-networks-stock-pauses-near-500-after-39-2-revenue-jump-tests-steep-2027-valuation/",
+       "title": "Palo Alto Networks Stock Pauses Near $500 After 39.2% Revenue Jump Tests Steep 2027 Valuation",
+       "age": "2026-12-29"
+      }
+     ],
+     "check": "page"
+    },
+    "catalysts": [
+     {
+      "when": "2027-01-03~04",
+      "what": "1월 1일 미국·이스라엘의 이란 공습 재개 뒤 처음으로 시장이 열립니다. 원유는 미국 동부시간 1월 3일 오후 6시에 거래를 다시 시작하고, 주식시장 반응은 그 뒤에 확인됩니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://finance.yahoo.com/economy/article/us-and-israel-launch-major-new-round-of-strikes-on-iran-raising-prospect-of-renewed-market-disruption-234021853.html",
+        "title": "US and Israel launch major new round of strikes on Iran, raising prospect of renewed market disruption",
+        "age": "2027-01-02"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027-02-16 (외부 사이트 예상일, 회사 발표는 확인 못 함)",
+      "what": "2분기 실적 발표입니다. 회사 전망은 매출 35.3억~35.5억 달러, 최신 보안 제품 연간 구독 규모 102.0억~102.2억 달러입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.trefis.com/data/companies/PANW?from=FTNT-2026-05-07",
+        "title": "Palo Alto Networks (PANW) - Trefis",
+        "age": null
+       },
+       {
+        "url": "https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-reports-fiscal-first-quarter-2027-financial-results",
+        "title": "Palo Alto Networks Reports Fiscal First Quarter 2027 Financial Results",
+        "age": "2026-11-18"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "when": "2027년 2~4월 (회사의 3분기)",
+      "what": "AI 회사 어플라이드 컴퓨트 인수를 마칠 예정입니다. 45억 달러를 전액 주식으로 치러 주식 수가 늘어납니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.tradingkey.com/news/transcripts/262311927",
+        "title": "Palo Alto Networks Q1 FY2027 Earnings Call Transcript (TradingKey)",
+        "age": "2026-11-18"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "breakers": [
+     "긍정으로 바꿀 일: 2월 실적에서 최신 보안 제품 연간 구독 규모가 102.2억 달러를 넘고, 올해 매출 전망의 위쪽 끝이 145.7억 달러보다 높아지면 기다리자는 의견을 다시 봅니다.",
+     "부정으로 바꿀 일: 2월 실적에서 분기 매출이 35.3억 달러에 못 미치거나, 올해 매출 전망의 아래쪽 끝이 145.2억 달러보다 낮아지면 피하는 쪽으로 바꿉니다.",
+     "부정으로 바꿀 일: 2월에 발표할 분기 영업이익(회계 기준)이 9,600만 달러보다 더 줄면 인수 효과가 이익으로 이어지지 않는 것으로 봅니다."
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "조사만 놓고 보면 지금은 기다리는 쪽입니다. 사업은 좋지만 주가가 3개월 동안 28%, 1년 동안 179% 올라 증권사 평균 목표가 430.56달러를 넘어섰습니다. 11월 30일과 12월 1일에는 이사 한 명이 약 3,820만 달러어치를 팔아 직접 가진 주식을 약 30% 줄였는데, 판 이유는 공시에 없습니다.",
+      "data": [
+       "price",
+       "ret_3m",
+       "ret_12m",
+       "target"
+      ],
+      "web": [
+       {
+        "url": "https://247wallst.com/investing/2026/12/03/a-palo-alto-networks-director-just-sold-30-of-his-direct-stake/",
+        "title": "A Palo Alto Networks Director Just Sold 30% of His Direct Stake",
+        "age": "2026-12-03"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "가장 큰 일은 2월로 예상되는 2분기 실적과 올해 전망의 재조정입니다. 가까이는 1월 1일 재개된 이란 공습이 변수입니다. 2026년 3월 초 이란 전쟁 초기에는 사이버 보안 ETF(여러 종목을 묶은 상품)가 이틀 동안 6% 가까이 올랐지만, 이번에도 그럴지는 아직 알 수 없습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://journalarta.com/en/2026/12/19/palo-alto-networks-jumps-7-41-after-wells-fargo-raises-its-outlook/",
+        "title": "Palo Alto Networks jumps 7.41% after Wells Fargo raises its outlook",
+        "age": "2026-12-18"
+       },
+       {
+        "url": "https://finance.yahoo.com/economy/article/us-and-israel-launch-major-new-round-of-strikes-on-iran-raising-prospect-of-renewed-market-disruption-234021853.html",
+        "title": "US and Israel launch major new round of strikes on Iran, raising prospect of renewed market disruption",
+        "age": "2027-01-02"
+       },
+       {
+        "url": "https://www.trefis.com/stock/panw/articles/592552/the-iran-war-trade-investors-are-missing/2026-03-06",
+        "title": "The Iran War Trade Investors Are Missing",
+        "age": "2026-03-06"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "unknown": [
+     "인수한 회사들을 모두 뺀 회사 전체의 매출 증가율은 읽은 자료에서 찾지 못했습니다.",
+     "2분기 실적 발표일을 회사가 공식으로 알렸는지 확인하지 못했습니다.",
+     "이란 공습 재개 뒤 이 종목의 주가 반응은 시장이 쉬는 중이라 아직 없습니다. 이 회사 고객을 겨냥한 새 사이버 공격이 늘었는지도 확인하지 못했습니다.",
+     "경쟁사에 고객을 빼앗기고 있는지 보여 주는 최근 점유율 자료는 찾지 못했습니다."
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "PANW",
+    "hole": "'핵심 제품은 인수 효과를 빼고도 두 자릿수로 큽니다'라는 주장이 가장 약합니다. 인수 효과를 뺐다고 분명히 적은 숫자는 보안 관제 40%와 계정 보안 23%뿐입니다. 네트워크 보안 20%는 같은 기준인지 적혀 있지 않습니다. 조사서도 회사 전체에서 인수 효과를 뺀 증가율은 찾지 못했다고 인정했습니다. 그래서 최근 분기 매출 증가율 39% 가운데 얼마가 원래 사업의 성장인지 알 수 없습니다.",
+    "missed": "인수한 회사의 기존 고객이 계약을 갱신하지 않고 떠날 위험을 다루지 않았습니다. 최신 보안 제품의 연간 구독 규모 97.3억 달러에는 인수한 회사 몫이 섞여 있습니다. 그런데 이 고객들이 얼마나 남아 있는지 보여 주는 숫자가 조사서에 없습니다. 고객이 떠나면 주식을 찍어 치른 인수의 효과가 줄어듭니다.",
+    "reliability": 4,
+    "stance": "conditional",
+    "condition": "2월로 예상되는 실적에서 연간 구독 규모가 102.2억 달러를 넘고, 분기 영업이익이 직전 분기 9,600만 달러보다 늘고, 회사가 인수 효과를 뺀 전체 매출 증가율을 밝혀야 합니다. 현재가 514.17달러가 증권사 평균 목표가 430.56달러보다 높아, 매출 전망을 맞추는 것만으로는 부족합니다."
+   }
+  },
+  "AMD": {
+   "code": "AMD",
+   "name": "AMD(어드밴스드 마이크로 디바이시스)",
+   "market": "US",
+   "sector": "반도체·하드웨어",
+   "price": 466.37,
+   "shares": 1640087251.0002787,
+   "rank": 29,
+   "score": 66.5,
+   "price_text": "$466.37",
+   "exchange": "NASDAQ",
+   "why_study": "",
+   "conflict": true,
+   "facts": {
+    "price": {
+     "label": "현재가(2026-12-31)",
+     "text": "$466.37"
+    },
+    "mcap": {
+     "label": "시가총액",
+     "text": "7,649억 달러"
+    },
+    "fper": {
+     "label": "다음 사업연도 예상 이익 기준 PER",
+     "text": "26.4배"
+    },
+    "per": {
+     "label": "최근 실적 기준 PER",
+     "text": "100.4배"
+    },
+    "pbr": {
+     "label": "PBR",
+     "text": "12.1배"
+    },
+    "roe": {
+     "label": "ROE",
+     "text": "11.3%"
+    },
+    "margin": {
+     "label": "영업이익률",
+     "text": "10.9%"
+    },
+    "sales_q": {
+     "label": "최근 분기 매출 1년 전 대비",
+     "text": "+45%"
+    },
+    "op_q": {
+     "label": "최근 분기 이익 1년 전 대비",
+     "text": "+123%"
+    },
+    "sales_next": {
+     "label": "다음 사업연도 매출 증가율 전망(애널리스트 49명)",
+     "text": "+84%"
+    },
+    "eps_next": {
+     "label": "다음 사업연도 주당순이익 증가율 전망",
+     "text": "+118%"
+    },
+    "rev": {
+     "label": "다음 사업연도 이익 추정치 3개월 변화",
+     "text": "+13.4%"
+    },
+    "fcf": {
+     "label": "잉여현금흐름 수익률(시총 대비)",
+     "text": "0.4%"
+    },
+    "debt": {
+     "label": "부채비율",
+     "text": "22%"
+    },
+    "target": {
+     "label": "증권사 평균 목표가(2026-12-24)",
+     "text": "$625.09, 현재가 대비 +34%"
+    },
+    "ret_3m": {
+     "label": "주가 3개월",
+     "text": "-26%"
+    },
+    "ret_12m": {
+     "label": "주가 12개월",
+     "text": "+118%"
+    },
+    "vol": {
+     "label": "1년 변동성",
+     "text": "연 78%"
+    },
+    "fscore": {
+     "label": "재무 개선 점수(F-스코어)",
+     "text": "8개 항목 중 8개 통과"
+    },
+    "fy2022": {
+     "label": "2022 사업연도(2022-12-31 마감)",
+     "text": "매출 236억 달러, 영업이익 13억 달러, 순이익 13억 달러, 영업현금흐름 36억 달러, 설비투자 4.5억 달러"
+    },
+    "fy2023": {
+     "label": "2023 사업연도(2023-12-30 마감)",
+     "text": "매출 227억 달러, 영업이익 4.0억 달러, 순이익 8.5억 달러, 영업현금흐름 17억 달러, 설비투자 5.5억 달러"
+    },
+    "fy2024": {
+     "label": "2024 사업연도(2024-12-28 마감)",
+     "text": "매출 258억 달러, 영업이익 19억 달러, 순이익 16억 달러, 영업현금흐름 30억 달러, 설비투자 6.4억 달러"
+    },
+    "fy2025": {
+     "label": "2025 사업연도(2025-12-27 마감)",
+     "text": "매출 346억 달러, 영업이익 37억 달러, 순이익 43억 달러, 영업현금흐름 77억 달러, 설비투자 9.7억 달러"
+    }
+   },
+   "dossier": {
+    "business": "서버와 PC에 들어가는 중앙처리장치(CPU), 그리고 인공지능(AI) 계산에 쓰는 가속기 칩을 설계해 팝니다. 게임기용 칩과 산업·통신 장비용 칩도 팔지만, 지금 매출의 중심은 데이터센터입니다.",
+    "conclusion": "데이터센터 사업은 빠르게 크고 있지만, 새 대중국 수출 제한법과 이란 공습이 아직 주가에 다 반영되지 않았을 수 있어 2월 실적에서 현금흐름과 AI 장비 출하를 확인하고 판단하는 편이 낫습니다.",
+    "bull": [
+     {
+      "title": "데이터센터 매출이 거의 두 배가 됐습니다",
+      "text": "2026년 3분기 데이터센터 매출은 85억 달러로 1년 전보다 97% 늘었고, 회사 전체 매출의 63.9%를 차지했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.jonpeddie.com/news/amd-reports-third-quarter-revenue-of-13-4-billion-up-45-y-y/",
+        "title": "AMD reports third-quarter revenue of $13.4 billion, up 45% Y/Y",
+        "age": "2026-11-04"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "회사는 4분기에 더 빨리 큰다고 내다봅니다",
+      "text": "4분기 매출 전망은 약 170억 달러(위아래 3%)이고, 가운데 값이면 1년 전보다 66% 늘어납니다. 3분기 증가율 45%보다 높습니다.",
+      "data": [
+       "sales_q"
+      ],
+      "web": [
+       {
+        "url": "https://www.jonpeddie.com/news/amd-reports-third-quarter-revenue-of-13-4-billion-up-45-y-y/",
+        "title": "AMD reports third-quarter revenue of $13.4 billion, up 45% Y/Y",
+        "age": "2026-11-04"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "AI 서버 묶음 제품이 실제로 돌아가기 시작했습니다",
+      "text": "AI 칩과 CPU를 한 선반에 묶은 '헬리오스'의 첫 제품을 앤트로픽, 메타, 마이크로소프트, 오픈AI, 오라클이 쓰고 있습니다. 리사 수 최고경영자는 수요가 공급보다 많다고 말했습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.jonpeddie.com/news/amd-reports-third-quarter-revenue-of-13-4-billion-up-45-y-y/",
+        "title": "AMD reports third-quarter revenue of $13.4 billion, up 45% Y/Y",
+        "age": "2026-11-04"
+       },
+       {
+        "url": "https://www.constellationr.com/insights/news/amd-q3-shines-data-center-revenue-nearly-doubles",
+        "title": "AMD Q3 shines as data center revenue nearly doubles",
+        "age": "2026-11-03"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "서버용 CPU도 함께 크고 있습니다",
+      "text": "회사는 2027년 서버 매출이 1년 전의 약 두 배가 될 것으로 봅니다. AI 가속기 하나에만 기대는 성장이 아니라는 뜻입니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://xenospectrum.com/en/amd-q3-2026-data-center/",
+        "title": "AMD Data Center Revenue Nearly Doubles to 64% of Total Sales as Helios AI Racks Ramp Up",
+        "age": "2026-11-04"
+       },
+       {
+        "url": "https://www.constellationr.com/insights/news/amd-q3-shines-data-center-revenue-nearly-doubles",
+        "title": "AMD Q3 shines as data center revenue nearly doubles",
+        "age": "2026-11-03"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "bear": [
+     {
+      "title": "이익은 늘었는데 손에 남는 현금은 줄었습니다",
+      "text": "3분기 잉여현금흐름(영업으로 번 돈에서 설비투자를 뺀 돈)은 5억 5,400만 달러로, 앞 분기 15억 5,800만 달러에서 크게 줄었습니다. 재고가 한 분기에 약 30억 달러 늘어 약 115억 달러가 됐기 때문에, 출하가 늦어지면 부담이 됩니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://xenospectrum.com/en/amd-q3-2026-data-center/",
+        "title": "AMD Data Center Revenue Nearly Doubles to 64% of Total Sales as Helios AI Racks Ramp Up",
+        "age": "2026-11-04"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "중국에 AI 칩을 팔 길이 더 좁아졌습니다",
+      "text": "미국 의회는 최첨단 AI 칩의 중국 판매를 최소 18개월 막는 법안을 12월 21일 통과시켰고, 1월 1일 대통령 서명 없이 법이 됐다고 보도됐습니다. AMD 주가는 12월 22일 하루에 5.8% 내렸습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.foxnews.com/politics/congress-targets-chinas-ai-ambitions-sweeping-bipartisan-chip-crackdown-headed-trump.amp",
+        "title": "Congress targets China's AI ambitions with sweeping bipartisan chip crackdown headed to Trump",
+        "age": "2026-12-21"
+       },
+       {
+        "url": "https://thecompanychronicle.com/story/the-nightcap-january-1-2027",
+        "title": "The Nightcap: Iran strikes hit a market that cannot trade until Sunday, with S&P futures 7.1% off peak",
+        "age": "2027-01-01"
+       },
+       {
+        "url": "https://www.trefis.com/stock/amd/articles/638089/why-is-amd-stock-falling/2026-12-23",
+        "title": "Why Is AMD Stock Falling?",
+        "age": "2026-12-23"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "title": "큰 고객 오픈AI에 주식을 싸게 넘길 수 있습니다",
+      "text": "오픈AI는 조건을 채우면 AMD 전체 주식의 10분의 1 가까이를 주당 1센트에 살 수 있습니다. 그만큼 기존 주주의 몫이 줄 수 있고, 오픈AI가 주문을 줄이면 타격도 큽니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://openai.com/index/openai-amd-strategic-partnership",
+        "title": "AMD and OpenAI announce strategic partnership to deploy 6 gigawatts of AMD GPUs",
+        "age": "2025-10-06"
+       },
+       {
+        "url": "https://www.tomshardware.com/pc-components/gpus/openai-signs-6gw-amd-gpu-deal",
+        "title": "OpenAI signs AMD deal for 6GW of AI GPUs with a massive equity kicker",
+        "age": "2025-10-07"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "title": "PC와 게임 쪽은 뒷걸음질입니다",
+      "text": "3분기 게임 매출은 1년 전보다 40% 줄었습니다. 4분기에는 PC와 게임을 합친 매출이 20% 넘게 줄 것으로 회사는 봅니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.jonpeddie.com/news/amd-reports-third-quarter-revenue-of-13-4-billion-up-45-y-y/",
+        "title": "AMD reports third-quarter revenue of $13.4 billion, up 45% Y/Y",
+        "age": "2026-11-04"
+       },
+       {
+        "url": "https://xenospectrum.com/en/amd-q3-2026-data-center/",
+        "title": "AMD Data Center Revenue Nearly Doubles to 64% of Total Sales as Helios AI Racks Ramp Up",
+        "age": "2026-11-04"
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "valuation": {
+     "text": "주가는 최근 실적으로 보면 이익의 100.4배, 다음 사업연도 예상 이익으로 보면 26.4배입니다. 낮아 보이는 26.4배는 다음 사업연도 주당순이익이 118% 늘어난다는 전망이 맞을 때의 값입니다. 석 달 동안 26% 내렸어도 빠른 성장은 이미 가격에 들어 있고, 시가총액 대비 잉여현금흐름은 0.4%뿐입니다.",
+     "data": [
+      "per",
+      "fper",
+      "eps_next",
+      "ret_3m",
+      "fcf"
+     ],
+     "web": [],
+     "check": "data"
+    },
+    "catalysts": [
+     {
+      "when": "2027-01-04",
+      "what": "1월 1일 저녁(현지시간) 미국과 이스라엘이 이란을 공습한 뒤 미국 주식시장이 처음 열립니다. 공습 전인 12월 31일에도 나스닥100 선물은 1.17% 내렸고 브렌트유는 90.33달러였습니다. 유가와 금리가 더 오르면 AMD처럼 비싼 성장주가 먼저 흔들릴 수 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://thecompanychronicle.com/story/the-nightcap-january-1-2027",
+        "title": "The Nightcap: Iran strikes hit a market that cannot trade until Sunday, with S&P futures 7.1% off peak",
+        "age": "2027-01-01"
+       }
+      ],
+      "check": "page"
+     },
+     {
+      "when": "2027년 1월",
+      "what": "데이터센터 사업 책임자가 포러스트 노로드에서 댄 맥나마라로 바뀝니다. 노로드는 2027년 9월 은퇴할 때까지 자문을 맡습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://ir.amd.com/news-events/press-releases/detail/1309/amd-announces-executive-appointments-and-leadership-transitions-to-support-next-phase-of-growth",
+        "title": "AMD Announces Executive Appointments and Leadership Transitions to Support Next Phase of Growth",
+        "age": "2026-12-08"
+       }
+      ],
+      "check": "link"
+     },
+     {
+      "when": "2027년 2월 (날짜 미정)",
+      "what": "2026년 4분기 실적 발표가 예상됩니다. 매출이 약 170억 달러 전망을 채우는지, 헬리오스 출하와 현금흐름이 어떤지가 핵심입니다. 회사 일정표에는 아직 날짜가 없습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.trefis.com/stock/amd/articles/638089/why-is-amd-stock-falling/2026-12-23",
+        "title": "Why Is AMD Stock Falling?",
+        "age": "2026-12-23"
+       },
+       {
+        "url": "https://www.jonpeddie.com/news/amd-reports-third-quarter-revenue-of-13-4-billion-up-45-y-y/",
+        "title": "AMD reports third-quarter revenue of $13.4 billion, up 45% Y/Y",
+        "age": "2026-11-04"
+       },
+       {
+        "url": "https://ir.amd.com/news-events/ir-calendar",
+        "title": "AMD IR Calendar",
+        "age": null
+       }
+      ],
+      "check": "page"
+     }
+    ],
+    "breakers": [
+     "좋은 쪽: 2월 발표에서 4분기 매출이 170억 달러 이상이고 잉여현금흐름이 앞 분기 5억 5,400만 달러보다 늘면, 사도 되는 쪽으로 바꿉니다.",
+     "나쁜 쪽: 4분기 매출이 회사 전망의 아래 끝인 164억 9,000만 달러에 못 미치면, 피하는 쪽으로 바꿉니다.",
+     "나쁜 쪽: 오픈AI나 다른 큰 고객이 헬리오스 주문을 줄이거나 미룬다고 회사 또는 고객이 발표하면, 피하는 쪽으로 바꿉니다."
+    ],
+    "answers": [
+     {
+      "q": "지금 사도 되는 가격인가?",
+      "a": "아직은 기다리는 쪽입니다. 다음 사업연도 예상 이익의 26.4배는 성장 속도에 비해 지나치게 비싸다고 보기 어렵지만, 이익이 118% 늘어야 맞는 값입니다. 이란 공습 뒤 시장이 아직 열리지 않았고 새 수출 제한의 영향도 숫자로 나오지 않아, 2월 실적을 보고 판단해도 늦지 않습니다.",
+      "data": [
+       "fper",
+       "eps_next"
+      ],
+      "web": [
+       {
+        "url": "https://thecompanychronicle.com/story/the-nightcap-january-1-2027",
+        "title": "The Nightcap: Iran strikes hit a market that cannot trade until Sunday, with S&P futures 7.1% off peak",
+        "age": "2027-01-01"
+       }
+      ],
+      "check": "data"
+     },
+     {
+      "q": "앞으로 6개월 안에 주가를 크게 움직일 일은 무엇인가?",
+      "a": "가장 큰 일은 2월로 예상되는 4분기 실적과 헬리오스 출하 속도입니다. 그 전에는 1월 4일 시장이 열린 뒤 이란 사태에 대한 반응, 새 중국 수출 제한의 적용 범위, 오픈AI의 매출 소식이 주가를 흔들 수 있습니다.",
+      "data": [],
+      "web": [
+       {
+        "url": "https://www.trefis.com/stock/amd/articles/638089/why-is-amd-stock-falling/2026-12-23",
+        "title": "Why Is AMD Stock Falling?",
+        "age": "2026-12-23"
+       },
+       {
+        "url": "https://www.trefis.com/stock/amd/articles/631845/what-sent-amd-stock-lower-on-friday/2026-12-07",
+        "title": "What Sent AMD Stock Lower On Friday?",
+        "age": "2026-12-07"
+       },
+       {
+        "url": "https://thecompanychronicle.com/story/the-nightcap-january-1-2027",
+        "title": "The Nightcap: Iran strikes hit a market that cannot trade until Sunday, with S&P futures 7.1% off peak",
+        "age": "2027-01-01"
+       }
+      ],
+      "check": "link"
+     }
+    ],
+    "unknown": [
+     "AMD 매출에서 중국용 AI 칩이 차지하는 몫과, 새 수출 제한법이 AMD의 어느 제품까지 막는지 확인하지 못했습니다.",
+     "오픈AI 한 곳이 AMD 매출에서 차지하는 비중을 확인하지 못했습니다.",
+     "4분기 실적 발표의 정확한 날짜는 아직 회사 일정표에 없습니다.",
+     "이란 공습이 AMD의 생산이나 주문에 직접 영향을 주는지 다룬 자료는 찾지 못했습니다."
+    ],
+    "stance": "wait",
+    "unchecked": []
+   },
+   "review": {
+    "code": "AMD",
+    "hole": "중국 수출 제한과 이란 공습이 '아직 주가에 다 반영되지 않았을 수 있다'는 결론의 이유가 가장 약합니다. 조사서는 AMD 매출에서 중국용 AI 칩이 차지하는 몫도, 새 법이 어느 제품까지 막는지도 확인하지 못했다고 적었습니다. 주가는 법안 통과 다음 날인 12월 22일 5.8% 내렸고, 3개월 동안 26% 내렸습니다. 피해 크기를 모르니 덜 반영됐는지 이미 반영됐는지 판단할 근거가 없습니다.",
+    "missed": "경쟁사에 밀릴 위험을 찬성과 반대 어느 쪽도 다루지 않았습니다. 조사서에는 AI 칩 경쟁사의 이름도, 점유율도, 가격 비교도 없습니다. 증권사들은 다음 사업연도 매출이 84% 늘 것으로 봅니다. 경쟁 때문에 값을 깎거나 주문을 빼앗기면 이 전망과, 이를 바탕으로 한 이익 전망이 함께 낮아질 수 있습니다.",
+    "reliability": 3,
+    "stance": "conditional",
+    "condition": "2월로 예상되는 실적에서 4분기 매출이 170억 달러 이상이고, 쓰고 남은 현금이 앞 분기 5억 5,400만 달러보다 늘고, 회사가 새 수출 제한의 영향을 숫자로 밝혀야 합니다. 예상 이익의 26.4배라는 주가는 주당순이익이 118% 늘어야 맞는 값이기 때문입니다."
+   }
+  }
+ },
+ "checks": {
+  "data": 2,
+  "page": 30,
+  "link": 10,
+  "nofind": 0,
+  "dropped": []
+ }
+}
