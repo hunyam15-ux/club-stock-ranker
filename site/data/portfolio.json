@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-02 09:54 KST",
+ "generated_at": "2027-01-02 10:41 KST",
  "cash_pct": 20,
  "cash_steps": [
   {
@@ -11,9 +11,9 @@
   {
    "key": "stocks",
    "label": "국내 주식",
-   "pct": 43.4,
+   "pct": 42.3,
    "color": "#3182f6",
-   "note": "코어(대형) 43.4% · 새틀라이트(중소형) 0.0%"
+   "note": "코어(대형) 42.3% · 새틀라이트(중소형) 0.0%"
   },
   {
    "key": "etf",
@@ -25,7 +25,7 @@
   {
    "key": "us_stocks",
    "label": "해외 주식",
-   "pct": 36.6,
+   "pct": 37.7,
    "color": "#8b7cf6",
    "note": "미국 상장 주식(달러)"
   },
@@ -61,12 +61,12 @@
  "sectors": [
   {
    "sector": "해운사",
-   "pct": 18.4,
+   "pct": 17.3,
    "stocks": [
     {
-     "code": "011200",
-     "name": "HMM",
-     "pct": 18.4,
+     "code": "028670",
+     "name": "팬오션",
+     "pct": 17.3,
      "bucket": "코어"
     }
    ]
@@ -229,7 +229,7 @@
      }
     ]
    },
-   "held": true,
+   "held": false,
    "masters": 14,
    "masters_known": 20,
    "fscore": 3,
@@ -268,6 +268,39 @@
    "ai": true
   },
   {
+   "code": "011200",
+   "name": "HMM",
+   "sector": "해운사",
+   "group": "HMM",
+   "total": 70.7,
+   "pick": {
+    "score": 70.7,
+    "quality": 52,
+    "value": 57,
+    "growth": 92,
+    "trend": 74,
+    "low_vol": 80,
+    "minus": [
+     {
+      "k": "target",
+      "pts": 7.0,
+      "note": "목표가보다 4.2% 비쌈"
+     }
+    ]
+   },
+   "held": true,
+   "masters": 12,
+   "masters_known": 20,
+   "fscore": 3,
+   "grade": "green",
+   "mcap_eok": 231565.0,
+   "holdco": false,
+   "bucket": "코어",
+   "status": "out",
+   "why": "AI가 조사하고 기다리기로 함 — 4분기까지 이익은 좋아 보이지만 2027년에는 새 배가 쏟아져 이익이 38.6% 줄 것으로 예상되고, 이란 공습 재개로 운임이 어느 쪽으로 튈지 알 수 없어 기다리는 편이 낫습니다.",
+   "ai": true
+  },
+  {
    "code": "290550",
    "name": "디케이티",
    "sector": "핸드셋",
@@ -301,39 +334,6 @@
    "ai": true
   },
   {
-   "code": "011200",
-   "name": "HMM",
-   "sector": "해운사",
-   "group": "HMM",
-   "total": 70.7,
-   "pick": {
-    "score": 70.7,
-    "quality": 52,
-    "value": 57,
-    "growth": 92,
-    "trend": 74,
-    "low_vol": 80,
-    "minus": [
-     {
-      "k": "target",
-      "pts": 7.0,
-      "note": "목표가보다 4.2% 비쌈"
-     }
-    ]
-   },
-   "held": false,
-   "masters": 12,
-   "masters_known": 20,
-   "fscore": 3,
-   "grade": "green",
-   "mcap_eok": 231565.0,
-   "holdco": false,
-   "bucket": "코어",
-   "status": "in",
-   "why": "후보 중 1위",
-   "weight_pct": 18.4
-  },
-  {
    "code": "028670",
    "name": "팬오션",
    "sector": "해운사",
@@ -355,8 +355,9 @@
    "mcap_eok": 31326.0,
    "holdco": false,
    "bucket": "코어",
-   "status": "out",
-   "why": "국내·해외를 합친 상위 2종목에 들지 못함"
+   "status": "in",
+   "why": "후보 중 1위",
+   "weight_pct": 17.3
   },
   {
    "code": "036460",
@@ -470,7 +471,7 @@
    "holdco": false,
    "bucket": "코어",
    "status": "out",
-   "why": "점수가 더 높은 5종목으로 이미 참"
+   "why": "국내·해외를 합친 상위 2종목에 들지 못함"
   },
   {
    "code": "032830",
@@ -589,30 +590,30 @@
  },
  "concentration": {
   "theme": "산업재",
-  "pct": 28.4,
-  "of_equity": 36,
+  "pct": 27.3,
+  "of_equity": 34,
   "names": [
    "IPARK현대산업개발",
-   "HMM",
+   "팬오션",
    "버티브 홀딩스"
   ],
-  "top": "HMM",
-  "top_pct": 18.4
+  "top": "바이킹 홀딩스",
+  "top_pct": 17.7
  },
  "risk": {
   "method": "AI 추천은 확신에 따라, 나머지는 점수 집중형(상한 없음)",
-  "vol_pct_total": 17.8,
-  "vol_pct_equity": 22.3,
-  "div_ratio": 2.16,
+  "vol_pct_total": 20.4,
+  "vol_pct_equity": 25.5,
+  "div_ratio": 2.11,
   "contrib": {
-   "029460": 24.3,
-   "251970": 16.8,
-   "294870": 5.2,
-   "011200": 25.2,
-   "SAN": 7.0,
-   "BAM": 12.3,
-   "ARGX": 2.7,
-   "VRT": 6.4
+   "029460": 20.4,
+   "251970": 12.8,
+   "294870": 3.9,
+   "028670": 31.5,
+   "SAN": 6.0,
+   "ARGX": 2.3,
+   "VRT": 6.0,
+   "VIK": 17.1
   }
  },
  "ai": {
@@ -1395,71 +1396,64 @@
    "2028-12-25"
   ],
   "same": null,
-  "fx": 1334.0
+  "fx": 1335.0
  },
  "stocks": [
   {
-   "code": "011200",
-   "name": "HMM",
+   "code": "028670",
+   "name": "팬오션",
    "sector": "해운사",
    "bucket": "코어",
-   "weight_pct": 18.4,
-   "weight_why": "점수 71 · 안전마진 -17% · 변동성 41% → 18.4% ",
-   "price": 24550.0,
-   "target": 23550.3,
+   "weight_pct": 17.3,
+   "weight_why": "점수 69 · 안전마진 +7% · 변동성 58% → 17.3% ",
+   "price": 5860.0,
+   "target": 7785.0,
    "target_source": "보수적 목표가",
-   "total": 70.7,
+   "total": 69.4,
    "pick": {
-    "score": 70.7,
-    "quality": 52,
-    "value": 57,
-    "growth": 92,
-    "trend": 74,
-    "low_vol": 80,
-    "minus": [
-     {
-      "k": "target",
-      "pts": 7.0,
-      "note": "목표가보다 4.2% 비쌈"
-     }
-    ]
+    "score": 69.4,
+    "quality": 53,
+    "value": 79,
+    "growth": 72,
+    "trend": 73,
+    "low_vol": 57
    },
    "grade": "green",
    "grade_label": "매수 후보",
-   "reason": "목표가보다 4.2% 비쌈 −7점 / 성장 92점 · 안정성 80점",
+   "reason": "가치 79점 · 추세 73점",
    "is_holdco": false,
    "plan": {
     "entries": [
      {
       "step": 1,
-      "price": 24550,
+      "price": 5860,
       "fraction": 0.3,
       "basis": "현재가"
      },
      {
       "step": 2,
-      "price": 23300,
+      "price": 5560,
       "fraction": 0.3,
       "basis": "현재가 -5%"
      },
      {
       "step": 3,
-      "price": 22050,
+      "price": 5270,
       "fraction": 0.4,
       "basis": "현재가 -10%"
      }
     ],
-    "avg_entry": 23200,
-    "stop": 21300,
+    "avg_entry": 5530,
+    "stop": 5090,
     "stop_basis": "평균 진입가 -8%",
     "supports": [
-     19840,
-     19030
+     4625
     ],
-    "tp1": null,
-    "tp2": null,
+    "tp1": 6820,
+    "tp1_fraction": 0.333,
+    "tp2": 7780,
     "trailing_pct": -10,
-    "note": "목표가가 없거나 현재가 이하 → 신규 매수 대상 아님, 보유 시 추적 손절만 적용"
+    "note": null
    }
   },
   {
@@ -1658,53 +1652,58 @@
    }
   },
   {
-   "code": "BAM",
-   "name": "브룩필드 애셋 매니지먼트",
-   "sector": "금융",
+   "code": "VIK",
+   "name": "바이킹 홀딩스",
+   "sector": "경기소비재",
    "bucket": "코어",
-   "weight_pct": 16.6,
-   "weight_why": "점수 70 · 목표가까지 +2% · 변동성 32% → 16.6% ",
-   "price": 50.65,
-   "target": 51.885,
+   "weight_pct": 17.7,
+   "weight_why": "점수 70 · 목표가까지 +9% · 변동성 42% → 17.7% ",
+   "price": 92.56,
+   "target": 101.214,
    "pick": {
-    "score": 70.2,
-    "quality": 80,
-    "value": 50,
-    "growth": 91,
-    "trend": 55,
-    "low_vol": 48,
+    "score": 69.5,
+    "quality": 72,
+    "value": 35,
+    "growth": 81,
+    "trend": 83,
+    "low_vol": 25,
     "minus": [
      {
+      "k": "size",
+      "pts": 2.7,
+      "note": "시총 413억 달러(500억 달러 미만)"
+     },
+     {
       "k": "target",
-      "pts": 3.8,
-      "note": "목표가까지 2.4% 남음"
+      "pts": 0.3,
+      "note": "목표가까지 9.3% 남음"
      }
     ]
    },
    "plan": {
     "entries": [
      {
-      "price": 50.65,
+      "price": 92.56,
       "ratio": 0.3
      },
      {
-      "price": 46.6,
+      "price": 85.16,
       "ratio": 0.3
      },
      {
-      "price": 45.59,
+      "price": 83.3,
       "ratio": 0.4
      }
     ],
-    "entry1": 50.65,
-    "stop": 43.62,
-    "tp1": 51.27,
-    "tp2": 51.88
+    "entry1": 92.56,
+    "stop": 79.71,
+    "tp1": 96.89,
+    "tp2": 101.21
    },
-   "total": 70.2,
+   "total": 69.5,
    "grade": "green",
    "grade_label": "매수 후보",
-   "reason": "목표가까지 2.4% 남음 −3.8점 / 성장 91점 · 퀄리티 80점",
+   "reason": "시총 413억 달러(500억 달러 미만) −2.7점 · 목표가까지 9.3% 남음 −0.3점 / 추세 83점 · 성장 81점 · 안정성 25점(약함)",
    "market": "US",
    "currency": "USD"
   },
@@ -1864,22 +1863,29 @@
  ],
  "us": {
   "fx": {
-   "usdkrw": 1334.0,
-   "change_pct": -0.19,
-   "at": "2027-01-01T17:42:44+09:00"
+   "usdkrw": 1335.0,
+   "change_pct": -0.11,
+   "at": "2027-01-02T10:20:32+09:00"
   },
   "index_etf_pct": 0.0,
   "sectors": [
    {
-    "sector": "금융",
-    "pct": 26.6,
+    "sector": "경기소비재",
+    "pct": 17.7,
     "stocks": [
      {
-      "code": "BAM",
-      "name": "브룩필드 애셋 매니지먼트",
-      "pct": 16.6,
+      "code": "VIK",
+      "name": "바이킹 홀딩스",
+      "pct": 17.7,
       "bucket": "코어"
-     },
+     }
+    ],
+    "market": "US"
+   },
+   {
+    "sector": "금융",
+    "pct": 10.0,
+    "stocks": [
      {
       "code": "SAN",
       "name": "방코 산탄데르 ADR",
@@ -1943,7 +1949,7 @@
     "masters_known": 10,
     "fscore": 2,
     "grade": "white",
-    "mcap_eok": 2139671.968,
+    "mcap_eok": 2141275.92,
     "holdco": false,
     "status": "in",
     "bucket": "AI 추천",
@@ -1976,7 +1982,7 @@
     "masters_known": 18,
     "fscore": 5,
     "grade": "green",
-    "mcap_eok": 958918.7509,
+    "mcap_eok": 959637.5805,
     "holdco": false,
     "status": "in",
     "bucket": "AI 추천",
@@ -2009,12 +2015,45 @@
     "masters_known": 16,
     "fscore": 5,
     "grade": "yellow",
-    "mcap_eok": 904728.0306,
+    "mcap_eok": 905406.2375,
     "holdco": false,
     "status": "in",
     "bucket": "AI 추천",
     "why": "AI 추천",
     "weight_pct": 5.0
+   },
+   {
+    "code": "BAM",
+    "name": "브룩필드 애셋 매니지먼트",
+    "sector": "금융",
+    "group": "brookfieldassetmanagementltd",
+    "total": 70.2,
+    "pick": {
+     "score": 70.2,
+     "quality": 80,
+     "value": 50,
+     "growth": 91,
+     "trend": 55,
+     "low_vol": 48,
+     "minus": [
+      {
+       "k": "target",
+       "pts": 3.8,
+       "note": "목표가까지 2.4% 남음"
+      }
+     ]
+    },
+    "held": true,
+    "masters": 8,
+    "masters_known": 10,
+    "fscore": 3,
+    "grade": "green",
+    "mcap_eok": 1107959.4451,
+    "holdco": false,
+    "bucket": "코어",
+    "status": "out",
+    "why": "AI가 조사하고 기다리기로 함 — 수수료 이익은 꾸준히 늘지만, 예상 이익의 23.5배인 값이 싸지 않고 배당이 버는 돈보다 많아, 2월 초 실적과 금리를 확인할 때까지 기다리는 편이 낫습니다.",
+    "ai": true
    },
    {
     "code": "MPWR",
@@ -2030,12 +2069,12 @@
      "trend": 63,
      "low_vol": 9
     },
-    "held": true,
+    "held": false,
     "masters": 12,
     "masters_known": 20,
     "fscore": 5,
     "grade": "green",
-    "mcap_eok": 900037.3266,
+    "mcap_eok": 900712.0172,
     "holdco": false,
     "bucket": "코어",
     "status": "out",
@@ -2061,45 +2100,12 @@
     "masters_known": 20,
     "fscore": 8,
     "grade": "green",
-    "mcap_eok": 24688087.6458,
+    "mcap_eok": 24706594.4581,
     "holdco": false,
     "bucket": "코어",
     "status": "out",
     "why": "AI가 조사하고 뺌 — 고객의 장비 임대를 대신 보증하는 금액이 15억 달러에서 약 500억 달러로 늘어날 예정이라, 매출 가운데 얼마가 이런 도움 덕분인지 알기 전에는 담기 어렵습니다.",
     "ai": true
-   },
-   {
-    "code": "BAM",
-    "name": "브룩필드 애셋 매니지먼트",
-    "sector": "금융",
-    "group": "brookfieldassetmanagementltd",
-    "total": 70.2,
-    "pick": {
-     "score": 70.2,
-     "quality": 80,
-     "value": 50,
-     "growth": 91,
-     "trend": 55,
-     "low_vol": 48,
-     "minus": [
-      {
-       "k": "target",
-       "pts": 3.8,
-       "note": "목표가까지 2.4% 남음"
-      }
-     ]
-    },
-    "held": false,
-    "masters": 8,
-    "masters_known": 10,
-    "fscore": 3,
-    "grade": "green",
-    "mcap_eok": 1107129.5129,
-    "holdco": false,
-    "bucket": "코어",
-    "status": "in",
-    "why": "해외 후보 중 1위",
-    "weight_pct": 16.6
    },
    {
     "code": "VIK",
@@ -2132,11 +2138,12 @@
     "masters_known": 8,
     "fscore": 7,
     "grade": "green",
-    "mcap_eok": 551486.4492,
+    "mcap_eok": 551899.8573,
     "holdco": false,
     "bucket": "코어",
-    "status": "out",
-    "why": "국내·해외를 합친 상위 2종목에 들지 못함"
+    "status": "in",
+    "why": "해외 후보 중 1위",
+    "weight_pct": 17.7
    },
    {
     "code": "ANET",
@@ -2164,7 +2171,7 @@
     "masters_known": 20,
     "fscore": 4,
     "grade": "green",
-    "mcap_eok": 3843000.5457,
+    "mcap_eok": 3845881.3557,
     "holdco": false,
     "bucket": "코어",
     "status": "out",
@@ -2196,7 +2203,7 @@
     "masters_known": 18,
     "fscore": 6,
     "grade": "green",
-    "mcap_eok": 3457241.5839,
+    "mcap_eok": 3459833.2193,
     "holdco": false,
     "bucket": "코어",
     "status": "out",
@@ -2228,7 +2235,7 @@
     "masters_known": 17,
     "fscore": 5,
     "grade": "green",
-    "mcap_eok": 1417772.3357,
+    "mcap_eok": 1418835.1336,
     "holdco": false,
     "bucket": "코어",
     "status": "out",
@@ -2260,11 +2267,11 @@
     "masters_known": 20,
     "fscore": 6,
     "grade": "green",
-    "mcap_eok": 2504753.3606,
+    "mcap_eok": 2506630.9868,
     "holdco": false,
     "bucket": "코어",
     "status": "out",
-    "why": "해외에서 점수가 더 높은 5종목으로 이미 참"
+    "why": "국내·해외를 합친 상위 2종목에 들지 못함"
    },
    {
     "code": "HPE",
@@ -2285,7 +2292,7 @@
     "masters_known": 18,
     "fscore": 7,
     "grade": "green",
-    "mcap_eok": 853200.4722,
+    "mcap_eok": 853840.0528,
     "holdco": false,
     "bucket": "코어",
     "status": "out",
@@ -2317,7 +2324,7 @@
     "masters_known": 13,
     "fscore": 7,
     "grade": "green",
-    "mcap_eok": 1308976.2639,
+    "mcap_eok": 1309957.5054,
     "holdco": false,
     "bucket": "코어",
     "status": "out",
@@ -2354,7 +2361,7 @@
     "masters_known": 20,
     "fscore": 6,
     "grade": "green",
-    "mcap_eok": 628655.1266,
+    "mcap_eok": 629126.3823,
     "holdco": false,
     "bucket": "코어",
     "status": "out",
