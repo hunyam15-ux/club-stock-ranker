@@ -1,6 +1,44 @@
 {
  "editions": [
   {
+   "id": "2027-01-02-TTWO-GOOGL-CRDO",
+   "kind": "stock",
+   "at": "2027-01-02 16:28 KST",
+   "ask": "",
+   "headline": "GTA 6는 기록적으로 팔렸지만, 오래 돈을 벌어 줄 온라인 모드의 시기가 정해지지 않아 2월 초로 예상되는 실적 발표를 보고 정하는 편이 낫습니다.",
+   "bench": {
+    "KR": {
+     "name": "코스피",
+     "date": "2026-12-30",
+     "value": 5177.8
+    },
+    "US": {
+     "name": "S&P500",
+     "date": "2026-12-31",
+     "value": 7265.61
+    }
+   },
+   "picks": [],
+   "previous": [],
+   "studied": [
+    {
+     "code": "TTWO",
+     "name": "테이크-투 인터랙티브 소프트웨어",
+     "market": "US"
+    },
+    {
+     "code": "GOOGL",
+     "name": "알파벳 Class A",
+     "market": "US"
+    },
+    {
+     "code": "CRDO",
+     "name": "크레도 테크놀로지 그룹 홀딩",
+     "market": "US"
+    }
+   ]
+  },
+  {
    "id": "2027-01-02-028670-VIK",
    "kind": "stock",
    "at": "2027-01-02 11:51 KST",
