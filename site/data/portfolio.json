@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-02 17:07 KST",
+ "generated_at": "2027-01-02 18:59 KST",
  "cash_pct": 20,
  "cash_steps": [
   {
@@ -11,9 +11,9 @@
   {
    "key": "stocks",
    "label": "국내 주식",
-   "pct": 64.9,
+   "pct": 63.6,
    "color": "#3182f6",
-   "note": "코어(대형) 64.9% · 새틀라이트(중소형) 0.0%"
+   "note": "코어(대형) 63.6% · 새틀라이트(중소형) 0.0%"
   },
   {
    "key": "etf",
@@ -25,7 +25,7 @@
   {
    "key": "us_stocks",
    "label": "해외 주식",
-   "pct": 15.1,
+   "pct": 16.4,
    "color": "#8b7cf6",
    "note": "미국 상장 주식(달러)"
   },
@@ -55,54 +55,54 @@
    "label": "현금성 (CMA·파킹통장)",
    "pct": 4.0,
    "color": "#6b7280",
-   "note": "바로 꺼낼 수 있는 자금 · 분할매수 2·3차 미체결분(최대 45%p)도 체결 전까지 여기서 대기"
+   "note": "바로 꺼낼 수 있는 자금 · 분할매수 2·3차 미체결분(최대 44%p)도 체결 전까지 여기서 대기"
   }
  ],
  "sectors": [
   {
    "sector": "반도체와반도체장비",
-   "pct": 40.1,
+   "pct": 36.5,
    "stocks": [
     {
      "code": "029460",
      "name": "케이씨",
-     "pct": 40.1,
+     "pct": 36.5,
      "bucket": "AI 추천"
     }
    ]
   },
   {
    "sector": "포장재",
-   "pct": 17.6,
+   "pct": 19.2,
    "stocks": [
     {
      "code": "251970",
      "name": "펌텍코리아",
-     "pct": 17.6,
+     "pct": 19.2,
      "bucket": "AI 추천"
     }
    ]
   },
   {
    "sector": "건설",
-   "pct": 3.9,
+   "pct": 4.3,
    "stocks": [
     {
      "code": "294870",
      "name": "IPARK현대산업개발",
-     "pct": 3.9,
+     "pct": 4.3,
      "bucket": "AI 추천"
     }
    ]
   },
   {
    "sector": "해운사",
-   "pct": 3.3,
+   "pct": 3.6,
    "stocks": [
     {
      "code": "028670",
      "name": "팬오션",
-     "pct": 3.3,
+     "pct": 3.6,
      "bucket": "코어"
     }
    ]
@@ -114,12 +114,12 @@
    "name": "케이씨",
    "sector": "반도체와반도체장비",
    "group": "케이씨",
-   "total": 83.7,
+   "total": 82.8,
    "pick": {
-    "score": 83.7,
-    "base": 76.4,
+    "score": 82.8,
+    "base": 74.5,
     "quality": 57,
-    "value": 71,
+    "value": 52,
     "growth": 99,
     "trend": 88,
     "low_vol": 41,
@@ -155,11 +155,11 @@
    "fscore": 5,
    "grade": "green",
    "mcap_eok": 5907.0,
-   "holdco": false,
+   "holdco": true,
    "bucket": "코어",
    "status": "in",
    "why": "후보 중 1위 (보유 유지 가산 +5)",
-   "weight_pct": 40.1
+   "weight_pct": 36.5
   },
   {
    "code": "251970",
@@ -211,7 +211,7 @@
    "bucket": "코어",
    "status": "in",
    "why": "후보 중 2위 (보유 유지 가산 +5)",
-   "weight_pct": 17.6
+   "weight_pct": 19.2
   },
   {
    "code": "294870",
@@ -256,7 +256,7 @@
    "bucket": "코어",
    "status": "in",
    "why": "후보 중 3위 (보유 유지 가산 +5)",
-   "weight_pct": 3.9
+   "weight_pct": 4.3
   },
   {
    "code": "028670",
@@ -301,7 +301,7 @@
    "bucket": "코어",
    "status": "in",
    "why": "후보 중 4위 (보유 유지 가산 +5)",
-   "weight_pct": 3.3
+   "weight_pct": 3.6
   },
   {
    "code": "218410",
@@ -613,27 +613,27 @@
  },
  "concentration": {
   "theme": "반도체·하드웨어",
-  "pct": 42.5,
-  "of_equity": 53,
+  "pct": 39.2,
+  "of_equity": 49,
   "names": [
    "케이씨",
    "암페놀"
   ],
   "top": "케이씨",
-  "top_pct": 40.1
+  "top_pct": 36.5
  },
  "risk": {
   "method": "점수 집중형(상한 없음)",
-  "vol_pct_total": 33.4,
-  "vol_pct_equity": 41.8,
-  "div_ratio": 1.47,
+  "vol_pct_total": 31.8,
+  "vol_pct_equity": 39.7,
+  "div_ratio": 1.53,
   "contrib": {
-   "029460": 79.1,
-   "251970": 14.4,
-   "294870": 1.7,
-   "028670": 1.7,
-   "APH": 0.5,
-   "SAN": 2.3,
+   "029460": 73.9,
+   "251970": 18.2,
+   "294870": 2.0,
+   "028670": 2.0,
+   "APH": 0.7,
+   "SAN": 2.9,
    "ARGX": 0.3
   }
  },
@@ -657,7 +657,7 @@
     "price": 11.2,
     "price_text": "$11.20",
     "shares": 14321000000.0,
-    "weight": 10.5,
+    "weight": 11.4,
     "off": null
    },
    {
@@ -674,7 +674,7 @@
     "price": 53600.0,
     "price_text": "53,600원",
     "shares": 11020522.3881,
-    "weight": 40.1,
+    "weight": 36.5,
     "off": null
    },
    {
@@ -691,7 +691,7 @@
     "price": 77400.0,
     "price_text": "77,400원",
     "shares": 12400516.7959,
-    "weight": 17.6,
+    "weight": 19.2,
     "off": null
    },
    {
@@ -708,7 +708,7 @@
     "price": 1149.43,
     "price_text": "$1,149.43",
     "shares": 62537923.0001,
-    "weight": 2.2,
+    "weight": 2.3,
     "off": null
    },
    {
@@ -742,7 +742,7 @@
     "price": 27500.0,
     "price_text": "27,500원",
     "shares": 65909090.9091,
-    "weight": 3.9,
+    "weight": 4.3,
     "off": null
    }
   ]
@@ -1460,17 +1460,17 @@
    "name": "케이씨",
    "sector": "반도체와반도체장비",
    "bucket": "AI 추천",
-   "weight_pct": 40.1,
-   "weight_why": "AI 추천 · 점수 84 · 안전마진 +76% · 변동성 73% → 40.1% ",
+   "weight_pct": 36.5,
+   "weight_why": "AI 추천 · 점수 83 · 안전마진 -15% · 변동성 73% → 36.5% ",
    "price": 53600.0,
-   "target": 80400.0,
-   "target_source": "내재가치(상한)",
-   "total": 83.7,
+   "target": 45615.0528,
+   "target_source": "내재가치",
+   "total": 82.8,
    "pick": {
-    "score": 83.7,
-    "base": 76.4,
+    "score": 82.8,
+    "base": 74.5,
     "quality": 57,
-    "value": 71,
+    "value": 52,
     "growth": 99,
     "trend": 88,
     "low_vol": 41,
@@ -1503,7 +1503,7 @@
    "grade": "green",
    "grade_label": "AI 추천",
    "reason": "AI가 조사해서 고름 / 시총 5,907억 원(1조 원 미만) −7.6점 / 성장 99점 · 주가 흐름 80점",
-   "is_holdco": false,
+   "is_holdco": true,
    "plan": {
     "entries": [
      {
@@ -1532,11 +1532,10 @@
      31300,
      23600
     ],
-    "tp1": 67000,
-    "tp1_fraction": 0.333,
-    "tp2": 80400,
+    "tp1": null,
+    "tp2": null,
     "trailing_pct": -10,
-    "note": null
+    "note": "목표가가 없거나 현재가 이하 → 신규 매수 대상 아님, 보유 시 추적 손절만 적용"
    }
   },
   {
@@ -1544,8 +1543,8 @@
    "name": "펌텍코리아",
    "sector": "포장재",
    "bucket": "AI 추천",
-   "weight_pct": 17.6,
-   "weight_why": "AI 추천 · 점수 80 · 안전마진 -27% · 변동성 57% → 17.6% ",
+   "weight_pct": 19.2,
+   "weight_why": "AI 추천 · 점수 80 · 안전마진 -27% · 변동성 57% → 19.2% ",
    "price": 77400.0,
    "target": 87872.4,
    "target_source": "보수적 목표가",
@@ -1628,8 +1627,8 @@
    "name": "IPARK현대산업개발",
    "sector": "건설",
    "bucket": "AI 추천",
-   "weight_pct": 3.9,
-   "weight_why": "AI 추천 · 점수 72 · 안전마진 +6% · 변동성 40% → 3.9% ",
+   "weight_pct": 4.3,
+   "weight_why": "AI 추천 · 점수 72 · 안전마진 +6% · 변동성 40% → 4.3% ",
    "price": 27500.0,
    "target": 28413.9,
    "target_source": "보수적 목표가",
@@ -1705,8 +1704,8 @@
    "name": "팬오션",
    "sector": "해운사",
    "bucket": "코어",
-   "weight_pct": 3.3,
-   "weight_why": "점수 71 · 안전마진 +7% · 변동성 58% → 3.3% ",
+   "weight_pct": 3.6,
+   "weight_why": "점수 71 · 안전마진 +7% · 변동성 58% → 3.6% ",
    "price": 5860.0,
    "target": 7785.0,
    "target_source": "보수적 목표가",
@@ -1781,8 +1780,8 @@
    "name": "방코 산탄데르 ADR",
    "sector": "금융",
    "bucket": "AI 추천",
-   "weight_pct": 10.5,
-   "weight_why": "AI 추천 · 점수 77 · 목표가까지 +27% · 변동성 37% → 10.5% ",
+   "weight_pct": 11.4,
+   "weight_why": "AI 추천 · 점수 77 · 목표가까지 +27% · 변동성 37% → 11.4% ",
    "price": 11.2,
    "target": 14.256,
    "pick": {
@@ -1844,8 +1843,8 @@
    "name": "암페놀",
    "sector": "반도체·하드웨어",
    "bucket": "코어",
-   "weight_pct": 2.4,
-   "weight_why": "점수 70 · 목표가까지 +24% · 변동성 51% → 2.4% ",
+   "weight_pct": 2.7,
+   "weight_why": "점수 70 · 목표가까지 +24% · 변동성 51% → 2.7% ",
    "price": 76.04,
    "target": 94.554,
    "pick": {
@@ -1907,8 +1906,8 @@
    "name": "아겐스 ADR",
    "sector": "헬스케어",
    "bucket": "AI 추천",
-   "weight_pct": 2.2,
-   "weight_why": "AI 추천 · 점수 69 · 목표가까지 -1% · 변동성 41% → 2.2% ",
+   "weight_pct": 2.3,
+   "weight_why": "AI 추천 · 점수 69 · 목표가까지 -1% · 변동성 41% → 2.3% ",
    "price": 1149.43,
    "target": 1134.477,
    "pick": {
@@ -1976,12 +1975,12 @@
   "sectors": [
    {
     "sector": "금융",
-    "pct": 10.5,
+    "pct": 11.4,
     "stocks": [
      {
       "code": "SAN",
       "name": "방코 산탄데르 ADR",
-      "pct": 10.5,
+      "pct": 11.4,
       "bucket": "AI 추천"
      }
     ],
@@ -1989,12 +1988,12 @@
    },
    {
     "sector": "반도체·하드웨어",
-    "pct": 2.4,
+    "pct": 2.7,
     "stocks": [
      {
       "code": "APH",
       "name": "암페놀",
-      "pct": 2.4,
+      "pct": 2.7,
       "bucket": "코어"
      }
     ],
@@ -2002,12 +2001,12 @@
    },
    {
     "sector": "헬스케어",
-    "pct": 2.2,
+    "pct": 2.3,
     "stocks": [
      {
       "code": "ARGX",
       "name": "아겐스 ADR",
-      "pct": 2.2,
+      "pct": 2.3,
       "bucket": "AI 추천"
      }
     ],
@@ -2058,7 +2057,7 @@
     "bucket": "코어",
     "status": "in",
     "why": "해외 후보 중 1위 (보유 유지 가산 +5)",
-    "weight_pct": 10.5
+    "weight_pct": 11.4
    },
    {
     "code": "APH",
@@ -2103,7 +2102,7 @@
     "bucket": "코어",
     "status": "in",
     "why": "해외 후보 중 2위 (보유 유지 가산 +5)",
-    "weight_pct": 2.4
+    "weight_pct": 2.7
    },
    {
     "code": "ARGX",
@@ -2148,7 +2147,7 @@
     "bucket": "코어",
     "status": "in",
     "why": "해외 후보 중 3위 (보유 유지 가산 +5)",
-    "weight_pct": 2.2
+    "weight_pct": 2.3
    },
    {
     "code": "GOOGL",
