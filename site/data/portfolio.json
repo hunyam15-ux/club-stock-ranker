@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-02 11:06 KST",
+ "generated_at": "2027-01-02 11:54 KST",
  "cash_pct": 20,
  "cash_steps": [
   {
@@ -11,9 +11,9 @@
   {
    "key": "stocks",
    "label": "국내 주식",
-   "pct": 42.3,
+   "pct": 43.7,
    "color": "#3182f6",
-   "note": "코어(대형) 42.3% · 새틀라이트(중소형) 0.0%"
+   "note": "코어(대형) 43.7% · 새틀라이트(중소형) 0.0%"
   },
   {
    "key": "etf",
@@ -25,7 +25,7 @@
   {
    "key": "us_stocks",
    "label": "해외 주식",
-   "pct": 37.7,
+   "pct": 36.3,
    "color": "#8b7cf6",
    "note": "미국 상장 주식(달러)"
   },
@@ -55,18 +55,18 @@
    "label": "현금성 (CMA·파킹통장)",
    "pct": 4.0,
    "color": "#6b7280",
-   "note": "바로 꺼낼 수 있는 자금 · 분할매수 2·3차 미체결분(최대 30%p)도 체결 전까지 여기서 대기"
+   "note": "바로 꺼낼 수 있는 자금 · 분할매수 2·3차 미체결분(최대 31%p)도 체결 전까지 여기서 대기"
   }
  ],
  "sectors": [
   {
    "sector": "해운사",
-   "pct": 17.3,
+   "pct": 18.7,
    "stocks": [
     {
      "code": "028670",
      "name": "팬오션",
-     "pct": 17.3,
+     "pct": 18.7,
      "bucket": "코어"
     }
    ]
@@ -291,7 +291,7 @@
    "bucket": "코어",
    "status": "in",
    "why": "후보 중 1위 (보유 유지 가산 +5)",
-   "weight_pct": 17.3
+   "weight_pct": 18.7
   },
   {
    "code": "290550",
@@ -590,30 +590,30 @@
  },
  "concentration": {
   "theme": "산업재",
-  "pct": 27.3,
-  "of_equity": 34,
+  "pct": 28.7,
+  "of_equity": 36,
   "names": [
    "IPARK현대산업개발",
    "팬오션",
    "버티브 홀딩스"
   ],
-  "top": "바이킹 홀딩스",
-  "top_pct": 17.7
+  "top": "팬오션",
+  "top_pct": 18.7
  },
  "risk": {
   "method": "AI 추천은 확신에 따라, 나머지는 점수 집중형(상한 없음)",
-  "vol_pct_total": 20.4,
-  "vol_pct_equity": 25.5,
-  "div_ratio": 2.11,
+  "vol_pct_total": 21.7,
+  "vol_pct_equity": 27.1,
+  "div_ratio": 2.08,
   "contrib": {
-   "029460": 20.4,
-   "251970": 12.8,
-   "294870": 3.9,
-   "028670": 31.5,
-   "SAN": 6.0,
-   "ARGX": 2.3,
-   "VRT": 6.0,
-   "VIK": 17.1
+   "029460": 19.0,
+   "251970": 11.3,
+   "294870": 3.7,
+   "028670": 31.9,
+   "APH": 20.5,
+   "SAN": 4.9,
+   "ARGX": 2.1,
+   "VRT": 6.6
   }
  },
  "ai": {
@@ -791,7 +791,12 @@
     "change_pct": -1.87,
     "close": 255.01,
     "act": "buy",
-    "w": 26,
+    "ai": {
+     "label": "AI 기다리기",
+     "why": "AI가 조사하고 기다리기로 함 — 암 백신의 효과는 큰 시험에서 확인됐지만, 주가가 아직 나오지 않은 성공까지 상당히 반영해 신장암 중간 결과와 미국 허가를 확인할 때까지 기다리는 편이 낫다고 봅니다."
+    },
+    "half": true,
+    "w": 13,
     "seat": 50,
     "up": true,
     "was": 1,
@@ -847,7 +852,7 @@
       }
      ]
     },
-    "grade": "red"
+    "grade": "white"
    },
    {
     "rank": 2,
@@ -861,6 +866,8 @@
     "change_pct": -0.49,
     "close": 357.6,
     "act": "keep",
+    "ai": null,
+    "half": false,
     "w": 0,
     "seat": 0,
     "up": false,
@@ -913,7 +920,12 @@
     "change_pct": -1.67,
     "close": 514.17,
     "act": "buy",
-    "w": 30,
+    "ai": {
+     "label": "AI 기다리기",
+     "why": "AI가 조사하고 기다리기로 함 — 수요와 전망은 분명히 좋아졌지만 주가가 증권사 평균 목표가를 넘을 만큼 먼저 올랐고 본업 이익은 오히려 줄어, 2월 실적을 보고 판단하는 편이 낫습니다."
+    },
+    "half": true,
+    "w": 15,
     "seat": 30,
     "up": true,
     "was": 3,
@@ -977,6 +989,8 @@
     "change_pct": -2.61,
     "close": 680.03,
     "act": "keep",
+    "ai": null,
+    "half": false,
     "w": 0,
     "seat": 0,
     "up": false,
@@ -1028,7 +1042,12 @@
     "change_pct": -1.41,
     "close": 466.37,
     "act": "buy",
-    "w": 20,
+    "ai": {
+     "label": "AI 기다리기",
+     "why": "AI가 조사하고 기다리기로 함 — 데이터센터 사업은 빠르게 크고 있지만, 새 대중국 수출 제한법과 이란 공습이 아직 주가에 다 반영되지 않았을 수 있어 2월 실적에서 현금흐름과 AI 장비 출하를 확인하고 판단하는 편이 낫습니다."
+    },
+    "half": true,
+    "w": 10,
     "seat": 20,
     "up": true,
     "was": 5,
@@ -1084,7 +1103,7 @@
       }
      ]
     },
-    "grade": "green"
+    "grade": "white"
    },
    {
     "rank": 6,
@@ -1098,6 +1117,11 @@
     "change_pct": -0.93,
     "close": 269.57,
     "act": "sell",
+    "ai": {
+     "label": "AI 기다리기",
+     "why": "AI가 조사하고 기다리기로 함 — 구독 계약은 빠르게 늘고 있지만 주가가 이익에 비해 매우 비싸고 대형 인수의 승인 절차가 남아 있어, 3월 초로 예상되는 실적을 확인할 때까지 기다리는 쪽입니다."
+    },
+    "half": false,
     "w": 0,
     "seat": 0,
     "up": true,
@@ -1150,7 +1174,7 @@
       }
      ]
     },
-    "grade": "red"
+    "grade": "white"
    },
    {
     "rank": 7,
@@ -1164,6 +1188,8 @@
     "change_pct": -2.29,
     "close": 205.54,
     "act": "sell",
+    "ai": null,
+    "half": false,
     "w": 0,
     "seat": 0,
     "up": false,
@@ -1217,6 +1243,8 @@
     "change_pct": -1.53,
     "close": 155.54,
     "act": "sell",
+    "ai": null,
+    "half": false,
     "w": 0,
     "seat": 0,
     "up": false,
@@ -1269,6 +1297,8 @@
     "change_pct": -1.1,
     "close": 599.93,
     "act": "sell",
+    "ai": null,
+    "half": false,
     "w": 0,
     "seat": 0,
     "up": false,
@@ -1319,6 +1349,11 @@
     "change_pct": -1.21,
     "close": 283.62,
     "act": "sell",
+    "ai": {
+     "label": "AI 기다리기",
+     "why": "AI가 조사하고 기다리기로 함 — 실적 회복은 뚜렷하지만 주가가 내년 이익 증가를 상당히 반영했고, 1월 실적 발표에서 2027년 칩 가격과 수요를 확인할 수 있어 그때까지 기다리는 쪽입니다."
+    },
+    "half": false,
     "w": 0,
     "seat": 0,
     "up": true,
@@ -1357,7 +1392,7 @@
     "dear": null,
     "about": "이 회사는 글로벌 반도체 회사다.",
     "note": null,
-    "grade": "green"
+    "grade": "white"
    }
   ],
   "buy": [
@@ -1370,7 +1405,7 @@
    "TXN"
   ],
   "gone": [],
-  "cash_pct": 24,
+  "cash_pct": 62,
   "corr": 0.32,
   "spx_gap200": -1.9,
   "at": "2026-12-31T16:00:00-05:00",
@@ -1404,8 +1439,8 @@
    "name": "팬오션",
    "sector": "해운사",
    "bucket": "코어",
-   "weight_pct": 17.3,
-   "weight_why": "점수 69 · 안전마진 +7% · 변동성 58% → 17.3% ",
+   "weight_pct": 18.7,
+   "weight_why": "점수 69 · 안전마진 +7% · 변동성 58% → 18.7% ",
    "price": 5860.0,
    "target": 7785.0,
    "target_source": "보수적 목표가",
@@ -1652,58 +1687,53 @@
    }
   },
   {
-   "code": "VIK",
-   "name": "바이킹 홀딩스",
-   "sector": "경기소비재",
+   "code": "APH",
+   "name": "암페놀",
+   "sector": "반도체·하드웨어",
    "bucket": "코어",
-   "weight_pct": 17.7,
-   "weight_why": "점수 70 · 목표가까지 +9% · 변동성 42% → 17.7% ",
-   "price": 92.56,
-   "target": 101.214,
+   "weight_pct": 16.3,
+   "weight_why": "점수 69 · 목표가까지 +24% · 변동성 51% → 16.3% ",
+   "price": 76.04,
+   "target": 94.554,
    "pick": {
-    "score": 69.5,
-    "quality": 72,
-    "value": 35,
-    "growth": 81,
-    "trend": 83,
-    "low_vol": 25,
+    "score": 68.7,
+    "quality": 73,
+    "value": 42,
+    "growth": 96,
+    "trend": 40,
+    "low_vol": 16,
     "minus": [
      {
-      "k": "size",
-      "pts": 2.7,
-      "note": "시총 413억 달러(500억 달러 미만)"
-     },
-     {
-      "k": "target",
-      "pts": 0.3,
-      "note": "목표가까지 9.3% 남음"
+      "k": "trend",
+      "pts": 0.6,
+      "note": "200일 평균보다 0.6% 낮음"
      }
     ]
    },
    "plan": {
     "entries": [
      {
-      "price": 92.56,
+      "price": 76.04,
       "ratio": 0.3
      },
      {
-      "price": 85.16,
+      "price": 69.96,
       "ratio": 0.3
      },
      {
-      "price": 83.3,
+      "price": 68.44,
       "ratio": 0.4
      }
     ],
-    "entry1": 92.56,
-    "stop": 79.71,
-    "tp1": 96.89,
-    "tp2": 101.21
+    "entry1": 76.04,
+    "stop": 65.48,
+    "tp1": 85.3,
+    "tp2": 94.55
    },
-   "total": 69.5,
+   "total": 68.7,
    "grade": "green",
    "grade_label": "매수 후보",
-   "reason": "시총 413억 달러(500억 달러 미만) −2.7점 · 목표가까지 9.3% 남음 −0.3점 / 추세 83점 · 성장 81점 · 안정성 25점(약함)",
+   "reason": "200일 평균보다 0.6% 낮음 −0.6점 / 성장 96점 · 퀄리티 73점 · 안정성 16점(약함)",
    "market": "US",
    "currency": "USD"
   },
@@ -1870,13 +1900,13 @@
   "index_etf_pct": 0.0,
   "sectors": [
    {
-    "sector": "경기소비재",
-    "pct": 17.7,
+    "sector": "반도체·하드웨어",
+    "pct": 16.3,
     "stocks": [
      {
-      "code": "VIK",
-      "name": "바이킹 홀딩스",
-      "pct": 17.7,
+      "code": "APH",
+      "name": "암페놀",
+      "pct": 16.3,
       "bucket": "코어"
      }
     ],
@@ -2056,9 +2086,9 @@
     "mcap_eok": 551899.8573,
     "holdco": false,
     "bucket": "코어",
-    "status": "in",
-    "why": "해외 후보 중 1위 (보유 유지 가산 +5)",
-    "weight_pct": 17.7
+    "status": "out",
+    "why": "AI가 조사하고 기다리기로 함 — 2027년 예약은 좋지만 강물이 줄어 생긴 손해가 4분기에도 이어졌고 이란 공습으로 기름값 걱정까지 커져, 3월 초 실적을 보고 판단하는 편이 낫습니다.",
+    "ai": true
    },
    {
     "code": "MPWR",
@@ -2175,7 +2205,8 @@
     "holdco": false,
     "bucket": "코어",
     "status": "out",
-    "why": "국내·해외를 합친 상위 2종목에 들지 못함"
+    "why": "AI가 조사하고 기다리기로 함 — 실적과 2027년 전망은 매우 강하지만, 12월에 회사 소식 없이 주가가 급등해 좋은 전망이 상당히 반영됐으므로 2월 실적에서 전망이 유지되는지 확인하고 들어가는 편이 낫습니다.",
+    "ai": true
    },
    {
     "code": "TXN",
@@ -2207,7 +2238,8 @@
     "holdco": false,
     "bucket": "코어",
     "status": "out",
-    "why": "국내·해외를 합친 상위 2종목에 들지 못함"
+    "why": "AI가 조사하고 기다리기로 함 — 실적 회복은 뚜렷하지만 주가가 내년 이익 증가를 상당히 반영했고, 1월 실적 발표에서 2027년 칩 가격과 수요를 확인할 수 있어 그때까지 기다리는 쪽입니다.",
+    "ai": true
    },
    {
     "code": "ABNB",
@@ -2239,7 +2271,8 @@
     "holdco": false,
     "bucket": "코어",
     "status": "out",
-    "why": "국내·해외를 합친 상위 2종목에 들지 못함"
+    "why": "AI가 조사하고 기다리기로 함 — 예약과 이익은 뚜렷하게 좋아졌지만, 예약 증가를 도운 '나중에 결제' 효과가 줄어드는 때에 이란 공습까지 다시 시작돼, 2월 실적에서 예약이 버티는지 보고 판단하는 편이 낫습니다.",
+    "ai": true
    },
    {
     "code": "APH",
@@ -2270,8 +2303,9 @@
     "mcap_eok": 2506630.9868,
     "holdco": false,
     "bucket": "코어",
-    "status": "out",
-    "why": "국내·해외를 합친 상위 2종목에 들지 못함"
+    "status": "in",
+    "why": "해외 후보 중 1위",
+    "weight_pct": 16.3
    },
    {
     "code": "HPE",
@@ -2296,7 +2330,8 @@
     "holdco": false,
     "bucket": "코어",
     "status": "out",
-    "why": "해외에서 점수가 더 높은 5종목으로 이미 참"
+    "why": "AI가 조사하고 기다리기로 함 — 주문과 이익 전망은 강하지만, 서버 사업의 이익률이 내려간다고 회사가 직접 예고했고 그 폭은 아직 실적으로 확인되지 않아 다음 실적을 보고 판단하는 편이 낫습니다.",
+    "ai": true
    },
    {
     "code": "SNDK",
@@ -2328,7 +2363,7 @@
     "holdco": false,
     "bucket": "코어",
     "status": "out",
-    "why": "해외에서 점수가 더 높은 5종목으로 이미 참"
+    "why": "국내·해외를 합친 상위 2종목에 들지 못함"
    },
    {
     "code": "KDP",
@@ -2365,7 +2400,57 @@
     "holdco": false,
     "bucket": "코어",
     "status": "out",
-    "why": "해외에서 점수가 더 높은 5종목으로 이미 참"
+    "why": "국내·해외를 합친 상위 2종목에 들지 못함"
+   },
+   {
+    "code": "SNY",
+    "name": "사노피 ADR",
+    "sector": "헬스케어",
+    "group": "sanofisa",
+    "total": 67.5,
+    "pick": {
+     "score": 67.5,
+     "quality": 40,
+     "value": 77,
+     "growth": 72,
+     "trend": 72,
+     "low_vol": 69
+    },
+    "held": false,
+    "masters": 4,
+    "masters_known": 18,
+    "fscore": 6,
+    "grade": "green",
+    "mcap_eok": 1693436.3761,
+    "holdco": false,
+    "bucket": "코어",
+    "status": "out",
+    "why": "국내·해외를 합친 상위 2종목에 들지 못함"
+   },
+   {
+    "code": "BP",
+    "name": "BP ADR",
+    "sector": "에너지",
+    "group": "bpplc",
+    "total": 66.7,
+    "pick": {
+     "score": 66.7,
+     "quality": 40,
+     "value": 85,
+     "growth": 78,
+     "trend": 58,
+     "low_vol": 50
+    },
+    "held": false,
+    "masters": 5,
+    "masters_known": 18,
+    "fscore": 5,
+    "grade": "green",
+    "mcap_eok": 1552683.0257,
+    "holdco": false,
+    "bucket": "코어",
+    "status": "out",
+    "why": "국내·해외를 합친 상위 2종목에 들지 못함"
    }
   ],
   "rules": {
