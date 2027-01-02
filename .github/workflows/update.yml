@@ -25,6 +25,8 @@ jobs:
     timeout-minutes: 60   # 보통 25~30분. 바깥 서버가 멈춰도 다음 실행을 오래 막지 않게
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 앞 실행을 기다렸다면 그 실행이 남긴 커밋까지 받고 시작한다. 올린 때의 커밋으로 시작하면 '커밋' 단계에서 충돌해 배포가 멈춘다
 
       - uses: actions/setup-python@v5
         with:
