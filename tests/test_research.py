@@ -445,7 +445,7 @@ def test_single_stock_research(work):
     assert e["kind"] == "stock" and e["id"].endswith("-USA") and e["picks"] == [] and e["studied"][0]["name"] == "미국회사"
     assert "가격이 꺾였나?" in (w.folder / "dossier-USA.md").read_text(encoding="utf-8") and ed["ask"] == "가격이 꺾였나?"
     assert f"/#/ai/{e['id']}" in w.said[-1]
-    for codes, why in (("ZZZZ", "자료에 없습니다"), ("USA,USB,USC,USD", "3종목까지")):
+    for codes, why in (("ZZZZ", "자료에 없습니다"), ("USA,USB,USC,USD,000000", "4종목까지")):
         w = work("--codes", codes)
         assert w.code == 1 and why in w.said[0]
 

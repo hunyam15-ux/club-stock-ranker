@@ -1,6 +1,6 @@
 """AI 리서치 진행. 코드는 Claude 를 부르지 않는다: 할 일을 파일로 적어 주고, 사용자가 쓰는 Claude 가 적은 답을 검사해서 저장한다.
 
-  python -m research.run start --codes 000660,MU --ask "가격이 꺾였나?"   종목 조사 시작(최대 3개. 이름으로 적어도 된다)
+  python -m research.run start --codes 000660,MU --ask "가격이 꺾였나?"   종목 조사 시작(최대 4개. 이름으로 적어도 된다)
   python -m research.run start --ask "배당을 많이 주는 국내 종목"            주제를 정해 새 추천 시작. --ask 도 없으면 점수 순서로 조사해 기본형에 담을 추천
   python -m research.run next 작업폴더        적은 답을 검사하고 다음 할 일을 알려 준다. 할 일이 없을 때까지 되풀이한다
   python -m research.run save 작업폴더        다 끝난 조사를 site/data/research/ 에 저장한다(커밋하고 올리는 것은 따로)
@@ -275,8 +275,8 @@ def save(out: Path, ed: dict, desk: Desk, ask: str) -> str:
 def begin(work: Path, codes: str, ask: str) -> Path:
     """새 작업 폴더. 무엇을 조사하는지는 request.json 에 적어 next·save 가 이어받는다."""
     want = [c.strip() for c in codes.split(",") if c.strip()]
-    if len(want) > 3:
-        raise Stop("한 번에 3종목까지 조사합니다")
+    if len(want) > 4:          # 메모리 반도체처럼 같은 제품을 파는 네 곳을 한 번에 견줄 수 있게
+        raise Stop("한 번에 4종목까지 조사합니다")
     base, i = f"{now_kst():%Y-%m-%d}-" + (re.sub(r"[^0-9A-Za-z가-힣.]+", "-", "-".join(want)) or "picks"), 2
     folder = work / base
     while folder.exists():
@@ -290,7 +290,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="AI 리서치: 할 일을 적어 주고, Claude 가 적은 답을 검사해서 저장한다")
     ap.add_argument("step", choices=["start", "next", "save", "dry"])
     ap.add_argument("folder", nargs="?", help="next·save: start 가 알려 준 작업 폴더")
-    ap.add_argument("--codes", default="", help="start: 이 종목만 조사(쉼표로 구분, 최대 3개). 비우면 새 추천")
+    ap.add_argument("--codes", default="", help="start: 이 종목만 조사(쉼표로 구분, 최대 4개). 비우면 새 추천")
     ap.add_argument("--ask", default="", help="start: 궁금한 점이나 주제")
     ap.add_argument("--src", default="", help="숫자 자료 위치(주소나 폴더). 비우면 config/research.yaml 의 source")
     ap.add_argument("--out", default=str(ROOT / "site" / "data" / "research"))
