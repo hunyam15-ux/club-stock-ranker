@@ -165,8 +165,8 @@ const Research = ({ $app, esc, isNum, sgn, won, usd, flag, fold, state, stockOf,
   // 네 항목의 점수. own: 독립 검토자가 보고서와 함께 매긴 것, late: 나중에 보고서만 읽고 매긴 것
   function gradesHtml(own, late) {
     const g = own || late;
-    return !g ? "" : `<div class="card sec ai-gap"><h2>네 항목 점수 <span class="muted">3점이 보통, 높을수록 좋은 쪽</span></h2><div class="gr4">${PARTS.filter(([k]) => g[k]).map(([k, l]) => { const n = Number(g[k].n) || 0; return `<div class="${n > 3 ? "hi" : n < 3 ? "lo" : ""}"><span>${l}</span><b>${n}<small> / 5</small></b><i>${[1, 2, 3, 4, 5].map((i) => `<u class="${i <= n ? "on" : ""}"></u>`).join("")}</i><p>${esc(g[k].why)}</p></div>`; }).join("")}</div>
-      <p class="tiny muted" style="margin:12px 0 0">${own ? "독립 검토에서 보고서를 읽고 매긴 점수입니다." : "이 보고서가 나온 뒤에 Claude가 보고서 내용만 다시 읽고 매긴 점수입니다."} 점수표의 AI 점수에 들어갑니다.</p></div>`;
+    return !g ? "" : `<div class="card sec ai-gap"><h2>네 항목 점수 <span class="muted">3점이 보통, 높을수록 좋은 쪽</span></h2><div class="gr4">${PARTS.filter(([k]) => g[k]).map(([k, l]) => { const n = Number(g[k].n) || 0; return `<div class="${n > 3 ? "hi" : n < 3 ? "lo" : ""}"><span>${l}</span><b>${n}<small> / 5</small></b><i>${[1, 2, 3, 4, 5].map((i) => `<u class="${i <= Math.round(n) ? "on" : ""}"></u>`).join("")}</i><p>${esc(g[k].why)}</p></div>`; }).join("")}</div>
+      <p class="tiny muted" style="margin:12px 0 0">${own ? PARTS.some(([k]) => g[k] && g[k].each) ? "서로 점수를 모르는 두 채점자가 보고서를 읽고 매긴 점수의 평균입니다." : "독립 검토에서 보고서를 읽고 매긴 점수입니다." : "이 보고서가 나온 뒤에 Claude가 보고서 내용만 다시 읽고 매긴 점수입니다."} 점수표의 AI 점수에 들어갑니다.</p></div>`;
   }
   async function report(id, code) {
     const at = location.hash;

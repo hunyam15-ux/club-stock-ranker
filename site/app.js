@@ -388,7 +388,7 @@
   function mixHtml(p) {
     const M = DATA.meta.config.strategy.selection.ai, a = p.ai, step = DATA.meta.config.strategy.ai_picks.part_step;
     if (!M || !isNum(p.base)) return "";
-    const L = a ? [["AI의 결론", AI_ACT[a.act] || "", pt(a.base)], ...AI.PARTS.filter(([k]) => a.grades[k]).map(([k, l]) => [l, `5점 중 ${a.grades[k]}점`, plus((a.grades[k] - 3) * step)]), ["독립 검토", "", plus(a.add.review)], ["근거의 질", "", plus(a.add.evidence)]] : [];
+    const L = a ? [["시작 점수", "조사 전과 같음", pt(M.blank)], ["AI의 결론", AI_ACT[a.act] || "", plus(a.base - M.blank)], ...AI.PARTS.filter(([k]) => a.grades[k]).map(([k, l]) => [l, `5점 중 ${a.grades[k]}점`, plus((a.grades[k] - 3) * step)]), ["독립 검토", "", plus(a.add.review)], ["근거의 질", "", plus(a.add.evidence)]] : [];
     return `<dl class="mix"><div><dt>기본점수</dt><dd>${pt(p.base)}점</dd></div><div><dt>AI 점수${a ? "" : " <em>아직 조사하지 않음</em>"}</dt><dd>${pt(a ? a.score : M.blank)}점</dd></div>
       ${L.map(([l, x, v]) => `<div class="in"><dt>${l}${x ? ` <em>${x}</em>` : ""}</dt><dd>${v}</dd></div>`).join("")}
       <div class="sum"><dt>점수 <em>${M.weight === 0.5 ? "둘의 평균" : `AI ${Math.round(M.weight * 100)}%`}</em></dt><dd>${pt(p.score)}점</dd></div></dl>`;
@@ -409,7 +409,7 @@
     const port = DATA.meta.portfolio, pts = isNum(k.score) ? `${k.score.toFixed(0)}점` : "", rank = s._all ? `${n0(s._all)}위` : "";
     return `<details class="hold ${p ? "ai" : ""}" data-c="${esc(code)}" ${state.open.has(code) ? "open" : ""}><summary data-k="c${esc(code)}">
         <i class="dot" style="background:${x ? x.color : "#4a4f5b"}"></i>
-        <span class="hn"><b>${esc(name)}</b><em>${flag(market)}${aiTag(s) || (p ? '<i class="mk ai">AI 추천</i>' : "")}${esc((x || s).sector || "")} · 시총 ${isUS ? bigUsd(s.mcap_usd) : eok(s.mcap_eok)}</em></span>
+        <span class="hn"><b>${esc(name)}</b><em>${flag(market)}${(aiTag(s) && x && scoreOf(s).grade_label === AI_WAIT ? aiTag(s).replace(AI_WAIT, `${AI_WAIT} · 절반만`) : aiTag(s)) || (p ? '<i class="mk ai">AI 추천</i>' : "")}${esc((x || s).sector || "")} · 시총 ${isUS ? bigUsd(s.mcap_usd) : eok(s.mcap_eok)}</em></span>
         <span class="hw"><span class="ps">${pts}</span><span>${rank}</span>${p ? `<span>${AI.CONV[p.conviction] || ""}</span>` : pickLine(k)}</span>
         <span class="hp"><b>${isUS ? usd(s.price) : n0(s.price)}</b><em>${sgn(s.change_pct, 2)}</em></span>
         ${x ? `<span class="hpct">${x.pct.toFixed(1)}%</span>` : '<span class="hpct wait">대기</span>'}
@@ -496,15 +496,15 @@
     const steps = [
       ["후보", `국내 시총 ${eok(DATA.meta.universe.filters.min_mcap_eok)} 원 이상 ${n("KR")}종목${U.pool_n ? `, 미국 ${U.min_mcap_busd * 10}억 달러 이상 ${n("US")}종목` : ""}`],
       ["기본점수", weightLine(R.weights)],
-      ["AI 점수", `실적 발표와 뉴스를 읽고 낸 결론. 조사 전이거나 ${P.max_age_days}일이 지나면 ${M.blank}점`],
+      ["AI 점수", `실적 발표와 뉴스를 읽고 매긴 점수. 조사 전이거나 ${P.max_age_days}일이 지나면 ${M.blank}점`],
       ["최종 점수", M.weight === 0.5 ? "기본점수와 AI 점수의 평균" : `기본점수에 AI 점수를 ${Math.round(M.weight * 100)}% 섞음`],
-      ["담는 순서", `점수 높은 순으로 ${R.core_size}종목까지. ${R.min_score}점 미만과 AI가 기다리라고 한 종목은 빼고, 같은 그룹은 하나만${R.focus ? `. ${R.focus.temperature}점 앞설 때마다 비중 약 2.7배, ${R.focus.min_pct}% 미만은 담지 않음` : ""}`],
+      ["담는 순서", `점수 높은 순으로 ${R.core_size}종목까지. ${R.min_score}점 미만과 AI가 추천에서 뺀 종목은 담지 않음. AI가 기다리라고 한 종목은 ${P.wait_share ? "절반만 담음" : "담지 않음"}. 같은 그룹은 하나만${R.focus ? `. ${R.focus.temperature}점 앞설 때마다 비중 약 2.7배, ${R.focus.min_pct}% 미만은 담지 않음` : ""}`],
       ["다음 조사", "아직 조사하지 않은 종목을 점수 높은 순으로"],
     ];
     const B = P.base, rows = [
       K.size && ["작은 회사", `국내 ${eok(K.size.big)} 원${us ? `, 미국 ${us.big}억 달러` : ""}에서 절반으로 작아질 때마다 −${K.size.per}점(최대 −${K.size.max}점)`],
     ].filter(Boolean), ai = [
-      ["AI의 결론", `추천 ${B.high}·${B.mid}·${B.low}점(확신 높음·보통·낮음), 사도 됨 ${B.buy}점, 기다리기·뺌 ${B.wait}점, 피하기 ${B.avoid}점`],
+      ["AI의 결론", `${M.blank}점에서 시작해 추천 ${[B.high, B.mid, B.low].map((v) => plus(v - M.blank)).join("·")}(확신 높음·보통·낮음), 사도 됨 ${plus(B.buy - M.blank)}, 기다리기·뺌 ${plus(B.wait - M.blank)}, 피하기 ${plus(B.avoid - M.blank)}`],
       ["네 항목", `실적 전망, 가격 부담, 위험, 앞으로의 일정을 1~5점으로. 3점에서 1점 벗어날 때마다 ±${P.part_step}점`],
       ["독립 검토", `찬성 ${plus(P.review.support)}점, 반대 ${plus(P.review.oppose)}점`],
       ["근거의 질", `탄탄하면 ${plus(P.evidence.good)}점, 약하면 ${plus(P.evidence.weak)}점`],

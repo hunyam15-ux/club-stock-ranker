@@ -277,6 +277,8 @@ def answer(folder, name, picks):
     elif stage == "review":
         out |= {"separate": True, "answer": {"overlap": "없음", "reviews": [
             {"code": c, "hole": "약함", "missed": "환율", "reliability": 3, "stance": "support", "condition": "x", "grades": {k: {"n": 3, "why": "보통"} for k in ("earn", "price", "risk", "plan")}} for c in done]}}
+    elif stage == "grade":
+        out |= {"separate": True, "answer": {"grades": [{"code": c, "grades": {k: {"n": 4 if k == "earn" else 3, "why": "좋음"} for k in ("earn", "price", "risk", "plan")}} for c in done]}}
     else:
         old = "지난 추천: 없음" not in (folder / "decide.md").read_text(encoding="utf-8")
         out["answer"] = {"headline": "결론", "market_read": "시장", "picks": [
@@ -322,6 +324,7 @@ def test_full_run_writes_edition_and_keeps_old_ones(work):
     assert w.code == 0, w.said[-1]
     idx, ed = editions(w.out)
     assert [p["code"] for p in ed["picks"]] == ["USA", "000000"] and ed["made_by"] == {"models": ["claude-opus-5-6"], "searches": 30, "separate_review": True}
+    assert ed["stocks"]["USA"]["review"]["grades"]["earn"] == {"n": 3.5, "each": [3, 4], "why": "보통 (다른 채점자는 4점: 좋음)"} and ed["stocks"]["USA"]["review"]["grades"]["risk"]["n"] == 3      # 두 사람이 매긴 점수의 평균
     assert ed["picks"][0]["unchecked"] == ["77%"] and ed["picks"][0]["web"] == [] and "77%" in w.said[-2]      # 저장하기 전에 알려 준다
     assert ed["funnel"] == {"kr": 4, "us": 4, "top": 5, "again": 0, "fresh": True, "deep": 5, "picks": 2}   # 초고위험형 때문에 받아 둔 작은 회사(TINY)는 세지 않는다
     assert [(c, s["rank"], s["score"]) for c, s in ed["stocks"].items()] == [("USA", 1, 80), ("USB", 2, 79), ("000000", 3, 78), ("000001", 4, 77), ("USD", 5, 76)]
@@ -390,6 +393,8 @@ def test_review_must_be_newer_than_the_dossiers(work):
     os.utime(file, (later, later))
     assert "review.json 고치기" in w.again("next")[1]
     os.utime(w.folder / "review.json", (later + 1, later + 1))
+    assert "grade.json 고치기" in w.again("next")[1]
+    os.utime(w.folder / "grade.json", (later + 1, later + 1))
     assert "decide.json 고치기" in w.again("save")[1] and not w.out.exists()
 
 

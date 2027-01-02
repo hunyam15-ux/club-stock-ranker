@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import prompts
 
-MORE = {"dossier": {"searches": int, "pages": dict}, "review": {"separate": bool}}   # 답 말고 단계마다 더 적는 것
+MORE = {"dossier": {"searches": int, "pages": dict}, "review": {"separate": bool}, "grade": {"separate": bool}}   # 답 말고 단계마다 더 적는 것
 HELP = {"model": "이 답을 쓰는 모델의 ID (예: claude-opus-5-6)", "searches": "웹 검색을 한 횟수 (따옴표 없는 숫자)",
         "pages": {"열어서 읽은 페이지의 전체 주소": {"title": "페이지 제목", "age": "글 날짜 2026-12-01 꼴, 모르면 null"}},
         "separate": "조사 과정을 보지 않은 다른 Claude 가 이 검토를 썼으면 true, 조사한 Claude 가 직접 썼으면 false"}

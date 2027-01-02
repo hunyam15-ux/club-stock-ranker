@@ -4,7 +4,7 @@
 - 네 항목은 독립 검토자가 매긴다(회차의 review.grades). 그 전에 나온 회차는 나중에 따로 채점한 grades.json 의 stocks 를 쓴다(지난 회차 파일은 고치지 않는다).
 - 같은 보고서를 한 기준으로 다시 채점했으면(grades.json 의 again) 그것이 먼저다.
 - 2027-01-02 사용자 결정: AI 추천에 자리를 먼저 떼어 주지 않는다. AI 점수와 기본점수를 반반 섞은 점수 순서 하나로 담는다.
-- 결론이 '기다리기'나 '피하기'인 종목과 조사하고 추천에서 뺀 종목은 섞은 점수가 높아도 담지 않는다.
+- 결론이 '기다리기'인 종목은 점수가 되면 절반(wait_share)만 담는다. '피하기'인 종목과 조사하고 추천에서 뺀 종목은 섞은 점수가 높아도 담지 않는다.
 - 같은 종목의 의견이 여럿이면 가장 최근 것을 따른다. 지난 추천을 새로 뽑을 때 뺐으면, 다시 조사하지 못했어도 뺀 것으로 본다.
 - 조사하지 않고 첫 단계에서 넘긴 종목(passed, 2027-01-01 회차까지만 있다)은 조사하지 않은 종목이다.
 - 주제를 정해 뽑은 추천은 쓰지 않는다. 오래된(max_age_days) 조사도 쓰지 않는다."""
@@ -37,7 +37,7 @@ def points(act: str, review: dict | None, grades: dict | None, rule: dict) -> di
 
 def load(folder: Path, st: dict, today: datetime) -> dict | None:
     """st: 설정의 strategy. 조사가 하나도 없거나 꺼 두었으면 None.
-    scores: {종목코드: points() + 회차 id}. out: {담지 않을 종목코드: {label: 점수표에 적을 말, why: 이유}}. picks: 가장 최근 추천(주제 없이 뽑은 것)"""
+    scores: {종목코드: points() + 회차 id}. out: {온전히 담지 않을 종목코드: {label: 점수표에 적을 말, why: 이유, share: 담는 몫(0 이면 담지 않음)}}. picks: 가장 최근 추천(주제 없이 뽑은 것)"""
     rule = st.get("ai_picks") or {}
     if not rule.get("enabled") or not (folder / "index.json").exists():
         return None
@@ -77,11 +77,11 @@ def load(folder: Path, st: dict, today: datetime) -> dict | None:
                 act, no = stance, (NO[stance][0], f"AI가 조사하고 {NO[stance][1]} 함 — {d}") if stance in NO else None
             scores[c] = {**points(act, x.get("review"), again.get(e["id"], {}).get(c) or (x.get("review") or {}).get("grades") or later.get(e["id"], {}).get(c), rule), "id": e["id"]}
             if no:
-                out[c] = {"label": no[0], "why": no[1]}
+                out[c] = {"label": no[0], "why": no[1], "share": rule.get("wait_share", 0) if no[0] == WAIT else 0}
         for x in ed.get("previous") or []:
             if x["verdict"] == "drop" and x["code"] not in scores:
                 gone.setdefault(x["code"], f"AI가 지난 추천에서 뺌 — {x['why']}")
-    log.info("AI 점수 %d종목 · 담지 않는 종목 %d", len(scores), len(out))
+    log.info("AI 점수 %d종목 · 절반만 담거나 담지 않는 종목 %d", len(scores), len(out))
     return {"id": top and top["id"], "at": top and top["at"], "max_age_days": rule["max_age_days"], "old": bool(top) and not fresh(top),
             "picks": [{k: p.get(k) for k in SHOW} for p in picks], "scores": scores, "out": out}
 
@@ -102,7 +102,7 @@ def mark(ai: dict | None, stocks: list[dict]) -> None:
     for s in stocks:
         sc, no, a = s["score"], (ai or {}).get("out", {}).get(s["code"]), (s.get("pick") or {}).get("ai")
         if no:
-            grade, label, why = "white", no["label"], no["why"]
+            grade, label, why = "yellow" if no["share"] and sc["grade"] in ("green", "yellow") else "white", no["label"], no["why"]
         elif a and sc["grade"] in ("green", "yellow"):
             grade, label, why = "green", *((SEAT, "AI가 조사해서 고름") if picked(s) else (BUY, "AI가 조사하고 사도 된다고 봄"))
         else:

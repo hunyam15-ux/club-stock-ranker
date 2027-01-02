@@ -126,6 +126,22 @@ def test_ai_opinion_is_written_into_the_score_table(tmp_path):
     aipicks.mark(None, kr)
 
 
+def test_wait_gets_half_when_the_rule_says_so(tmp_path):
+    """2027-01-02 사용자 결정: '기다리기'는 점수가 되면 절반만 담는다. 추천에서 뺀 종목과 '피하기'는 그대로 담지 않는다"""
+    f = write(tmp_path / "r", picks("2027-01-10", [pick("K11")], dropped=why("U0"), stocks=dossiers("K11", "U0")), study("2027-01-11", "K0", "wait"), study("2027-01-11", "U1", "avoid"))
+    st = copy.deepcopy(CFG["strategy"])
+    st["ai_picks"]["wait_share"] = 0.5
+    ai = load(f, st=st)
+    assert {c: x["share"] for c, x in ai["out"].items()} == {"K0": 0.5, "U0": 0, "U1": 0}
+    kr, us = market("K"), market("U")
+    us[3]["pick"]["score"] = 80                                               # K0 와 점수가 같은 종목
+    w, log, _, kr, us = run(ai, kr, us)
+    assert w["K0"] == pytest.approx(w["U3"] / 2, abs=0.11) and not {"U0", "U1"} & set(w) and log["K0"]["status"] == "in"
+    aipicks.mark(ai, kr + us)
+    by = {s["code"]: s["score"] for s in kr + us}
+    assert (by["K0"]["grade"], by["K0"]["grade_label"]) == ("yellow", "AI 기다리기") and by["U0"]["grade"] == by["U1"]["grade"] == "white"
+
+
 def test_later_opinion_wins(tmp_path):
     f = write(tmp_path / "r", study("2027-01-05", "K11", "avoid"), study("2027-01-05", "K1", "avoid"), picks("2027-01-10", [pick("K11"), pick("U11"), pick("K0", "wait")], stocks=dossiers("K11", "U11", "K0")),
               study("2027-01-12", "U11", "buy"), study("2027-01-15", "U11", "wait"), study("2027-01-15", "K0", "buy"))
@@ -179,7 +195,7 @@ def test_pipeline_mixes_the_report_into_the_score(tmp_path, monkeypatch):
         k = s["pick"]
         assert k["score"] == s["score"]["total"] and k["score"] == pytest.approx((k["base"] + (k["ai"]["score"] if "ai" in k else 50)) / 2, abs=0.11)
     s = next(s for s in L["stocks"] if s["code"] == "005930")
-    assert s["pick"]["ai"]["score"] == 90 and s["pick"]["ai"]["id"] == day and sum("ai" in x["pick"] for x in L["stocks"]) == 1
+    assert s["pick"]["ai"]["score"] == yaml.safe_load((M.ROOT / "config" / "scoring.yaml").read_text(encoding="utf-8"))["strategy"]["ai_picks"]["base"]["high"] and s["pick"]["ai"]["id"] == day and sum("ai" in x["pick"] for x in L["stocks"]) == 1
     assert (s["weight_pct"] > 0) == (s["bucket"] == aipicks.SEAT) and (s["score"]["grade_label"] == "AI 추천") == (s["pick"]["score"] >= 55)
     ai = L["meta"]["portfolio"]["ai"]
     assert P["ai"] == ai and ai["id"] == day and [(p["code"], p["weight"]) for p in ai["picks"]] == [("005930", s["weight_pct"]), ("ZZZZ", 0)] and "out" not in ai and "scores" not in ai

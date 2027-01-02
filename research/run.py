@@ -128,7 +128,15 @@ def investigate(desk, src, cfg, ctx, todo: list[tuple[dict, list[str]]], ask: st
 
 def review(desk, ctx, done, ask) -> tuple[dict, str]:
     d, _ = desk.ask("review", head(ctx, ask) + "\n" + packet(done), also=lambda a: once(a["reviews"], done), after=[f"dossier-{c}" for c in done])
-    return {r["code"]: r for r in d["reviews"]}, d["overlap"]
+    d2, _ = desk.ask("grade", head(ctx, ask) + "\n" + packet(done), also=lambda a: once(a["grades"], done), after=[f"dossier-{c}" for c in done])
+    two = {x["code"]: x["grades"] for x in d2["grades"]}
+    return {r["code"]: {**r, "grades": {k: average(g, two[r["code"]][k]) for k, g in r["grades"].items()}} for r in d["reviews"]}, d["overlap"]
+
+
+def average(a: dict, b: dict) -> dict:
+    """두 사람이 매긴 점수의 평균. 서로 다르면 두 이유를 다 적는다"""
+    n = (a["n"] + b["n"]) / 2
+    return {"n": int(n) if n == int(n) else n, "each": [a["n"], b["n"]], "why": a["why"] if a["n"] == b["n"] else f"{a['why']} (다른 채점자는 {b['n']}점: {b['why']})"}
 
 
 def last_picks(out: Path, stocks: dict) -> tuple[list[dict], str]:

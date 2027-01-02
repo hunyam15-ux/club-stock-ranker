@@ -257,7 +257,7 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
       섹터 합계는 주식 몫의 max_sector_pct 까지(넘치면 지수 ETF로)
     - 새틀라이트가 🟢 · 총점 boost_score 이상이면 boost_ratio·boost_max_weight 까지 허용
     - 비중 ∝ 등급배수 × 총점 × (1+안전마진) ÷ 변동성, 상한으로 남는 몫은 지수 ETF
-    - ai(aipicks.load 의 결과)의 out 에 있는 종목은 점수가 높아도 담지 않는다. AI 의 의견은 이미 점수에 섞여 있다
+    - ai(aipicks.load 의 결과)의 out 에 있는 종목은 점수가 높아도 share 만큼만 담는다(0 이면 담지 않는다). AI 의 의견은 이미 점수에 섞여 있다
     - 왜 담았고 왜 뺐는지(log)를 함께 돌려준다"""
     sc = cfg["strategy"]
     cs = sc["core_satellite"]
@@ -309,7 +309,7 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
         g, sec = s.get("group") or nm, s.get("sector") or "미분류"
         why = None
         gate = s.get("pre_gate") or quality_gate(s, qc)
-        if s["code"] in ai_out:
+        if s["code"] in ai_out and not ai_out[s["code"]]["share"]:
             why = ai_out[s["code"]]["why"]
         elif big and s["score"].get("quality_fails") and sel.get("require_quality", True):
             why = "퀄리티 미달(" + ", ".join(s["score"]["quality_fails"]) + ") — 코어는 퀄리티 통과 대형주만"
@@ -342,6 +342,7 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
         budgets = {"코어": investable, "새틀라이트": 0}
     for s in stocks:
         s["weight_pct"], s["bucket"], s["weight_why"] = 0.0, None, None
+        s["ai_share"] = ai_out.get(s["code"], {}).get("share", 1)
 
     def conviction(s):
         mos = s.get("mos_pct")
@@ -370,7 +371,7 @@ def portfolio_weights(stocks: list[dict], cash_pct: float, cfg: dict, prev: set 
 
     if fo and picks0:   # 점수 집중형: 상한 없이 점수 차이만큼 비중 차이
         full = min(1.0, len(picks0) / main_size)      # 점수가 모자라 비는 자리는 지수 ETF
-        fw = focus_weights({x["code"]: T(x) for x in picks0}, room * full, fo)
+        fw = focus_weights({x["code"]: T(x) for x in picks0}, room * full, fo, {x["code"]: x["ai_share"] for x in picks0})
         for x in picks0:
             x["weight_pct"] = fw.get(x["code"], 0.0)
         for x in [x for x in picks0 if x["code"] not in fw]:   # 너무 작은 몫은 버린다
@@ -454,14 +455,14 @@ def score_seats(investable: float, size: int, vs: dict | None) -> tuple[int, flo
     return n, investable * n / size
 
 
-def focus_weights(scores: dict[str, float], budget: float, fo: dict) -> dict[str, float]:
+def focus_weights(scores: dict[str, float], budget: float, fo: dict, share: dict[str, float] | None = None) -> dict[str, float]:
     """점수 1등을 기준으로 temperature 점 벌어질 때마다 비중이 약 2.7배 차이(상한 없음).
-    한 종목이 크게 앞서면 사실상 몰빵, 비슷하면 나눠 담는다."""
+    한 종목이 크게 앞서면 사실상 몰빵, 비슷하면 나눠 담는다. share: 종목마다 점수로 정한 몫에서 담는 비율(AI 가 기다리기로 한 종목은 0.5). 덜 담은 몫은 나머지 종목에 나뉜다."""
     import math
     live = dict(scores)
     while live:
         top = max(live.values())
-        raw = {c: math.exp((v - top) / fo["temperature"]) for c, v in live.items()}
+        raw = {c: math.exp((v - top) / fo["temperature"]) * (share or {}).get(c, 1) for c, v in live.items()}
         tot = sum(raw.values())
         w = {c: budget * v / tot for c, v in raw.items()}
         small = [c for c, v in w.items() if v < fo.get("min_pct", 0)]
@@ -480,7 +481,7 @@ def merge_focus(port: dict, kr: list[dict], up: dict, us_: list[dict], investabl
     main, room = score_seats(investable, size, vs)
     cand = sorted((x for x in held if x[1].get("bucket") != "가치주"), key=lambda x: -(x[1]["pick"]["score"] + (hb if x[1]["code"] in prev else 0)))
     full = min(1.0, len(cand) / main)
-    fw = focus_weights({s["code"]: s["pick"]["score"] for _, s in cand[:main]}, room * full, fo)
+    fw = focus_weights({s["code"]: s["pick"]["score"] for _, s in cand[:main]}, room * full, fo, {s["code"]: s.get("ai_share", 1) for _, s in cand[:main]})
     vals = []
     if vs:
         q = {m: list(p.get("value") or []) for m, p in (("KR", port), ("US", up))}
