@@ -49,6 +49,9 @@ def test_pipeline_end_to_end(tmp_path, monkeypatch):
     assert any((tmp_path / "history").glob("*.json"))
     fo = json.loads((tmp_path / "follow.json").read_text(encoding="utf-8"))
     assert fo["nav"] == [{"d": "2027-01-01", "v": 100_000_000, "kospi": 0.0, "nasdaq": 0.0}] and not fo["targets"]    # 시험에서는 해외 자료를 못 받으므로 목록을 적지 않는다
+    assert not json.loads((tmp_path / "follow_aggr.json").read_text(encoding="utf-8"))["targets"]
+    ho = json.loads((tmp_path / "follow_hot.json").read_text(encoding="utf-8"))
+    assert [x["code"] for x in ho["targets"][-1]["w"]] == data["meta"]["hot"]["buy"] and not ho["trades"]
     assert not (tmp_path / "day.json").exists()
     ag = data["meta"]["aggr"]
     assert set(ag["signal"]) == {"ndx", "kospi"} and isinstance(ag["signal"]["ndx"]["hold"], bool)

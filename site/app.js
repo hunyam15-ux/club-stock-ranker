@@ -1378,47 +1378,50 @@
     return sg + Math.round(a).toLocaleString("ko-KR") + "원";
   };
   const lvChip = { high: '<span class="lv high">높음</span>', mid: '<span class="lv mid">주의</span>', low: '<span class="lv low">참고</span>' };
-  // 1억 원으로 기본형을 따라 샀다면: 장부는 collector/follow.py 가 갱신 때마다 이어 쓴다
-  let FOLLOW = null;
+  // 1억 원씩으로 세 포트폴리오를 따라 샀다면: 장부는 collector/follow.py 가 갱신 때마다 이어 쓴다
+  let FOLLOW = null, fSel = "base";
+  const BOOKS = [["base", "기본형", "follow"], ["aggr", "고수익형", "follow_aggr"], ["hot", "초고수익형", "follow_hot"]];
   const man = (v) => { const n = Math.round(Math.abs(v) / 1e4), e = Math.floor(n / 1e4), r = n % 1e4; return `${v < 0 && n ? "-" : ""}${e ? e + "억" : ""}${e && r ? " " : ""}${r || !e ? r.toLocaleString("ko-KR") + "만" : ""} 원`; };
   const dayKo = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
-  function followHtml(F) {
-    const head = (at) => `<div class="home-h" style="flex-wrap:wrap"><h1>1월 1일에 1억 원으로 따라 샀다면</h1><span class="tmuted">${at}</span></div>`;
+  function followHtml(B) {
+    const F = B[fSel], me = BOOKS.find(([k]) => k === fSel)[1], cashName = fSel === "base" ? "채권·현금" : "현금";
+    const head = (at) => `<div class="home-h" style="flex-wrap:wrap"><h1>1월 1일에 1억 원으로 따라 샀다면</h1><span class="tmuted">${at}</span></div>
+      <div class="fbooks" role="group" aria-label="포트폴리오 고르기">${BOOKS.map(([k, l]) => { const f = B[k], v = f && f.nav[f.nav.length - 1].v; return `<button data-book="${k}" aria-pressed="${k === fSel}"><span>${l}</span><b>${f ? sgn((v / f.capital - 1) * 100, 2) : "-"}</b><em>${f ? man(v) : "아직 기록 없음"}</em></button>`; }).join("")}</div>`;
     if (!F) return `<section class="home">${head("")}<p class="muted">아직 기록이 없습니다. 다음 갱신 뒤에 표시됩니다.</p></section>`;
     const last = F.nav[F.nav.length - 1], ret = (last.v / F.capital - 1) * 100, on = F.nav.length > 1, now = F.targets[F.targets.length - 1];
-    const cmp = (l, v) => `<div><span>${l}</span><b>${sgn(v, 2)}</b><em>${on ? `기본형이 ${Math.abs(ret - v).toFixed(2)}%포인트 ${ret >= v ? "앞섬" : "뒤짐"}` : "첫 거래일부터 잼"}</em></div>`;
-    const lk = (c, m, name) => `<a href="${stockLink(m, c)}">${esc(name)}</a>`, px = (m, v) => (m === "US" ? usd(v) : won(v));
+    const cmp = (l, v) => `<div><span>${l}</span><b>${sgn(v, 2)}</b><em>${on ? `${me}이 ${Math.abs(ret - v).toFixed(2)}%포인트 ${ret >= v ? "앞섬" : "뒤짐"}` : "첫 거래일부터 잼"}</em></div>`;
+    const lk = (c, m, name) => c === "QLD" ? esc(name) : `<a href="${stockLink(m, c)}">${esc(name)}</a>`, px = (m, v) => (m === "US" ? usd(v) : won(v));
     const P = Object.entries(F.pos).map(([c, p]) => { const v = p.qty * p.last * (p.m === "US" ? F.fx : 1); return { c, ...p, v, pnl: v - p.cost }; }).sort((a, b) => b.v - a.v);
     const held = `<div class="tblwrap"><table class="mini bt fit"><thead><tr><th>종목</th><th>비중</th><th class="mh">평가액</th><th>손익</th></tr></thead><tbody>
       ${P.map((p) => `<tr><td>${lk(p.c, p.m, p.name)}<div class="tiny muted">${p.qty.toLocaleString("ko-KR", { maximumFractionDigits: 1 })}주 · ${px(p.m, p.last)}</div></td><td class="num">${(p.v / last.v * 100).toFixed(1)}%</td><td class="num mh">${man(p.v)}</td><td class="num">${sgn(p.pnl / p.cost * 100, 1)}<div class="tiny">${man(p.pnl)}</div></td></tr>`).join("")}
-      <tr><td>채권·현금</td><td class="num">${(F.cash / last.v * 100).toFixed(1)}%</td><td class="num mh">${man(F.cash)}</td><td class="num">-</td></tr></tbody></table></div>`;
+      <tr><td>${cashName}</td><td class="num">${(F.cash / last.v * 100).toFixed(1)}%</td><td class="num mh">${man(F.cash)}</td><td class="num">-</td></tr></tbody></table></div>`;
     const W = now ? [...now.w].sort((a, b) => b.w - a.w) : [], plan = `<div class="tblwrap"><table class="mini bt fit"><thead><tr><th>살 종목</th><th>비중</th><th>금액</th></tr></thead><tbody>
       ${W.map((x) => `<tr><td>${flag(x.m)}${lk(x.code, x.m, x.name)}</td><td class="num">${x.w.toFixed(1)}%</td><td class="num">${man(F.capital * x.w / 100)}</td></tr>`).join("")}
-      <tr><td>채권·현금</td><td class="num">${(100 - W.reduce((a, x) => a + x.w, 0)).toFixed(1)}%</td><td class="num">${man(F.capital * (1 - W.reduce((a, x) => a + x.w, 0) / 100))}</td></tr></tbody></table></div>`;
+      <tr><td>${cashName}</td><td class="num">${(100 - W.reduce((a, x) => a + x.w, 0)).toFixed(1)}%</td><td class="num">${man(F.capital * (1 - W.reduce((a, x) => a + x.w, 0) / 100))}</td></tr></tbody></table></div>`;
     const T = F.trades.slice().reverse(), log = `<div class="tblwrap"><table class="mini bt fit"><thead><tr><th>날짜</th><th>종목</th><th>금액</th><th>번 돈</th></tr></thead><tbody>
       ${T.slice(0, 60).map((t) => `<tr><td>${esc(t.d.slice(5))}</td><td class="num">${esc(t.name)} ${t.side === "buy" ? "삼" : "팖"}<div class="tiny muted">${t.qty.toLocaleString("ko-KR", { maximumFractionDigits: 1 })}주 · ${px(t.m, t.price)}</div></td><td class="num">${man(t.won)}</td><td class="num">${isNum(t.pnl) ? `<span class="${t.pnl >= 0 ? "up" : "down"}">${man(t.pnl)}</span>` : "-"}</td></tr>`).join("")}</tbody></table></div>`;
     return `<section class="home">${head(on ? `${dayKo(last.d)} 종가 기준` : "")}
       <div class="fnow"><b>${Math.round(last.v).toLocaleString("ko-KR")}원</b><span>${sgn(ret, 2)}</span></div>
       <div class="stat3 two">${cmp("코스피", last.kospi)}${cmp("나스닥", last.nasdaq)}</div>
-      ${on ? `<div id="fch"></div><div class="tiny muted" style="margin:6px 2px 18px">${[["기본형", "#f4efe2"], ["코스피", "#4f93ff"], ["나스닥", "#a394ff"]].map(([n, c]) => `<span style="margin-right:14px"><i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:5px"></i>${n}</span>`).join("")}</div>${held}`
-        : `<p class="small" style="margin:0 2px 14px">아직 장이 열리지 않아 1억 원 그대로입니다. 1월 4일 월요일에 국내 종목은 오전 9시, 미국 종목은 밤 11시 30분에 아래대로 삽니다.</p>${plan}`}</section>
+      ${on ? `<div id="fch"></div><div class="tiny muted" style="margin:6px 2px 18px">${[[me, "#f4efe2"], ["코스피", "#4f93ff"], ["나스닥", "#a394ff"]].map(([n, c]) => `<span style="margin-right:14px"><i class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:5px"></i>${n}</span>`).join("")}</div>${held}`
+        : `<p class="small" style="margin:0 2px 14px">아직 장이 열리지 않아 1억 원 그대로입니다. 1월 4일 월요일에 ${W.some((x) => x.m === "KR") ? "국내 종목은 오전 9시, " : ""}미국 종목은 밤 11시 30분에 아래대로 삽니다.</p>${fSel === "aggr" && !W.some((x) => x.code === "QLD") ? '<p class="small muted" style="margin:-8px 2px 14px">70%는 나스닥100 2배 몫입니다. 지수가 200일 평균 아래라 지금은 사지 않고 현금으로 둡니다.</p>' : fSel === "hot" && W.length ? '<p class="small muted" style="margin:-8px 2px 14px">AI가 기다리라고 한 종목은 절반만 사고, 남는 돈은 현금으로 둡니다.</p>' : ""}${plan}`}</section>
       <div class="folds">${T.length ? fold("ftr", "사고판 기록", `${T.length}번`, log) : ""}
         ${fold("fhow", "어떻게 계산하나", "실제로 살 수 있는 가격으로만", `<ul class="blist small"><li>종목이나 비중이 바뀌면, 바뀐 것이 사이트에 나온 뒤 처음 열리는 장의 시작 가격으로 사고팝니다.</li>
-          <li>담긴 종목이 바뀌거나 비중이 5%포인트 넘게 벌어질 때만 다시 맞춥니다.</li><li>수수료와 세금(국내 거래세), 주문이 밀리는 만큼을 뺍니다. 해외 주식 양도세는 빼지 않았습니다.</li>
-          <li>미국 종목은 원화로 바꿔 셉니다. 배당과 채권·현금의 이자는 넣지 않았습니다.</li><li>코스피와 나스닥도 첫 거래일 시작 가격에서 잰 지수의 등락입니다. 나스닥에는 환율을 넣지 않았습니다.</li>
-          <li>나눠 사기와 손절은 따르지 않고 한 번에 산 것으로 셉니다.</li></ul>`)}</div>`;
+          ${fSel === "hot" ? "<li>매주 마지막 장의 종가로 순위를 확인해 종목이 바뀔 때만 비중을 다시 맞춥니다. 종가가 산 값보다 20% 낮으면 다음 장에 팔고, 빈자리는 다음 확인 때 채웁니다.</li>" : "<li>담긴 종목이 바뀌거나 비중이 5%포인트 넘게 벌어질 때만 다시 맞춥니다.</li>"}${fSel === "aggr" ? "<li>나스닥100 2배 몫(70%)은 미국 상장 상품 QLD로 삽니다. 매달 마지막 장에 지수가 200일 평균 위일 때만 갖고, 아래면 현금으로 둡니다. 나머지 30%는 기본형과 같은 종목입니다.</li>" : ""}<li>수수료와 세금(국내 거래세), 주문이 밀리는 만큼을 뺍니다. 해외 주식 양도세는 빼지 않았습니다.</li>
+          <li>미국 종목은 원화로 바꿔 셉니다. 배당과 ${cashName}의 이자는 넣지 않았습니다.</li><li>코스피와 나스닥도 첫 거래일 시작 가격에서 잰 지수의 등락입니다. 나스닥에는 환율을 넣지 않았습니다.</li>
+          ${fSel === "hot" ? "" : "<li>나눠 사기와 손절은 따르지 않고 한 번에 산 것으로 셉니다.</li>"}</ul>`)}</div>`;
   }
-  function drawFollow(F) {
-    const b = document.getElementById("fch");
-    if (!b) return;
-    Viz.lines(b, [["코스피", "#4f93ff", 1.5, (r) => 1 + r.kospi / 100], ["나스닥", "#a394ff", 1.5, (r) => 1 + r.nasdaq / 100], ["기본형", "#f4efe2", 2.4, (r) => r.v / F.capital]]
+  function drawFollow(B) {
+    const b = document.getElementById("fch"), F = B[fSel];
+    if (!b || !F) return;
+    Viz.lines(b, [["코스피", "#4f93ff", 1.5, (r) => 1 + r.kospi / 100], ["나스닥", "#a394ff", 1.5, (r) => 1 + r.nasdaq / 100], [BOOKS.find(([k]) => k === fSel)[1], "#f4efe2", 2.4, (r) => r.v / F.capital]]
       .map(([name, color, width, f]) => ({ name, color, width, x: F.nav.map((r) => r.d), y: F.nav.map(f) })), { height: window.innerWidth < 720 ? 200 : 250, days: true });
   }
   async function renderMy() {
     const M = DATA.meta.my, port = DATA.meta.portfolio || {};
     const byCode = Object.fromEntries(DATA.stocks.map((s) => [s.code, s]));
     const L = LIVE.data && genTime() && new Date(LIVE.data.at) > genTime() ? LIVE.data.q : null;
-    if (FOLLOW === null) FOLLOW = await getJ("data/follow.json");
+    if (FOLLOW === null) FOLLOW = Object.fromEntries(await Promise.all(BOOKS.map(async ([k, , f]) => [k, await getJ(`data/${f}.json`)])));
     if (!/^#\/(my|rules)/.test(location.hash)) return;
     let body = "";
     if (M && M.holdings && M.holdings.length) {
@@ -1479,13 +1482,23 @@
           <div><div class="memo-t">기본형에는 있는데 내게 없는 종목</div>${(M.missing || []).length ? `<ul class="blist">${M.missing.map((x) => `<li><a href="#/stock/${esc(x.code)}">${esc(x.name)}</a> <span class="tiny muted">${esc(x.sector)} · ${(x.rec_weight || 0).toFixed(1)}%</span></li>`).join("")}</ul>` : '<p class="muted small">기본형 종목을 모두 들고 있습니다.</p>'}
             <div class="memo-t" style="margin-top:10px">겹치는 종목</div><p class="small">${(M.overlap || []).map((c) => esc((byCode[c] || {}).name || c)).join(", ") || '<span class="muted">없음</span>'}</p></div></div></div>`;
     }
-    $app.innerHTML = `${followHtml(FOLLOW)}${body ? `<h2 class="page">내 종목</h2>${body}` : ""}
+    $app.innerHTML = `<div id="fbox">${followHtml(FOLLOW)}</div>${body ? `<h2 class="page">내 종목</h2>${body}` : ""}
       <div class="card sec" style="margin-top:12px"><h2>키움증권으로 따라 사기</h2>
         <p class="small muted" style="margin:0 0 10px">PC 프로그램이 기본형의 국내 종목을 모의투자로 사고팝니다. 실제 돈은 직접 승인할 때만 나갑니다.</p>
         <a class="chip" href="https://github.com/hunyam15-ux/antbot/tree/main/trader#readme" target="_blank" rel="noopener">설치 방법 보기</a></div><div id="gurubox"></div>`;
     Viz.bindRing($app);
     drawFollow(FOLLOW);
-    $app.querySelectorAll("details[data-fold]").forEach((d) => d.addEventListener("toggle", () => { d.open ? state.open.add(d.dataset.fold) : state.open.delete(d.dataset.fold); }));
+    const box = document.getElementById("fbox"), keep = (d) => d.addEventListener("toggle", () => { d.open ? state.open.add(d.dataset.fold) : state.open.delete(d.dataset.fold); });
+    box.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-book]");
+      if (!t) return;
+      fSel = t.dataset.book;
+      box.innerHTML = followHtml(FOLLOW);
+      drawFollow(FOLLOW);
+      box.querySelectorAll("details[data-fold]").forEach(keep);
+      box.querySelector(`[data-book="${fSel}"]`).focus();
+    });
+    $app.querySelectorAll("details[data-fold]").forEach(keep);
     const g = await loadGurus();
     const gb = document.getElementById("gurubox");
     if (gb) gb.innerHTML = gurusHtml(g, M);

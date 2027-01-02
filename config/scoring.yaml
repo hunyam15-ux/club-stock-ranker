@@ -179,7 +179,7 @@ strategy:
     max_per_sector: 99              # 섹터 제한 없음
     max_sector_pct: 100
   value_weighting: true
-  hold_bonus: 5                     # 이미 들고 있는 종목은 +5점으로 비교 → 매일 종목이 바뀌는 회전율을 줄임(백테스트로 검증)
+  hold_bonus: 5                     # 이미 들고 있는 종목은 +5점으로 비교 → 매일 종목이 바뀌는 회전율을 줄임(백테스트로 검증). 처음 사는 2027-01-04 9시 전까지는 주지 않는다(collector/follow.py 의 FIRST)
   risk_model:                       # 비중 = 위험 균형(각 종목의 위험 기여 ∝ 확신도) — 1년 일간 공분산
     lookback_days: 250
     min_days: 120

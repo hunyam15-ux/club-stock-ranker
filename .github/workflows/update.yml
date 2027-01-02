@@ -78,7 +78,7 @@ jobs:
           git add site/data/history site/data/portfolio.json data/fin data/fin_us
           for f in data/us_est.json data/holdco.json; do [ -f $f ] && git add $f; done
           [ -f site/data/gurus.json ] && git add site/data/gurus.json
-          [ -f site/data/follow.json ] && git add site/data/follow.json
+          for f in follow follow_aggr follow_hot; do [ -f site/data/$f.json ] && git add site/data/$f.json; done
           git diff --cached --quiet || git commit -m "history: $(TZ=Asia/Seoul date +%F) 컨센서스 스냅샷 · 포트폴리오"
           git pull --rebase -q origin main && git push
 

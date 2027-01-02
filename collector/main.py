@@ -477,6 +477,7 @@ def main(argv=None) -> int:
     my_codes = {h.get("code") for h in (load_my_portfolio(out_dir).get("holdings") or [])}
     ver = (cfg_sc["strategy"].get("selection") or {}).get("version")
     prev_codes, prev_value = load_prev_portfolio(out_dir, version=ver), load_prev_portfolio(out_dir, "가치주", ver)
+    held_codes = prev_codes if today >= follow.FIRST else set()      # 아직 한 번도 사지 않았으면 보유 가산 없이 점수 순서 그대로
     if fh.enabled and dart.enabled:
         ranked = sorted(recs, key=lambda r: -(r["score"]["total"] or 0))
         first_ = [r for r in ranked if r["code"] in my_codes or r["code"] in prev_codes]
@@ -541,7 +542,7 @@ def main(argv=None) -> int:
         hf, seen = ROOT / "data" / "holdco.json", {r["code"] for r in recs}
         keep = {c: n for c, n in (json.loads(hf.read_text(encoding="utf-8")) if hf.exists() else {}).items() if c not in seen}
         hf.write_text(json.dumps(dict(sorted({**keep, **{r["code"]: r["name"] for r in hold}}.items())), ensure_ascii=False, indent=0), encoding="utf-8")
-    port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=prev_codes, prev_value=prev_value, ai=ai)
+    port = strategy.portfolio_weights(recs, cash["cash_pct"], cfg_sc, prev=held_codes, prev_value=prev_value, ai=ai)
     ov = cfg_sc.get("overseas") or {}
     usd = None
     hot_now = None              # 초고수익형: 지금 살 미국 3종목과 순위표
@@ -553,8 +554,8 @@ def main(argv=None) -> int:
         eq_total = 100 - cash["cash_pct"]
         try:
             usd = us.collect(cfg_sc, cfg_set.get("workers", 8), extra=[x["code"] for x in (hot_now or {}).get("rows", []) + (ai or {}).get("picks", []) if x.get("market") != "KR"])
-            up = us.select(usd["recs"], cash["cash_pct"], cfg_sc, prev_codes, prev_value, ai)
-            strategy.merge_focus(port, recs, up, usd["recs"], eq_total, cfg_sc, prev_codes)
+            up = us.select(usd["recs"], cash["cash_pct"], cfg_sc, held_codes, prev_value, ai)
+            strategy.merge_focus(port, recs, up, usd["recs"], eq_total, cfg_sc, held_codes)
         except Exception as e:  # noqa: BLE001
             log.warning("해외 수집 실패 → 어제 해외 몫만큼 S&P500 ETF: %s", e)
             held = min(prev_us_pct(out_dir), eq_total)
@@ -667,16 +668,23 @@ def main(argv=None) -> int:
             log.warning("실적 발표일: %s", e)
         hot.explain(hot_now, {r["code"]: r for r in (usd or {}).get("recs", [])}, cal, hot.load_notes(today.date()))
         hot_now["fx"] = ((usd or {}).get("fx") or {}).get("usdkrw")
-    # 6-4) 1억 원으로 기본형을 따라 샀다면(내 포트폴리오 탭) ------------------------
+    # 6-4) 1억 원으로 세 포트폴리오를 따라 샀다면(내 포트폴리오 탭) ------------------------
     try:
         have = {r["code"]: r["_daily"] for r in both if r.get("_daily")}
         want = [{"code": r["code"], "m": m, "rcode": r.get("rcode"), "name": r["name"], "w": r["weight_pct"]}
                 for m, rs in (("KR", recs), ("US", (usd or {}).get("recs") or [])) for r in rs if r["weight_pct"] > 0]
-        follow.update(out_dir / "follow.json", today, now_kst(), want if usd else None,
-                      lambda c, m, rc: have.get(c) or (us.fetch_daily(rc) if m == "US" else market.fetch_daily(sess, c, 300)),
-                      {**index_daily, "NASDAQ": (usd or {}).get("ndq") or []}, ((usd or {}).get("fx") or {}).get("usdkrw"))
+        want = (want or None) if usd else None
+        books = (("follow", want, follow.BAND), ("follow_aggr", follow.aggr_want(want, aggr), follow.BAND), ("follow_hot", follow.hot_want(hot_now), 999))
     except Exception as e:  # noqa: BLE001
-        log.warning("따라 하기 장부 실패: %s", e)
+        log.warning("따라 하기 목록 실패: %s", e)
+        books = ()
+    for name, w, band in books:      # 초고수익형은 종목이 바뀔 때만 비중을 맞춘다(band)
+        try:
+            follow.update(out_dir / f"{name}.json", today, now_kst(), w,
+                          lambda c, m, rc: have.get(c) or (us.fetch_daily(rc) if m == "US" else market.fetch_daily(sess, c, 300)),
+                          {**index_daily, "NASDAQ": (usd or {}).get("ndq") or []}, ((usd or {}).get("fx") or {}).get("usdkrw"), band)
+        except Exception as e:  # noqa: BLE001
+            log.warning("따라 하기 장부 실패(%s): %s", name, e)
 
     # 7) 저장 -------------------------------------------------------------
     sdir = out_dir / "stock"

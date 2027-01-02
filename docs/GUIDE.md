@@ -180,7 +180,7 @@ overseas: {min_mcap_busd: 10, big_mcap_busd: 50}   # 미국: 100억 달러 이�
 | **위험 균형 비중** — 위험 기여 ∝ 확신도, 1년 공분산(대각 30% 수축) | `strategy.erc_weights` | 예상 변동성·분산 효과를 화면에 표시 |
 | **백테스트** — 2016~ 월말 리밸런싱, 비용 차감, 설계/검증 기간 분리, 규칙별 비교 | `collector/backtest.py`, `.github/workflows/backtest.yml` | 매주 토요일 + 수동. `KRX_API_KEY` 가 있으면 생존편향 없는 전 종목 |
 | **장중 시세(약 10분)** | `collector/live.py`, `.github/workflows/intraday.yml` | `live` 브랜치의 `live.json` 을 화면이 1분마다 읽음 |
-| **내 포트폴리오 탭** | `collector/follow.py` → `site/data/follow.json` | 2027-01-01에 1억 원으로 기본형을 따라 샀을 때의 평가액과 수익률, 코스피·나스닥과 비교. `site/data/my_portfolio.json`에 내 종목을 적으면 그 분석(`collector/myport.py`)도 아래에 나온다(공개 사이트에 그대로 보임) |
+| **내 포트폴리오 탭** | `collector/follow.py` → `site/data/follow.json`·`follow_aggr.json`·`follow_hot.json` | 2027-01-01에 1억 원씩으로 기본형·고수익형·초고수익형을 따라 샀을 때의 평가액과 수익률, 코스피·나스닥과 비교. `site/data/my_portfolio.json`에 내 종목을 적으면 그 분석(`collector/myport.py`)도 아래에 나온다(공개 사이트에 그대로 보임) |
 | **초고수익형** — 거래가 많은 미국 50종목 중 9~13개월 상승률 상위 3종목, 매주 확인·손절 −20% | `collector/hot.py` → `meta.hot`, `site/data/backtest_hot.json` | 지금 살 종목·이유·주의점·수량. 조건을 흔든 3,240가지의 가운데 값이 연 47.5%(2017년~), 1999~2017년은 연 20% 안팎·최대 손실 −70%대. 근거와 한계는 `docs/HANDOFF.md` |
 | **현인들의 포트폴리오** | `collector/gurus.py` | SEC EDGAR 13F (버핏·파브라이·리루·클라만·애크먼) |
 

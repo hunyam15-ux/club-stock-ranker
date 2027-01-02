@@ -62,3 +62,48 @@ def test_waits_for_missing_prices_and_keeps_the_list_without_us_data(tmp_path):
     assert st["done"]["KR"] == F.START and len(st["targets"]) == 1                     # 시세가 빠졌으면 미루고, 해외 자료가 없는 날의 목록은 쓰지 않는다
     st = run(p, k(2027, 1, 4, 18, 0), None)
     assert st["done"]["KR"] == "2027-01-04" and "A" in st["pos"]
+
+
+def hot_now(last, buy, rows, nxt=()):
+    """rows: {코드: (순위, 비중, 변동성, AI 의견)}"""
+    return {"last": last, "buy": buy, "next": list(nxt), "holidays": ["2027-01-15"], "vcap": 100,
+            "rows": [{"code": c, "rcode": c, "name": c, "rank": r, "w": w, "vol": v, "ai": {"label": ai} if ai else None} for c, (r, w, v, ai) in rows.items()]}
+
+
+def book(pos, seen="2027-01-07", done=None, check="2027-01-04"):
+    return {"trades": [1], "seen": seen, "check": check, "done": {"US": done}, "pos": {c: {"m": "US", "rcode": c, "name": c, "last": l, "px": p, "qty": 1} for c, (l, p) in pos.items()}}
+
+
+def test_hot_book_follows_the_weekly_rule():
+    rows = {"A": (1, 50, 80, None), "B": (4, 0, 80, None), "C": (7, 0, 80, None), "D": (2, 30, 200, "AI 기다리기"), "E": (3, 20, 50, None)}
+    got = lambda st, last, buy=("A", "D", "E"), nxt=(): F.hot_want(hot_now(last, list(buy), rows, nxt))(st)  # noqa: E731
+    w = lambda L: {x["code"]: x["w"] for x in L}  # noqa: E731
+    st = F.new(999)
+    assert w(got(st, "2026-12-31")) == {"A": 50, "D": 30, "E": 20} and st["check"] == "2026-12-31"      # 처음에는 지금 살 종목 그대로
+    own = {"A": (10, 10), "B": (10, 10), "C": (10, 10)}
+    assert got(book(own, done="2027-01-06", seen="2027-01-05"), "2027-01-06") is None                   # 수요일에는 순위가 밀려도 그대로
+    st = book(own, done="2027-01-08")
+    assert w(got(st, "2027-01-08")) == {"A": 50, "D": 8, "B": 20}                                       # 금요일: 7위 C 를 팔고 D 로. 변동성 200%라 절반, 기다리기라 또 절반
+    assert got(st, "2027-01-08") is None                                                                # 같은 종가로 두 번 정하지 않는다
+    assert got(book(own, done="2027-01-07", seen="2027-01-06"), "2027-01-08") is None                   # 장부가 아직 그 종가까지 오지 않았다
+    assert w(got(book(own, done="2027-01-14", seen="2027-01-13", check="2027-01-08"), "2027-01-14")) == {"A": 50, "D": 8, "B": 20}      # 금요일이 쉬는 날이면 목요일에
+    st = book({"A": (8, 10), "B": (9, 10)}, done="2027-01-06", seen="2027-01-05")
+    assert w(got(st, "2027-01-06")) == {"B": None}                                                      # 손절: 그 종목만 팔고 나머지는 그대로
+    assert got(book({"A": (8, 10)}, done="2027-01-06", seen="2027-01-05"), "2027-01-06") == []
+    assert "A" not in w(got(book({"A": (8, 10), "B": (9, 10)}, done="2027-01-08"), "2027-01-08", nxt=("C",)))      # 손절한 날 바로 다시 사지 않는다
+
+
+def test_stop_sells_only_that_stock(tmp_path):
+    p = tmp_path / "follow_hot.json"
+    run(p, k(2027, 1, 2, 19, 0), [W("A", "KR", 50), W("B", "KR", 30)])
+    a = run(p, k(2027, 1, 4, 16, 40), [{**W("A", "KR", 0), "w": None}], kospi=KOSPI[:2])
+    st = run(p, k(2027, 1, 5, 16, 40), None)
+    assert set(st["pos"]) == {"A"} and st["pos"]["A"]["qty"] == a["pos"]["A"]["qty"] and st["pos"]["A"]["px"] == 1100 and st["trades"][-1]["side"] == "sell"
+    st = run(p, k(2027, 1, 5, 17, 0), [])
+    assert st["targets"][-1]["w"] == []                                                                 # 모두 손절하면 빈 목록(전부 현금)
+
+
+def test_aggressive_book_splits_the_money():
+    base, sig = [W("A", "KR", 60), W("U", "US", 20)], lambda on: {"weights": {"ndx2r": 0.7, "stocks": 0.3}, "signal": {"ndx": {"hold": on}}}  # noqa: E731
+    assert [(x["code"], x["w"]) for x in F.aggr_want(base, sig(True))] == [("QLD", 70), ("A", 22.5), ("U", 7.5)]
+    assert [x["code"] for x in F.aggr_want(base, sig(False))] == ["A", "U"] and F.aggr_want(None, sig(True)) is None and F.aggr_want(base, None) is None
