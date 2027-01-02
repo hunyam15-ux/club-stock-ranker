@@ -1,0 +1,50 @@
+{
+ "status": "000",
+ "message": "정상",
+ "list": [
+  {
+   "rcept_no": "20261112000558",
+   "corp_cls": "K",
+   "corp_code": "00245472",
+   "corp_name": "티씨케이",
+   "inv_prm": "-",
+   "frst_acqs_de": "-",
+   "invstmnt_purps": "-",
+   "frst_acqs_amount": "-",
+   "bsis_blce_qy": "-",
+   "bsis_blce_qota_rt": "-",
+   "bsis_blce_acntbk_amount": "-",
+   "incrs_dcrs_acqs_dsps_qy": "-",
+   "incrs_dcrs_acqs_dsps_amount": "-",
+   "incrs_dcrs_evl_lstmn": "-",
+   "trmend_blce_qy": "-",
+   "trmend_blce_qota_rt": "-",
+   "trmend_blce_acntbk_amount": "-",
+   "recent_bsns_year_fnnr_sttus_tot_assets": "-",
+   "recent_bsns_year_fnnr_sttus_thstrm_ntpf": "-",
+   "stlm_dt": "2026-09-30"
+  },
+  {
+   "rcept_no": "20261112000558",
+   "corp_cls": "K",
+   "corp_code": "00245472",
+   "corp_name": "티씨케이",
+   "inv_prm": "합계",
+   "frst_acqs_de": "-",
+   "invstmnt_purps": "-",
+   "frst_acqs_amount": "-",
+   "bsis_blce_qy": "-",
+   "bsis_blce_qota_rt": "-",
+   "bsis_blce_acntbk_amount": "-",
+   "incrs_dcrs_acqs_dsps_qy": "-",
+   "incrs_dcrs_acqs_dsps_amount": "-",
+   "incrs_dcrs_evl_lstmn": "-",
+   "trmend_blce_qy": "-",
+   "trmend_blce_qota_rt": "-",
+   "trmend_blce_acntbk_amount": "-",
+   "recent_bsns_year_fnnr_sttus_tot_assets": "-",
+   "recent_bsns_year_fnnr_sttus_thstrm_ntpf": "-",
+   "stlm_dt": "2026-09-30"
+  }
+ ]
+}

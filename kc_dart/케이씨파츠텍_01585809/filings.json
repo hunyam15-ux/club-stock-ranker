@@ -1,0 +1,24 @@
+[
+ {
+  "corp_code": "01585809",
+  "corp_name": "케이씨파츠텍",
+  "stock_code": "",
+  "corp_cls": "E",
+  "report_nm": "감사보고서 (2025.12)",
+  "rcept_no": "20260403001272",
+  "flr_nm": "태성회계법인",
+  "rcept_dt": "20260403",
+  "rm": ""
+ },
+ {
+  "corp_code": "01585809",
+  "corp_name": "케이씨파츠텍",
+  "stock_code": "",
+  "corp_cls": "E",
+  "report_nm": "감사보고서 (2024.12)",
+  "rcept_no": "20250327000648",
+  "flr_nm": "삼정회계법인",
+  "rcept_dt": "20250327",
+  "rm": ""
+ }
+]

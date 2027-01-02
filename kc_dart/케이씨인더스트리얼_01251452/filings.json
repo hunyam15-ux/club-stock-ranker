@@ -1,0 +1,24 @@
+[
+ {
+  "corp_code": "01251452",
+  "corp_name": "케이씨인더스트리얼",
+  "stock_code": "",
+  "corp_cls": "E",
+  "report_nm": "감사보고서 (2025.12)",
+  "rcept_no": "20260324000224",
+  "flr_nm": "삼정회계법인",
+  "rcept_dt": "20260324",
+  "rm": ""
+ },
+ {
+  "corp_code": "01251452",
+  "corp_name": "케이씨인더스트리얼",
+  "stock_code": "",
+  "corp_cls": "E",
+  "report_nm": "감사보고서 (2024.12)",
+  "rcept_no": "20250401003987",
+  "flr_nm": "삼정회계법인",
+  "rcept_dt": "20250401",
+  "rm": ""
+ }
+]

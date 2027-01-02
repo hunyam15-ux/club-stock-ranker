@@ -1,0 +1,21 @@
+{
+ "status": "000",
+ "message": "정상",
+ "corp_code": "00441951",
+ "corp_name": "주식회사 케이씨이노베이션",
+ "corp_name_eng": "KCInnovation CO., LTD",
+ "stock_name": "케이씨이노베이션",
+ "stock_code": "",
+ "ceo_nm": "장수철",
+ "corp_cls": "E",
+ "jurir_no": "1346110006242",
+ "bizr_no": "1258116038",
+ "adres": "경기도 화성시 동탄첨단산업1로 45 (영천동)",
+ "hm_url": "www.kcinnovation.co.kr",
+ "ir_url": "",
+ "phn_no": "031-343-6080",
+ "fax_no": "031-677-7298",
+ "induty_code": "29175",
+ "est_dt": "19950801",
+ "acc_mt": "12"
+}

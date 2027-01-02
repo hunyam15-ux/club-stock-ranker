@@ -1,0 +1,23 @@
+{
+ "status": "000",
+ "message": "정상",
+ "list": [
+  {
+   "rcept_no": "20261116001523",
+   "corp_cls": "Y",
+   "corp_code": "00209780",
+   "corp_name": "케이씨",
+   "stock_knd": "-",
+   "acqs_mth1": "-",
+   "acqs_mth2": "-",
+   "acqs_mth3": "-",
+   "bsis_qy": "-",
+   "change_qy_acqs": "-",
+   "change_qy_dsps": "-",
+   "change_qy_incnr": "-",
+   "trmend_qy": "-",
+   "rm": "-",
+   "stlm_dt": "2026-09-30"
+  }
+ ]
+}

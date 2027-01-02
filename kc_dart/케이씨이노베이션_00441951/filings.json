@@ -1,0 +1,35 @@
+[
+ {
+  "corp_code": "00441951",
+  "corp_name": "케이씨이노베이션",
+  "stock_code": "",
+  "corp_cls": "E",
+  "report_nm": "감사보고서 (2025.12)",
+  "rcept_no": "20260327000606",
+  "flr_nm": "삼정회계법인",
+  "rcept_dt": "20260327",
+  "rm": ""
+ },
+ {
+  "corp_code": "00441951",
+  "corp_name": "케이씨이노베이션",
+  "stock_code": "",
+  "corp_cls": "E",
+  "report_nm": "[첨부정정]감사보고서 (2024.12)",
+  "rcept_no": "20250325000423",
+  "flr_nm": "삼정회계법인",
+  "rcept_dt": "20250325",
+  "rm": ""
+ },
+ {
+  "corp_code": "00441951",
+  "corp_name": "케이씨이노베이션",
+  "stock_code": "",
+  "corp_cls": "E",
+  "report_nm": "감사보고서 (2024.12)",
+  "rcept_no": "20250325000085",
+  "flr_nm": "삼정회계법인",
+  "rcept_dt": "20250325",
+  "rm": "정"
+ }
+]
