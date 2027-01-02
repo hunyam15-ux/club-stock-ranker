@@ -65,6 +65,67 @@
      "w": 6.6
     }
    ]
+  },
+  {
+   "at": "2027-01-02T19:36:32+09:00",
+   "w": [
+    {
+     "code": "029460",
+     "m": "KR",
+     "rcode": null,
+     "name": "케이씨",
+     "w": 27.0
+    },
+    {
+     "code": "251970",
+     "m": "KR",
+     "rcode": null,
+     "name": "펌텍코리아",
+     "w": 13.1
+    },
+    {
+     "code": "294870",
+     "m": "KR",
+     "rcode": null,
+     "name": "IPARK현대산업개발",
+     "w": 4.0
+    },
+    {
+     "code": "028670",
+     "m": "KR",
+     "rcode": null,
+     "name": "팬오션",
+     "w": 2.4
+    },
+    {
+     "code": "LLY",
+     "m": "US",
+     "rcode": "LLY",
+     "name": "일라이 릴리",
+     "w": 8.0
+    },
+    {
+     "code": "SAN",
+     "m": "US",
+     "rcode": "SAN",
+     "name": "방코 산탄데르 ADR",
+     "w": 10.5
+    },
+    {
+     "code": "STX",
+     "m": "US",
+     "rcode": "STX.O",
+     "name": "씨게이트",
+     "w": 6.9
+    },
+    {
+     "code": "WDC",
+     "m": "US",
+     "rcode": "WDC.O",
+     "name": "웨스턴 디지털",
+     "w": 8.1
+    }
+   ]
   }
  ],
  "base": {},
